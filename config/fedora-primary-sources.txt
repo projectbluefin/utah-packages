@@ -24,5 +24,7 @@ spandsp
 srt
 usermode
 volume_key
+vulkan-headers
+vulkan-loader
 xevd
 xeve
