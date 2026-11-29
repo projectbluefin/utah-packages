@@ -510,6 +510,25 @@ Constraints that shaped it, so they are not rediscovered:
   everything again. It never merges, enqueues or mints the App token, and
   runs only main's code. Any other drop, or a branch already up to date
   with main, is left for a person or the next daily bump.
+- The daily PR branch is built on the newest main, not the main the run
+  started from. The bump takes over an hour, and
+  `peter-evans/create-pull-request` builds the branch on the commit the run
+  checked out (it fetches the base again only when the working base differs
+  from it). When main changed a workflow file meanwhile (Renovate bumps the
+  core-runtime digest in `recalculate-hummingbird-gaps.yml` several times a
+  day), the branch carried the older workflow and GitHub refused the
+  `GITHUB_TOKEN` push ("refusing to allow a GitHub App to create or update
+  workflow … without `workflows` permission"), so no PR opened (runs
+  44994964065 and 45127407515). The step "Move the bump onto the newest
+  main" fetches main, stashes only the `add-paths`, resets onto it and
+  restores them; keep its path list equal to `add-paths`. A conflict with
+  the newest main fails the run there. When main moved, the next step
+  rebuilds the multimedia closure report and reruns the unit tests,
+  `tools/validate.py` and the quoting check on the moved tree, so the PR
+  body's "verified before this PR was opened" holds for the branch that is
+  pushed. Keep the push on `GITHUB_TOKEN`
+  rather than an App token with workflow rights: branch-side work uses
+  `GITHUB_TOKEN` by design (first constraint above).
 - A `target-cycle` (GNOME-next) run is never gated; it stays a human merge.
 - GitHub does create `pull_request` runs for the bot-opened PR, parked in
   `action_required`; their pending `Canary` blocked the first gated merge
@@ -684,7 +703,7 @@ Left stuck, with the reason:
   nanosleep patch still apply. That is a recipe change for a reviewer, not
   a hand bump.
 
-### Hand version moves (2026-11-06)
+### Hand version moves (2026-11-06, 2026-11-25)
 
 Each move is a separate commit with an upstream primary, a SHA-512 lock, the
 lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
@@ -714,6 +733,18 @@ lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
   soname) did not move. Retire `dist_bump` and its `rebuild_reason`.
 - `webkitgtk`'s version-bound `.asc` still makes `check_bumpable()` refuse
   its next release, so each webkitgtk move stays a hand move like this one.
+- **gnu-efi 3.0.18 -> 4.0.4.** Upstream moved from SourceForge to
+  `github.com/ncroxon/gnu-efi` and attaches no release asset, so the
+  payload is the tag archive
+  (`.../archive/4.0.4/gnu-efi-4.0.4.tar.gz`), pinned like any other
+  primary, and the recipe's provenance flips from a Rawhide import to
+  `branch: upstream`. The release also rewrote the build: one top-level
+  `make` now builds the library, the headers, the EFI runtime and the
+  sample applications, `VERSION=` overrides the tree's own stale `4.0.3`
+  in `gnu-efi.pc`, and upstream states the terms of each directory in its
+  `LICENSE`, so the recipe installs those texts. Both carried patches go:
+  `0049` is upstreamed (4.0.4 already passes `objcopy --output-target`)
+  and `0048` was never applied.
 
 ### Locks left without a feed
 
@@ -736,6 +767,12 @@ versions that cannot be compared with the lock's (enca's revival fork,
 libappindicator's Ubuntu snapshot, libisoburn and libisofs `.pl02`, mozc,
 spandsp date snapshots, fxload `2008_10_13`, and Vulkan headers/loader, whose
 tags mix spec `v1.4.365` with SDK `vulkan-sdk-1.4.350.0`).
+- xorg-x11-font-utils' lock names the x11-utils release (7.5) while its
+  payload is the bundled font-util tarball, so the two versions cannot be
+  compared and the tool leaves it alone. Moving the bundled source is a hand
+  move: `%global font_util` and the `Release:` counter change, the RPM
+  `Version:` does not, and the lock's URL, file name and digest move with the
+  tarball (font-util 1.4.1 -> 1.4.2 in 7.5-65).
 - A `--package` dispatch that proposes a relock — a move that also shifts the
   primary URL — writes to `bump/upstream-sources-relock-<pkg>` instead of
   the daily branch and stays human-merged. Writing it to the daily branch
