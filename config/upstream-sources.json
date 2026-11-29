@@ -413,10 +413,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.11.4",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.11.4/bluefin.pdf",
-      "filename": "bluefin-docs-26.11.4.pdf",
-      "sha512": "a1a53c36e57fdbbd0757f97ae4463c28baf166fc30a50de4a203ba2a275de6b115bfdecb3f7aeef9885c849b2e787bfd3a37d602cb647048616e3c0e1dfdd007"
+      "version": "26.11.5",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.11.5/bluefin.pdf",
+      "filename": "bluefin-docs-26.11.5.pdf",
+      "sha512": "a10e78417188c902319e0ea2b54c7a51410f2a05e7416dcfa16fa0dee712c53a555dd43ba9b6e129c66bd59edd9183240b6aaf96e01a48b64e5a6f09ecf7ca79"
     },
     {
       "name": "bluefin-wallpapers",
@@ -1088,12 +1088,12 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "version": "2.7.12",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.12/flex-2.7.12.tar.gz",
+      "filename": "flex-2.7.12.tar.gz",
+      "sha512": "72def03b92177d115c39fe04f47137ea6ad160f8c253c33abd51b1e9f28194e82c79e3195fbcdc0fed27ebd5fbefecdad5125bbdfac043e642be10aaa1e06f94",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.7.12.tar.gz/sha512/72def03b92177d115c39fe04f47137ea6ad160f8c253c33abd51b1e9f28194e82c79e3195fbcdc0fed27ebd5fbefecdad5125bbdfac043e642be10aaa1e06f94/flex-2.7.12.tar.gz"
       ]
     },
     {
@@ -1230,12 +1230,12 @@
     },
     {
       "name": "game-music-emu",
-      "version": "0.6.5",
-      "url": "https://github.com/libgme/game-music-emu/archive/0.6.5/game-music-emu-0.6.5.tar.gz",
-      "filename": "game-music-emu-0.6.5.tar.gz",
-      "sha512": "c28fc36098f5e083ef43cda3f037275d7f071868ab44abf577da3f07bd9f2ffae8a65fa842b060df42baa98ad6b5f42817001749fb3c08a4023dea7334d513e9",
+      "version": "0.6.6",
+      "url": "https://github.com/libgme/game-music-emu/archive/0.6.6/game-music-emu-0.6.6.tar.gz",
+      "filename": "game-music-emu-0.6.6.tar.gz",
+      "sha512": "3359fe2524773cbb04986893d06f178f820fcc8ba93cec5cb824aebe9bf260c597e130e2ff9c900cf45cc3dc6ce520c812652e3313a6c86a74c6dc5d2b30b3e2",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/game-music-emu/game-music-emu-0.6.5.tar.gz/sha512/c28fc36098f5e083ef43cda3f037275d7f071868ab44abf577da3f07bd9f2ffae8a65fa842b060df42baa98ad6b5f42817001749fb3c08a4023dea7334d513e9/game-music-emu-0.6.5.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/game-music-emu/game-music-emu-0.6.6.tar.gz/sha512/3359fe2524773cbb04986893d06f178f820fcc8ba93cec5cb824aebe9bf260c597e130e2ff9c900cf45cc3dc6ce520c812652e3313a6c86a74c6dc5d2b30b3e2/game-music-emu-0.6.6.tar.gz"
       ]
     },
     {
@@ -6363,13 +6363,13 @@
     },
     {
       "name": "rapidfuzz-cpp",
-      "version": "3.3.4",
-      "url": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.3.4/rapidfuzz-cpp-3.3.4.tar.gz",
-      "filename": "rapidfuzz-cpp-3.3.4.tar.gz",
+      "version": "3.3.5",
+      "url": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.3.5/rapidfuzz-cpp-3.3.5.tar.gz",
+      "filename": "rapidfuzz-cpp-3.3.5.tar.gz",
       "feed": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.3.4/rapidfuzz-cpp-3.3.4.tar.gz",
-      "sha512": "f20e3bc23cc51c89df5ac26f3ab43daed5a3715eda1c47db59c6460e6a97f7a6afe4aa1f6557192d3b7b6a4591631192fa61d77a991dbe3ea38b68b0391e544f",
+      "sha512": "aadcdabc7d74ea13114d7a3ff9e23a328d8ccc8947a04e77367bc8f72a05ad8ec3b8af314008dd50232d4339023b2d89a2278f10c8ed2c6ec7c8d1a9a0c3d977",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/rapidfuzz-cpp/rapidfuzz-cpp-3.3.4.tar.gz/sha512/f20e3bc23cc51c89df5ac26f3ab43daed5a3715eda1c47db59c6460e6a97f7a6afe4aa1f6557192d3b7b6a4591631192fa61d77a991dbe3ea38b68b0391e544f/rapidfuzz-cpp-3.3.4.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/rapidfuzz-cpp/rapidfuzz-cpp-3.3.5.tar.gz/sha512/aadcdabc7d74ea13114d7a3ff9e23a328d8ccc8947a04e77367bc8f72a05ad8ec3b8af314008dd50232d4339023b2d89a2278f10c8ed2c6ec7c8d1a9a0c3d977/rapidfuzz-cpp-3.3.5.tar.gz"
       ]
     },
     {
