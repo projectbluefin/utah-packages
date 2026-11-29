@@ -33,8 +33,8 @@ forge, a GNOME module (download.gnome.org/sources/<module>/), or a
 release-monitoring.org (Anitya) project for upstreams that publish only a
 directory listing. A same-major release read from such a feed is applied
 like any forge update: the version is swapped into the lock's own primary
-(mesa-26.2.1.tar.xz on archive.mesa3d.org becomes mesa-26.2.6.tar.xz), the
-fallbacks are rebuilt, and the bytes at the derived URL are SHA-512 locked.
+(mesa-26.2.1.tar.xz on archive.mesa3d.org becomes mesa-26.2.6.tar.xz), and
+the bytes at the derived URL are SHA-512 locked.
 Only a primary on Fedora's lookaside, or one that does not carry its
 version, is reported instead, each with its own reason (primary_blocker).
 detect-rawhide-updates.yml takes Fedora's recipe changes
@@ -70,8 +70,8 @@ A lock still on the Fedora lookaside can be relocked with an explicit
 --package run: to its GNOME module (the explicit feed's, else one named like
 the package), or to the git forge its explicit feed names. The tool proposes
 kind "relock" when the feed is newer within the lock's cycle or major, and
---apply moves the primary off the lookaside, keeps the lookaside as a
-fallback, and deletes the package from config/fedora-primary-sources.txt.
+--apply moves the primary off the lookaside and deletes the package from
+config/fedora-primary-sources.txt.
 Full runs never propose relocks, so no scan moves a primary on its own, and
 an Anitya feed never relocks at all: it names versions, not a download URL.
 
@@ -603,10 +603,8 @@ def sha512_of(url: str, opener=urllib.request.urlopen) -> str:
 def planned_entry(entry: dict, release: str, digest: str, module: str | None = None) -> dict:
     """The locked entry rewritten for a new release.
 
-    Every URL is rebuilt from the release string rather than patched, so a
-    field cannot be left behind pointing at the old tarball -- fallback_urls in
-    particular embeds both the filename and the digest. The module defaults to
-    the entry's own GNOME primary; a relock passes the new one explicitly.
+    The module defaults to the entry's own GNOME primary; a relock passes the
+    new one explicitly. Fedora fallbacks for changed bytes are dropped.
     """
     module = module or gnome_module(entry)
     if not module:
@@ -624,13 +622,8 @@ def planned_entry(entry: dict, release: str, digest: str, module: str | None = N
     updated["sha512"] = digest
     if "sha256_url" in entry:
         updated["sha256_url"] = f"{base}/{module}-{tarball}.sha256sum"
-    if entry.get("fallback_urls"):
-        # The lookaside is keyed by the Fedora package, not the GNOME module:
-        # gtk3's tarball is gtk-3.24.52.tar.xz, filed under rpms/gtk3/.
-        package = entry.get("name") or module
-        updated["fallback_urls"] = [
-            f"{LOOKASIDE}/{package}/{name}/sha512/{digest}/{name}"
-        ]
+    if "fallback_urls" in entry:
+        updated["fallback_urls"] = _updated_fallbacks(entry, tarball, digest)
     return updated
 
 
@@ -657,31 +650,19 @@ def carries_version(url: str, version: str) -> bool:
     return version_pattern(version).search(url) is not None
 
 
-# Fedora's lookaside files a source as <file>/<algo>/<hash>/<file>, or in the
-# legacy form <file>/<md5>/<file> with no algorithm segment.
-LOOKASIDE_URL = re.compile(
-    rf"^{re.escape(LOOKASIDE)}/(?P<package>[^/]+)/(?P<file>[^/]+)/(?:[^/]+/)?[^/]+/(?P=file)$"
-)
-
 # A path segment that is a bare digest (PyPI's /packages/38/61/<blake2b>/).
 CONTENT_HASH_SEGMENT = re.compile(r"/[0-9a-f]{32,}/")
 
 
-def rebuilt_fallback(url: str, current: str, release: str, digest: str) -> str:
-    """One fallback URL rewritten for a new release.
-
-    A Fedora lookaside URL is content-addressed: it is rebuilt in the SHA-512
-    form planned_entry() writes, from the new file name and the new digest,
-    whatever algorithm the old one used -- including the legacy four-segment
-    <file>/<md5>/<file> pins (libatasmart, startup-notification), whose old
-    hash no substitution can update. It resolves once Fedora uploads the same
-    bytes. Any other mirror only has its version swapped.
-    """
-    match = LOOKASIDE_URL.match(url)
-    if match is None:
-        return swap_version(url, current, release)
-    name = swap_version(match.group("file"), current, release)
-    return f"{LOOKASIDE}/{match.group('package')}/{name}/sha512/{digest}/{name}"
+def _updated_fallbacks(entry: dict, release: str, digest: str) -> list[str]:
+    """Keep Fedora URLs only when they still refer to the locked bytes."""
+    current = entry["version"]
+    unchanged = current == release and entry.get("sha512", "").lower() == digest.lower()
+    return [
+        url if is_fedora_url(url) else swap_version(url, current, release)
+        for url in entry["fallback_urls"]
+        if not is_fedora_url(url) or unchanged
+    ]
 
 
 def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
@@ -690,12 +671,11 @@ def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
     GNOME entries are rebuilt from a known template; a forge or project URL
     has no template this tool can own, because projects choose their own tag
     and asset names. So the old version is swapped for the new one in the
-    primary url, filename, sha256_url and signature_url, and every fallback
-    is rebuilt by rebuilt_fallback(): a lookaside fallback embeds the
-    filename and the digest, which is exactly what a field-by-field rewrite
-    leaves pointing at the old tarball. A signature_url left behind would
-    make source_pipeline.py verify the new tarball against the old
-    release's signature and reject the bump (cryptopp's .sig).
+    primary url, filename, sha256_url and signature_url. Fedora fallback URLs
+    are dropped when the version or digest changes; other mirrors have their
+    version swapped. A signature_url left behind would make source_pipeline.py
+    verify the new tarball against the old release's signature and reject the
+    bump (cryptopp's .sig).
 
     Swapping the bare version also fixes a v-prefixed tag in the same pass,
     since "v2.2.1" contains "2.2.1".
@@ -715,9 +695,7 @@ def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
         if field in entry:
             updated[field] = swap_version(entry[field], current, release)
     if "fallback_urls" in entry:
-        updated["fallback_urls"] = [
-            rebuilt_fallback(url, current, release, digest) for url in entry["fallback_urls"]
-        ]
+        updated["fallback_urls"] = _updated_fallbacks(entry, release, digest)
     updated["version"] = release
     updated["sha512"] = digest
     return updated
@@ -1321,9 +1299,8 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
     if explicit and explicit["forge"] not in ("gnome", "anitya"):
         # A forge relock: the explicit feed is the project's own Source0 at
         # the locked version, so it is the template the new primary is
-        # substituted into. The old lookaside primary becomes a fallback,
-        # rewritten by the same substitution (content-addressed, so it
-        # resolves once Fedora uploads the same bytes, and only then).
+        # substituted into. The old lookaside primary is retained as a
+        # fallback only if it still refers to the same version and bytes.
         base = {
             **entry,
             "url": entry["feed"],
@@ -1337,7 +1314,7 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
         url = f"{GNOME_SOURCES}{module}/{release_cycle(tarball)}/{module}-{tarball}.tar.xz"
         digest = sha512_of(url, opener=opener)
         if relock and entry.get("url", "") and not gnome_module(entry):
-            # Keep the lookaside as the fallback a GNOME primary carries.
+            # Retain the old lookaside only if the locked bytes are unchanged.
             entry = {**entry, "fallback_urls": [entry["url"]]}
         updated = planned_entry(entry, release, digest, module=module)
     else:

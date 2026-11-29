@@ -107,9 +107,9 @@ bcond back, and drop the inert `.gitignore`. The vendor tarball stays out of
 `config/upstream-sources.json`: its only lock is its `SHA512 (...)` line in
 `packages/<pkg>/sources`, which `source_pipeline.py` `bundled_sources()`
 fetches from the lookaside by that digest. Move the Source0 lock as a GNOME
-bump would (`planned_entry()`: URL, filename, SHA-512, lookaside fallback),
-and check both digests against the bytes you download (GNOME's
-`.sha256sum` for Source0, the lookaside URL for the vendor tarball).
+bump would (`planned_entry()`: URL, filename, SHA-512), and check both
+digests against the bytes you download (GNOME's `.sha256sum` for Source0,
+the lookaside URL for the vendor tarball).
 glycin 2.2~beta -> 2.2.2 (Rawhide `f3250ea`) took this path. The vendor
 tarball was cut after Fedora's patch 0001, so take Rawhide's patch set as
 it is: 2.2.2 dropped the gufo backport (0005) that 2.2~beta needed.
@@ -205,12 +205,11 @@ the reference when Fedora has one. Seen so far:
   dist-git branch says it has, and its patch set is the reference for the
   bump. Import it with `--ref` and say in the pull request that the commit
   is not Koji-built.
-- After any hand or tool relock, check that each `fallback_urls` entry
-  contains the new `sha512`, and that a lookaside fallback uses the `sha512`
-  form. Plain substitution once rewrote the "72" inside gsconnect's old
-  digest on 72 -> 74 and kept libtheora's legacy `/md5/<old md5>/` path;
-  `rebuilt_fallback()` (see `swap_version()` below) now rebuilds lookaside
-  fallbacks from the new file name and digest.
+- A Fedora lookaside path built from a new filename and digest does not prove
+  Fedora has uploaded those bytes. Version bumps and relocks drop Fedora
+  fallback URLs when the version or SHA-512 changes; unchanged pins survive.
+  Add a fallback for new bytes only after downloading it and verifying its
+  digest. Non-Fedora mirrors continue to have their versions substituted.
 
 Verify a fix with `rebuild-rpms.yml` dispatched on the `fix/recipe-<name>`
 ref with `packages=["<name>"]`; a non-main ref publishes only a
