@@ -580,9 +580,10 @@ What a feed on a lookaside lock can do:
 - A **`--package <name>` dispatch relocks** a GNOME or forge feed: the
   primary moves to the feed (the forge URL is the feed with the version
   substituted, so the feed must contain the locked version), the old lookaside
-  URL becomes the fallback, the explicit `feed` is dropped, and the package is
-  deleted from `config/fedora-primary-sources.txt`. Before that last step
-  existed, every relock left a stale ratchet entry and failed
+  URL is dropped unless the version and SHA-512 are unchanged, the explicit
+  `feed` is dropped, and the package is deleted from
+  `config/fedora-primary-sources.txt`. Before that last step existed, every
+  relock left a stale ratchet entry and failed
   `tools/validate.py`. The workflow's PR step commits the ratchet file too.
 - An **Anitya feed never relocks**: it names versions, not a download URL.
 
@@ -616,14 +617,11 @@ primary derivable from the current one:
   2026-11-06. cryptopp's bump to 2026.11.0 would have kept the 2026.10.0
   `.sig`, and `source_pipeline.py` would have rejected the new tarball. The
   `gpg_key` belongs to the project, not the release, and does not move.
-- `rebuilt_fallback()` rebuilds every lookaside fallback in the SHA-512 form
-  `planned_entry()` writes, from the new file name and digest. That covers
-  both `<file>/<algo>/<hash>/<file>` and the legacy `<file>/<md5>/<file>`
-  form with no algorithm segment (libatasmart, sound-theme-freedesktop,
-  startup-notification). Before 2026-11-07 the legacy form
-  missed the pattern and kept its old md5 under the new file name, a URL
-  that never resolves. Md5 pins (hyphen, libao, libtheora) cannot be updated
-  by substitution. Other mirrors only get the version swapped.
+- Fedora fallbacks (any `*.fedoraproject.org` URL) are dropped when the
+  version or SHA-512 changes: a lookaside path built from a new file name
+  and digest can 404 until Fedora uploads those bytes. An unchanged pin keeps
+  its Fedora fallbacks, including md5 and legacy forms. Other mirrors only
+  get the version swapped.
 - `apply()` pins the SHA-512 of whatever the derived URL serves, as for
   every bump. A URL that is not served fails as `skipped X: derived
   download <url>: HTTP Error 404`, naming the URL to fix. On 2026-11-06 that
@@ -704,9 +702,9 @@ Left stuck, with the reason:
 
 ### Hand version moves (2026-11-06, 2026-11-25)
 
-Each move is a separate commit with an upstream primary, a SHA-512 lock, the
-lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
-`sources` changed together.
+Each move is a separate commit with an upstream primary, a SHA-512 lock, and
+the spec's `Version:` and `sources` changed together. Add a lookaside fallback
+only after downloading it and checking that it serves the locked SHA-512.
 
 - **When Rawhide already builds the target version**, re-import its recipe
   at the Koji-built commit (`tools/import_rawhide.py <pkg> --ref <commit>
