@@ -4614,13 +4614,13 @@
     },
     {
       "name": "libwacom",
-      "version": "2.20.0",
-      "url": "https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.20.0/libwacom-2.20.0.tar.xz",
-      "filename": "libwacom-2.20.0.tar.xz",
+      "version": "2.20.1",
+      "url": "https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.20.1/libwacom-2.20.1.tar.xz",
+      "filename": "libwacom-2.20.1.tar.xz",
       "feed": "https://github.com/linuxwacom/libwacom/releases/download/libwacom-2.19.0/libwacom-2.19.0.tar.xz",
-      "sha512": "b855bba9cac30da2eced51fe2e53201966a26207a5b2b2a798adcdaf92df0f94f5253c9a37012f9b78e0f92ad48b6b4287700b620f992d28c751578486a33c09",
+      "sha512": "137c800f57a978bf6960e1e0a6bb6e142b3fbcad9636e73ec4e15be413f98887e72c174c7ce947af47c8279cdf823d7e5a89b61c63ce302b95620a095450a32d",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libwacom/libwacom-2.20.0.tar.xz/sha512/b855bba9cac30da2eced51fe2e53201966a26207a5b2b2a798adcdaf92df0f94f5253c9a37012f9b78e0f92ad48b6b4287700b620f992d28c751578486a33c09/libwacom-2.20.0.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libwacom/libwacom-2.20.1.tar.xz/sha512/137c800f57a978bf6960e1e0a6bb6e142b3fbcad9636e73ec4e15be413f98887e72c174c7ce947af47c8279cdf823d7e5a89b61c63ce302b95620a095450a32d/libwacom-2.20.1.tar.xz"
       ]
     },
     {
@@ -7292,10 +7292,10 @@
     },
     {
       "name": "uresourced",
-      "version": "0.5.5",
-      "url": "https://gitlab.freedesktop.org/benzea/uresourced/-/archive/v0.5.5/uresourced-v0.5.5.tar.bz2",
-      "filename": "uresourced-v0.5.5.tar.bz2",
-      "sha512": "5e146b74480ac5d77b950f4eac23448ddcc6e775e190c915291d00a12d4a4161ac0d87358c70205a6f5427b98364fe2c620caf46e1fa9dd866b1c8dc1e667148"
+      "version": "0.5.6",
+      "url": "https://gitlab.freedesktop.org/benzea/uresourced/-/archive/v0.5.6/uresourced-v0.5.6.tar.bz2",
+      "filename": "uresourced-v0.5.6.tar.bz2",
+      "sha512": "321175273fa483352a0aec0db8a76bcc26a40bac762353faa8165dc2f980062b593f446e46ea1bab773af36eb07d9678dc9ca2bde847cdc90f9f6336c9e1c12a"
     },
     {
       "name": "urw-base35-fonts",
