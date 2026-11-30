@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "91e2a21c55a3c9fd24f27244ab1682351e12de20",
-    "publish_run": 45540959495,
-    "sbom": "projectbluefin/dakota publish.yml run 45540959495, artifact sbom-dakota",
+    "revision": "116ddf145cf6220aab16e8bdc53d162b25900bb4",
+    "publish_run": 46279158052,
+    "sbom": "projectbluefin/dakota publish.yml run 46279158052, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:e79a11f5572c14080611e9367c813f4950f7963ac687d165be157be7cecbaaa0",
+    "image_digest": "sha256:e07c8b3e658599cbdfb34e39d338a1bbaafdcf95dd18d08f4fc8eb55dbf31dc4",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.4-0-g114ae909ec9881958bd507c8b4414aa33f758d2b"
@@ -1895,7 +1895,7 @@
       "rpm": "gawk",
       "fedora": "gawk",
       "hummingbird": true,
-      "evidence": "rawhide source; dist-git rpms/gawk exists"
+      "evidence": "rawhide source; dist-git HEAD 404"
     },
     "freedesktop-sdk.bst:bootstrap/gcc.bst": {
       "disposition": "not-applicable",
@@ -3127,7 +3127,7 @@
       "rpm": "gawk",
       "fedora": "gawk",
       "hummingbird": true,
-      "evidence": "rawhide source; dist-git rpms/gawk exists"
+      "evidence": "rawhide source; dist-git HEAD 404"
     },
     "freedesktop-sdk.bst:components/gcc-libs.bst": {
       "disposition": "hummingbird",
@@ -7190,7 +7190,7 @@
       "evidence": "rawhide source; dist-git rpms/rest exists"
     },
     "gnome-build-meta.bst:core-deps/libspelling.bst": {
-      "disposition": "factory",
+      "disposition": "not-applicable",
       "rpm": "libspelling",
       "fedora": "libspelling",
       "hummingbird": false,
@@ -7567,13 +7567,6 @@
       "hummingbird": false,
       "evidence": null
     },
-    "gnome-build-meta.bst:core/baobab.bst": {
-      "disposition": "factory",
-      "rpm": "baobab",
-      "fedora": "baobab",
-      "hummingbird": false,
-      "evidence": "rawhide source; dist-git rpms/baobab exists"
-    },
     "gnome-build-meta.bst:core/calls.bst": {
       "disposition": "not-applicable",
       "rpm": "calls",
@@ -7791,26 +7784,12 @@
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/orca exists"
     },
-    "gnome-build-meta.bst:core/papers.bst": {
-      "disposition": "factory",
-      "rpm": "papers",
-      "fedora": "papers",
-      "hummingbird": false,
-      "evidence": "rawhide source; dist-git rpms/papers exists"
-    },
     "gnome-build-meta.bst:core/rygel.bst": {
       "disposition": "factory",
       "rpm": "rygel",
       "fedora": "rygel",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/rygel exists"
-    },
-    "gnome-build-meta.bst:core/sushi.bst": {
-      "disposition": "factory",
-      "rpm": "sushi",
-      "fedora": "sushi",
-      "hummingbird": false,
-      "evidence": "rawhide source; dist-git rpms/sushi exists"
     },
     "gnome-build-meta.bst:core/sysprof-app.bst": {
       "disposition": "factory",
