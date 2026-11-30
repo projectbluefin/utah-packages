@@ -68,7 +68,7 @@ bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	b1e415cc5f
 bluefin/shell-extensions/budslink-companion.bst	budslink-companion	yes	git_repo+patch	c11b6cf5626ee5417efc0af91148736e0697c354	https://github.com/maniacx/BudsLink-Companion.git	1	136	0	0	0
 bluefin/shell-extensions/caffeine.bst	caffeine	yes	git_repo	0c35fdf997d2ffaa34f90b2cae7695b9014bc59c	https://github.com/eonpatapon/gnome-shell-extension-caffeine.git	0	42	0	0	0
 bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	35	0	0	0
-bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo	2dfae3474d6984b566ef0c3dab1524a675bbba48	https://github.com/micheleg/dash-to-dock.git	0	70	0	0	0
+bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo+patch	2dfae3474d6984b566ef0c3dab1524a675bbba48	https://github.com/micheleg/dash-to-dock.git	1	70	0	0	0
 bluefin/shell-extensions/disable-ext-validator.bst	disable-ext-validator	yes				0	1	0	0	0
 bluefin/shell-extensions/fuzzy-application-search.bst	fuzzy-application-search	yes	git_repo	864bf0ca6a3963e93cde7d5fd4fba8fb37cf0f49	https://codeberg.org/mkhl/gnome-shell-extension-fuzzy-application-search.git	0	6	0	0	0
 bluefin/shell-extensions/gradia-capture.bst	gradia-capture	yes	git_repo	0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9	https://github.com/AlexanderVanhee/gradia-capture.git	0	29	0	0	0
@@ -466,7 +466,7 @@ freedesktop-sdk.bst:components/libnice.bst	libnice	yes	git_repo	0.1.23	https://g
 freedesktop-sdk.bst:components/libnl.bst	libnl	yes	git_repo	3.12.0	https://github.com/thom311/libnl.git	0	73	0	0	48
 freedesktop-sdk.bst:components/libnvme.bst	libnvme	yes	git_repo	1.16.2	https://github.com/linux-nvme/libnvme.git	0	7	0	0	0
 freedesktop-sdk.bst:components/libogg.bst	libogg	yes	git_repo	1.3.6	https://github.com/xiph/ogg.git	0	84	0	0	0
-freedesktop-sdk.bst:components/libp11.bst	libp11	yes	git_repo	0.4.20	https://github.com/OpenSC/libp11.git	0	6	0	0	0
+freedesktop-sdk.bst:components/libp11.bst	libp11	yes	git_repo	0.4.20	https://github.com/OpenSC/libp11.git	0	5	0	0	0
 freedesktop-sdk.bst:components/libpaper.bst	libpaper	yes	git_module+git_repo	2.3.0	https://github.com/rrthomas/libpaper.git	0	7	0	0	1
 freedesktop-sdk.bst:components/libpipeline.bst	libpipeline	yes	git_repo	1.5.8	https://gitlab.com/libpipeline/libpipeline.git	0	2	0	0	0
 freedesktop-sdk.bst:components/libpng.bst	libpng	yes	git_repo	1.6.59	https://github.com/glennrp/libpng.git	0	11	0	0	2
@@ -549,7 +549,7 @@ freedesktop-sdk.bst:components/opencl.bst	opencl	yes	git_repo	2.3.5	https://gith
 freedesktop-sdk.bst:components/openjpeg.bst	openjpeg	yes	git_repo	2.5.4	https://github.com/uclouvain/openjpeg.git	0	10	0	0	3
 freedesktop-sdk.bst:components/openssh-systemd.bst	openssh-systemd	yes	local			0	4	0	1	0
 freedesktop-sdk.bst:components/openssh.bst	openssh	yes	git_repo	10.6	https://github.com/openssh/openssh-portable.git	0	35	0	0	9
-freedesktop-sdk.bst:components/openssl.bst	openssl	yes	git_repo	3.5.9	https://github.com/openssl/openssl.git	0	1824	0	0	1
+freedesktop-sdk.bst:components/openssl.bst	openssl	yes	git_repo	3.5.9	https://github.com/openssl/openssl.git	0	1825	0	0	1
 freedesktop-sdk.bst:components/opus.bst	opus	yes	git_repo	1.6.1	https://gitlab.xiph.org/xiph/opus.git	0	2	0	0	0
 freedesktop-sdk.bst:components/opusfile.bst	opusfile	yes	git_repo+patch	0.12	https://gitlab.xiph.org/xiph/opusfile.git	1	6	0	0	0
 freedesktop-sdk.bst:components/orc.bst	orc	yes	git_repo	0.4.42	https://gitlab.freedesktop.org/gstreamer/orc.git	0	3	0	0	1
@@ -917,7 +917,7 @@ gnome-build-meta.bst:core-deps/libosinfo.bst	libosinfo	yes	git_repo+local+patch	
 gnome-build-meta.bst:core-deps/libpeas.bst	libpeas	no	tar	2.2.1	https://download.gnome.org/sources/libpeas/2.2/libpeas-2.2.1.tar.xz	0	0	0	0	0
 gnome-build-meta.bst:core-deps/libplist.bst	libplist	yes	git_repo	2.8.0	https://github.com/libimobiledevice/libplist.git	0	4	0	0	1
 gnome-build-meta.bst:core-deps/librest.bst	librest	yes	tar	0.10.2	https://download.gnome.org/sources/librest/0.10/librest-0.10.2.tar.xz	0	197	0	0	0
-gnome-build-meta.bst:core-deps/libspelling.bst	libspelling	yes	tar	0.4.10	https://download.gnome.org/sources/libspelling/0.4/libspelling-0.4.10.tar.xz	0	164	0	0	0
+gnome-build-meta.bst:core-deps/libspelling.bst	libspelling	no	tar	0.4.10	https://download.gnome.org/sources/libspelling/0.4/libspelling-0.4.10.tar.xz	0	0	0	0	0
 gnome-build-meta.bst:core-deps/libtatsu.bst	libtatsu	yes	git_repo	1.0.5	https://github.com/libimobiledevice/libtatsu.git	0	1	0	0	0
 gnome-build-meta.bst:core-deps/libusbmuxd.bst	libusbmuxd	yes	git_repo	2.1.1	https://github.com/libimobiledevice/libusbmuxd.git	0	5	0	0	2
 gnome-build-meta.bst:core-deps/libvirt-glib.bst	libvirt-glib	no	git_repo	5.0.0	https://gitlab.com/libvirt/libvirt-glib.git	0	0	0	0	0
@@ -971,7 +971,6 @@ gnome-build-meta.bst:core-deps/xdg-user-dirs-gtk.bst	xdg-user-dirs-gtk	yes	tar	0
 gnome-build-meta.bst:core-deps/xorg-lib-xmu.bst	xorg-lib-xmu	no	git_repo	1.3.1	https://gitlab.freedesktop.org/xorg/lib/libxmu.git	0	0	0	0	0
 gnome-build-meta.bst:core-deps/xvfb.bst	xvfb	no	git_repo	26.0.99	https://gitlab.freedesktop.org/xorg/xserver.git	0	0	0	0	0
 gnome-build-meta.bst:core.bst	core	no				0	0	0	0	0
-gnome-build-meta.bst:core/baobab.bst	baobab	yes	tar	50.0	https://download.gnome.org/sources/baobab/50/baobab-50.0.tar.xz	0	452	1	0	1
 gnome-build-meta.bst:core/calls.bst	calls	no	git_repo+tar	51.1	https://download.gnome.org/sources/calls/51/calls-51.1.tar.xz	0	0	0	0	0
 gnome-build-meta.bst:core/d-spy.bst	d-spy	no	tar	50.0	https://download.gnome.org/sources/d-spy/50/d-spy-50.0.tar.xz	0	0	0	0	0
 gnome-build-meta.bst:core/dconf-editor.bst	dconf-editor	no	tar	49.0	https://download.gnome.org/sources/dconf-editor/49/dconf-editor-49.0.tar.xz	0	0	0	0	0
@@ -1003,9 +1002,7 @@ gnome-build-meta.bst:core/meta-gnome-core-shell.bst	meta-gnome-core-shell	no				
 gnome-build-meta.bst:core/mutter.bst	mutter	yes	git_repo+tar	51.1	https://download.gnome.org/sources/mutter/51/mutter-51.1.tar.xz	0	477	1	0	3
 gnome-build-meta.bst:core/nautilus.bst	nautilus	yes	git_repo+tar	51.1	https://download.gnome.org/sources/nautilus/51/nautilus-51.1.tar.xz	0	142	2	0	2
 gnome-build-meta.bst:core/orca.bst	orca	yes	tar	51.1	https://download.gnome.org/sources/orca/51/orca-51.1.tar.xz	0	1853	1	1	1
-gnome-build-meta.bst:core/papers.bst	papers	yes	cargo2+tar	51.1	https://download.gnome.org/sources/papers/51/papers-51.1.tar.xz	0	3633	2	0	3
 gnome-build-meta.bst:core/rygel.bst	rygel	yes	tar	46.1	https://download.gnome.org/sources/rygel/46/rygel-46.1.tar.xz	0	146	2	1	2
-gnome-build-meta.bst:core/sushi.bst	sushi	yes	tar	51.2	https://download.gnome.org/sources/sushi/51/sushi-51.2.tar.xz	0	98	1	0	1
 gnome-build-meta.bst:core/sysprof-app.bst	sysprof-app	yes				0	188	1	1	3
 gnome-build-meta.bst:core/systemd-presets.bst	systemd-presets	yes	local			0	7	0	0	0
 gnome-build-meta.bst:core/tecla.bst	tecla	yes	tar	51.0	https://download.gnome.org/sources/tecla/51/tecla-51.0.tar.xz	0	59	1	0	1
