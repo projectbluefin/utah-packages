@@ -126,6 +126,20 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/pull/${PR}/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           git push --force origin "${HEAD_SHA}:refs/heads/canary/pr-${PR}"
+      - name: Tell the pull request when the copy cannot start
+        if: steps.check.outputs.action == 'copy' && failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh pr comment "$PR" -R "$REPOSITORY" --body "**Summary:** The maintainer-run trial build did not start because GitHub could not copy the reviewed commit into this repository. The pull request's Canary check will stay red until the run can start successfully.
+
+          ---
+
+          The copy of \`${HEAD_SHA}\` failed before Canary could run. Merge \`main\` into the pull request branch, then ask a maintainer to approve the new head and start the trial build again."
       - name: Dispatch Canary on the copy
         id: dispatch
         if: steps.check.outputs.action == 'copy'

@@ -185,6 +185,17 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('gh workflow run canary.yml -R "$REPOSITORY" --ref "canary/pr-${PR}"', dispatch["run"])
         self.assertNotRegex(dispatch["run"], r"-f\s+pr=")
 
+    def test_a_failed_copy_tells_the_pull_request_the_trial_build_did_not_start(self):
+        tell = next(
+            s for s in self.steps
+            if s.get("name") == "Tell the pull request when the copy cannot start"
+        )
+        self.assertEqual(tell["if"], "steps.check.outputs.action == 'copy' && failure()")
+        self.assertIn("trial build did not start", tell["run"])
+        self.assertIn("Merge \\`main\\`", tell["run"])
+        self.assertIn("approve the new head", tell["run"])
+        self.assertEqual(tell["env"]["HEAD_SHA"], "${{ inputs.head_sha }}")
+
     def test_every_later_step_waits_for_the_decision_to_copy(self):
         for name in ("Copy the reviewed commit into this repository", "Dispatch Canary on the copy",
                      "Tell the pull request"):
