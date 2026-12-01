@@ -5193,13 +5193,13 @@
     },
     {
       "name": "ntfs-3g",
-      "version": "2026.11.30",
-      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.11.30.tgz",
-      "filename": "ntfs-3g_ntfsprogs-2026.11.30.tgz",
+      "version": "2026.9.28",
+      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.9.28.tgz",
+      "filename": "ntfs-3g_ntfsprogs-2026.9.28.tgz",
       "feed": "https://release-monitoring.org/project/2504",
-      "sha512": "059f06894f5b7a35482cd3d53cbfb63fb255114525aa3a35b63e58e6d3df66efeb933ade950511dbe78a0813165b3f10311c83976a5f47d49ceb3de0658f3bc9",
+      "sha512": "9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.11.30.tgz/sha512/059f06894f5b7a35482cd3d53cbfb63fb255114525aa3a35b63e58e6d3df66efeb933ade950511dbe78a0813165b3f10311c83976a5f47d49ceb3de0658f3bc9/ntfs-3g_ntfsprogs-2026.11.30.tgz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.9.28.tgz/sha512/9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f/ntfs-3g_ntfsprogs-2026.9.28.tgz"
       ],
       "stage": 1
     },

@@ -148,6 +148,10 @@
       "version": "140.17.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "ntfs-3g": {
+      "version": "2026.11.30",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46602989487"
+    },
     "nvme-cli": {
       "version": "3.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45777815860"
