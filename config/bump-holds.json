@@ -32,10 +32,6 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "flex": {
-      "version": "2.7.12",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46237892075"
-    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -59,10 +55,6 @@
     "gnome-remote-desktop": {
       "version": "51.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
-    },
-    "grpc": {
-      "version": "1.85.4",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44881585786"
     },
     "gssproxy": {
       "version": "0.9.3",
@@ -144,10 +136,6 @@
       "version": "140.17.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "ntfs-3g": {
-      "version": "2026.11.23",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
-    },
     "nvme-cli": {
       "version": "3.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45777815860"
@@ -191,10 +179,6 @@
     "rust-just": {
       "version": "1.59.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
-    },
-    "simdutf": {
-      "version": "9.5.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
     },
     "snowball": {
       "version": "3.2.0",
