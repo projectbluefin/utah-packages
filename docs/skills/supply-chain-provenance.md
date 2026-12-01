@@ -676,6 +676,19 @@ because its git fetch or pinned-input download hit the same kind of outage
 (utah-packages#875). Nothing was verified for that package, and nothing was
 staged.
 
+A reply cut off part-way is the same outage (`http.client.IncompleteRead`).
+It is not an `OSError`, so it escaped every handler, and with a `Content-Length`
+the short body was hashed as the archive and reported as a `SHA-512 mismatch`,
+which reads like a re-rolled tarball. `fetch` in `tools/source_pipeline.py`
+now raises `IncompleteRead` when the body is shorter than an integer
+`Content-Length` and no `Content-Encoding` applies, and `is_transport_failure`
+classifies it with the other transport failures, so it is retried and the next
+configured URL is tried; every URL cut off leaves the package `unavailable`,
+not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
+`EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
+is still hashed, and a digest mismatch never tries another mirror
+(utah-packages#1360).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty

@@ -13,6 +13,7 @@ import contextlib
 import difflib
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import lzma
@@ -1376,6 +1377,21 @@ class UpstreamReachabilityTests(PackageDirMixin, unittest.TestCase):
         with patch.object(urllib.request, "urlopen", side_effect=gone):
             with self.assertRaises(urllib.error.HTTPError):
                 generated_sources._fetch("https://gone.example/x")
+
+    def test_a_cut_off_reply_is_unreachable_not_an_integrity_failure(self):
+        class CutOff(FakeResponse):
+            def read(self, size=-1):
+                raise http.client.IncompleteRead(b"partial", 1000)
+
+        self.assertTrue(generated_sources.is_transport_failure(http.client.IncompleteRead(b"", 10)))
+        for helper, args in (
+            (generated_sources._fetch, ("https://cut-off.example/x",)),
+            (generated_sources._registry_fetch, ("/v2/ublue-os/brew/manifests/x", "token")),
+        ):
+            with self.subTest(helper=helper.__name__), \
+                    patch.object(urllib.request, "urlopen", return_value=CutOff(b"")):
+                with self.assertRaises(generated_sources.UpstreamUnreachable):
+                    helper(*args)
 
     def test_main_exits_75_only_for_an_unreachable_upstream(self):
         code, stderr = self.run_main(generated_sources.UpstreamUnreachable("git could not reach x"))
