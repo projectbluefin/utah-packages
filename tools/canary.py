@@ -245,9 +245,62 @@ def range_files(base: str, head: str, git=_git) -> list[dict]:
     return files
 
 
+CANARY_WORKFLOW = ".github/workflows/canary.yml"
+WORKFLOW_PATHS = (".github/workflows/", ".github/actions/")
+LOCAL_USES = re.compile(r"""^[\s-]*uses:\s*["']?\./(\.github/[^\s"'#@]+)""", re.MULTILINE)
+
+
+def canary_reached(commit: str, git=_git) -> frozenset[str] | None:
+    """Find local workflows and action directories used by Canary, or None if unreadable."""
+    reached: set[str] = set()
+    todo = [CANARY_WORKFLOW]
+    while todo:
+        path = todo.pop()
+        if path in reached:
+            continue
+        reached.add(path)
+        candidates = [path + "action.yml", path + "action.yaml"] if path.endswith("/") else [path]
+        text = None
+        for candidate in candidates:
+            try:
+                text = git(["show", f"{commit}:{candidate}"])
+                break
+            except subprocess.CalledProcessError:
+                continue
+        if text is None:
+            return None
+        for target in LOCAL_USES.findall(text):
+            if target.startswith(".github/actions/"):
+                target = target.rstrip("/") + "/"
+            todo.append(target)
+    return frozenset(reached)
+
+
+def reached_between(base: str, head: str, git=_git) -> frozenset[str] | None:
+    """Return the union of both chains, or None if either is unreadable."""
+    before, after = canary_reached(base, git), canary_reached(head, git)
+    if before is None or after is None:
+        return None
+    return before | after
+
+
+def unreached_workflow(path: str, reached: frozenset[str] | None) -> bool:
+    """Whether a workflow or action file is outside the known Canary chain."""
+    if reached is None or not path or not path.startswith(WORKFLOW_PATHS):
+        return False
+    if path in reached:
+        return False
+    return not any(item.endswith("/") and path.startswith(item) for item in reached)
+
+
 def range_relevant(base: str, head: str, canary_set: Sequence[str], git=_git) -> bool:
-    """pipeline_relevant for two local commits, judged exactly as pr_relevant judges a pull request."""
-    files = range_files(base, head, git)
+    """Judge pipeline drift, excluding workflows and actions outside both Canary chains."""
+    reached = reached_between(base, head, git)
+    files = [
+        entry for entry in range_files(base, head, git)
+        if not all(unreached_workflow(path, reached)
+                   for path in {entry.get("filename"), entry.get("previous_filename")} - {None, ""})
+    ]
     for entry in files:
         if entry["filename"] in DATA_FILES and entry["filename"] != SOURCES_LOCK:
             entry["patch"] = git(["diff", "--text", "--no-color", base, head, "--", entry["filename"]])
