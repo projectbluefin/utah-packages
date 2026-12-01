@@ -666,6 +666,12 @@ class EnqueueBehaviorTests(unittest.TestCase):
             "    name = 'jobs.json'\n"
             "elif args[:2] == ['api', 'graphql']:\n"
             "    if any('enqueuePullRequest' in arg for arg in args):\n"
+            "        pending = root / 'enqueue-pending'\n"
+            "        if pending.exists() and int(pending.read_text()) > 0:\n"
+            "            pending.write_text(str(int(pending.read_text()) - 1))\n"
+            "            print('gh: Pull request Required status check \"Unit tests\" '\n"
+            "                  'is in progress.', file=sys.stderr)\n"
+            "            sys.exit(1)\n"
             "        if os.environ.get('ENQUEUE_EXIT'):\n"
             "            sys.exit(int(os.environ['ENQUEUE_EXIT']))\n"
             "        name = 'enqueue.json'\n"
@@ -681,6 +687,9 @@ class EnqueueBehaviorTests(unittest.TestCase):
             "    sys.exit('unexpected gh command: ' + repr(args))\n"
             "print((root / name).read_text())\n")
         gh.chmod(0o755)
+        sleep = self.bin / "sleep"
+        sleep.write_text("#!/bin/sh\nexit 0\n")
+        sleep.chmod(0o755)
         workflow = yaml.safe_load((WORKFLOWS / "bump-upstream-enqueue.yml").read_text())
         self.validate = workflow["jobs"]["validate"]["steps"][1]["run"]
         self.merge = workflow["jobs"]["enqueue"]["steps"][1]["run"]
@@ -851,6 +860,23 @@ class EnqueueBehaviorTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertTrue(all(call["args"][:2] == ["api", "graphql"] for call in calls))
         self.assertIn(f"sha={self.sha}", calls[-1]["args"])
+
+    def test_queue_waits_for_required_checks_still_in_progress(self) -> None:
+        (self.root / "enqueue-pending").write_text("2")
+        result = self.run_landing()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        enqueues = [call["args"] for call in self.calls()
+                    if "enqueuePullRequest" in " ".join(call["args"])]
+        self.assertEqual(len(enqueues), 3)
+        self.assertTrue(all(f"sha={self.sha}" in args for args in enqueues))
+
+    def test_queue_wait_for_required_checks_is_bounded(self) -> None:
+        (self.root / "enqueue-pending").write_text("1000")
+        result = self.run_landing()
+        self.assertNotEqual(result.returncode, 0)
+        calls = self.calls()
+        self.assertEqual(len(calls), 41)
+        self.assertTrue(all(call["args"][:2] == ["api", "graphql"] for call in calls))
 
     def test_both_daily_branches_are_supported(self) -> None:
         self.gate["head_branch"] = self.prs[0]["headRefName"] = "bump/rawhide-imports"
