@@ -406,11 +406,12 @@ Constraints that shaped it, so they are not rediscovered:
 - Only a separate fresh-runner job mints a repository-scoped mergeraptor App
   token with contents and pull-request write access. It enqueues the exact
   built head when a queue exists, retrying for up to 20 minutes while the
-  queue refuses it only because a required check has not finished (a gate with
-  little to build can finish first); otherwise it waits for required checks and
-  requests a one-shot, SHA-pinned merge. Discovery failures do not fall back
-  to direct merging. No persistent auto-merge request may authorize a later,
-  unbuilt daily head.
+  queue refuses it only because a required check has not finished (the gate
+  releases the parked required checks after the build and then waits for Canary
+  alone, so a short Canary hands off before Unit tests finish); otherwise it
+  waits for required checks and requests a one-shot, SHA-pinned merge. Discovery
+  failures do not fall back to direct merging. No persistent auto-merge request
+  may authorize a later, unbuilt daily head.
 - App/queue merges trigger `rebuild-rpms.yml` through its normal `main` push
   filters (`packages/**`, `config/**`). Do not dispatch publication when a
   candidate is merely enqueued: publication belongs after the actual merge.
