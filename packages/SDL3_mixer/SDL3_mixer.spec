@@ -11,8 +11,8 @@ License: Zlib AND (GPL-2.0-or-later OR LGPL-2.0-or-later)
 %global ver_minor 2
 %global ver_micro 4
 
-Version: 3.2.6
-Release: 1%{?dist}
+Version: %{ver_major}.%{ver_minor}.%{ver_micro}
+Release: 3%{?dist}
 
 %global so_major 0
 %global so_version %{so_major}.%{ver_minor}.%{ver_micro}
@@ -159,9 +159,6 @@ diff -U4 src/SDL_mixer.exports{,.orig}
 
 
 %changelog
-* Tue Dec 01 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.2.6-1
-- Update to 3.2.6
-
 * Mon Oct 19 2026 Artur Frenszek-Iwicki <fedora@svgames.pl> - 3.2.4-3
 - Backport upstream commit clarifying timidity license
 - Build position-independent code

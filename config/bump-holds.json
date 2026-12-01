@@ -1,5 +1,9 @@
 {
   "holds": {
+    "SDL3_mixer": {
+      "version": "3.2.6",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+    },
     "appstream": {
       "version": "1.2.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
@@ -32,6 +36,10 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "flex": {
+      "version": "2.7.13",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -55,6 +63,10 @@
     "gnome-remote-desktop": {
       "version": "51.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
+    },
+    "grpc": {
+      "version": "1.86.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "gssproxy": {
       "version": "0.9.3",
@@ -180,6 +192,10 @@
       "version": "1.59.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "simdutf": {
+      "version": "9.5.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+    },
     "snowball": {
       "version": "3.2.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/42773931857"
@@ -231,6 +247,10 @@
     "vvdec": {
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "woff2": {
+      "version": "1.0.3",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "xdg-terminal-exec": {
       "version": "0.14.4",

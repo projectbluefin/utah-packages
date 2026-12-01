@@ -105,10 +105,10 @@
     },
     {
       "name": "SDL3_mixer",
-      "version": "3.2.6",
-      "url": "https://github.com/libsdl-org/SDL_mixer/archive/release-3.2.6/SDL_mixer-release-3.2.6.tar.gz",
-      "filename": "SDL_mixer-release-3.2.6.tar.gz",
-      "sha512": "633cfd3b799d7e0704ab1b3187c8660f9deaa9e99a1ef0fbdb377a312b24ba96642b07dd7d9c8bc8fd9fe193336356c97a0b998b224df0e46c4555555628adda"
+      "version": "3.2.4",
+      "url": "https://github.com/libsdl-org/SDL_mixer/archive/release-3.2.4/SDL_mixer-release-3.2.4.tar.gz",
+      "filename": "SDL_mixer-release-3.2.4.tar.gz",
+      "sha512": "f173ff0346c1645f665fc17c78021b0487fcb2742a6228663872afc0ff926c1f19e3e3c150f352020b7523bb5de924390980dd8978c4b223cde83a16048f0d2d"
     },
     {
       "name": "SDL3_net",
@@ -1088,12 +1088,12 @@
     },
     {
       "name": "flex",
-      "version": "2.7.13",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.13/flex-2.7.13.tar.gz",
-      "filename": "flex-2.7.13.tar.gz",
-      "sha512": "09241dcc45a76cfee6d18d9087f8c39765ab014a7c69b73aea16b910a8c8131d2f9503e6880e6900d66829222b9e135592bf8eb589517597ef9b565e8e2ef5b5",
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.7.13.tar.gz/sha512/09241dcc45a76cfee6d18d9087f8c39765ab014a7c69b73aea16b910a8c8131d2f9503e6880e6900d66829222b9e135592bf8eb589517597ef9b565e8e2ef5b5/flex-2.7.13.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
       ]
     },
     {
@@ -1890,10 +1890,10 @@
     },
     {
       "name": "grpc",
-      "version": "1.86.0",
-      "url": "https://github.com/grpc/grpc/archive/v1.86.0/grpc-1.86.0.tar.gz",
-      "filename": "grpc-1.86.0.tar.gz",
-      "sha512": "177c5ecb2a4b1462226560b24756803c7d682c08ad3f97917f8af60306792240c86fa91cae2a676589aa90c7f39791c4357503637fdcfb17e6b1e5aad26a36b0"
+      "version": "1.75.1",
+      "url": "https://github.com/grpc/grpc/archive/v1.75.1/grpc-1.75.1.tar.gz",
+      "filename": "grpc-1.75.1.tar.gz",
+      "sha512": "ffc3fde817f60e151cb2d2c0980485faf15270c12f2ec5f1228ef595d019ddf3c5e977f974cb8d5911010e0083652edddade1e999155a2fa2e72c3fd3a1aefb2"
     },
     {
       "name": "grub2",
@@ -6655,12 +6655,12 @@
     },
     {
       "name": "simdutf",
-      "version": "9.5.1",
-      "url": "https://github.com/simdutf/simdutf/archive/v9.5.1/simdutf-9.5.1.tar.gz",
-      "filename": "simdutf-9.5.1.tar.gz",
-      "sha512": "b0e57df01ea1801eea0c33b3fd989fed5784173f572aab98b42738a64056bcf02823ed4fa6c2076c2c0ce4881b3a0b4a47923b77caadd8b934a9904cd29f6bca",
+      "version": "9.3.3",
+      "url": "https://github.com/simdutf/simdutf/archive/v9.3.3/simdutf-9.3.3.tar.gz",
+      "filename": "simdutf-9.3.3.tar.gz",
+      "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.5.1.tar.gz/sha512/b0e57df01ea1801eea0c33b3fd989fed5784173f572aab98b42738a64056bcf02823ed4fa6c2076c2c0ce4881b3a0b4a47923b77caadd8b934a9904cd29f6bca/simdutf-9.5.1.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
       ]
     },
     {
@@ -7646,10 +7646,10 @@
     },
     {
       "name": "woff2",
-      "version": "1.0.3",
-      "url": "https://github.com/google/woff2/archive/v1.0.3/woff2-1.0.3.tar.gz",
-      "filename": "woff2-1.0.3.tar.gz",
-      "sha512": "c61447f633e521535b97a19826537ed23927c7709d74143c6fb39eb86c93635010883935f047da128389cb0b90e8e41780bacb695fc821cc67576b92c003e00f"
+      "version": "1.0.2",
+      "url": "https://github.com/google/woff2/archive/v1.0.2/woff2-1.0.2.tar.gz",
+      "filename": "woff2-1.0.2.tar.gz",
+      "sha512": "c788bba1530aec463e755e901f9342f4b599e3a07f54645fef1dc388ab5d5c30625535e5dd38e9e792e04a640574baa50eeefb6b7338ab403755f4a4e0c3044d"
     },
     {
       "name": "words",
