@@ -771,6 +771,16 @@ only after downloading it and checking that it serves the locked SHA-512.
   `LICENSE`, so the recipe installs those texts. Both carried patches go:
   `0049` is upstreamed (4.0.4 already passes `objcopy --output-target`)
   and `0048` was never applied.
+- **gflags 2.2.2 -> 2.3.1.** Fedora still builds 2.2.2, so the move is a
+  hand one from the upstream tag archive. 2.3.1 changed
+  `cmake/package.pc.in` from `bindir=${prefix}/...` to
+  `bindir=${exec_prefix}/...`, so `gflags-fix_pkgconfig.patch` was rebased
+  onto the new template with its effect unchanged (the generated `.pc`
+  keeps the absolute `libdir`). Upstream takes the soname from major.minor,
+  so this move also turns `libgflags.so.2.2` into `libgflags.so.2.3`: glog,
+  librime and jpegxl are rebuilt after it by the build graph, and gflags
+  joins `config/bump-review-only.txt`. The run that proves the move is
+  `rebuild-rpms.yml` with `packages` = `["gflags","glog","librime","jpegxl"]`.
 
 ### Locks left without a feed
 
