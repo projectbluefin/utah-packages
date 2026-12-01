@@ -1174,6 +1174,60 @@ class RelockTests(unittest.TestCase):
 class ApplyTests(unittest.TestCase):
     """apply() moves all three files together, against a scratch tree."""
 
+    def test_verifies_changed_fedora_fallbacks_before_writing(self) -> None:
+        import hashlib
+
+        payload = b"new release"
+        digest = hashlib.sha512(payload).hexdigest()
+        filename = "gtk-1.1.tar.xz"
+        candidate = (
+            "https://src.fedoraproject.org/repo/pkgs/rpms/gtk3/"
+            f"{filename}/sha512/{digest}/{filename}"
+        )
+        old = "https://src.fedoraproject.org/repo/pkgs/rpms/gtk3/old/md5/old/old"
+        primary = "https://download.gnome.org/sources/gtk/1/gtk-1.1.tar.xz"
+        forge = "https://github.com/example/gtk/releases/download/1.1/gtk-1.1.tar.xz"
+        for kind in ("gnome", "gnome-relock", "forge-relock"):
+            for result in ("match", "mismatch", "missing", "incomplete"):
+                with self.subTest(kind=kind, result=result), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    (root / "config").mkdir()
+                    entry = {
+                        "name": "gtk3", "version": "1.0", "sha512": "0" * 128,
+                        "filename": "gtk-1.0.tar.xz",
+                        "url": "https://download.gnome.org/sources/gtk/1.0/gtk-1.0.tar.xz",
+                        "fallback_urls": [old, "https://mirror.example/gtk-1.0.tar.xz"],
+                    }
+                    proposal = {"name": "gtk3", "latest": "1.1"}
+                    target = primary
+                    if kind != "gnome":
+                        entry["url"] = old
+                        proposal["kind"] = "relock"
+                        if kind == "gnome-relock":
+                            proposal["module"] = "gtk"
+                        else:
+                            entry["feed"] = "https://github.com/example/gtk/releases/download/1.0/gtk-1.0.tar.xz"
+                            target = forge
+                    config = root / "config" / "upstream-sources.json"
+                    config.write_text(json.dumps({"packages": [entry]}))
+
+                    def opener(request, timeout=None):
+                        if request.full_url == target:
+                            return io.BytesIO(payload)
+                        self.assertEqual(request.full_url, candidate)
+                        if result == "missing":
+                            raise OSError("not found")
+                        if result == "incomplete":
+                            raise http.client.IncompleteRead(b"partial")
+                        return io.BytesIO(payload if result == "match" else b"wrong")
+
+                    updated = apply(root, proposal, opener=opener)
+                    expected = ["https://mirror.example/gtk-1.1.tar.xz"]
+                    if result == "match":
+                        expected.append(candidate)
+                    self.assertEqual(updated["fallback_urls"], expected)
+                    self.assertEqual(json.loads(config.read_text())["packages"][0], updated)
+
     def test_writes_inventory_spec_and_manifest_from_the_fetched_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -1299,8 +1299,7 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
     if explicit and explicit["forge"] not in ("gnome", "anitya"):
         # A forge relock: the explicit feed is the project's own Source0 at
         # the locked version, so it is the template the new primary is
-        # substituted into. The old lookaside primary is retained as a
-        # fallback only if it still refers to the same version and bytes.
+        # substituted into. Try the old lookaside as a fallback below.
         base = {
             **entry,
             "url": entry["feed"],
@@ -1309,13 +1308,14 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
         url = swap_version(entry["feed"], entry["version"], release)
         digest = sha512_of(url, opener=opener)
         updated = forge_planned_entry(base, release, digest)
+        entry = base
     elif module:
         tarball = tarball_version(release)
         url = f"{GNOME_SOURCES}{module}/{release_cycle(tarball)}/{module}-{tarball}.tar.xz"
         digest = sha512_of(url, opener=opener)
         if relock and entry.get("url", "") and not gnome_module(entry):
-            # Retain the old lookaside only if the locked bytes are unchanged.
-            entry = {**entry, "fallback_urls": [entry["url"]]}
+            # Include the old primary among the candidates for verification.
+            entry = {**entry, "fallback_urls": [entry["url"], *entry.get("fallback_urls", [])]}
         updated = planned_entry(entry, release, digest, module=module)
     else:
         # The new URL comes from swapping the version in the old one -- the
@@ -1331,6 +1331,17 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
         except (urllib.error.URLError, OSError) as error:
             raise ValueError(f"derived download {url}: {error}") from error
         updated = forge_planned_entry(entry, release, digest)
+    if (entry.get("version") != updated["version"]
+            or entry.get("sha512", "").lower() != digest.lower()):
+        if any(is_fedora_url(url) for url in entry.get("fallback_urls", [])):
+            filename = updated["filename"]
+            candidate = f"{LOOKASIDE}/{name}/{filename}/sha512/{digest}/{filename}"
+            try:
+                verified = sha512_of(candidate, opener=opener) == digest
+            except (urllib.error.URLError, OSError, http.client.HTTPException):
+                verified = False
+            if verified:
+                updated["fallback_urls"].append(candidate)
     # The counter belongs to the old version even if both releases are 1.
     if rpm_version(entry["version"]) != rpm_version(updated["version"]):
         updated.pop("dist_bump", None)
