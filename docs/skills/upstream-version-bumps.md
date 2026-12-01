@@ -405,7 +405,9 @@ Constraints that shaped it, so they are not rediscovered:
   checks without checking out or executing candidate code.
 - Only a separate fresh-runner job mints a repository-scoped mergeraptor App
   token with contents and pull-request write access. It enqueues the exact
-  built head when a queue exists; otherwise it waits for required checks and
+  built head when a queue exists, retrying for up to 20 minutes while the
+  queue refuses it only because a required check has not finished (a gate with
+  little to build can finish first); otherwise it waits for required checks and
   requests a one-shot, SHA-pinned merge. Discovery failures do not fall back
   to direct merging. No persistent auto-merge request may authorize a later,
   unbuilt daily head.
