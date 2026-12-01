@@ -46,7 +46,8 @@ HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@")
 # What main may change under a carried proof: what the Canary neither runs nor
 # builds. That is docs, the site, tests, agent skills, top-level Markdown, and
 # recipes outside the canary set (packages/<name>/...). Every other path from
-# main is pipeline the proven head was never built with: .github/, tools/,
+# main is pipeline the proven head was never built with: .github/ (except
+# workflow and action files no Canary run uses; see carry_problem), tools/,
 # Justfile, config/, locks/, Containerfile, .packit.yaml, .gitattributes,
 # reports/, files directly under packages/, the canary set's own recipes, and
 # any path not named here.

@@ -376,6 +376,21 @@ class CanaryReachedTests(unittest.TestCase):
             ".github/actions/load-buildroot/",
         }))
 
+    def test_local_uses_in_alternate_yaml_forms_are_followed(self):
+        for uses in ("- {uses: ./.github/actions/load-buildroot}",
+                     '- "uses": ./.github/actions/load-buildroot',
+                     "- uses : ./.github/actions/load-buildroot"):
+            with self.subTest(uses=uses):
+                workflow = f"jobs:\n  build:\n    steps:\n      {uses}\n"
+                head = self.repo.commit({".github/workflows/rebuild-rpms.yml": workflow}, parent=self.main)
+                self.assertIn(".github/actions/load-buildroot/",
+                              canary.canary_reached(head, git=self.repo.origin_git))
+
+    def test_commented_local_uses_are_ignored(self):
+        workflow = "jobs:\n  build:\n    steps:\n      # uses: ./.github/actions/missing\n"
+        head = self.repo.commit({".github/workflows/rebuild-rpms.yml": workflow}, parent=self.main)
+        self.assertIsNotNone(canary.canary_reached(head, git=self.repo.origin_git))
+
     def test_no_canary_workflow_means_unknown(self):
         self.repo.run(self.repo.origin, "rm", "-q", "-r", ".github")
         bare = self.repo.commit({})
@@ -415,6 +430,13 @@ class CanaryReachedTests(unittest.TestCase):
         calls_other = CANARY_CHAIN[".github/workflows/canary.yml"] + "  extra:\n    uses: ./.github/workflows/other.yml\n"
         self.assertFalse(self.prove_after_main_changes({".github/workflows/canary.yml": calls_other,
                                                         ".github/workflows/other.yml": "on: schedule\n"})[0])
+
+    def test_the_chain_is_the_union_of_both_commits(self):
+        calls_other = CANARY_CHAIN[".github/workflows/canary.yml"] + "  extra:\n    uses: ./.github/workflows/other.yml\n"
+        later = self.repo.commit({".github/workflows/canary.yml": calls_other}, parent=self.main)
+        for base, head in ((self.main, later), (later, self.main)):
+            self.assertIn(".github/workflows/other.yml",
+                          canary.reached_between(base, head, git=self.repo.origin_git))
 
     def test_without_a_canary_workflow_every_workflow_still_counts(self):
         self.repo.run(self.repo.origin, "checkout", "-q", "--detach", self.main)

@@ -247,7 +247,7 @@ def range_files(base: str, head: str, git=_git) -> list[dict]:
 
 CANARY_WORKFLOW = ".github/workflows/canary.yml"
 WORKFLOW_PATHS = (".github/workflows/", ".github/actions/")
-LOCAL_USES = re.compile(r"""^[\s-]*uses:\s*["']?\./(\.github/[^\s"'#@]+)""", re.MULTILINE)
+LOCAL_USES = re.compile(r"""^[^#\n]*?\buses["']?\s*:\s*["']?\./(\.github/[^\s"'#@,}]+)""", re.MULTILINE)
 
 
 def canary_reached(commit: str, git=_git) -> frozenset[str] | None:
