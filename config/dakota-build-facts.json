@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "bf271777da1808627f775f1d8816db2a89a931ea",
+ "dakota_revision": "116ddf145cf6220aab16e8bdc53d162b25900bb4",
  "refs": {
-  "dakota": "bf271777da1808627f775f1d8816db2a89a931ea",
+  "dakota": "116ddf145cf6220aab16e8bdc53d162b25900bb4",
   "gnome-build-meta": "8a89846df11e86cee57c728a86a247e61d604b84",
   "freedesktop-sdk": "114ae909ec9881958bd507c8b4414aa33f758d2b",
   "freedesktop-sdk-extra": "7825d44d436a51dcbf7d226904348e810c63bf75"
@@ -27,6 +27,12 @@
     "files": [
      "elements/core-deps/systemd-base.bst"
     ]
+   },
+   {
+    "patch": "patches/gnome-build-meta/0006-drop-sushi.patch",
+    "files": [
+     "elements/core/meta-gnome-core-shell.bst"
+    ]
    }
   ],
   "freedesktop-sdk": [
@@ -46,6 +52,12 @@
     "patch": "patches/freedesktop-sdk-dakota/0002-ffmpeg-enable-all-native-codecs.patch",
     "files": [
      "elements/components/ffmpeg.bst"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0003-libp11-drop-openssl-engine-autoload.patch",
+    "files": [
+     "elements/components/libp11.bst"
     ]
    }
   ]
@@ -108,6 +120,12 @@
   },
   "bluefin/composefs-loop-udisks-ignore.bst": {
    "kind": "manual"
+  },
+  "bluefin/ddcutil.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--disable-build-timestamp"
+   }
   },
   "bluefin/distrobox.bst": {
    "kind": "manual"
@@ -289,6 +307,12 @@
     "cmake-local": "-DUSE_SYSTEM_MARISA=ON -DLIB_INSTALL_DIR=%{libdir} -DENABLE_GTEST=OFF -DBUILD_DOCUMENTATION=OFF"
    }
   },
+  "bluefin/pam-u2f.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--with-pam-dir=%{libdir}/security --disable-man"
+   }
+  },
   "bluefin/plymouth-bluefin-theme.bst": {
    "kind": "manual"
   },
@@ -337,7 +361,14 @@
    "kind": "manual"
   },
   "bluefin/shell-extensions/dash-to-dock.bst": {
-   "kind": "make"
+   "kind": "make",
+   "patches": [
+    {
+     "path": "patches/dash-to-dock/0001-close-startup-overview-when-enabled-late.patch",
+     "subject": "docking: Close the startup overview when the dock is enabled",
+     "hunks": "f89d9f2584737a7a"
+    }
+   ]
   },
   "bluefin/shell-extensions/disable-ext-validator.bst": {
    "kind": "manual"
@@ -369,19 +400,12 @@
     {
      "path": "patches/shell-extensions/tailscale-setup.patch",
      "subject": "Provide Tailscale setup and recover from unavailable or unauthorized daemon",
-     "hunks": "6bb67b782c8fdf1f"
+     "hunks": "3e74750b7104b6fd"
     }
    ]
   },
   "bluefin/shell-extensions/tilingshell.bst": {
-   "kind": "manual",
-   "patches": [
-    {
-     "path": "patches/tilingshell/0001-gnome-51-support.patch",
-     "subject": "GNOME 51 support: fractional scaling detection without the removed org.gnome.mutter experimental-features key",
-     "hunks": "d2bd5491569005d0"
-    }
-   ]
+   "kind": "manual"
   },
   "bluefin/signed-efi.bst": {
    "kind": "manual",
@@ -2176,7 +2200,10 @@
    }
   },
   "freedesktop-sdk.bst:components/libp11.bst": {
-   "kind": "autotools"
+   "kind": "autotools",
+   "dakota_junction_patches": [
+    "0003-libp11-drop-openssl-engine-autoload.patch"
+   ]
   },
   "freedesktop-sdk.bst:components/libpaper.bst": {
    "kind": "autotools"
@@ -3719,9 +3746,6 @@
     "meson-local": "-Dsoup2=false"
    }
   },
-  "gnome-build-meta.bst:core-deps/libspelling.bst": {
-   "kind": "meson"
-  },
   "gnome-build-meta.bst:core-deps/libtatsu.bst": {
    "kind": "autotools"
   },
@@ -3872,9 +3896,6 @@
   "gnome-build-meta.bst:core-deps/xdg-user-dirs-gtk.bst": {
    "kind": "meson"
   },
-  "gnome-build-meta.bst:core/baobab.bst": {
-   "kind": "meson"
-  },
   "gnome-build-meta.bst:core/gdm.bst": {
    "kind": "meson",
    "options": {
@@ -3978,16 +3999,7 @@
     "meson-local": "-Dmathcat=false"
    }
   },
-  "gnome-build-meta.bst:core/papers.bst": {
-   "kind": "meson",
-   "options": {
-    "meson-local": "-Dcomics=disabled -Ddjvu=disabled -Dnautilus=true"
-   }
-  },
   "gnome-build-meta.bst:core/rygel.bst": {
-   "kind": "meson"
-  },
-  "gnome-build-meta.bst:core/sushi.bst": {
    "kind": "meson"
   },
   "gnome-build-meta.bst:core/sysprof-app.bst": {
