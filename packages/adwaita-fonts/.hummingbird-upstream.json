@@ -2,7 +2,7 @@
   "package": "adwaita-fonts",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/adwaita-fonts.git",
-  "commit": "7bf79e553c59e846a2588bef9f2ef1593c224152",
-  "tree": "61d1b3fcf7c4a17a23df251d60799dfb267ff13f",
-  "imported_at": "2026-08-29T06:02:11.948911+00:00"
+  "commit": "c4c62963c77a4ed1129fea96f0ec1a7fe8386ef7",
+  "tree": "32faa1ab5f6d42678f33e83180d73d91314a6607",
+  "imported_at": "2026-12-01T05:26:33.349860+00:00"
 }
