@@ -2494,6 +2494,21 @@ class ExplicitFeedMoveTests(unittest.TestCase):
         self.assertIn("Release:        1%{?dist}", spec)
         self.assertEqual(manifest, f"SHA512 (mesa-26.2.6.tar.xz) = {digest}\n")
 
+    def test_verified_fallback_uses_dist_git_name(self) -> None:
+        tarball = b"mesa 26.2.6 bytes"
+        digest = hashlib.sha512(tarball).hexdigest()
+        primary = "https://archive.mesa3d.org/mesa-26.2.6.tar.xz"
+        fallback = (
+            "https://src.fedoraproject.org/repo/pkgs/rpms/mesa-upstream/"
+            f"mesa-26.2.6.tar.xz/sha512/{digest}/mesa-26.2.6.tar.xz"
+        )
+        entry = {**self.MESA, "dist_git_name": "mesa-upstream"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = explicit_feed_tree(tmp, entry)
+            updated = apply(root, {"name": "mesa", "latest": "26.2.6"},
+                            opener=fake_opener({primary: tarball, fallback: tarball}))
+        self.assertEqual(updated["fallback_urls"], [fallback])
+
     def test_a_cross_major_release_is_still_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = explicit_feed_tree(tmp, dict(self.MESA))

@@ -1335,7 +1335,8 @@ def apply(root: Path, proposal: dict, opener=urllib.request.urlopen) -> dict:
             or entry.get("sha512", "").lower() != digest.lower()):
         if any(is_fedora_url(url) for url in entry.get("fallback_urls", [])):
             filename = updated["filename"]
-            candidate = f"{LOOKASIDE}/{name}/{filename}/sha512/{digest}/{filename}"
+            package_key = entry.get("dist_git_name", name)
+            candidate = f"{LOOKASIDE}/{package_key}/{filename}/sha512/{digest}/{filename}"
             try:
                 verified = sha512_of(candidate, opener=opener) == digest
             except (urllib.error.URLError, OSError, http.client.HTTPException):
