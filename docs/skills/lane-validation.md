@@ -165,8 +165,9 @@ The canary run builds the fork's code with `packages: write`, so the review is
 the security boundary, exactly as it was when a maintainer pushed the branch by
 hand.
 If GitHub rejects the copy before Canary starts, the workflow comments on the
-pull request and fails; merge `main` into the branch and have a maintainer
-approve the new head before trying again.
+pull request and fails; merge `main` into the branch before trying again. A
+clean merge of `main` does not need a new approval; other changes still need a
+new review and run.
 
 A maintainer's GitHub **Approve** now presses that button too.
 `canary-fork-on-approve.yml` runs every 15 minutes (or by hand from the

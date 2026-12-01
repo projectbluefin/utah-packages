@@ -113,7 +113,7 @@ jobs:
             fi
           fi
           echo "action=$action" >> "$GITHUB_OUTPUT"
-      - name: Copy the reviewed commit into this repository
+      - name: Fetch and verify the reviewed commit
         if: steps.check.outputs.action == 'copy'
         env:
           PR: ${{ inputs.pr }}
@@ -125,9 +125,17 @@ jobs:
           # anything from it.
           git fetch --no-tags --depth=1 origin "refs/pull/${PR}/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+      - name: Copy the reviewed commit into this repository
+        id: copy
+        if: steps.check.outputs.action == 'copy'
+        env:
+          PR: ${{ inputs.pr }}
+          HEAD_SHA: ${{ inputs.head_sha }}
+        run: |
+          set -euo pipefail
           git push --force origin "${HEAD_SHA}:refs/heads/canary/pr-${PR}"
       - name: Tell the pull request when the copy cannot start
-        if: steps.check.outputs.action == 'copy' && failure()
+        if: steps.copy.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
@@ -139,7 +147,7 @@ jobs:
 
           ---
 
-          The copy of \`${HEAD_SHA}\` failed before Canary could run. Merge \`main\` into the pull request branch, then ask a maintainer to approve the new head and start the trial build again."
+          The copy of \`${HEAD_SHA}\` failed before Canary could run. Merge \`main\` into the pull request branch, then start the trial build again; a clean merge of \`main\` does not need a new approval."
       - name: Dispatch Canary on the copy
         id: dispatch
         if: steps.check.outputs.action == 'copy'
