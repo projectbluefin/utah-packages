@@ -134,8 +134,20 @@ jobs:
           }
           GRAPHQL
             )
-            gh api graphql -f pr="$node" -f sha="$SHA" \
-              -f query="$mutation" > enqueued.json
+            # The gate releases the parked required checks only after the build
+            # and then waits for Canary alone, so a short Canary hands off
+            # before Unit tests finish and the queue refuses the head. Wait
+            # only for that refusal, always with the same expected head.
+            for attempt in $(seq 1 40); do
+              if gh api graphql -f pr="$node" -f sha="$SHA" \
+                  -f query="$mutation" > enqueued.json 2> enqueue.err; then
+                break
+              fi
+              cat enqueue.err >&2
+              grep -Eiq 'required status checks? .*(in progress|expected|queued|pending)' enqueue.err || exit 1
+              [ "$attempt" -lt 40 ] || exit 1
+              sleep 30
+            done
             jq -e '((.errors // []) | length == 0) and
               (.data.enqueuePullRequest.mergeQueueEntry.id | type == "string" and length > 0)' enqueued.json > /dev/null
           else
