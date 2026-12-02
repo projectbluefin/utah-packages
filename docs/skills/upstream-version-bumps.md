@@ -758,16 +758,28 @@ lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
   `LICENSE`, so the recipe installs those texts. Both carried patches go:
   `0049` is upstreamed (4.0.4 already passes `objcopy --output-target`)
   and `0048` was never applied.
-- **gflags 2.2.2 -> 2.3.1.** Fedora still builds 2.2.2, so the move is a
-  hand one from the upstream tag archive. 2.3.1 changed
-  `cmake/package.pc.in` from `bindir=${prefix}/...` to
-  `bindir=${exec_prefix}/...`, so `gflags-fix_pkgconfig.patch` was rebased
-  onto the new template with its effect unchanged (the generated `.pc`
-  keeps the absolute `libdir`). Upstream takes the soname from major.minor,
-  so this move also turns `libgflags.so.2.2` into `libgflags.so.2.3`: glog,
-  librime and jpegxl are rebuilt after it by the build graph, and gflags
-  joins `config/bump-review-only.txt`. The run that proves the move is
-  `rebuild-rpms.yml` with `packages` = `["gflags","glog","librime","jpegxl"]`.
+- **gflags 2.2.2 -> 2.3.1.** The daily gate proposed this release and held
+  it against run 44765133559: 2.3.1 changed `cmake/package.pc.in` from
+  `bindir=${prefix}/...` to `bindir=${exec_prefix}/...`, so
+  `gflags-fix_pkgconfig.patch` no longer applied and the build died in
+  `%prep`. A hold blocks only that version, and the gate will not make a
+  recipe change, so the fix is a hand move. Rawhide still builds 2.2.2, so
+  the payload is the upstream tag archive; the patch was rebased onto the
+  new template with its effect unchanged (the generated `.pc` keeps the
+  absolute `libdir`). Upstream takes the soname from major.minor, so the
+  move also turns `libgflags.so.2.2` into `libgflags.so.2.3`, and every
+  minor release moves it again: gflags joins
+  `config/bump-review-only.txt`. The tag archive still declares
+  `PACKAGE_VERSION` 2.3.0, so `pkgconfig(gflags)` and `cmake(gflags)`
+  report 2.3.0 and the library file is `libgflags.so.2.3.0`, while the RPM
+  `Version:` is 2.3.1. At this move, checked against the published
+  repository, glog is the only recipe whose binary requires the soname;
+  librime and jpegxl are rebuilt by the build graph through their
+  `gflags-devel` BuildRequires. Prove the move with
+  `rebuild-rpms.yml` dispatched over
+  `["gflags","glog","librime","jpegxl"]`; a fork pull request cannot
+  dispatch that run, so a maintainer runs it on the pull request's Canary
+  copy.
 
 ### Locks left without a feed
 
