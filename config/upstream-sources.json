@@ -1088,12 +1088,12 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "version": "2.7.14",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.14/flex-2.7.14.tar.gz",
+      "filename": "flex-2.7.14.tar.gz",
+      "sha512": "35013d8d24ce97b0ca6c3ff2f2a65248a7da09e0da98054dd2b7b39112f2732b364c3f8b4169683c3ed16c649dc73beb369e5c9e391b3727511e3e2619c6bcbc",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.7.14.tar.gz/sha512/35013d8d24ce97b0ca6c3ff2f2a65248a7da09e0da98054dd2b7b39112f2732b364c3f8b4169683c3ed16c649dc73beb369e5c9e391b3727511e3e2619c6bcbc/flex-2.7.14.tar.gz"
       ]
     },
     {
@@ -2426,12 +2426,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.5",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.5/ibus-typing-booster-2.31.5.tar.gz",
-      "filename": "ibus-typing-booster-2.31.5.tar.gz",
-      "sha512": "b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a",
+      "version": "2.31.6",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
+      "filename": "ibus-typing-booster-2.31.6.tar.gz",
+      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.5.tar.gz/sha512/b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a/ibus-typing-booster-2.31.5.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
       ],
       "stage": 1
     },
@@ -3331,10 +3331,10 @@
     },
     {
       "name": "libdeflate",
-      "version": "1.26",
-      "url": "https://github.com/ebiggers/libdeflate/archive/v1.26/libdeflate-1.26.tar.gz",
-      "filename": "libdeflate-1.26.tar.gz",
-      "sha512": "06605eabce8635b82e03863c87b515696d08b8a1fc36b746b44b660989613d2ebd6ca1bb13dd0f88244846894dbf5a15169dd443c34dcda64e960fdbd08a8d3b"
+      "version": "1.27",
+      "url": "https://github.com/ebiggers/libdeflate/archive/v1.27/libdeflate-1.27.tar.gz",
+      "filename": "libdeflate-1.27.tar.gz",
+      "sha512": "df08d1224cb20bb75e7dc71e519ea9e5553ba78602e03cd372447b88cb41731a683f2fed71c849940025fcb3a1c123781047071417faa778116d1527834a40fa"
     },
     {
       "name": "libdisplay-info",
@@ -3804,10 +3804,10 @@
     },
     {
       "name": "liblouis",
-      "version": "3.39.0",
-      "url": "https://github.com/liblouis/liblouis/releases/download/v3.39.0/liblouis-3.39.0.tar.gz",
-      "filename": "liblouis-3.39.0.tar.gz",
-      "sha512": "b766759c23dfe9b94c7c1e77e623cf8534090a09e3dd8bdbb448d79115101bb6a3a7abb1a0bf13c02aa9640a72b5597fcd59248004d00951d26803e270ac9005",
+      "version": "3.40.0",
+      "url": "https://github.com/liblouis/liblouis/releases/download/v3.40.0/liblouis-3.40.0.tar.gz",
+      "filename": "liblouis-3.40.0.tar.gz",
+      "sha512": "cbf21d307479f90b0232f5aef8772edd32cc0a80eef5792dc14b2de5081bb786a4a57e36b551fd76c340ba2b0d4a5bf07208b508a24d97b3c07a2f43684871c2",
       "buildroot_icu77": true
     },
     {
@@ -5066,14 +5066,14 @@
     },
     {
       "name": "mutter",
-      "version": "51.1",
-      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.tar.xz",
-      "filename": "mutter-51.1.tar.xz",
-      "sha512": "d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa",
-      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.sha256sum",
+      "version": "51.2",
+      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.tar.xz",
+      "filename": "mutter-51.2.tar.xz",
+      "sha512": "248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55",
+      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.sha256sum",
       "stage": 6,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.1.tar.xz/sha512/d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa/mutter-51.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.2.tar.xz/sha512/248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55/mutter-51.2.tar.xz"
       ]
     },
     {
@@ -6686,13 +6686,13 @@
     },
     {
       "name": "snowball",
-      "version": "3.1.1",
-      "url": "https://github.com/snowballstem/snowball/archive/v3.1.1/snowball-3.1.1.tar.gz",
-      "filename": "snowball-3.1.1.tar.gz",
+      "version": "3.2.1",
+      "url": "https://github.com/snowballstem/snowball/archive/v3.2.1/snowball-3.2.1.tar.gz",
+      "filename": "snowball-3.2.1.tar.gz",
       "feed": "https://github.com/snowballstem/snowball/archive/v3.1.1/snowball-3.1.1.tar.gz",
-      "sha512": "47a33f6319a728238b93b344a29c49b9aeb76bc8202b891da8134660be97d256e35980a25e557637c74fa6a8aff00b7e2d8e406d52b03233b71644989e4be9ac",
+      "sha512": "645dbf3ac8e6e9fcff54940b454318308690f8093fd124b694073df4f583827183ca900d809c7592cbf5927c21694fa017ab3a0004afa4892b634259780025fa",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/snowball/snowball-3.1.1.tar.gz/sha512/47a33f6319a728238b93b344a29c49b9aeb76bc8202b891da8134660be97d256e35980a25e557637c74fa6a8aff00b7e2d8e406d52b03233b71644989e4be9ac/snowball-3.1.1.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/snowball/snowball-3.2.1.tar.gz/sha512/645dbf3ac8e6e9fcff54940b454318308690f8093fd124b694073df4f583827183ca900d809c7592cbf5927c21694fa017ab3a0004afa4892b634259780025fa/snowball-3.2.1.tar.gz"
       ]
     },
     {
@@ -7663,11 +7663,11 @@
     },
     {
       "name": "wpa_supplicant",
-      "version": "2.12",
-      "url": "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz",
-      "filename": "wpa_supplicant-2.12.tar.gz",
+      "version": "2.12.1",
+      "url": "https://w1.fi/releases/wpa_supplicant-2.12.1.tar.gz",
+      "filename": "wpa_supplicant-2.12.1.tar.gz",
       "feed": "https://release-monitoring.org/project/5146",
-      "sha512": "5e996323fea2a5f6fefe4f2456481b9e8409adb5bf1d7a72d4489f3db2e3a968d6d9fe5cc0959b820f5b18faa330adb1245da98aad49631009609fbd0f447901"
+      "sha512": "85d2dca545b725cf1b4f5a97eea911ed2285944acb22f583a4ae8e504624dd68b67f252c5ff19303dff5a6e7d10d77471c9ae3df651fdecbe00ab250fb6837f0"
     },
     {
       "name": "wsdd",
