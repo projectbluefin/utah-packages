@@ -32,6 +32,10 @@
 # against main, under 3000 files, and no .github/ change (those still need a
 # maintainer's push).
 #
+# When a maintainer-run Canary has passed on a head but the pull request's own
+# pull_request Canary run failed before it, that failed run is re-run once
+# (tools/fork_canary.py refresh), so the red check turns green without a push.
+#
 # It runs once per head: it skips a head whose Canary already passed, a head that
 # already has a maintainer-run Canary, and a head canary-fork-pr.yml was already
 # dispatched for (its run-name names the head). A failed run is not retried; a
@@ -128,15 +132,28 @@ jobs:
             if grep -Fxq "Canary for fork pull request #${pr} at ${head}" started.txt; then
               echo "#$pr: already dispatched for $head"; continue
             fi
-            passed=$(gh api "repos/$REPOSITORY/commits/$head/check-runs?check_name=Canary&per_page=100" \
-              --jq '[.check_runs[] | select(.conclusion == "success")] | length')
-            if [ "$passed" -gt 0 ]; then
-              echo "#$pr: Canary already passes on $head"; continue
-            fi
-            proven=$(gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}&head_sha=${head}&per_page=1" \
-              --jq .total_count)
-            if [ "$proven" -gt 0 ]; then
-              echo "#$pr: a maintainer-run Canary already exists for $head"; continue
+            # Newest time a Canary passed on this head: the check run of a
+            # maintainer-run copy on canary/pr-N (same commit, same check name)
+            # or the dispatched canary.yml run itself.
+            proof_at=$(gh api "repos/$REPOSITORY/commits/$head/check-runs?check_name=Canary&per_page=100" \
+              --jq '[.check_runs[] | select(.conclusion == "success") | .completed_at] | max // empty')
+            proven_at=$(gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}&head_sha=${head}&status=success&per_page=20" \
+              --jq '[.workflow_runs[].updated_at] | max // empty')
+            proof_at=$(printf '%s\n%s\n' "$proof_at" "$proven_at" | sort | tail -n 1)
+            if [ -n "$proof_at" ]; then
+              # A proof on the copy does not turn the pull request's own red
+              # Canary green. Re-run that failed run once, if it finished before
+              # the proof; a run attempt that started after it is left alone.
+              gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=pull_request&head_sha=${head}&per_page=20" \
+                --jq '[.workflow_runs[]]' > pr-runs.json
+              python3 tools/fork_canary.py refresh --runs-json pr-runs.json --proof-at "$proof_at" | tee refresh.txt
+              rerun=$(sed -n 's/^rerun=//p' refresh.txt)
+              if [ -n "$rerun" ]; then
+                [[ "$rerun" =~ ^[0-9]+$ ]] || { echo "::error::unexpected run ${rerun}"; exit 1; }
+                echo "::notice title=fork canary::#$pr passed Canary on $head at $proof_at but its own run $rerun failed before that; re-running it"
+                gh run rerun "$rerun" -R "$REPOSITORY" --failed
+              fi
+              echo "#$pr: Canary already passes on $head (or a maintainer-run Canary exists)"; continue
             fi
             echo "::notice title=fork canary::#$pr approved by $approved_by at $head; starting Canary for a fork pull request"
             gh workflow run canary-fork-pr.yml -R "$REPOSITORY" --ref main \
