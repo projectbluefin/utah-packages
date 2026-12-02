@@ -37,10 +37,20 @@
 # dispatched for (its run-name names the head). A failed run is not retried; a
 # maintainer decides what happens next.
 #
+# It also refreshes a stale failed pull_request Canary when a maintainer-run
+# Canary on canary/pr-<N> has already completed with success on the exact same
+# head commit (tools/fork_canary.py refresh). That happens whenever a maintainer
+# pushed canary/pr-<N> and dispatched canary.yml directly — required for pull
+# requests that edit .github/, or after a failed canary-fork-pr.yml copy — so
+# canary-fork-pr.yml's refresh job never ran. Only a run whose latest attempt
+# started before the passing proof finished is re-run, and never while an active
+# canary-fork-pr.yml run is handling that head.
+#
 # This workflow executes nothing from any pull request. It reads the API,
 # fetches each fork pull request's commits as history for git to compare (never
-# checked out), and dispatches a workflow on main, so it needs actions: write and
-# nothing else beyond reads.
+# checked out), re-runs stale failed pull_request Canary runs once proof exists,
+# and dispatches a workflow on main, so it needs actions: write and nothing else
+# beyond reads.
 name: Start fork Canary on a maintainer's approval
 
 on:
@@ -78,12 +88,36 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$REPOSITORY/pulls?state=open&base=main&per_page=100" \
             --jq '.[] | select(.head.repo.full_name != "'"$REPOSITORY"'") | .number' > forks.txt
-          gh api "repos/$REPOSITORY/actions/workflows/canary-fork-pr.yml/runs?per_page=100" \
-            --jq '.workflow_runs[].display_title' > started.txt
+          gh api "repos/$REPOSITORY/actions/workflows/canary-fork-pr.yml/runs?per_page=100" > fork_runs.json
+          jq -r '.workflow_runs[].display_title' fork_runs.json > started.txt
+          jq -r '.workflow_runs[] | select(.status != "completed") | .display_title' fork_runs.json > active.txt
           # The list is read on fd 3 so no command in the loop can consume it.
           while read -r pr <&3; do
             [[ "$pr" =~ ^[0-9]+$ ]] || { echo "::error::unexpected pull request number ${pr}"; exit 1; }
             gh api "repos/$REPOSITORY/pulls/$pr" > pr.json
+            head=$(jq -r .head.sha pr.json)
+            [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected head ${head} on #${pr}"; exit 1; }
+            # When a maintainer pushed canary/pr-<N> and dispatched canary.yml
+            # directly (for a .github/ change or after a failed copy), its
+            # passing check lives on canary/pr-<N> and canary-fork-pr.yml's
+            # refresh job never runs. Re-run the pull request's stale failed
+            # Canary once so it reads that proof, unless canary-fork-pr.yml is
+            # actively handling this head.
+            gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}&head_sha=${head}&per_page=20" > proof_runs.json
+            if ! grep -Fxq "Canary for fork pull request #${pr} at ${head}" active.txt \
+              && [ "$(jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | length' proof_runs.json)" -gt 0 ]; then
+              gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=pull_request&head_sha=${head}&per_page=20" > pr_runs.json
+              rerun_id=$(python3 tools/fork_canary.py refresh --pr-json pr.json \
+                --pr-runs-json pr_runs.json --proof-runs-json proof_runs.json \
+                --repository "$REPOSITORY" | sed -n 's/^rerun_id=//p')
+              if [ -n "$rerun_id" ]; then
+                echo "::notice title=fork canary::#$pr already has a passing maintainer Canary on $head; re-running its stale pull_request Canary (run $rerun_id)"
+                if ! gh run rerun "$rerun_id" -R "$REPOSITORY" --failed; then
+                  echo "::warning title=fork canary::could not re-run pull_request Canary run ${rerun_id} for #${pr}"
+                fi
+                continue
+              fi
+            fi
             gh api --paginate "repos/$REPOSITORY/pulls/$pr/reviews?per_page=100" --jq '.[]' | jq -s . > reviews.json
             echo '{}' > permissions.json
             for login in $(jq -r '.[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED") | .user.login // empty' reviews.json | sort -u); do
@@ -95,8 +129,6 @@ jobs:
               jq --arg l "$login" --arg p "$permission" '. + {($l): $p}' permissions.json > permissions.next
               mv permissions.next permissions.json
             done
-            head=$(jq -r .head.sha pr.json)
-            [[ "$head" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected head ${head} on #${pr}"; exit 1; }
             # When the head reached the pull request, as GitHub recorded it: every
             # push, open and reopen runs canary-read-only.yml. Only runs from this
             # pull request's own fork and branch count, so a run the same commit
@@ -133,8 +165,7 @@ jobs:
             if [ "$passed" -gt 0 ]; then
               echo "#$pr: Canary already passes on $head"; continue
             fi
-            proven=$(gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}&head_sha=${head}&per_page=1" \
-              --jq .total_count)
+            proven=$(jq .total_count proof_runs.json)
             if [ "$proven" -gt 0 ]; then
               echo "#$pr: a maintainer-run Canary already exists for $head"; continue
             fi

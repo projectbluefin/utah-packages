@@ -298,6 +298,95 @@ def has_proof(runs: list[dict], pr: int, head_sha: str) -> bool:
     return head_sha in proven_heads(runs, pr)
 
 
+def refresh_run(
+    pr: dict,
+    pr_runs: Sequence[dict],
+    proof_runs: Sequence[dict],
+    repository: str,
+) -> int | None:
+    """Return a stale failed ``pull_request`` Canary run id to re-run, or None.
+
+    When a maintainer pushes ``canary/pr-<N>`` and dispatches ``canary.yml`` by
+    hand (required for pull requests that edit ``.github/``, or after a failed
+    ``canary-fork-pr.yml`` copy), ``canary-fork-pr.yml``'s ``refresh`` job never
+    runs. The passing ``workflow_dispatch`` proof lives in ``canary/pr-<N>``'s
+    check suite while the pull request keeps rolling up its own failed
+    ``pull_request`` ``Canary`` run.
+
+    This picks that stale failed ``pull_request`` run so ``canary-fork-on-approve.yml``
+    can re-run it once. To avoid looping on a run that keeps failing for another
+    reason (such as a workflow predating proof lookup), it only selects a run
+    whose latest attempt started before the newest passing proof finished, and
+    never while any matching ``pull_request`` run is active or already passed.
+    """
+    if pr.get("state") != "open":
+        return None
+    if (pr.get("base") or {}).get("ref") != BASE_REF:
+        return None
+    pr_number = pr.get("number")
+    if not isinstance(pr_number, int) or isinstance(pr_number, bool) or pr_number <= 0:
+        return None
+    head = pr.get("head") or {}
+    sha = head.get("sha")
+    if not isinstance(sha, str) or not FULL_SHA.fullmatch(sha):
+        return None
+    repo = head.get("repo")
+    head_repo = repo.get("full_name") if isinstance(repo, dict) else None
+    head_ref = head.get("ref")
+    if not head_repo or head_repo == repository or not isinstance(head_ref, str) or not head_ref:
+        return None
+
+    branch = branch_for(pr_number)
+    proof_times = [
+        when
+        for run in proof_runs
+        if (
+            run.get("event") == "workflow_dispatch"
+            and run.get("head_branch") == branch
+            and run.get("head_sha") == sha
+            and run.get("status") == "completed"
+            and run.get("conclusion") == "success"
+            and (when := _when(run.get("updated_at"))) is not None
+        )
+    ]
+    if not proof_times:
+        return None
+    proof_at = max(proof_times)
+
+    matching: list[tuple[datetime, int, dict]] = []
+    for run in pr_runs:
+        if (
+            run.get("event") != "pull_request"
+            or run.get("head_sha") != sha
+            or (run.get("head_repository") or {}).get("full_name") != head_repo
+            or run.get("head_branch") != head_ref
+        ):
+            continue
+        if run.get("status") != "completed":
+            return None
+        if run.get("conclusion") == "success":
+            return None
+        run_id = run.get("id")
+        created = _when(run.get("created_at"))
+        if (
+            not isinstance(run_id, int)
+            or isinstance(run_id, bool)
+            or run_id <= 0
+            or created is None
+        ):
+            return None
+        matching.append((created, run_id, run))
+    if not matching:
+        return None
+    _, run_id, latest = max(matching, key=lambda item: (item[0], item[1]))
+    if latest.get("conclusion") != "failure":
+        return None
+    started = _when(latest.get("run_started_at") or latest.get("updated_at"))
+    if started is None or started >= proof_at:
+        return None
+    return run_id
+
+
 def pr_patch(head: str, base: str, git: Git = _git) -> str:
     """The pull request's own diff at ``head``: against its merge base with ``base``.
 
@@ -495,6 +584,26 @@ def approved_main(argv: list[str], git: Git = _git) -> int:
     return 0
 
 
+def refresh_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="fork_canary.py refresh")
+    parser.add_argument("--pr-json", required=True, type=Path)
+    parser.add_argument("--pr-runs-json", required=True, type=Path)
+    parser.add_argument("--proof-runs-json", required=True, type=Path)
+    parser.add_argument("--repository", required=True)
+    args = parser.parse_args(argv)
+    pr = json.loads(args.pr_json.read_text())
+    pr_runs_data = json.loads(args.pr_runs_json.read_text())
+    pr_runs = pr_runs_data.get("workflow_runs", []) if isinstance(pr_runs_data, dict) else pr_runs_data
+    proof_runs_data = json.loads(args.proof_runs_json.read_text())
+    proof_runs = (
+        proof_runs_data.get("workflow_runs", []) if isinstance(proof_runs_data, dict) else proof_runs_data
+    )
+    run_id = refresh_run(pr, pr_runs, proof_runs, args.repository)
+    if run_id is not None:
+        print(f"rerun_id={run_id}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Called with no argument it is the command line; tests pass the list.
     if argv is None:
@@ -503,6 +612,8 @@ def main(argv: list[str] | None = None) -> int:
         return proof_main(argv[1:])
     if argv and argv[0] == "approved":
         return approved_main(argv[1:])
+    if argv and argv[0] == "refresh":
+        return refresh_main(argv[1:])
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr-json", required=True, type=Path)
     parser.add_argument("--files", required=True, type=Path)
