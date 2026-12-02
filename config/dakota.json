@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "116ddf145cf6220aab16e8bdc53d162b25900bb4",
-    "publish_run": 46279158052,
-    "sbom": "projectbluefin/dakota publish.yml run 46279158052, artifact sbom-dakota",
+    "revision": "f4cbfcafaa35ae128fd9eaeef1cd19e83f4da988",
+    "publish_run": 46733097151,
+    "sbom": "projectbluefin/dakota publish.yml run 46733097151, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:e07c8b3e658599cbdfb34e39d338a1bbaafdcf95dd18d08f4fc8eb55dbf31dc4",
+    "image_digest": "sha256:966ee7f34be39f8e8da4c1d96cc5e35920e6d53d19b393d091171bcf8a4a962e",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.4-0-g114ae909ec9881958bd507c8b4414aa33f758d2b"
@@ -980,6 +980,48 @@
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/ifuse exists"
     },
+    "bluefin/incus-deps/cowsql.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "cowsql",
+      "fedora": "cowsql",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/cowsql exists"
+    },
+    "bluefin/incus-deps/libuv.bst": {
+      "disposition": "hummingbird",
+      "rpm": "libuv",
+      "fedora": "libuv",
+      "hummingbird": true,
+      "evidence": "rawhide source; dist-git rpms/libuv exists"
+    },
+    "bluefin/incus-deps/lxc.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "lxc",
+      "fedora": "lxc",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/lxc exists"
+    },
+    "bluefin/incus-deps/lxcfs.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "lxcfs",
+      "fedora": "lxcfs",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/lxcfs exists"
+    },
+    "bluefin/incus-deps/raft.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "raft",
+      "fedora": "raft",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/raft exists"
+    },
+    "bluefin/incus.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "incus",
+      "fedora": "incus",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/incus exists"
+    },
     "bluefin/intel-media-driver.bst": {
       "disposition": "not-applicable",
       "rpm": "intel-media-driver-free",
@@ -1148,6 +1190,14 @@
       "fedora": "pam-u2f",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/pam-u2f exists"
+    },
+    "bluefin/password-auth.bst": {
+      "disposition": "dakota-config",
+      "rpm": "dakota-config",
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null,
+      "subpackage": "dakota-config-password-auth"
     },
     "bluefin/plymouth-bluefin-theme.bst": {
       "disposition": "not-applicable",
@@ -1895,7 +1945,7 @@
       "rpm": "gawk",
       "fedora": "gawk",
       "hummingbird": true,
-      "evidence": "rawhide source; dist-git HEAD 404"
+      "evidence": "rawhide source; dist-git rpms/gawk exists"
     },
     "freedesktop-sdk.bst:bootstrap/gcc.bst": {
       "disposition": "not-applicable",
@@ -2198,6 +2248,13 @@
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/meson exists"
     },
+    "freedesktop-sdk.bst:components/_private/ovmf.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "edk2",
+      "fedora": "edk2",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/edk2 exists"
+    },
     "freedesktop-sdk.bst:components/_private/pipewire-base.bst": {
       "disposition": "not-applicable",
       "rpm": "pipewire",
@@ -2351,6 +2408,13 @@
       "fedora": "abseil-cpp",
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/abseil-cpp exists"
+    },
+    "freedesktop-sdk.bst:components/acpica-tools.bst": {
+      "disposition": "not-applicable",
+      "rpm": "acpica-tools",
+      "fedora": "acpica-tools",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/acpica-tools exists"
     },
     "freedesktop-sdk.bst:components/alsa-lib.bst": {
       "disposition": "hummingbird",
@@ -3127,7 +3191,7 @@
       "rpm": "gawk",
       "fedora": "gawk",
       "hummingbird": true,
-      "evidence": "rawhide source; dist-git HEAD 404"
+      "evidence": "rawhide source; dist-git rpms/gawk exists"
     },
     "freedesktop-sdk.bst:components/gcc-libs.bst": {
       "disposition": "hummingbird",
@@ -4218,7 +4282,7 @@
       "disposition": "factory",
       "rpm": "liburing",
       "fedora": "liburing",
-      "hummingbird": false,
+      "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/liburing exists"
     },
     "freedesktop-sdk.bst:components/libusb.bst": {
@@ -4654,6 +4718,13 @@
       "fedora": "ostree",
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/ostree exists"
+    },
+    "freedesktop-sdk.bst:components/ovmf-maybe.bst": {
+      "disposition": "not-applicable",
+      "rpm": null,
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null
     },
     "freedesktop-sdk.bst:components/p11-kit.bst": {
       "disposition": "hummingbird",
@@ -7925,6 +7996,13 @@
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/libssh2 exists"
     },
+    "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/libtpms.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "libtpms",
+      "fedora": "libtpms",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/libtpms exists"
+    },
     "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/mokutil.bst": {
       "disposition": "hummingbird",
       "rpm": "mokutil",
@@ -8057,6 +8135,13 @@
       "fedora": "spice",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/spice exists"
+    },
+    "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/swtpm.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "swtpm",
+      "fedora": "swtpm",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/swtpm exists"
     },
     "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/toolbox.bst": {
       "disposition": "factory",

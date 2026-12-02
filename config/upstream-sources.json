@@ -2426,12 +2426,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.5",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.5/ibus-typing-booster-2.31.5.tar.gz",
-      "filename": "ibus-typing-booster-2.31.5.tar.gz",
-      "sha512": "b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a",
+      "version": "2.31.6",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
+      "filename": "ibus-typing-booster-2.31.6.tar.gz",
+      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.5.tar.gz/sha512/b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a/ibus-typing-booster-2.31.5.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
       ],
       "stage": 1
     },
@@ -3331,10 +3331,10 @@
     },
     {
       "name": "libdeflate",
-      "version": "1.26",
-      "url": "https://github.com/ebiggers/libdeflate/archive/v1.26/libdeflate-1.26.tar.gz",
-      "filename": "libdeflate-1.26.tar.gz",
-      "sha512": "06605eabce8635b82e03863c87b515696d08b8a1fc36b746b44b660989613d2ebd6ca1bb13dd0f88244846894dbf5a15169dd443c34dcda64e960fdbd08a8d3b"
+      "version": "1.27",
+      "url": "https://github.com/ebiggers/libdeflate/archive/v1.27/libdeflate-1.27.tar.gz",
+      "filename": "libdeflate-1.27.tar.gz",
+      "sha512": "df08d1224cb20bb75e7dc71e519ea9e5553ba78602e03cd372447b88cb41731a683f2fed71c849940025fcb3a1c123781047071417faa778116d1527834a40fa"
     },
     {
       "name": "libdisplay-info",
@@ -5066,14 +5066,14 @@
     },
     {
       "name": "mutter",
-      "version": "51.1",
-      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.tar.xz",
-      "filename": "mutter-51.1.tar.xz",
-      "sha512": "d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa",
-      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.sha256sum",
+      "version": "51.2",
+      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.tar.xz",
+      "filename": "mutter-51.2.tar.xz",
+      "sha512": "248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55",
+      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.sha256sum",
       "stage": 6,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.1.tar.xz/sha512/d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa/mutter-51.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.2.tar.xz/sha512/248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55/mutter-51.2.tar.xz"
       ]
     },
     {
@@ -7663,11 +7663,11 @@
     },
     {
       "name": "wpa_supplicant",
-      "version": "2.12",
-      "url": "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz",
-      "filename": "wpa_supplicant-2.12.tar.gz",
+      "version": "2.12.1",
+      "url": "https://w1.fi/releases/wpa_supplicant-2.12.1.tar.gz",
+      "filename": "wpa_supplicant-2.12.1.tar.gz",
       "feed": "https://release-monitoring.org/project/5146",
-      "sha512": "5e996323fea2a5f6fefe4f2456481b9e8409adb5bf1d7a72d4489f3db2e3a968d6d9fe5cc0959b820f5b18faa330adb1245da98aad49631009609fbd0f447901"
+      "sha512": "85d2dca545b725cf1b4f5a97eea911ed2285944acb22f583a4ae8e504624dd68b67f252c5ff19303dff5a6e7d10d77471c9ae3df651fdecbe00ab250fb6837f0"
     },
     {
       "name": "wsdd",
