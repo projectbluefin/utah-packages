@@ -1088,12 +1088,12 @@
     },
     {
       "name": "flex",
-      "version": "2.7.14",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.14/flex-2.7.14.tar.gz",
-      "filename": "flex-2.7.14.tar.gz",
-      "sha512": "35013d8d24ce97b0ca6c3ff2f2a65248a7da09e0da98054dd2b7b39112f2732b364c3f8b4169683c3ed16c649dc73beb369e5c9e391b3727511e3e2619c6bcbc",
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.7.14.tar.gz/sha512/35013d8d24ce97b0ca6c3ff2f2a65248a7da09e0da98054dd2b7b39112f2732b364c3f8b4169683c3ed16c649dc73beb369e5c9e391b3727511e3e2619c6bcbc/flex-2.7.14.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
       ]
     },
     {
@@ -3804,10 +3804,10 @@
     },
     {
       "name": "liblouis",
-      "version": "3.40.0",
-      "url": "https://github.com/liblouis/liblouis/releases/download/v3.40.0/liblouis-3.40.0.tar.gz",
-      "filename": "liblouis-3.40.0.tar.gz",
-      "sha512": "cbf21d307479f90b0232f5aef8772edd32cc0a80eef5792dc14b2de5081bb786a4a57e36b551fd76c340ba2b0d4a5bf07208b508a24d97b3c07a2f43684871c2",
+      "version": "3.39.0",
+      "url": "https://github.com/liblouis/liblouis/releases/download/v3.39.0/liblouis-3.39.0.tar.gz",
+      "filename": "liblouis-3.39.0.tar.gz",
+      "sha512": "b766759c23dfe9b94c7c1e77e623cf8534090a09e3dd8bdbb448d79115101bb6a3a7abb1a0bf13c02aa9640a72b5597fcd59248004d00951d26803e270ac9005",
       "buildroot_icu77": true
     },
     {
@@ -6686,13 +6686,13 @@
     },
     {
       "name": "snowball",
-      "version": "3.2.1",
-      "url": "https://github.com/snowballstem/snowball/archive/v3.2.1/snowball-3.2.1.tar.gz",
-      "filename": "snowball-3.2.1.tar.gz",
+      "version": "3.1.1",
+      "url": "https://github.com/snowballstem/snowball/archive/v3.1.1/snowball-3.1.1.tar.gz",
+      "filename": "snowball-3.1.1.tar.gz",
       "feed": "https://github.com/snowballstem/snowball/archive/v3.1.1/snowball-3.1.1.tar.gz",
-      "sha512": "645dbf3ac8e6e9fcff54940b454318308690f8093fd124b694073df4f583827183ca900d809c7592cbf5927c21694fa017ab3a0004afa4892b634259780025fa",
+      "sha512": "47a33f6319a728238b93b344a29c49b9aeb76bc8202b891da8134660be97d256e35980a25e557637c74fa6a8aff00b7e2d8e406d52b03233b71644989e4be9ac",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/snowball/snowball-3.2.1.tar.gz/sha512/645dbf3ac8e6e9fcff54940b454318308690f8093fd124b694073df4f583827183ca900d809c7592cbf5927c21694fa017ab3a0004afa4892b634259780025fa/snowball-3.2.1.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/snowball/snowball-3.1.1.tar.gz/sha512/47a33f6319a728238b93b344a29c49b9aeb76bc8202b891da8134660be97d256e35980a25e557637c74fa6a8aff00b7e2d8e406d52b03233b71644989e4be9ac/snowball-3.1.1.tar.gz"
       ]
     },
     {

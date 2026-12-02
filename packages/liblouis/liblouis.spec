@@ -1,5 +1,5 @@
 Name:           liblouis
-Version:        3.40.0
+Version:        3.39.0
 Release:        1%{?dist}
 Summary:        Braille translation and back-translation library
 
@@ -190,9 +190,6 @@ cd -
 
 
 %changelog
-* Wed Dec 02 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.40.0-1
-- Update to 3.40.0
-
 * Thu Oct 22 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 3.39.0-1
 - Update to 3.39.0
 
