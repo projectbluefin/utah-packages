@@ -129,9 +129,9 @@ jobs:
             approved_by=$(sed -n 's/^approved_by=//p' decision.txt)
             approved_head=$(sed -n 's/^approved_head=//p' decision.txt)
             [ -n "$approved_by" ] || continue
-            if grep -Fxq "Canary for fork pull request #${pr} at ${head}" started.txt; then
-              echo "#$pr: already dispatched for $head"; continue
-            fi
+            # Checked before the already-dispatched skip: a canary-fork-pr.yml run
+            # whose copy step failed leaves the maintainer to run Canary by hand,
+            # and that head is in started.txt but still needs its refresh.
             # Newest time a Canary passed on this head: the check run of a
             # maintainer-run copy on canary/pr-N (same commit, same check name)
             # or the dispatched canary.yml run itself.
@@ -153,7 +153,17 @@ jobs:
                 echo "::notice title=fork canary::#$pr passed Canary on $head at $proof_at but its own run $rerun failed before that; re-running it"
                 gh run rerun "$rerun" -R "$REPOSITORY" --failed
               fi
-              echo "#$pr: Canary already passes on $head (or a maintainer-run Canary exists)"; continue
+              echo "#$pr: Canary already passes on $head"; continue
+            fi
+            if grep -Fxq "Canary for fork pull request #${pr} at ${head}" started.txt; then
+              echo "#$pr: already dispatched for $head"; continue
+            fi
+            # A maintainer-run Canary in any other state (failed, cancelled or
+            # still running) is not retried or duplicated; a maintainer decides.
+            proven=$(gh api "repos/$REPOSITORY/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}&head_sha=${head}&per_page=1" \
+              --jq .total_count)
+            if [ "$proven" -gt 0 ]; then
+              echo "#$pr: a maintainer-run Canary already exists for $head"; continue
             fi
             echo "::notice title=fork canary::#$pr approved by $approved_by at $head; starting Canary for a fork pull request"
             gh workflow run canary-fork-pr.yml -R "$REPOSITORY" --ref main \

@@ -51,6 +51,21 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('gh run rerun "$rerun" -R "$REPOSITORY" --failed', text)
         self.assertIn("event=pull_request&head_sha=${head}", text)
 
+    def test_the_refresh_runs_before_the_already_dispatched_skip(self):
+        # A dispatched canary-fork-pr.yml whose copy step failed (#1304) is in
+        # started.txt; the refresh must still reach that head.
+        text = WORKFLOW.read_text()
+        self.assertLess(text.index("tools/fork_canary.py refresh"), text.index("started.txt; then"))
+
+    def test_a_maintainer_run_in_any_state_still_stops_a_dispatch(self):
+        # Only a passing run counts as proof; a failed or running one must still
+        # skip, so the scheduler neither retries nor duplicates it.
+        text = WORKFLOW.read_text()
+        any_state = ("canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${pr}"
+                     "&head_sha=${head}&per_page=1")
+        self.assertIn(any_state, text)
+        self.assertLess(text.index(any_state), text.index("gh workflow run canary-fork-pr.yml"))
+
 
 if __name__ == "__main__":
     unittest.main()
