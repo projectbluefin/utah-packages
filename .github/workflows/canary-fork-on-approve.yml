@@ -151,7 +151,10 @@ jobs:
               if [ -n "$rerun" ]; then
                 [[ "$rerun" =~ ^[0-9]+$ ]] || { echo "::error::unexpected run ${rerun}"; exit 1; }
                 echo "::notice title=fork canary::#$pr passed Canary on $head at $proof_at but its own run $rerun failed before that; re-running it"
-                gh run rerun "$rerun" -R "$REPOSITORY" --failed
+                # A refused re-run (too old, already re-running) must not stop
+                # the loop: every later fork pull request still needs its turn.
+                gh run rerun "$rerun" -R "$REPOSITORY" --failed \
+                  || echo "::warning title=fork canary::could not re-run $rerun for #$pr"
               fi
               echo "#$pr: Canary already passes on $head"; continue
             fi

@@ -51,6 +51,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('gh run rerun "$rerun" -R "$REPOSITORY" --failed', text)
         self.assertIn("event=pull_request&head_sha=${head}", text)
 
+    def test_a_refused_rerun_does_not_stop_the_loop(self):
+        text = WORKFLOW.read_text()
+        self.assertRegex(
+            text,
+            r'gh run rerun "\$rerun" -R "\$REPOSITORY" --failed \\\n\s+\|\| echo "::warning title=fork canary::could not re-run',
+        )
+
     def test_the_refresh_runs_before_the_already_dispatched_skip(self):
         # A dispatched canary-fork-pr.yml whose copy step failed (#1304) is in
         # started.txt; the refresh must still reach that head.
