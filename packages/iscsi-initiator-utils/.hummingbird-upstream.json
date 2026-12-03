@@ -2,7 +2,7 @@
   "package": "iscsi-initiator-utils",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/iscsi-initiator-utils.git",
-  "commit": "be5a8b44ee0da5ae905b42cfc9ba400ab7979d31",
-  "tree": "8c1b720bae0d6618ba6e1ae805ec9e35d78c59e4",
-  "imported_at": "2026-12-02T05:27:41.565548+00:00"
+  "commit": "e0728ffc349417c617204340809eae5ab6d220ed",
+  "tree": "40ee0a0c237eebd263ed934f8f03e58b590680e7",
+  "imported_at": "2026-12-03T05:27:05.347574+00:00"
 }
