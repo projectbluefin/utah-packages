@@ -5454,6 +5454,13 @@
       ]
     },
     {
+      "name": "ostree",
+      "version": "2026.7",
+      "url": "https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz",
+      "filename": "libostree-2026.7.tar.xz",
+      "sha512": "950f8efb61e3a2031ab2695c01890b2cbfb022c4c32d88a1d76a7d57dc9bcb331cd2ac7b9c000895ada44fe558aa5ea64d92b30e5fa7f61e2e13b7af8d04f381"
+    },
+    {
       "name": "pam-u2f",
       "version": "1.4.0",
       "url": "https://developers.yubico.com/pam-u2f/Releases/pam_u2f-1.4.0.tar.gz",

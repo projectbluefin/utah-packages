@@ -781,3 +781,23 @@ tags mix spec `v1.4.365` with SDK `vulkan-sdk-1.4.350.0`).
   the daily branch and stays human-merged. Writing it to the daily branch
   would let the next scheduled create-pull-request run rebuild that branch
   from a non-relocking plan and force-update the relock commit away (#341).
+
+## Carrying a base package ahead of Hummingbird
+
+The remit is what Hummingbird does not ship, and `precedence` notes every
+name both repositories provide. The one reason to carry a base package anyway
+is a released upstream fix that a Utah image needs before Hummingbird ships
+it. Import the recipe as usual, bump it to the release that carries the fix
+(`tools/upstream_bump.py --package <name> --apply`; a GitHub release `url`
+is its own feed, so the daily bump keeps it moving), and state in the pull
+request the upstream change, the Hummingbird merge request that will make the
+copy unnecessary, and the drop condition. When Hummingbird ships that
+version, remove the recipe (see `docs/contributing.md`, "Removing a
+package") instead of letting two builds of the same base package race.
+
+`ostree` is carried this way: 2026.7 contains ostreedev/ostree#3690, without
+which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
+`/boot` automount has expired, and every staged update is dropped at shutdown
+(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
+redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
+Hummingbird publishes ostree >= 2026.7.
