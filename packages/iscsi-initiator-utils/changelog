@@ -1,3 +1,38 @@
+* Wed Dec 02 2026 Jesse Taube <jtaubepe@redhat.com> - 6.2.1.13-5
+- Deprecate python3-iscsi-initiator-utils and remove for RHEL-11
+
+* Wed Dec 02 2026 Jesse Taube <jtaubepe@redhat.com> - 6.2.1.13-4
+- iscsiuio: Add recommends logrotate
+
+* Wed Dec 02 2026 Jesse Taube <jtaubepe@redhat.com> - 6.2.1.13-3
+- Deprecate iscsiuio and remove for RHEL-11
+
+* Wed Dec 02 2026 Jesse Taube <jtaubepe@redhat.com> - 6.2.1.13-2
+- Remove iSNS support for RHEL 11
+
+* Tue Sep 08 2026 Chris Leech <cleech@redhat.com> - 6.2.1.13-1
+- rebase to Open-iSCSI 2.1.13
+
+* Wed Jul 29 2026 Chris Leech <cleech@redhat.com> - 6.2.1.12-1
+- rebase to Open-iSCSI 2.1.12
+- CVE-2026-44943: Privilege Escalation via Path Traversal (rhbz#2508458)
+- CVE-2026-44944: Authentication bypass in iscsiuio control socket
+  (rhbz#2508457)
+
+* Wed Jul 22 2026 Python Maint <python-maint@redhat.com> - 6.2.1.11-13
+- Rebuilt for Python 3.15.0b4 ABI change
+
+* Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 6.2.1.11-12
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
+
+* Wed Jul 08 2026 Jesse Taube <jtaubepe@redhat.com> - 6.2.1.11-11
+- Use iscsi-gen-initiatorname in iscsi-init
+
+* Thu Jul 02 2026 Chris Leech <cleech@redhat.com> - 6.2.1.11-10
+- update spec file handling of python bindings
+- remove python2 support
+- use pyproject macros (rhbz#2377292)
+
 * Thu Jun 25 2026 Chris Leech <cleech@redhat.com> - 6.2.1.11-0.git4b3e853.6
 - fix regression in node record of type "fw" or "static" with untagged upstream fix
 
