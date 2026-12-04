@@ -133,8 +133,8 @@ jobs:
           SET: ${{ needs.changes.outputs.set }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --set "$SET" \
             --stage-dependency vulkan-loader=vulkan-headers >> "$GITHUB_STEP_SUMMARY"
 
@@ -175,8 +175,8 @@ jobs:
           SET: ${{ needs.changes.outputs.set }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-built jobs.json --pass pass6 --set "$SET" >> "$GITHUB_STEP_SUMMARY"
 
   canary:
