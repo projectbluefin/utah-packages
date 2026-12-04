@@ -525,6 +525,32 @@ class WorkflowShapeTests(unittest.TestCase):
         # Judged before the "no pipeline path changed" early pass.
         self.assertLess(gate.index('"$RECIPES" != success'), gate.index('if [ "$RUN" != true ]'))
 
+    def test_fork_recipe_changes_need_a_maintainer_built_canary(self) -> None:
+        # A fork cannot push the package cache, so its own run cannot build the
+        # recipes it changes. It must still name them, and then pass only on the
+        # maintainer-run Canary's proof, as a pipeline change does (#1270).
+        recipes = self.jobs["recipes"]
+        self.assertNotIn("fork", recipes["if"])
+        self.assertEqual(recipes["permissions"], {"contents": "read"})
+        self.assertIn("needs.changes.outputs.fork != 'true'", self.jobs["recipe-build"]["if"])
+        decide = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")
+        self.assertEqual(decide["env"]["PLAN"], "${{ needs.recipes.result }}")
+        self.assertEqual(decide["env"]["PACKAGES"], "${{ needs.recipes.outputs.packages }}")
+        gate = decide["run"]
+        # A fork whose recipes could not be named fails; one that changes any
+        # falls through to the proof check instead of the early pass.
+        self.assertIn('"$PLAN" != success', gate)
+        self.assertLess(gate.index("recipes_moved=true"), gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'))
+        self.assertLess(gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'), gate.index("fork_canary.py proof"))
+
+    def test_the_fork_button_copies_recipe_changes(self) -> None:
+        # canary-fork-pr.yml skips a fork whose files cannot affect the canary
+        # set; a recipe change still needs the maintainer-run build.
+        button = yaml.safe_load((CANARY.parent / "canary-fork-pr.yml").read_text())
+        check = next(s for j in button["jobs"].values() for s in j["steps"] if s.get("id") == "check")["run"]
+        self.assertIn("grep -qE '^(packages/|config/upstream-sources\\.json$)' files.txt", check)
+        self.assertLess(check.index("grep -qE"), check.index("action=skip"))
+
 
 class BuildStageShapeTests(unittest.TestCase):
     @classmethod

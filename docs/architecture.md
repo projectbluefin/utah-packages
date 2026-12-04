@@ -315,11 +315,14 @@ It runs on every pull request and on every merge queue group. The `Canary`
 job is the required check. It runs the passes above only when a pipeline path
 changed (`.github/workflows/`, `.github/actions/`, `tools/`, `config/`,
 `Containerfile*`). On every same-repository pull request it also builds the
-recipes whose `Version:`, `sources` or lock entry moved (`recipes`,
-`recipe-build`, `verify-recipes`; `tools/bump_gate.py changed`) against
-`latest` without publishing, and fails if any of them does not build (#1270).
-The daily bump pull requests skip that build when the bot opened them, since
-their own gate builds them. Do not dispatch a full run to prove a pipeline
+recipes the change touches -- a moved lock entry or any file under
+`packages/<name>/` (`recipes`, `recipe-build`, `verify-recipes`;
+`tools/bump_gate.py changed`) -- against `latest` without publishing, and
+fails if any of them does not build (#1270). A fork pull request cannot build
+them on its own run, so when it changes a recipe it passes only on a
+maintainer-run Canary's proof, as for a pipeline change, and
+`canary-fork-pr.yml` copies such a fork. The daily bump pull requests skip that
+build when the bot opened them, since their own gate builds them. Do not dispatch a full run to prove a pipeline
 change before the canary is green on it.
 
 A merge queue group (`merge_group`) never builds: every build pushes a

@@ -340,9 +340,15 @@ class CommandLineTests(unittest.TestCase):
         (self.tmp / "packages" / "glib2" / "sources").write_text("SHA512 (g.tar) = 1\n")
         self.assertEqual(self.changed(self.commit()), ["glib2"])
 
-    def test_changed_ignores_recipe_edits_that_keep_the_version(self) -> None:
+    def test_changed_names_recipe_edits_that_keep_the_version(self) -> None:
+        # A BuildRequires, %build or patch change breaks a build as surely as
+        # a version move does, so any edit under the recipe is built.
         (self.tmp / "packages" / "glib2" / "glib2.spec").write_text("Version: 2.86.0\n# tidy\n")
-        self.assertEqual(self.changed(self.commit()), [])
+        self.assertEqual(self.changed(self.commit()), ["glib2"])
+
+    def test_changed_names_a_new_patch(self) -> None:
+        (self.tmp / "packages" / "glib2" / "fix-cp.patch").write_text("--- a\n+++ b\n")
+        self.assertEqual(self.changed(self.commit()), ["glib2"])
 
     def test_changed_names_only_locks_with_a_recipe(self) -> None:
         self.write_lock({"glib2": "2.86.1", "gtk4": "4.20.1"})

@@ -108,8 +108,14 @@ jobs:
               *) echo "::error title=canary::could not judge the pull request's files (exit $rc); failing rather than skipping"; exit 1 ;;
             esac
             if [ "$relevant" = false ]; then
-              echo "::notice title=fork canary::no pipeline path changed; its own Canary run already passes"
-              action=skip
+              # A recipe change is not pipeline, but the fork's own run cannot
+              # build it: canary.yml passes it only on this copy's proof (#1270).
+              if grep -qE '^(packages/|config/upstream-sources\.json$)' files.txt; then
+                echo "::notice title=fork canary::no pipeline path changed, but it changes recipes; this run builds them"
+              else
+                echo "::notice title=fork canary::no pipeline path or recipe changed; its own Canary run already passes"
+                action=skip
+              fi
             fi
           fi
           echo "action=$action" >> "$GITHUB_OUTPUT"

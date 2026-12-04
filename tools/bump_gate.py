@@ -51,10 +51,11 @@ are tested rather than restated in shell:
 
     bump_gate.py changed --base REV --head REV
         print a JSON array of the recipes any pull request must build before
-        it merges (canary.yml, job recipes): those whose lock entry moved,
-        whose `sources` file changed, or whose spec's Version: changed, and
-        that still have a recipe at REV head. Unlike plan, it refuses no
-        path: it names what to build, not what may merge itself (#1270).
+        it merges (canary.yml, job recipes): those whose lock entry moved or
+        with any file changed under packages/<name>/ (the spec, `sources`, a
+        patch), and that still have a recipe at REV head. Unlike plan, it
+        refuses no path: it names what to build, not what may merge itself
+        (#1270).
 
 Fail closed throughout: anything the gate cannot account for -- a missing
 output, a skipped build, a package that was never selected -- is a reason
@@ -482,21 +483,16 @@ def _cli_plan(args: argparse.Namespace) -> int:
     return 0
 
 
-def _versions(text: str | None) -> list[str]:
-    """The Version: lines of a spec, so a change to one is a version change."""
-    return [line.split(":", 1)[1].strip() for line in (text or "").splitlines()
-            if line.startswith("Version:")]
-
-
 def changed(base: str, head: str) -> list[str]:
-    """Recipes whose version or source bytes moved between base and head."""
+    """Recipes whose lock entry or any recipe file changed between base and head.
+
+    Not only a Version: move: a BuildRequires, %build or patch edit breaks a
+    build just as surely, so every edit under packages/<name>/ is built.
+    """
     names = moved(locks_by_name(_lock_at(base)), locks_by_name(_lock_at(head)))
     for path in _git("diff", "--name-only", base, head).splitlines():
         parts = path.split("/")
-        if parts[0] != "packages" or len(parts) != 3:
-            continue
-        if parts[2] == "sources" or (parts[2].endswith(".spec")
-                                     and _versions(_show(base, path)) != _versions(_show(head, path))):
+        if parts[0] == "packages" and len(parts) >= 3:
             names.add(parts[1])
     present = {line.split("/")[1] for line in
                _git("ls-tree", "-r", "--name-only", head, "--", "packages/").splitlines()
