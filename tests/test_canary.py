@@ -414,6 +414,58 @@ class EarlyPublishTests(unittest.TestCase):
         self.assertTrue(canary.early_publish_problems([], "pass1", 0))
 
 
+class FetchJobsTests(unittest.TestCase):
+    """The jobs API can list a finished build without its steps (#1396)."""
+
+    LIBICAL = 'pass6 / rebuild0 (["libical"]) / build (libical)'
+
+    def test_a_successful_build_without_steps_is_missing(self) -> None:
+        jobs = healthy_jobs() + [{"name": self.LIBICAL, "conclusion": "success", "steps": []}]
+        self.assertEqual(canary.jobs_missing_steps(jobs), [self.LIBICAL])
+
+    def test_complete_failed_and_non_build_jobs_are_not_missing(self) -> None:
+        jobs = healthy_jobs() + [
+            {"name": self.LIBICAL, "conclusion": "failure", "steps": []},
+            {"name": "pass6 / rebuild3", "conclusion": "skipped"},
+            {"name": "verify-lane", "conclusion": "success", "steps": []},
+        ]
+        self.assertEqual(canary.jobs_missing_steps(jobs), [])
+
+    def test_reads_again_until_the_steps_appear(self) -> None:
+        reads = iter([
+            [{"name": self.LIBICAL, "conclusion": "success", "steps": []}],
+            [{"name": self.LIBICAL, "conclusion": "success"}],
+            [job(self.LIBICAL, "success", "success")],
+        ])
+        slept = []
+        with contextlib.redirect_stderr(io.StringIO()):
+            jobs = canary.fetch_jobs(lambda: next(reads), delay=5, sleep=slept.append)
+        self.assertEqual(slept, [5, 10])
+        self.assertEqual(canary.build_outcomes(jobs), {"pass6": {"libical": "compiled"}})
+
+    def test_gives_up_and_returns_what_it_read(self) -> None:
+        empty = [{"name": self.LIBICAL, "conclusion": "success", "steps": []}]
+        slept = []
+        with contextlib.redirect_stderr(io.StringIO()):
+            jobs = canary.fetch_jobs(lambda: empty, tries=3, delay=1, sleep=slept.append)
+        self.assertEqual(slept, [1, 2])
+        self.assertEqual(jobs, empty)
+
+    def test_gh_run_jobs_flattens_every_page(self) -> None:
+        pages = [{"jobs": [{"name": "a"}]}, {"jobs": [{"name": "b"}]}]
+        done = subprocess.CompletedProcess([], 0, stdout=json.dumps(pages))
+        with mock.patch.object(canary.subprocess, "run", return_value=done) as run:
+            jobs = canary.gh_run_jobs("o/r", "1", "2")
+        self.assertEqual([j["name"] for j in jobs], ["a", "b"])
+        self.assertIn("repos/o/r/actions/runs/1/attempts/2/jobs?per_page=100", run.call_args[0][0])
+
+    def test_every_verify_step_reads_jobs_through_fetch_jobs(self) -> None:
+        for workflow in (CANARY, CANARY.with_name("canary-read-only.yml")):
+            text = workflow.read_text()
+            self.assertNotIn("/jobs?per_page=100", text, workflow.name)
+            self.assertIn("tools/canary.py fetch-jobs", text, workflow.name)
+
+
 class WorkflowShapeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
