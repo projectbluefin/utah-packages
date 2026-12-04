@@ -112,7 +112,7 @@ build failure the author can fix.
 
 Recipe imports can still need this proof when they add source-generation
 support under `tools/`, even if the change only registers a new package in
-`GIT_ARCHIVE_SOURCES` in `tools/generated_sources.py`. That is a pipeline
+`GIT_ARCHIVE_SOURCES` in `tools/generated_sources_vendored.py`. That is a pipeline
 change; the recipe-inventory exception does not cover it. Inspect the actual
 pull request's files against its upstream merge base, not a fork's possibly
 stale `main`, to identify the triggering path.
@@ -263,7 +263,12 @@ unbuilt between the two:
   Everything else counts, including `.github/`, `tools/`, `Justfile`,
   `config/` (the recipe-inventory exception above does not apply here),
   `locks/`, `Containerfile`, `.packit.yaml`, `.gitattributes`, `reports/`, files
-  directly under `packages/`, and the canary set's own recipes. Otherwise the
+  directly under `packages/`, and the canary set's own recipes. One exception
+  inside `.github/`: a workflow or action file that no Canary run uses does
+  not count (`tools/canary.py canary_reached` follows `canary.yml`'s local
+  `uses: ./.github/...` lines at both merge bases; when the chain cannot be
+  read, every `.github/workflows/` and `.github/actions/` path counts).
+  Otherwise the
   notice says "main changed pipeline paths since … was built (…) … A maintainer
   must dispatch 'Canary for a fork pull request' again with head …": do that,
   with the new head, or let `canary-fork-on-approve.yml` do it when a
@@ -303,7 +308,9 @@ membership list. It always compares that head's pipeline with the entire
 synthetic commit (`tools/canary.py merge-group`), including changes from other
 members. A docs-only member cannot exempt the group from this comparison.
 Pipeline drift from `main` or another member fails closed and requires
-"Update the branch so Canary proves the merged pipeline".
+"Update the branch so Canary proves the merged pipeline". A change to a
+workflow or action file that no Canary run uses is not drift
+(`tools/canary.py canary_reached`, the same rule as the carry-over above).
 Do that: update the branch, let `Canary` pass on the new head, queue again. A
 fork's proof carries over the same way, since its own `Canary` passed on proof
 before the queue accepted it.

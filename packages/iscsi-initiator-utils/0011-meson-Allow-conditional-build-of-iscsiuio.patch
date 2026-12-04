@@ -1,0 +1,103 @@
+From 70f2711ecb5442c8902b07079691e6d326a5b85b Mon Sep 17 00:00:00 2001
+From: Jesse Taube <jtaubepe@redhat.com>
+Date: Tue, 24 Nov 2026 10:39:51 -0500
+Subject: [PATCH] meson: Allow conditional build of iscsiuio
+
+Distributions may want to omit iscsiuio from the build.
+Add a meson option to allow this.
+
+Signed-off-by: Jesse Taube <jtaubepe@redhat.com>
+---
+ etc/systemd/iscsid.service.template |  4 ++--
+ etc/systemd/meson.build             | 10 ++++++++--
+ meson.build                         | 12 +++++++++++-
+ meson_options.txt                   |  4 ++++
+ 4 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/etc/systemd/iscsid.service.template b/etc/systemd/iscsid.service.template
+index 8987299..9de95dd 100644
+--- a/etc/systemd/iscsid.service.template
++++ b/etc/systemd/iscsid.service.template
+@@ -1,8 +1,8 @@
+ [Unit]
+ Description=Open-iSCSI
+-Documentation=man:iscsid(8) man:iscsiuio(8) man:iscsiadm(8)
++Documentation=man:iscsid(8) @ISCSIUIO_MAN@man:iscsiadm(8)
+ DefaultDependencies=no
+-After=network-online.target iscsiuio.service iscsi-init.service
++After=network-online.target @ISCSIUIO_SERVICE@iscsi-init.service
+ Before=remote-fs-pre.target
+ Wants=remote-fs-pre.target
+ Requires=iscsi-init.service iscsi-shutdown.service
+diff --git a/etc/systemd/meson.build b/etc/systemd/meson.build
+index adcc6a1..8abf508 100644
+--- a/etc/systemd/meson.build
++++ b/etc/systemd/meson.build
+@@ -3,14 +3,20 @@
+ #
+ 
+ # templated systemd service files
+-iscsi_etc_systemd_service_units = ['iscsi-init', 'iscsid', 'iscsi', 'iscsi-starter', 'iscsiuio', 'iscsi-onboot', 'iscsi-shutdown']
++iscsi_etc_systemd_service_units = ['iscsi-init', 'iscsid', 'iscsi', 'iscsi-starter', 'iscsi-onboot', 'iscsi-shutdown']
++if get_option('iscsiuio')
++  iscsi_etc_systemd_service_units += ['iscsiuio']
++endif
+ iscsi_etc_systemd_service_units_arr = {}
+ foreach u: iscsi_etc_systemd_service_units
+   iscsi_etc_systemd_service_units_arr += {u + '.service': files(u + '.service.template')}
+ endforeach
+ 
+ # socket files
+-iscsi_etc_systemd_socket_units = files(['iscsid.socket', 'iscsiuio.socket'])
++iscsi_etc_systemd_socket_units = files(['iscsid.socket'])
++if get_option('iscsiuio')
++  iscsi_etc_systemd_socket_units += files(['iscsiuio.socket'])
++endif
+ 
+ # systemd generator file
+ iscsi_etc_systemd_generator_src = files('ibft-rule-generator')
+diff --git a/meson.build b/meson.build
+index 5d32801..ddbf12c 100644
+--- a/meson.build
++++ b/meson.build
+@@ -59,6 +59,14 @@ conf.set('HOMEDIR', home_dir)
+ conf.set('DBROOT', db_root)
+ conf.set('IQN_PREFIX', iqn_prefix)
+ 
++# only reference iscsiuio in iscsid.service when iscsiuio is built
++if get_option('iscsiuio')
++  conf.set('ISCSIUIO_SERVICE', 'iscsiuio.service ')
++  conf.set('ISCSIUIO_MAN', 'man:iscsiuio(8) ')
++else
++  conf.set('ISCSIUIO_SERVICE', '')
++  conf.set('ISCSIUIO_MAN', '')
++endif
+ 
+ # set up general C args
+ genl_cargs = [
+@@ -309,4 +317,6 @@ install_man(iscsi_doc_man_pages_static)
+ # lastly, build iscsiuio, which does not rely on anything outside itself -- all
+ #   the work is done in the meson.build file there
+ #
+-subdir('iscsiuio')
++if get_option('iscsiuio')
++  subdir('iscsiuio')
++endif
+diff --git a/meson_options.txt b/meson_options.txt
+index 0c62300..4cd8b4a 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -12,6 +12,10 @@ option('systemddir', type: 'string', value: '/usr/lib/systemd',
+ option('isns', type: 'feature', value: 'enabled',
+   description: 'Use open-isns to allow target discovery via iSNS')
+ 
++# build iscsiuio?
++option('iscsiuio', type: 'boolean', value: true,
++  description: 'Build iscsiuio subproject.')
++
+ # these are in the 'sysconfigdir' (/etc by default) unless overridden
+ option('homedir', type: 'string', value: 'iscsi',
+   description: 'Set the HOME directory [/etc/iscsi]')
+-- 
+2.56.0
+

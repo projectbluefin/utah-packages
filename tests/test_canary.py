@@ -432,6 +432,15 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertRegex(spec, r"(?m)^BuildRequires:\s+vulkan-headers = %\{version\}$")
         self.assertLess(stages["vulkan-headers"], stages["vulkan-loader"])
 
+    def test_the_read_only_canary_builds_the_same_set(self) -> None:
+        # fork_canary.py proof accepts a canary-read-only.yml run as proof
+        # for canary.yml's set, so the two must name the same packages.
+        read_only = yaml.safe_load((CANARY.parent / "canary-read-only.yml").read_text())
+        self.assertEqual(
+            json.loads(read_only["env"]["CANARY_SET"]),
+            json.loads(self.workflow["env"]["CANARY_SET"]),
+        )
+
     def test_every_canary_source_is_on_the_lookaside(self) -> None:
         from tools.package_inventory import source_locks
 
