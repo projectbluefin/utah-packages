@@ -508,10 +508,11 @@ Two things that fix needs:
   Download the mirror's file and hash it before locking it in: the primary
   stays on the project's own host, and the mirror is only there so the bytes
   stay reachable.
-- `rebuilt_fallback()` rewrites a lookaside fallback into the new digest;
-  any other mirror only has its version swapped. The swapped path has to
-  exist for the next release as well, and a mirror that carries one version
-  of a tarball does not carry the next.
+- When a version or digest changes, a bump keeps a new Fedora lookaside
+  candidate only if its downloaded SHA-512 matches the lock. Any other mirror
+  only has its version swapped. The swapped path has to exist for the next
+  release as well, and a mirror that carries one version of a tarball does not
+  carry the next.
 
 ## A source with no release archive: pin the tag's commit
 
