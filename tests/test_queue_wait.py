@@ -94,6 +94,19 @@ class QueueWaitTests(unittest.TestCase):
         # jobs=None means the jobs endpoint could not be read for this run.
         self.assertIsNone(qw.queue_wait_seconds({"created_at": "2026-09-28T12:00:00Z"}, None))
 
+    def test_partial_rerun_with_earlier_job_is_a_gap(self):
+        run = {"run_started_at": "2026-11-27T12:49:33Z"}
+        jobs = [
+            {"started_at": "2026-11-27T08:58:42Z"},
+            {"started_at": "2026-11-27T12:50:00Z"},
+        ]
+        self.assertIsNone(qw.queue_wait_seconds(run, jobs))
+
+    def test_job_started_before_creation_is_a_gap(self):
+        job = {"created_at": "2026-11-27T12:49:36Z",
+               "started_at": "2026-11-27T08:58:42Z"}
+        self.assertIsNone(qw.job_wait_seconds(job))
+
 
 class PercentileTests(unittest.TestCase):
     def test_empty_is_zero(self):

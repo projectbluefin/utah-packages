@@ -97,7 +97,7 @@ def queue_wait_seconds(run: dict, jobs: list[dict] | None) -> float | None:
     if created is None:
         return None
     started = first_started_at(jobs or [])
-    if started is None:
+    if started is None or started < created:
         return None
     return (started - created).total_seconds()
 
@@ -115,7 +115,7 @@ def job_wait_seconds(job: dict) -> float | None:
         return None
     created = parse_timestamp(job.get("created_at"))
     started = parse_timestamp(job.get("started_at"))
-    if created is None or started is None:
+    if created is None or started is None or started < created:
         return None
     return (started - created).total_seconds()
 
