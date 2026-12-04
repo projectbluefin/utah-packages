@@ -185,6 +185,27 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('gh workflow run canary.yml -R "$REPOSITORY" --ref "canary/pr-${PR}"', dispatch["run"])
         self.assertNotRegex(dispatch["run"], r"-f\s+pr=")
 
+    def test_a_failed_copy_tells_the_pull_request_the_trial_build_did_not_start(self):
+        copy = next(
+            (i for i, s in enumerate(self.steps)
+             if s.get("name") == "Copy the reviewed commit into this repository"),
+            None,
+        )
+        tell = next(
+            (i, s) for i, s in enumerate(self.steps)
+            if s.get("name") == "Tell the pull request when the copy cannot start"
+        )
+        tell_index, tell_step = tell
+        self.assertIsNotNone(copy)
+        self.assertEqual(tell_index, copy + 1)
+        self.assertEqual(tell_step["if"], "steps.copy.outcome == 'failure'")
+        self.assertIn('git push --force origin "${HEAD_SHA}:refs/heads/canary/pr-${PR}"',
+                      self.steps[copy]["run"])
+        self.assertIn("trial build did not start", tell_step["run"])
+        self.assertIn("Merge \\`main\\`", tell_step["run"])
+        self.assertIn("does not need a new approval", tell_step["run"])
+        self.assertEqual(tell_step["env"]["HEAD_SHA"], "${{ inputs.head_sha }}")
+
     def test_every_later_step_waits_for_the_decision_to_copy(self):
         for name in ("Copy the reviewed commit into this repository", "Dispatch Canary on the copy",
                      "Tell the pull request"):
