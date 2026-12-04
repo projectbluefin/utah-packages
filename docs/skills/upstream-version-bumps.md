@@ -405,10 +405,13 @@ Constraints that shaped it, so they are not rediscovered:
   checks without checking out or executing candidate code.
 - Only a separate fresh-runner job mints a repository-scoped mergeraptor App
   token with contents and pull-request write access. It enqueues the exact
-  built head when a queue exists; otherwise it waits for required checks and
-  requests a one-shot, SHA-pinned merge. Discovery failures do not fall back
-  to direct merging. No persistent auto-merge request may authorize a later,
-  unbuilt daily head.
+  built head when a queue exists, retrying for up to 20 minutes while the
+  queue refuses it only because a required check has not finished (the gate
+  releases the parked required checks after the build and then waits for Canary
+  alone, so a short Canary hands off before Unit tests finish); otherwise it
+  waits for required checks and requests a one-shot, SHA-pinned merge. Discovery
+  failures do not fall back to direct merging. No persistent auto-merge request
+  may authorize a later, unbuilt daily head.
 - App/queue merges trigger `rebuild-rpms.yml` through its normal `main` push
   filters (`packages/**`, `config/**`). Do not dispatch publication when a
   candidate is merely enqueued: publication belongs after the actual merge.
@@ -703,7 +706,7 @@ Left stuck, with the reason:
   nanosleep patch still apply. That is a recipe change for a reviewer, not
   a hand bump.
 
-### Hand version moves (2026-11-06)
+### Hand version moves (2026-11-06, 2026-11-25)
 
 Each move is a separate commit with an upstream primary, a SHA-512 lock, the
 lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
@@ -733,6 +736,18 @@ lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
   soname) did not move. Retire `dist_bump` and its `rebuild_reason`.
 - `webkitgtk`'s version-bound `.asc` still makes `check_bumpable()` refuse
   its next release, so each webkitgtk move stays a hand move like this one.
+- **gnu-efi 3.0.18 -> 4.0.4.** Upstream moved from SourceForge to
+  `github.com/ncroxon/gnu-efi` and attaches no release asset, so the
+  payload is the tag archive
+  (`.../archive/4.0.4/gnu-efi-4.0.4.tar.gz`), pinned like any other
+  primary, and the recipe's provenance flips from a Rawhide import to
+  `branch: upstream`. The release also rewrote the build: one top-level
+  `make` now builds the library, the headers, the EFI runtime and the
+  sample applications, `VERSION=` overrides the tree's own stale `4.0.3`
+  in `gnu-efi.pc`, and upstream states the terms of each directory in its
+  `LICENSE`, so the recipe installs those texts. Both carried patches go:
+  `0049` is upstreamed (4.0.4 already passes `objcopy --output-target`)
+  and `0048` was never applied.
 
 ### Locks left without a feed
 
@@ -755,8 +770,34 @@ versions that cannot be compared with the lock's (enca's revival fork,
 libappindicator's Ubuntu snapshot, libisoburn and libisofs `.pl02`, mozc,
 spandsp date snapshots, fxload `2008_10_13`, and Vulkan headers/loader, whose
 tags mix spec `v1.4.365` with SDK `vulkan-sdk-1.4.350.0`).
+- xorg-x11-font-utils' lock names the x11-utils release (7.5) while its
+  payload is the bundled font-util tarball, so the two versions cannot be
+  compared and the tool leaves it alone. Moving the bundled source is a hand
+  move: `%global font_util` and the `Release:` counter change, the RPM
+  `Version:` does not, and the lock's URL, file name and digest move with the
+  tarball (font-util 1.4.1 -> 1.4.2 in 7.5-65).
 - A `--package` dispatch that proposes a relock — a move that also shifts the
   primary URL — writes to `bump/upstream-sources-relock-<pkg>` instead of
   the daily branch and stays human-merged. Writing it to the daily branch
   would let the next scheduled create-pull-request run rebuild that branch
   from a non-relocking plan and force-update the relock commit away (#341).
+
+## Carrying a base package ahead of Hummingbird
+
+The remit is what Hummingbird does not ship, and `precedence` notes every
+name both repositories provide. The one reason to carry a base package anyway
+is a released upstream fix that a Utah image needs before Hummingbird ships
+it. Import the recipe as usual, bump it to the release that carries the fix
+(`tools/upstream_bump.py --package <name> --apply`; a GitHub release `url`
+is its own feed, so the daily bump keeps it moving), and state in the pull
+request the upstream change, the Hummingbird merge request that will make the
+copy unnecessary, and the drop condition. When Hummingbird ships that
+version, remove the recipe (see `docs/contributing.md`, "Removing a
+package") instead of letting two builds of the same base package race.
+
+`ostree` is carried this way: 2026.7 contains ostreedev/ostree#3690, without
+which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
+`/boot` automount has expired, and every staged update is dropped at shutdown
+(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
+redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
+Hummingbird publishes ostree >= 2026.7.

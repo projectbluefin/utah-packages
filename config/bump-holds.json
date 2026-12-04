@@ -1,5 +1,9 @@
 {
   "holds": {
+    "SDL3_mixer": {
+      "version": "3.2.6",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+    },
     "appstream": {
       "version": "1.2.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
@@ -25,16 +29,16 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "fastfetch": {
-      "version": "2.71.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
+      "version": "2.72.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
     },
     "ffmpegthumbnailer": {
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.9",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
+      "version": "2.7.15",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/47061562127"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -61,8 +65,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
     },
     "grpc": {
-      "version": "1.85.4",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44881585786"
+      "version": "1.86.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "gssproxy": {
       "version": "0.9.3",
@@ -97,8 +101,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/pull/942"
     },
     "libcue": {
-      "version": "2.4.3",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+      "version": "2.4.4",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45959567388"
     },
     "libimobiledevice-glue": {
       "version": "1.3.3",
@@ -115,6 +119,10 @@
     "libkrunfw": {
       "version": "5.6.4",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
+    },
+    "liblouis": {
+      "version": "3.40.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46835709755"
     },
     "libmodplug": {
       "version": "0.8.9.2",
@@ -144,6 +152,10 @@
       "version": "140.17.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "ntfs-3g": {
+      "version": "2026.11.30",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46602989487"
+    },
     "nvme-cli": {
       "version": "3.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45777815860"
@@ -168,6 +180,10 @@
       "version": "2.9.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
     },
+    "python-httpx": {
+      "version": "0.29.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45959567388"
+    },
     "python-jmespath": {
       "version": "1.1.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
@@ -185,12 +201,12 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "simdutf": {
-      "version": "9.5.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
+      "version": "9.5.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "snowball": {
-      "version": "3.2.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/42773931857"
+      "version": "3.2.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46835709755"
     },
     "speex": {
       "version": "1.2.1",
@@ -216,6 +232,14 @@
       "version": "3.5.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
     },
+    "toolbox": {
+      "version": "0.4",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
+    },
+    "tuned": {
+      "version": "2.29.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
+    },
     "udisks2": {
       "version": "2.12.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
@@ -231,6 +255,10 @@
     "vvdec": {
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "woff2": {
+      "version": "1.0.3",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "xdg-terminal-exec": {
       "version": "0.14.4",

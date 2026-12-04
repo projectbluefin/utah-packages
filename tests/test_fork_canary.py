@@ -531,6 +531,44 @@ class CarryOverTests(unittest.TestCase):
                 self.sh("switch", "-q", "pr")
                 self.sh("reset", "-q", "--hard", pr_tip)
 
+    def chain_on_both_sides(self):
+        """Put a small Canary chain on main, and make the proven head a merge of it."""
+        self.main_changes(".github/workflows/canary.yml",
+                          ["jobs:", "  pass1:", "    uses: ./.github/workflows/rebuild-rpms.yml"])
+        self.main_changes(".github/workflows/rebuild-rpms.yml",
+                          ["jobs:", "  build:", "    steps:", "      - uses: ./.github/actions/load-buildroot"])
+        self.main_changes(".github/actions/load-buildroot/action.yml", ["runs:", "  using: composite"])
+        self.main_changes(".github/workflows/other.yml", ["on: push"])
+        self.proven = self.merge_main()
+
+    def test_main_changing_a_workflow_no_canary_uses_carries_over(self):
+        self.chain_on_both_sides()
+        self.main_changes(".github/workflows/other.yml", ["on: schedule"])
+        self.assertIsNone(self.problem(self.merge_main()))
+
+    def test_main_changing_a_workflow_the_canary_uses_does_not_carry_over(self):
+        self.chain_on_both_sides()
+        self.main_changes(".github/workflows/rebuild-rpms.yml", ["changed"])
+        problem = self.problem(self.merge_main())
+        self.assertIsNotNone(problem)
+        self.assertIn(".github/workflows/rebuild-rpms.yml", problem)
+
+    def test_main_changing_a_file_beside_a_used_action_does_not_carry_over(self):
+        self.chain_on_both_sides()
+        self.main_changes(".github/actions/load-buildroot/helper.sh", ["echo 2"])
+        self.assertIn(".github/actions/load-buildroot/helper.sh", self.problem(self.merge_main()))
+
+    def test_an_unused_workflow_is_left_out_of_the_notice_but_tools_still_count(self):
+        self.chain_on_both_sides()
+        self.main_changes(".github/workflows/other.yml", ["on: schedule"])
+        self.main_changes("tools/a.py", ["x = 1"])
+        problem = self.problem(self.merge_main())
+        self.assertIn("(tools/a.py)", problem)
+
+    def test_without_a_canary_workflow_every_workflow_still_counts(self):
+        self.main_changes(".github/workflows/other.yml", ["on: schedule"])
+        self.assertIn(".github/workflows/other.yml", self.problem(self.merge_main()))
+
     def test_only_paths_the_canary_neither_runs_nor_builds_are_inert(self):
         names = ["docs/a.md", "site/index.html", "tests/test_a.py", ".agents/skills/x/SKILL.md",
                  ".claude/skills", "AGENTS.md", "packages/foo/foo.spec", "tools/a.py", "Justfile",
