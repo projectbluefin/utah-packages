@@ -546,10 +546,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.1",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.1/chairlift_26.12.1_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.1-x86_64.tar.gz",
-      "sha512": "0495e2210e2feeed8dbd283769690060e74507bea6e53d416f6c9fd0dfffe890ac75d65054b87ef7eecefac141bcc0ed01bd274b5ecc6c8b72a670ac8936fc6d"
+      "version": "26.12.3",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.3/chairlift_26.12.3_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.3-x86_64.tar.gz",
+      "sha512": "bfe3a1127fa02374853c32667937472dff057c67e6203bf4649d1f306a366d6b7fc68577ba541c17e6711390b717ade6740a6ee9111a2ea740ce7507c5f25736"
     },
     {
       "name": "chromaprint",
@@ -1088,12 +1088,12 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "version": "2.7.16",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.16/flex-2.7.16.tar.gz",
+      "filename": "flex-2.7.16.tar.gz",
+      "sha512": "4d9392ad8bc8a91574c5f16132d4eade7869dc211a8ef78212bc5aaab4b35d6bfd6547fc508bb42afe1611f8eace95cf962d9956b9436228e327f23c36e9c2dd",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.7.16.tar.gz/sha512/4d9392ad8bc8a91574c5f16132d4eade7869dc211a8ef78212bc5aaab4b35d6bfd6547fc508bb42afe1611f8eace95cf962d9956b9436228e327f23c36e9c2dd/flex-2.7.16.tar.gz"
       ]
     },
     {
@@ -5019,13 +5019,13 @@
     },
     {
       "name": "mpg123",
-      "version": "1.33.7",
-      "url": "https://mpg123.org/download/mpg123-1.33.7.tar.bz2",
-      "filename": "mpg123-1.33.7.tar.bz2",
+      "version": "1.34.0",
+      "url": "https://mpg123.org/download/mpg123-1.34.0.tar.bz2",
+      "filename": "mpg123-1.34.0.tar.bz2",
       "feed": "https://release-monitoring.org/project/12413",
-      "sha512": "694743802bb7be0f4a39bf62e681ae0bfed769cb87dc6c5b6fb5f9245966631efb5c5b9bd58588f7af55ced5d020f97c8a54993e71b5295bc45ebd152473f40e",
+      "sha512": "f98ae4433969386bc7e5932dc06099434739956ab103214f48c158fbac3caf258df1248feab4e435d1b7ed0456b40e6302070bef6b75399f3bad62c77b055cba",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mpg123/mpg123-1.33.7.tar.bz2/sha512/694743802bb7be0f4a39bf62e681ae0bfed769cb87dc6c5b6fb5f9245966631efb5c5b9bd58588f7af55ced5d020f97c8a54993e71b5295bc45ebd152473f40e/mpg123-1.33.7.tar.bz2"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mpg123/mpg123-1.34.0.tar.bz2/sha512/f98ae4433969386bc7e5932dc06099434739956ab103214f48c158fbac3caf258df1248feab4e435d1b7ed0456b40e6302070bef6b75399f3bad62c77b055cba/mpg123-1.34.0.tar.bz2"
       ]
     },
     {
@@ -6679,10 +6679,10 @@
     },
     {
       "name": "slirp4netns",
-      "version": "1.3.7",
-      "url": "https://github.com/rootless-containers/slirp4netns/archive/v1.3.7.tar.gz",
-      "filename": "v1.3.7.tar.gz",
-      "sha512": "445cb9e695c30b1709a0669af106600e0febce7d1126c267b1bcaa4a8118c5d1f1c5dda7e5831471571ba729742dc67c880f7513ae0e43d40a02d45a0062b9b0"
+      "version": "1.3.8",
+      "url": "https://github.com/rootless-containers/slirp4netns/archive/v1.3.8.tar.gz",
+      "filename": "v1.3.8.tar.gz",
+      "sha512": "fa2959f20f2cd0998e2912dba0f99a2f03f12d73eeabae530411195fbccd9ddb4053b2a05e85dd853cbd7bbed2586f3102e77cf95069d90324f7e1f0fdf04c90"
     },
     {
       "name": "smartmontools",
