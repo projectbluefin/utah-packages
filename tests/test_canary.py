@@ -433,9 +433,21 @@ class SettledStepTests(unittest.TestCase):
 
     def test_a_step_still_missing_its_conclusion_is_unsettled(self) -> None:
         # The shape seen in run 47250853866: restore concluded, build had not.
-        steps = [{"name": canary.RESTORE_STEP, "conclusion": None},
+        steps = [{"name": canary.RESTORE_STEP, "conclusion": "success"},
                  {"name": canary.BUILD_STEP, "conclusion": None}]
         self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [self.LIBICAL])
+
+    def test_a_hermetic_lane_still_settling_is_unsettled_not_a_cache_hit(self) -> None:
+        # The container lane is skipped as it always is on a hermetic build;
+        # the hermetic step is listed but has no conclusion yet. It must not
+        # read as skipped, which would turn the job into a settled cache hit.
+        steps = [{"name": canary.BUILD_STEP, "conclusion": "skipped"},
+                 {"name": canary.HERMETIC_BUILD_STEP, "conclusion": None},
+                 {"name": canary.RESTORE_STEP, "conclusion": "success"}]
+        self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [self.LIBICAL])
+        outcome = canary.build_outcomes([self.build_job(steps)])["pass1"]["libical"]
+        self.assertNotEqual(outcome, "cache hit")
+        self.assertTrue(outcome.startswith("unclear"))
 
     def test_settled_compiled_hermetic_and_cache_hit_jobs_are_not(self) -> None:
         compiled = [{"name": canary.BUILD_STEP, "conclusion": "success"},

@@ -463,10 +463,24 @@ def _step_conclusions(job: dict) -> dict[str, str | None]:
 
 
 def _build_and_restore(steps: dict[str, str | None]) -> tuple[str | None, str | None]:
-    """The job's build conclusion (either lane) and its cache restore."""
-    build = steps.get(BUILD_STEP)
-    if build in (None, "skipped") and steps.get(HERMETIC_BUILD_STEP) not in (None, "skipped"):
-        build = steps.get(HERMETIC_BUILD_STEP)
+    """The job's build conclusion (either lane) and its cache restore.
+
+    Only the lane that is listed decides: GitHub lists a skipped step with
+    its conclusion, so an absent lane step is one this workflow does not
+    have, while a listed step with no conclusion is one still settling. The
+    latter must read as None (unsettled), never as skipped -- a cache hit is
+    the one shape where both lanes are skipped, and it is settled.
+    """
+    lanes = [steps[name] for name in (BUILD_STEP, HERMETIC_BUILD_STEP) if name in steps]
+    concluded = [c for c in lanes if c not in (None, "skipped")]
+    if concluded:
+        build = concluded[0]
+    elif any(c is None for c in lanes):
+        build = None
+    elif lanes:
+        build = "skipped"
+    else:
+        build = None
     return build, steps.get(RESTORE_STEP)
 
 
