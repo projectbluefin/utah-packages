@@ -386,6 +386,7 @@ jobs:
             echo "cache miss: $KEY"
           fi
       - name: Build the verified source with its RPM recipe
+        id: build_container
         if: steps.lane.outputs.backend == 'container' && steps.package_cache_restore.outputs.hit != 'true'
         env:
           PACKAGE: ${{ matrix.package }}
@@ -431,6 +432,7 @@ jobs:
       # loopback. Nothing the build installs or fetches can come from
       # anywhere but the lock.
       - name: Build offline from the lock (hermetic)
+        id: build_hermetic
         if: steps.lane.outputs.backend == 'hermetic' && steps.package_cache_restore.outputs.hit != 'true'
         env:
           PACKAGE: ${{ matrix.package }}
@@ -477,6 +479,7 @@ jobs:
       # single quotes, so it must not contain one -- tools/check_workflow_quoting.py
       # fails the run if it does, and only covers this form.
       - name: Build the verified source in a mock root
+        id: build_mock
         if: steps.lane.outputs.backend == 'mock'
         env:
           PACKAGE: ${{ matrix.package }}
@@ -612,6 +615,47 @@ jobs:
           name: ${{ inputs.artifact_prefix }}infra-s${{ inputs.stage }}-${{ matrix.package }}
           path: work/reports/infra-failure
           if-no-files-found: ignore
+          retention-days: 7
+
+      # Canary verification used to classify compiled vs cache hit by scraping
+      # job.steps[] from the Actions REST API, which can lag minutes behind
+      # job.conclusion and return null conclusions for completed steps (#1394).
+      # Record the outcome synchronously from this job's own step results and
+      # upload it only for prefixed callers (canary/gate), leaving production
+      # full rebuilds (empty artifact_prefix) with zero extra artifacts.
+      - name: Record the build outcome
+        if: success() && inputs.artifact_prefix != ''
+        env:
+          PACKAGE: ${{ matrix.package }}
+          LANE: ${{ steps.lane.outputs.backend }}
+          BUILD_CONTAINER: ${{ steps.build_container.outcome }}
+          BUILD_HERMETIC: ${{ steps.build_hermetic.outcome }}
+          BUILD_MOCK: ${{ steps.build_mock.outcome }}
+          RESTORE: ${{ steps.package_cache_restore.outcome }}
+          CACHE_HIT: ${{ steps.package_cache_restore.outputs.hit }}
+        run: |
+          set -euo pipefail
+          mkdir -p work/outcome
+          if [ "$BUILD_CONTAINER" = success ] || [ "$BUILD_HERMETIC" = success ] || [ "$BUILD_MOCK" = success ]; then
+            outcome=compiled
+          elif [ "$BUILD_CONTAINER" = skipped ] && [ "$BUILD_HERMETIC" = skipped ] && [ "$BUILD_MOCK" = skipped ] && [ "$RESTORE" = success ] && [ "$CACHE_HIT" = true ]; then
+            outcome="cache hit"
+          else
+            outcome="unclear (container=${BUILD_CONTAINER:-none}, hermetic=${BUILD_HERMETIC:-none}, mock=${BUILD_MOCK:-none}, restore=${RESTORE:-none}, hit=${CACHE_HIT:-none})"
+          fi
+          jq -n \
+            --arg package "$PACKAGE" \
+            --arg lane "$LANE" \
+            --arg outcome "$outcome" \
+            '{package: $package, lane: $lane, outcome: $outcome}' \
+            > work/outcome/build-outcome.json
+      - name: Upload the build outcome
+        if: success() && inputs.artifact_prefix != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.artifact_prefix }}outcome-s${{ inputs.stage }}-${{ matrix.package }}
+          path: work/outcome/build-outcome.json
+          if-no-files-found: error
           retention-days: 7
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

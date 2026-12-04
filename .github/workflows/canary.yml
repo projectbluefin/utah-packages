@@ -345,6 +345,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: p4-outcome-*
+          path: outcomes
       - name: The failed package kept its previous build and was reported
         env:
           PASS1_DIGEST: ${{ needs.pass1.outputs.digest }}
@@ -369,7 +373,7 @@ jobs:
           # been retried, and published.
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
-          python3 tools/canary.py verify-flaky jobs.json --pass pass4 --package libical
+          python3 tools/canary.py verify-flaky jobs.json --pass pass4 --package libical --outcomes outcomes
           # vulkan-loader is still there: pass1's build, kept.
           python3 tools/canary.py verify-image "${IMAGE%:*}@${DIGEST}" \
             --utah-reader check-repo-availability.py --expect "$SET"
@@ -425,6 +429,10 @@ jobs:
         with:
           pattern: p1-lock-*
           path: locks
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: p1-outcome-*
+          path: outcomes
       - name: Every package was locked, and built from the lock or its cache
         env:
           GH_TOKEN: ${{ github.token }}
@@ -436,7 +444,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
-          python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --set "$SET" \
+          python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --outcomes outcomes --set "$SET" \
             --stage-dependency vulkan-loader=vulkan-headers >> "$GITHUB_STEP_SUMMARY"
 
   # The other lane: the container root, which build_lane exceptions still
@@ -463,6 +471,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: p6-outcome-*
+          path: outcomes
       - name: Every package in the other lane built
         env:
           GH_TOKEN: ${{ github.token }}
@@ -474,7 +486,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
-          python3 tools/canary.py verify-built jobs.json --pass pass6 --set "$SET" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/canary.py verify-built jobs.json --pass pass6 --outcomes outcomes --set "$SET" >> "$GITHUB_STEP_SUMMARY"
 
   verify-cache:
     needs: [changes, pass1, pass2, pass3]
@@ -486,6 +498,10 @@ jobs:
           pattern: p*-lock-*
           path: locks
         continue-on-error: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: p*-outcome-*
+          path: outcomes
       - name: Count compiles and cache hits in every pass
         env:
           GH_TOKEN: ${{ github.token }}
@@ -498,7 +514,7 @@ jobs:
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
           python3 tools/canary.py verify-cache jobs.json --set "$SET" \
-            --perturbed python-typing-inspection \
+            --perturbed python-typing-inspection --outcomes outcomes \
             ${{ hashFiles('locks/**/buildroot_lock.json') != '' && '--locks locks' || '' }} >> "$GITHUB_STEP_SUMMARY"
 
   canary:

@@ -455,27 +455,43 @@ def verify_image(
 # The cache
 
 
-def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
-    """pass -> package -> 'compiled' | 'cache hit' | 'failed' | other."""
+def build_outcomes(
+    jobs: list[dict],
+    recorded: dict[str, dict[str, str]] | None = None,
+) -> dict[str, dict[str, str]]:
+    """pass -> package -> 'compiled' | 'cache hit' | 'failed' | other.
+
+    When ``recorded`` includes a pass (read from each build job's uploaded
+    ``build-outcome.json`` artifact), successful jobs in that pass take their
+    outcome from the artifact rather than ``job['steps']``, which GitHub's
+    Actions REST API can serve with stale ``null`` conclusions for minutes
+    after a job completes (#1394). Missing artifacts for a recorded pass fail
+    closed as ``unclear (missing outcome artifact)`` instead of falling back
+    silently.
+    """
     outcomes: dict[str, dict[str, str]] = {}
     for job in jobs:
         match = BUILD_JOB.match(job.get("name", ""))
         if not match:
             continue
-        steps = {step["name"]: step.get("conclusion") for step in job.get("steps", [])}
-        build = steps.get(BUILD_STEP)
-        if build in (None, "skipped") and steps.get(HERMETIC_BUILD_STEP) not in (None, "skipped"):
-            build = steps[HERMETIC_BUILD_STEP]
-        restore = steps.get(RESTORE_STEP)
+        pass_name, package = match["pass"], match["package"]
         if job.get("conclusion") != "success":
             outcome = "failed"
-        elif build == "success":
-            outcome = "compiled"
-        elif build == "skipped" and restore == "success":
-            outcome = "cache hit"
+        elif recorded is not None and pass_name in recorded:
+            outcome = recorded[pass_name].get(package, "unclear (missing outcome artifact)")
         else:
-            outcome = f"unclear (build {build}, restore {restore})"
-        outcomes.setdefault(match["pass"], {})[match["package"]] = outcome
+            steps = {step["name"]: step.get("conclusion") for step in job.get("steps", [])}
+            build = steps.get(BUILD_STEP)
+            if build in (None, "skipped") and steps.get(HERMETIC_BUILD_STEP) not in (None, "skipped"):
+                build = steps[HERMETIC_BUILD_STEP]
+            restore = steps.get(RESTORE_STEP)
+            if build == "success":
+                outcome = "compiled"
+            elif build == "skipped" and restore == "success":
+                outcome = "cache hit"
+            else:
+                outcome = f"unclear (build {build}, restore {restore})"
+        outcomes.setdefault(pass_name, {})[package] = outcome
     return outcomes
 
 
@@ -574,9 +590,10 @@ def cache_problems(
 
 
 def flaky_problems(jobs: list[dict], pass_name: str, package: str,
-                   annotations: list[dict]) -> list[str]:
+                   annotations: list[dict],
+                   recorded: dict[str, dict[str, str]] | None = None) -> list[str]:
     """The package compiled, failed %check once, was retried, and succeeded."""
-    outcome = build_outcomes(jobs).get(pass_name, {}).get(package)
+    outcome = build_outcomes(jobs, recorded=recorded).get(pass_name, {}).get(package)
     problems = []
     if outcome != "compiled":
         problems.append(f"{pass_name}: {package} was {outcome}; it must compile to retry %check")
@@ -619,6 +636,40 @@ def built_problems(outcomes: dict[str, str], expected: set[str], name: str = "pa
 
 LOCK_ARTIFACT = re.compile(r"lock-s\d+-(?P<package>.+)$")
 PASS_LOCK_ARTIFACT = re.compile(r"^(?:(?P<pass>p\d+)-)?lock-s\d+-(?P<package>.+)$")
+OUTCOME_ARTIFACT = re.compile(r"outcome-s\d+-(?P<package>.+)$")
+PASS_OUTCOME_ARTIFACT = re.compile(r"^(?:(?P<pass>[pr]\d+)-)?outcome-s\d+-(?P<package>.+)$")
+
+
+def read_outcomes(directory: Path) -> dict[str, str]:
+    """package -> outcome, from downloaded <prefix>outcome-s<N>-<package> artifacts."""
+    outcomes: dict[str, str] = {}
+    for path in sorted(directory.rglob("build-outcome.json")):
+        artifact = path.relative_to(directory).parts[0]
+        match = OUTCOME_ARTIFACT.search(artifact)
+        if match:
+            data = json.loads(path.read_text())
+            value = data.get("outcome") if isinstance(data, dict) else None
+            outcomes[match["package"]] = (
+                value if isinstance(value, str) and value else "unclear (missing outcome field)"
+            )
+    return outcomes
+
+
+def read_pass_outcomes(directory: Path) -> dict[str, dict[str, str]]:
+    """pass -> package -> outcome, from downloaded [pr]<N>-outcome-s<stage>-<package> artifacts."""
+    pass_outcomes: dict[str, dict[str, str]] = {}
+    for path in sorted(directory.rglob("build-outcome.json")):
+        artifact = path.relative_to(directory).parts[0]
+        match = PASS_OUTCOME_ARTIFACT.search(artifact)
+        if match:
+            prefix = match["pass"] or "p1"
+            pass_name = f"pass{prefix[1:]}"
+            data = json.loads(path.read_text())
+            value = data.get("outcome") if isinstance(data, dict) else None
+            pass_outcomes.setdefault(pass_name, {})[match["package"]] = (
+                value if isinstance(value, str) and value else "unclear (missing outcome field)"
+            )
+    return pass_outcomes
 
 
 def read_locks(directory: Path) -> dict[str, dict]:
@@ -739,6 +790,7 @@ def main(argv: list[str] | None = None) -> int:
     flaky.add_argument("jobs", type=Path)
     flaky.add_argument("--pass", dest="pass_name", required=True)
     flaky.add_argument("--package", required=True)
+    flaky.add_argument("--outcomes", type=Path, help="Directory containing downloaded outcome artifacts")
     image.add_argument("--expect-state", action="store_true")
     incremental = commands.add_parser("verify-incremental")
     incremental.add_argument("jobs", type=Path)
@@ -748,12 +800,14 @@ def main(argv: list[str] | None = None) -> int:
     hermetic.add_argument("jobs", type=Path)
     hermetic.add_argument("--pass", dest="pass_name", default="pass6")
     hermetic.add_argument("--locks", type=Path, required=True)
+    hermetic.add_argument("--outcomes", type=Path, help="Directory containing downloaded outcome artifacts")
     hermetic.add_argument("--set", required=True)
     hermetic.add_argument("--stage-dependency", action="append", default=[],
                           help="consumer=provider the consumer's lock must take from a stage")
     built = commands.add_parser("verify-built")
     built.add_argument("jobs", type=Path)
     built.add_argument("--pass", dest="pass_name", required=True)
+    built.add_argument("--outcomes", type=Path, help="Directory containing downloaded outcome artifacts")
     built.add_argument("--set", required=True)
     early = commands.add_parser("verify-early")
     early.add_argument("jobs", type=Path)
@@ -764,6 +818,7 @@ def main(argv: list[str] | None = None) -> int:
     cache.add_argument("--set", required=True)
     cache.add_argument("--perturbed", required=True)
     cache.add_argument("--locks", type=Path, help="Directory containing downloaded pass lock artifacts")
+    cache.add_argument("--outcomes", type=Path, help="Directory containing downloaded pass outcome artifacts")
     args = parser.parse_args(argv)
 
     if args.command == "touches-pipeline":
@@ -793,7 +848,7 @@ def main(argv: list[str] | None = None) -> int:
                   "and it carries exactly the canary set")
         return 1 if problems else 0
     if args.command == "verify-flaky":
-        jobs = load_jobs(args.jobs)
+        jobs = json.loads(args.jobs.read_text()) if args.outcomes else load_jobs(args.jobs)
         job = next((j for j in jobs if BUILD_JOB.match(j.get("name", ""))
                     and BUILD_JOB.match(j["name"])["pass"] == args.pass_name
                     and BUILD_JOB.match(j["name"])["package"] == args.package), None)
@@ -803,7 +858,8 @@ def main(argv: list[str] | None = None) -> int:
                 ["gh", "api", f"repos/{os.environ['REPOSITORY']}/check-runs/{job['id']}/annotations"],
                 check=True, capture_output=True, text=True,
             ).stdout)
-        problems = flaky_problems(jobs, args.pass_name, args.package, annotations)
+        recorded = {args.pass_name: read_outcomes(args.outcomes)} if args.outcomes else None
+        problems = flaky_problems(jobs, args.pass_name, args.package, annotations, recorded=recorded)
         for problem in problems:
             print(f"::error title=canary flaky check::{problem}", file=sys.stderr)
         if not problems:
@@ -821,7 +877,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error title=canary incremental::{problem}", file=sys.stderr)
         return 1 if problems else 0
     if args.command == "verify-hermetic":
-        outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
+        jobs = json.loads(args.jobs.read_text()) if args.outcomes else load_jobs(args.jobs)
+        recorded = {args.pass_name: read_outcomes(args.outcomes)} if args.outcomes else None
+        outcomes = build_outcomes(jobs, recorded=recorded).get(args.pass_name, {})
         locks = read_locks(args.locks)
         dependencies = dict(item.split("=", 1) for item in args.stage_dependency)
         problems = hermetic_problems(outcomes, locks, set(json.loads(args.set)), dependencies,
@@ -834,7 +892,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error title=canary hermetic::{problem}", file=sys.stderr)
         return 1 if problems else 0
     if args.command == "verify-built":
-        outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
+        jobs = json.loads(args.jobs.read_text()) if args.outcomes else load_jobs(args.jobs)
+        recorded = {args.pass_name: read_outcomes(args.outcomes)} if args.outcomes else None
+        outcomes = build_outcomes(jobs, recorded=recorded).get(args.pass_name, {})
         problems = built_problems(outcomes, set(json.loads(args.set)), args.pass_name)
         print(f"### Canary {args.pass_name}\n")
         for package, outcome in sorted(outcomes.items()):
@@ -851,7 +911,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{args.pass_name}: wave {args.wave} published on its own, before the final publication")
         return 1 if problems else 0
     if args.command == "verify-cache":
-        outcomes = build_outcomes(load_jobs(args.jobs))
+        jobs = json.loads(args.jobs.read_text()) if args.outcomes else load_jobs(args.jobs)
+        recorded = None
+        if args.outcomes:
+            raw_outcomes = read_pass_outcomes(args.outcomes)
+            recorded = {name: raw_outcomes.get(name, {}) for name in ("pass1", "pass2", "pass3")}
+        outcomes = build_outcomes(jobs, recorded=recorded)
         locks = read_pass_locks(args.locks) if args.locks else None
         tolerated: list[str] = []
         problems = cache_problems(

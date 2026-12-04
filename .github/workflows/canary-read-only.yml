@@ -124,6 +124,10 @@ jobs:
         with:
           pattern: r1-lock-*
           path: locks
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: r1-outcome-*
+          path: outcomes
       - name: Every package was locked, and built from the lock or its cache
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,7 +139,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
-          python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --set "$SET" \
+          python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --outcomes outcomes --set "$SET" \
             --stage-dependency vulkan-loader=vulkan-headers >> "$GITHUB_STEP_SUMMARY"
 
   pass6:
@@ -166,6 +170,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: r6-outcome-*
+          path: outcomes
       - name: Every package in the container lane built
         env:
           GH_TOKEN: ${{ github.token }}
@@ -177,7 +185,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
             --jq '.jobs[]' | jq -s . > jobs.json
-          python3 tools/canary.py verify-built jobs.json --pass pass6 --set "$SET" >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/canary.py verify-built jobs.json --pass pass6 --outcomes outcomes --set "$SET" >> "$GITHUB_STEP_SUMMARY"
 
   canary:
     name: Canary (read-only)
