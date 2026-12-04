@@ -546,10 +546,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.11.9",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.11.9/chairlift_26.11.9_linux_amd64.tar.gz",
-      "filename": "chairlift-26.11.9-x86_64.tar.gz",
-      "sha512": "32acd5eaffc289f8186e33c67e86e0efc911442d20631df3ed93bc5c3bc95d22c1bb5414aab754c6f57b5c6a146d4d0005863b20805968ef949927252aea171e"
+      "version": "26.12.1",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.1/chairlift_26.12.1_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.1-x86_64.tar.gz",
+      "sha512": "0495e2210e2feeed8dbd283769690060e74507bea6e53d416f6c9fd0dfffe890ac75d65054b87ef7eecefac141bcc0ed01bd274b5ecc6c8b72a670ac8936fc6d"
     },
     {
       "name": "chromaprint",
@@ -1625,14 +1625,14 @@
     },
     {
       "name": "gnome-shell",
-      "version": "51.1",
-      "url": "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-51.1.tar.xz",
-      "filename": "gnome-shell-51.1.tar.xz",
-      "sha512": "718546bcd1f129d81f8eb76a372cb6a2c62c648ba6a1ae0bd66d5810b959d5ec1f8f729f4aa6b44e65619e896b9981188ad9544944d40057a62e833f297ede67",
-      "sha256_url": "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-51.1.sha256sum",
+      "version": "51.2",
+      "url": "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-51.2.tar.xz",
+      "filename": "gnome-shell-51.2.tar.xz",
+      "sha512": "a8e2645a31dc6439452c36f5797d30ddb99e7dd41e9c22ec7bd791bba7943710634865cb146f88570a8e2f52ed64c912feeb060f5165e058d0016b9417f5600e",
+      "sha256_url": "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-51.2.sha256sum",
       "stage": 10,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gnome-shell/gnome-shell-51.1.tar.xz/sha512/718546bcd1f129d81f8eb76a372cb6a2c62c648ba6a1ae0bd66d5810b959d5ec1f8f729f4aa6b44e65619e896b9981188ad9544944d40057a62e833f297ede67/gnome-shell-51.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gnome-shell/gnome-shell-51.2.tar.xz/sha512/a8e2645a31dc6439452c36f5797d30ddb99e7dd41e9c22ec7bd791bba7943710634865cb146f88570a8e2f52ed64c912feeb060f5165e058d0016b9417f5600e/gnome-shell-51.2.tar.xz"
       ]
     },
     {
@@ -2426,12 +2426,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.5",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.5/ibus-typing-booster-2.31.5.tar.gz",
-      "filename": "ibus-typing-booster-2.31.5.tar.gz",
-      "sha512": "b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a",
+      "version": "2.31.6",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
+      "filename": "ibus-typing-booster-2.31.6.tar.gz",
+      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.5.tar.gz/sha512/b26eadaf9d0a1af7ac4d9d827c1b91d245615dc0f06a68352932cbd55107342fd79f58a240b9325aaa437a8d034cbff289e3d5ad5901bcc6244b87786093278a/ibus-typing-booster-2.31.5.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
       ],
       "stage": 1
     },
@@ -3331,10 +3331,10 @@
     },
     {
       "name": "libdeflate",
-      "version": "1.26",
-      "url": "https://github.com/ebiggers/libdeflate/archive/v1.26/libdeflate-1.26.tar.gz",
-      "filename": "libdeflate-1.26.tar.gz",
-      "sha512": "06605eabce8635b82e03863c87b515696d08b8a1fc36b746b44b660989613d2ebd6ca1bb13dd0f88244846894dbf5a15169dd443c34dcda64e960fdbd08a8d3b"
+      "version": "1.27",
+      "url": "https://github.com/ebiggers/libdeflate/archive/v1.27/libdeflate-1.27.tar.gz",
+      "filename": "libdeflate-1.27.tar.gz",
+      "sha512": "df08d1224cb20bb75e7dc71e519ea9e5553ba78602e03cd372447b88cb41731a683f2fed71c849940025fcb3a1c123781047071417faa778116d1527834a40fa"
     },
     {
       "name": "libdisplay-info",
@@ -5066,14 +5066,14 @@
     },
     {
       "name": "mutter",
-      "version": "51.1",
-      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.tar.xz",
-      "filename": "mutter-51.1.tar.xz",
-      "sha512": "d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa",
-      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.1.sha256sum",
+      "version": "51.2",
+      "url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.tar.xz",
+      "filename": "mutter-51.2.tar.xz",
+      "sha512": "248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55",
+      "sha256_url": "https://download.gnome.org/sources/mutter/51/mutter-51.2.sha256sum",
       "stage": 6,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.1.tar.xz/sha512/d72f13b8b626c42bb11a5569a3572c711cedeca59bad0f481055d9a2dbbb036dea8b9fe78ca8ed665b1617b11600816015756044d66846c6740322f0be10faaa/mutter-51.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mutter/mutter-51.2.tar.xz/sha512/248e48582434469630ad20671e4489ced735df3a829a4d3efdd4e01912f671acf581393322e138c23499d7b975c8ed97d07a0b509a2163bcd4640374a1945d55/mutter-51.2.tar.xz"
       ]
     },
     {
@@ -5452,6 +5452,13 @@
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/osinfo-db-tools/osinfo-db-tools-1.12.0.tar.xz/sha512/3c5664036d161d428eaeef3d259cf96050313d4465d4a1121000e2d1f92266830bc02a124c8dcba28f2ab5e78cf6007d68c9fb89138f49e1bce9d8ea0f63d90a/osinfo-db-tools-1.12.0.tar.xz"
       ]
+    },
+    {
+      "name": "ostree",
+      "version": "2026.7",
+      "url": "https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz",
+      "filename": "libostree-2026.7.tar.xz",
+      "sha512": "950f8efb61e3a2031ab2695c01890b2cbfb022c4c32d88a1d76a7d57dc9bcb331cd2ac7b9c000895ada44fe558aa5ea64d92b30e5fa7f61e2e13b7af8d04f381"
     },
     {
       "name": "pam-u2f",
@@ -7037,11 +7044,11 @@
     },
     {
       "name": "tailscale",
-      "version": "1.104.7",
-      "url": "https://pkgs.tailscale.com/stable/tailscale_1.104.7_amd64.tgz",
-      "filename": "tailscale_1.104.7_amd64.tgz",
+      "version": "1.106.3",
+      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.3_amd64.tgz",
+      "filename": "tailscale_1.106.3_amd64.tgz",
       "feed": "https://release-monitoring.org/project/141585",
-      "sha512": "c726763c5bf47aeb1fce891339233d95b395203f92329ee8305faf397a29bb1bb1b45eacf7fae2b63e66b5e57c57874843ccc44755bde302fb60e9f0974455ba"
+      "sha512": "ccdfa05fa185679042596f69944b24056b11b4fa2846ea94d8e71ebb4f8224b7116981a17688b83d6c12f1f89e43156e5d3da109bf3f9f0fe21b6cab3f494eb1"
     },
     {
       "name": "tcpdump",
@@ -7663,11 +7670,11 @@
     },
     {
       "name": "wpa_supplicant",
-      "version": "2.12",
-      "url": "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz",
-      "filename": "wpa_supplicant-2.12.tar.gz",
+      "version": "2.12.1",
+      "url": "https://w1.fi/releases/wpa_supplicant-2.12.1.tar.gz",
+      "filename": "wpa_supplicant-2.12.1.tar.gz",
       "feed": "https://release-monitoring.org/project/5146",
-      "sha512": "5e996323fea2a5f6fefe4f2456481b9e8409adb5bf1d7a72d4489f3db2e3a968d6d9fe5cc0959b820f5b18faa330adb1245da98aad49631009609fbd0f447901"
+      "sha512": "85d2dca545b725cf1b4f5a97eea911ed2285944acb22f583a4ae8e504624dd68b67f252c5ff19303dff5a6e7d10d77471c9ae3df651fdecbe00ab250fb6837f0"
     },
     {
       "name": "wsdd",
