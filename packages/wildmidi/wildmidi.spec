@@ -1,6 +1,6 @@
 Name:           wildmidi
-Version:        0.5.0
-Release:        2%{?dist}
+Version:        0.5.1
+Release:        1%{?dist}
 Summary:        Softsynth midi player
 License:        GPL-3.0-or-later
 URL:            https://github.com/Mindwerks/wildmidi
@@ -83,6 +83,9 @@ ln -s ../timidity.cfg $RPM_BUILD_ROOT%{_sysconfdir}/%{name}/%{name}.cfg
 
 
 %changelog
+* Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.5.1-1
+- Update to 0.5.1
+
 * Sat Oct 24 2026 Artur Frenszek-Iwicki <fedora@svgames.pl> - 0.5.0-2
 - Backport some upstream patches adding better bounds checking and integer overflow protection
 

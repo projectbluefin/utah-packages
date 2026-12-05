@@ -2305,14 +2305,12 @@
     },
     {
       "name": "hwdata",
-      "version": "0.413",
-      "url": "https://github.com/vcrhonek/hwdata/archive/v0.413.tar.gz",
-      "filename": "v0.413.tar.gz",
+      "version": "0.414",
+      "url": "https://github.com/vcrhonek/hwdata/archive/v0.414.tar.gz",
+      "filename": "v0.414.tar.gz",
       "feed": "https://github.com/vcrhonek/hwdata/archive/v0.410.tar.gz",
-      "sha512": "d5a2630d929c5e2c015d3d996092d97da351c764f823c1af4c95bc01a7f20e64ccb87c0f37db2220a671397010cd6f83526282669e7f7f1a706fb021a2eca5da",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/hwdata/v0.413.tar.gz/sha512/d5a2630d929c5e2c015d3d996092d97da351c764f823c1af4c95bc01a7f20e64ccb87c0f37db2220a671397010cd6f83526282669e7f7f1a706fb021a2eca5da/v0.413.tar.gz"
-      ]
+      "sha512": "ddaf92a749dcabcae4c12c2770f27b455bc673733b0c0e0c135f4f9b2ee8426b01dc557fd73efac4c711abd816402a255154bcf6313522317049e2dae00f9941",
+      "fallback_urls": []
     },
     {
       "name": "hwinfo",
@@ -5019,14 +5017,12 @@
     },
     {
       "name": "mpg123",
-      "version": "1.34.0",
-      "url": "https://mpg123.org/download/mpg123-1.34.0.tar.bz2",
-      "filename": "mpg123-1.34.0.tar.bz2",
+      "version": "1.34.1",
+      "url": "https://mpg123.org/download/mpg123-1.34.1.tar.bz2",
+      "filename": "mpg123-1.34.1.tar.bz2",
       "feed": "https://release-monitoring.org/project/12413",
-      "sha512": "f98ae4433969386bc7e5932dc06099434739956ab103214f48c158fbac3caf258df1248feab4e435d1b7ed0456b40e6302070bef6b75399f3bad62c77b055cba",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mpg123/mpg123-1.34.0.tar.bz2/sha512/f98ae4433969386bc7e5932dc06099434739956ab103214f48c158fbac3caf258df1248feab4e435d1b7ed0456b40e6302070bef6b75399f3bad62c77b055cba/mpg123-1.34.0.tar.bz2"
-      ]
+      "sha512": "d821f0ee0954ef2ad0d0d275b738fb61b7a3f3d53727ac0f372633ef685c1e6d01cf30289faa5073d8ca2762a3a2b3e6ee3b783aa3a975ad72e88dfbff0fc475",
+      "fallback_urls": []
     },
     {
       "name": "msgraph",
@@ -5483,12 +5479,12 @@
     },
     {
       "name": "pango",
-      "version": "1.58.2",
-      "url": "https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz",
-      "filename": "pango-1.58.2.tar.xz",
-      "sha512": "19c88d07c547312bde647cb5d43c300d1750c5b21904c4c066c0ddba30fcfddc9cad463c40bddbe1df228eb33475ff5396ce9921df5347e8187fe3ede8d075a8",
+      "version": "1.58.3",
+      "url": "https://download.gnome.org/sources/pango/1.58/pango-1.58.3.tar.xz",
+      "filename": "pango-1.58.3.tar.xz",
+      "sha512": "ca562e178f4d6acfde972ef3b50f7ccd63d74ee5ab950982296ba93688943e01e6c21dad7b30d98ba4b894c3fe6b53ff37d9ea9338f9ceab52215a98afc26bff",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/pango/pango-1.58.2.tar.xz/sha512/19c88d07c547312bde647cb5d43c300d1750c5b21904c4c066c0ddba30fcfddc9cad463c40bddbe1df228eb33475ff5396ce9921df5347e8187fe3ede8d075a8/pango-1.58.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/pango/pango-1.58.3.tar.xz/sha512/ca562e178f4d6acfde972ef3b50f7ccd63d74ee5ab950982296ba93688943e01e6c21dad7b30d98ba4b894c3fe6b53ff37d9ea9338f9ceab52215a98afc26bff/pango-1.58.3.tar.xz"
       ]
     },
     {
@@ -7044,11 +7040,11 @@
     },
     {
       "name": "tailscale",
-      "version": "1.106.3",
-      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.3_amd64.tgz",
-      "filename": "tailscale_1.106.3_amd64.tgz",
+      "version": "1.106.4",
+      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz",
+      "filename": "tailscale_1.106.4_amd64.tgz",
       "feed": "https://release-monitoring.org/project/141585",
-      "sha512": "ccdfa05fa185679042596f69944b24056b11b4fa2846ea94d8e71ebb4f8224b7116981a17688b83d6c12f1f89e43156e5d3da109bf3f9f0fe21b6cab3f494eb1"
+      "sha512": "88dbc5a2252d6534d4d7e37874395296162cfa5263d7cedcda16bca0405094084849466ebdcba3f9ae73364b9022f9c7c2f2a1741841cec1f480a61c7da2e399"
     },
     {
       "name": "tcpdump",
@@ -7368,10 +7364,10 @@
     },
     {
       "name": "uupd",
-      "version": "1.5.9",
-      "url": "https://github.com/ublue-os/uupd/releases/download/v1.5.9/uupd_Linux_x86_64.tar.gz",
-      "filename": "uupd-1.5.9-x86_64.tar.gz",
-      "sha512": "f1c8e78442cd7c3cee60079723b6205b40895a18ceb91fd1ef9b8bbc0d365793652a519e45b100cfd6c958505df25c862630bb2e09e37e694209f09a21ec606f"
+      "version": "1.5.10",
+      "url": "https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz",
+      "filename": "uupd-1.5.10-x86_64.tar.gz",
+      "sha512": "d01627d96e0b843f5c2f1485f9e85bc6347fbf6d3a4e808a103570268c996aa5edffc97211944b9e1511e63db88ae461be61423d2fa2c05028a1d1ca2f2a0bd0"
     },
     {
       "name": "uutils-coreutils",
@@ -7473,14 +7469,14 @@
     },
     {
       "name": "vte291",
-      "version": "0.84.1",
-      "url": "https://download.gnome.org/sources/vte/0.84/vte-0.84.1.tar.xz",
-      "filename": "vte-0.84.1.tar.xz",
-      "sha512": "34ac77e712b12b62518a09122ce36c816e4c14a53b01be55f233c8749dd234b6b60a9ab47730e34be44fef1994364002a5f31a0af937e95ed1804752a8dd645e",
-      "sha256_url": "https://download.gnome.org/sources/vte/0.84/vte-0.84.1.sha256sum",
+      "version": "0.84.3",
+      "url": "https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz",
+      "filename": "vte-0.84.3.tar.xz",
+      "sha512": "30de9d058df78d01f35b2b140e9dee308e3591206258ac99fd152cfa4e52d4a620eaa1a18acddf365d5bce8f7ae12f34c85f5b3383e7127cf83316f14e6821b8",
+      "sha256_url": "https://download.gnome.org/sources/vte/0.84/vte-0.84.3.sha256sum",
       "stage": 5,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/vte291/vte-0.84.1.tar.xz/sha512/34ac77e712b12b62518a09122ce36c816e4c14a53b01be55f233c8749dd234b6b60a9ab47730e34be44fef1994364002a5f31a0af937e95ed1804752a8dd645e/vte-0.84.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/vte291/vte-0.84.3.tar.xz/sha512/30de9d058df78d01f35b2b140e9dee308e3591206258ac99fd152cfa4e52d4a620eaa1a18acddf365d5bce8f7ae12f34c85f5b3383e7127cf83316f14e6821b8/vte-0.84.3.tar.xz"
       ]
     },
     {
@@ -7605,10 +7601,10 @@
     },
     {
       "name": "wildmidi",
-      "version": "0.5.0",
-      "url": "https://github.com/Mindwerks/wildmidi/archive/wildmidi-0.5.0.tar.gz",
-      "filename": "wildmidi-0.5.0.tar.gz",
-      "sha512": "0c5faa8ff054ed7b5851570fb4cca542c39189e10d4c73121dff6fcfc8366ad043fc54c155f70b4b622b269b76341a4800607ecc317a7873381112abadd4c308"
+      "version": "0.5.1",
+      "url": "https://github.com/Mindwerks/wildmidi/archive/wildmidi-0.5.1.tar.gz",
+      "filename": "wildmidi-0.5.1.tar.gz",
+      "sha512": "fd2da1df5a1eb177191208ea0465bde3089c61d3ce679d0f42755bfe7bde8046ffb541c116c3a6346ca492f14d182f77e4bcdb52c229ca5a599b5f8eb0847b7f"
     },
     {
       "name": "wireguard-tools",
