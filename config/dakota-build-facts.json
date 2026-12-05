@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "49796ed4adddfef859a53155353c5d300387cd90",
+ "dakota_revision": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
  "refs": {
-  "dakota": "49796ed4adddfef859a53155353c5d300387cd90",
+  "dakota": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
   "gnome-build-meta": "8a89846df11e86cee57c728a86a247e61d604b84",
   "freedesktop-sdk": "114ae909ec9881958bd507c8b4414aa33f758d2b",
   "freedesktop-sdk-extra": "7825d44d436a51dcbf7d226904348e810c63bf75"
@@ -58,6 +58,12 @@
     "patch": "patches/freedesktop-sdk-dakota/0003-libp11-drop-openssl-engine-autoload.patch",
     "files": [
      "elements/components/libp11.bst"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0004-linux-firmware-compress-at-zstd-19.patch",
+    "files": [
+     "elements/components/linux-firmware.bst"
     ]
    }
   ]
@@ -2423,7 +2429,10 @@
    "kind": "autotools"
   },
   "freedesktop-sdk.bst:components/linux-firmware.bst": {
-   "kind": "make"
+   "kind": "make",
+   "dakota_junction_patches": [
+    "0004-linux-firmware-compress-at-zstd-19.patch"
+   ]
   },
   "freedesktop-sdk.bst:components/linux-pam-base.bst": {
    "kind": "meson",

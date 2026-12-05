@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "49796ed4adddfef859a53155353c5d300387cd90",
-    "publish_run": 46919097582,
-    "sbom": "projectbluefin/dakota publish.yml run 46919097582, artifact sbom-dakota",
+    "revision": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
+    "publish_run": 47146694762,
+    "sbom": "projectbluefin/dakota publish.yml run 47146694762, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:c4a4a7e867a253ef64a6e4c7c8208f6c6f115ced6b3d28d7ee7682966b5d1838",
+    "image_digest": "sha256:322d607c8b5c4b9e09028328345fd746adfbb49c575b0287cd66c2a3331789ac",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.4-0-g114ae909ec9881958bd507c8b4414aa33f758d2b"
@@ -4713,7 +4713,7 @@
       "evidence": "rawhide source; dist-git rpms/ostree exists"
     },
     "freedesktop-sdk.bst:components/ostree.bst": {
-      "disposition": "hummingbird",
+      "disposition": "factory",
       "rpm": "ostree",
       "fedora": "ostree",
       "hummingbird": true,
