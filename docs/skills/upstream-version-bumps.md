@@ -159,6 +159,10 @@ the reference when Fedora has one. Seen so far:
   means drop it, along with anything the spec marks as needed only for it
   (libgphoto2 2.5.34 dropped an `autoreconf`; libmtp 1.1.23 and libheif
   1.23.5 dropped theirs too).
+  The bump gate shows this only as a hermetic build that fails within
+  seconds of starting, with no `Hunk` line in the job log: wildmidi 0.5.1
+  (run 47494960051) carried PRs 293 and 294, both merged upstream before
+  the release, and reverse-applied cleanly.
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).
