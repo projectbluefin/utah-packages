@@ -563,11 +563,58 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertIn("vulkan-headers", spec)
 
     def test_every_pass_shares_one_salt_and_its_own_artifact_prefix(self) -> None:
-        passes = [n for n, j in self.jobs.items() if j.get("uses")]
+        # recipe-build is not a canary pass: it builds the pull request's own
+        # recipes, on production cache keys unless the pipeline changed.
+        passes = [n for n, j in self.jobs.items() if j.get("uses") and n != "recipe-build"]
         prefixes = {self.jobs[n]["with"]["artifact_prefix"] for n in passes}
         self.assertEqual(len(prefixes), len(passes))
         salts = {self.jobs[n]["with"]["cache_salt"] for n in passes}
         self.assertEqual(salts, {"${{ needs.changes.outputs.salt }}"})
+
+    def test_changed_recipes_build_unpublished_and_gate_the_check(self) -> None:
+        build = self.jobs["recipe-build"]
+        self.assertEqual(build["with"]["factory_tag"], "latest")
+        self.assertTrue(build["with"]["skip_publish"])
+        self.assertNotIn("publish_tag", build["with"])
+        # Production keys only when no pipeline path changed: the key does not
+        # cover the build path, so a pipeline PR must not seed main's cache.
+        self.assertEqual(
+            build["with"]["cache_salt"],
+            "${{ needs.changes.outputs.run == 'true' && needs.changes.outputs.salt || '' }}",
+        )
+        self.assertIn("changes", build["needs"])
+        verify = self.jobs["verify-recipes"]
+        self.assertIn("always()", verify["if"])
+        self.assertIn("bump_gate.py decide", verify["steps"][-1]["run"])
+        gate = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")["run"]
+        # Judged before the "no pipeline path changed" early pass.
+        self.assertLess(gate.index('"$RECIPES" != success'), gate.index('if [ "$RUN" != true ]'))
+
+    def test_fork_recipe_changes_need_a_maintainer_built_canary(self) -> None:
+        # A fork cannot push the package cache, so its own run cannot build the
+        # recipes it changes. It must still name them, and then pass only on the
+        # maintainer-run Canary's proof, as a pipeline change does (#1270).
+        recipes = self.jobs["recipes"]
+        self.assertNotIn("fork", recipes["if"])
+        self.assertEqual(recipes["permissions"], {"contents": "read"})
+        self.assertIn("needs.changes.outputs.fork != 'true'", self.jobs["recipe-build"]["if"])
+        decide = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")
+        self.assertEqual(decide["env"]["PLAN"], "${{ needs.recipes.result }}")
+        self.assertEqual(decide["env"]["PACKAGES"], "${{ needs.recipes.outputs.packages }}")
+        gate = decide["run"]
+        # A fork whose recipes could not be named fails; one that changes any
+        # falls through to the proof check instead of the early pass.
+        self.assertIn('"$PLAN" != success', gate)
+        self.assertLess(gate.index("recipes_moved=true"), gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'))
+        self.assertLess(gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'), gate.index("fork_canary.py proof"))
+
+    def test_the_fork_button_copies_recipe_changes(self) -> None:
+        # canary-fork-pr.yml skips a fork whose files cannot affect the canary
+        # set; a recipe change still needs the maintainer-run build.
+        button = yaml.safe_load((CANARY.parent / "canary-fork-pr.yml").read_text())
+        check = next(s for j in button["jobs"].values() for s in j["steps"] if s.get("id") == "check")["run"]
+        self.assertIn("grep -qE '^(packages/|config/upstream-sources\\.json$)' files.txt", check)
+        self.assertLess(check.index("grep -qE"), check.index("action=skip"))
 
 
 class BuildStageShapeTests(unittest.TestCase):
