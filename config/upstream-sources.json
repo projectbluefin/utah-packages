@@ -7601,10 +7601,10 @@
     },
     {
       "name": "wildmidi",
-      "version": "0.5.1",
-      "url": "https://github.com/Mindwerks/wildmidi/archive/wildmidi-0.5.1.tar.gz",
-      "filename": "wildmidi-0.5.1.tar.gz",
-      "sha512": "fd2da1df5a1eb177191208ea0465bde3089c61d3ce679d0f42755bfe7bde8046ffb541c116c3a6346ca492f14d182f77e4bcdb52c229ca5a599b5f8eb0847b7f"
+      "version": "0.5.0",
+      "url": "https://github.com/Mindwerks/wildmidi/archive/wildmidi-0.5.0.tar.gz",
+      "filename": "wildmidi-0.5.0.tar.gz",
+      "sha512": "0c5faa8ff054ed7b5851570fb4cca542c39189e10d4c73121dff6fcfc8366ad043fc54c155f70b4b622b269b76341a4800607ecc317a7873381112abadd4c308"
     },
     {
       "name": "wireguard-tools",
