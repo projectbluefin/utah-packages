@@ -256,6 +256,10 @@
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "wildmidi": {
+      "version": "0.5.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/47494960051"
+    },
     "woff2": {
       "version": "1.0.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
