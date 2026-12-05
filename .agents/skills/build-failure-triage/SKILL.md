@@ -22,7 +22,12 @@ to Fedora, or to the build environment.
 
 ## When NOT to Use
 
-- The run was **cancelled**. It was superseded by a later push. Nothing broke.
+- The run was **cancelled** by a later push, so it was superseded. Nothing
+  broke. A single job cancelled at six hours is different: it hit GitHub's
+  hosted-runner job limit (grpc in run 47435260838, #1416, cancelled after
+  six hours in the offline build with `core_tests` on). That is a capacity
+  problem: do not fix it by skipping tests (see **Never**); it needs build
+  progress evidence and a runner or test-policy decision from a human.
 - The job is `preflight`. It is `continue-on-error` and its output is a
   worklist, not a gate; a package it flags as unsatisfied may simply be built
   by a later wave.
