@@ -752,6 +752,52 @@ class MainTests(unittest.TestCase):
         self.assertIn("::error title=canary flaky check::", err)
         run.assert_not_called()
 
+    def run_flaky_rerun(self, jobs, responses, attempt="2"):
+        def fake(args, **kwargs):
+            url = next(a for a in args if a.startswith("repos/"))
+            return subprocess.CompletedProcess(args, 0, stdout=responses[url], stderr="")
+        env = {"REPOSITORY": "o/r", "RUN_ID": "77", "RUN_ATTEMPT": attempt}
+        with mock.patch.object(canary.subprocess, "run", side_effect=fake) as run, \
+                mock.patch.dict(os.environ, env):
+            code, out, err = self.run_main([
+                "verify-flaky", self.jobs_file(jobs), "--pass", "pass4", "--package", "libical",
+            ])
+        return code, out, err, run
+
+    def test_verify_flaky_reads_annotations_from_the_attempt_that_ran_the_job(self) -> None:
+        jobs = [dict(job(self.FLAKY_JOB, "success", "success"), id=5002,
+                     started_at="2026-12-02T18:15:35Z")]
+        responses = {
+            "repos/o/r/check-runs/5002/annotations": "[]",
+            "repos/o/r/actions/runs/77/attempts/1/jobs?per_page=100": json.dumps(
+                {"id": 5001, "name": self.FLAKY_JOB, "started_at": "2026-12-02T18:15:35Z"}),
+            "repos/o/r/check-runs/5001/annotations": json.dumps(self.flaky_annotations()),
+        }
+        code, _, _, _ = self.run_flaky_rerun(jobs, responses)
+        self.assertEqual(code, 0)
+
+    def test_verify_flaky_does_not_borrow_annotations_from_a_job_that_ran_again(self) -> None:
+        jobs = [dict(job(self.FLAKY_JOB, "success", "success"), id=5002,
+                     started_at="2026-12-02T18:15:35Z")]
+        responses = {
+            "repos/o/r/check-runs/5002/annotations": "[]",
+            "repos/o/r/actions/runs/77/attempts/1/jobs?per_page=100": json.dumps(
+                {"id": 5001, "name": self.FLAKY_JOB, "started_at": "2026-12-02T17:00:00Z"}),
+            "repos/o/r/check-runs/5001/annotations": json.dumps(self.flaky_annotations()),
+        }
+        code, _, _, run = self.run_flaky_rerun(jobs, responses)
+        self.assertEqual(code, 1)
+        for call in run.call_args_list:
+            self.assertNotIn("repos/o/r/check-runs/5001/annotations", call.args[0])
+
+    def test_verify_flaky_first_attempt_does_not_look_at_other_attempts(self) -> None:
+        jobs = [dict(job(self.FLAKY_JOB, "success", "success"), id=5002,
+                     started_at="2026-12-02T18:15:35Z")]
+        responses = {"repos/o/r/check-runs/5002/annotations": "[]"}
+        code, _, _, run = self.run_flaky_rerun(jobs, responses, attempt="1")
+        self.assertEqual(code, 1)
+        self.assertEqual(run.call_count, 1)
+
     # -- verify-incremental (canary.yml:351) -------------------------------
 
     INCREMENTAL_JOBS = [
