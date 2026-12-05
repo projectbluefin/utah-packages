@@ -324,6 +324,16 @@ def render_pr_body(before: dict, after: dict, old_source: dict, repin: dict,
         f"{k} {old_queue.get(k, 0)} -> {new_queue.get(k, 0)}" for k in sorted(new_queue)) + ".",
         f"Stale mappings: {len(before.get('stale_mappings', []))} -> "
         f"{len(after.get('stale_mappings', []))}.", ""]
+    moved = before.get("stale_mappings", [])
+    if moved:
+        lines += ["Recorded dispositions moved by the refresh "
+                  "(the table above counts live-classified packages, so these show no change there):",
+                  ""]
+        for item in moved[:BODY_DRIFT_ROWS]:
+            lines.append(f"- `{item['element']}`: {item['recorded']} -> {item['now']}")
+        if len(moved) > BODY_DRIFT_ROWS:
+            lines.append(f"- … {len(moved) - BODY_DRIFT_ROWS} more in the report")
+        lines.append("")
 
     old_drift, new_drift = _drift_totals(before), _drift_totals(after)
     lines += ["## Version drift of factory recipes", "",
