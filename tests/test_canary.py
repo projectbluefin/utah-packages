@@ -569,6 +569,30 @@ class WorkflowShapeTests(unittest.TestCase):
         salts = {self.jobs[n]["with"]["cache_salt"] for n in passes}
         self.assertEqual(salts, {"${{ needs.changes.outputs.salt }}"})
 
+    def test_verify_jobs_read_outcome_artifacts_in_both_canaries(self) -> None:
+        read_only = yaml.safe_load((CANARY.parent / "canary-read-only.yml").read_text())
+        expected = [
+            (read_only, "verify-hermetic", "r1-outcome-*"),
+            (read_only, "verify-lane", "r6-outcome-*"),
+            (self.workflow, "verify-failure", "p4-outcome-*"),
+            (self.workflow, "verify-hermetic", "p1-outcome-*"),
+            (self.workflow, "verify-lane", "p6-outcome-*"),
+            (self.workflow, "verify-cache", "p*-outcome-*"),
+        ]
+        for workflow, job_name, pattern in expected:
+            with self.subTest(workflow=workflow["name"], job=job_name):
+                steps = workflow["jobs"][job_name]["steps"]
+                download = [
+                    step for step in steps
+                    if str(step.get("uses", "")).startswith("actions/download-artifact@")
+                    and (step.get("with") or {}).get("pattern") == pattern
+                ]
+                self.assertEqual(len(download), 1)
+                self.assertEqual(download[0]["with"]["path"], "outcomes")
+                self.assertFalse(download[0].get("continue-on-error"))
+                run_text = "\n".join(step.get("run", "") for step in steps)
+                self.assertIn("--outcomes outcomes", run_text)
+
 
 class BuildStageShapeTests(unittest.TestCase):
     @classmethod
@@ -587,6 +611,95 @@ class BuildStageShapeTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", build)
         for step in build["steps"]:
             self.assertNotIn("Fail this package on purpose for the canary", step.get("name", ""))
+
+    def test_build_outcome_artifact_is_recorded_only_for_prefixed_callers(self) -> None:
+        steps = self.jobs["build"]["steps"]
+        by_name = {step.get("name"): step for step in steps}
+        self.assertEqual(by_name[canary.BUILD_STEP].get("id"), "build_container")
+        self.assertEqual(by_name[canary.HERMETIC_BUILD_STEP].get("id"), "build_hermetic")
+        self.assertEqual(by_name["Build the verified source in a mock root"].get("id"), "build_mock")
+
+        record = by_name["Record the build outcome"]
+        upload = by_name["Upload the build outcome"]
+        self.assertIn("inputs.artifact_prefix != ''", record["if"])
+        self.assertIn("inputs.artifact_prefix != ''", upload["if"])
+        self.assertEqual(
+            upload["with"]["name"],
+            "${{ inputs.artifact_prefix }}outcome-s${{ inputs.stage }}-${{ matrix.package }}",
+        )
+        self.assertEqual(upload["with"]["path"], "work/outcome/build-outcome.json")
+        self.assertEqual(upload["with"]["if-no-files-found"], "error")
+
+    def test_record_build_outcome_script_classifies_every_lane_and_miss(self) -> None:
+        steps = self.jobs["build"]["steps"]
+        record = next(step for step in steps if step.get("name") == "Record the build outcome")
+        script = record["run"]
+        cases = [
+            (
+                "container compile",
+                {"PACKAGE": "libical", "LANE": "container", "BUILD_CONTAINER": "success",
+                 "BUILD_HERMETIC": "skipped", "BUILD_MOCK": "skipped",
+                 "RESTORE": "success", "CACHE_HIT": "false"},
+                "compiled",
+            ),
+            (
+                "hermetic compile",
+                {"PACKAGE": "vulkan-headers", "LANE": "hermetic", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "success", "BUILD_MOCK": "skipped",
+                 "RESTORE": "success", "CACHE_HIT": "false"},
+                "compiled",
+            ),
+            (
+                "mock compile",
+                {"PACKAGE": "libical", "LANE": "mock", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "skipped", "BUILD_MOCK": "success",
+                 "RESTORE": "skipped", "CACHE_HIT": ""},
+                "compiled",
+            ),
+            (
+                "hermetic cache hit",
+                {"PACKAGE": "vulkan-loader", "LANE": "hermetic", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "skipped", "BUILD_MOCK": "skipped",
+                 "RESTORE": "success", "CACHE_HIT": "true"},
+                "cache hit",
+            ),
+            (
+                "container cache hit",
+                {"PACKAGE": "vulkan-loader", "LANE": "container", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "skipped", "BUILD_MOCK": "skipped",
+                 "RESTORE": "success", "CACHE_HIT": "true"},
+                "cache hit",
+            ),
+            (
+                "flaky check without restore step",
+                {"PACKAGE": "libical", "LANE": "hermetic", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "success", "BUILD_MOCK": "skipped",
+                 "RESTORE": "skipped", "CACHE_HIT": ""},
+                "compiled",
+            ),
+            (
+                "all build steps skipped without cache hit is unclear",
+                {"PACKAGE": "libical", "LANE": "hermetic", "BUILD_CONTAINER": "skipped",
+                 "BUILD_HERMETIC": "skipped", "BUILD_MOCK": "skipped",
+                 "RESTORE": "success", "CACHE_HIT": "false"},
+                "unclear (",
+            ),
+        ]
+        for label, env, expected in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as directory:
+                subprocess.run(
+                    ["bash", "-c", script],
+                    cwd=directory,
+                    env={**os.environ, **env},
+                    check=True,
+                )
+                payload = json.loads((Path(directory) / "work/outcome/build-outcome.json").read_text())
+                self.assertEqual(payload["package"], env["PACKAGE"])
+                self.assertEqual(payload["lane"], env["LANE"])
+                if expected.endswith("("):
+                    self.assertTrue(payload["outcome"].startswith(expected), payload)
+                else:
+                    self.assertEqual(payload["outcome"], expected)
 
     def test_filter_drops_injected_packages(self) -> None:
         import subprocess
@@ -618,6 +731,62 @@ class BuildStageShapeTests(unittest.TestCase):
             run_filter('["vulkan-loader"]', '["vulkan-loader"]'),
             [],
         )
+
+
+class OutcomeArtifactTests(unittest.TestCase):
+    def test_read_outcomes_and_read_pass_outcomes_handle_p_and_r_prefixes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            entries = [
+                ("r1-outcome-s0-libical", {"package": "libical", "outcome": "compiled"}),
+                ("r6-outcome-s1-vulkan-loader", {"package": "vulkan-loader", "outcome": "cache hit"}),
+                ("p2-outcome-s0-vulkan-headers", {"package": "vulkan-headers", "outcome": "cache hit"}),
+                ("p3-outcome-s0-bad", {"package": "bad"}),
+            ]
+            for artifact, payload in entries:
+                path = root / artifact
+                path.mkdir(parents=True)
+                (path / "build-outcome.json").write_text(json.dumps(payload))
+            self.assertEqual(
+                canary.read_outcomes(root),
+                {
+                    "libical": "compiled",
+                    "vulkan-loader": "cache hit",
+                    "vulkan-headers": "cache hit",
+                    "bad": "unclear (missing outcome field)",
+                },
+            )
+            self.assertEqual(
+                canary.read_pass_outcomes(root),
+                {
+                    "pass1": {"libical": "compiled"},
+                    "pass6": {"vulkan-loader": "cache hit"},
+                    "pass2": {"vulkan-headers": "cache hit"},
+                    "pass3": {"bad": "unclear (missing outcome field)"},
+                },
+            )
+
+    def test_recorded_outcomes_override_stale_api_steps_and_fail_closed_when_missing(self) -> None:
+        stale_jobs = [
+            job('pass1 / rebuild0 (["libical", "vulkan-headers"]) / build (libical)', None, None),
+            job('pass1 / rebuild0 (["libical", "vulkan-headers"]) / build (vulkan-headers)', None, "success"),
+            job('pass1 / rebuild1 (["vulkan-loader"]) / build (vulkan-loader)', None, None),
+            job('pass6 / rebuild0 (["libical"]) / build (libical)', "success", "success"),
+        ]
+        outcomes = canary.build_outcomes(
+            stale_jobs,
+            recorded={"pass1": {"libical": "compiled", "vulkan-headers": "cache hit"}},
+        )
+        self.assertEqual(outcomes["pass1"]["libical"], "compiled")
+        self.assertEqual(outcomes["pass1"]["vulkan-headers"], "cache hit")
+        self.assertEqual(outcomes["pass1"]["vulkan-loader"], "unclear (missing outcome artifact)")
+        # Passes not present in `recorded` still read from job steps.
+        self.assertEqual(outcomes["pass6"]["libical"], "compiled")
+
+    def test_failed_job_conclusion_never_becomes_compiled_via_recorded_artifact(self) -> None:
+        failed_job = [job('pass1 / rebuild0 (["libical"]) / build (libical)', None, None, conclusion="failure")]
+        outcomes = canary.build_outcomes(failed_job, recorded={"pass1": {"libical": "compiled"}})
+        self.assertEqual(outcomes["pass1"]["libical"], "failed")
 
 
 class MainTests(unittest.TestCase):
@@ -945,6 +1114,101 @@ class MainTests(unittest.TestCase):
         self.assertIn("**Failed:**", out)
         self.assertIn("::error title=canary cache::pass2: vulkan-headers was compiled", err)
         self.assertNotIn("::notice", err)
+
+    def write_outcome(self, artifact: str, outcome: str) -> Path:
+        root = self.work / "outcomes"
+        path = root / artifact
+        path.mkdir(parents=True, exist_ok=True)
+        (path / "build-outcome.json").write_text(json.dumps({"outcome": outcome}))
+        return root
+
+    def test_verify_hermetic_uses_outcome_artifacts_when_api_steps_are_stale(self) -> None:
+        stale_jobs = [
+            job(f'pass1 / rebuild0 (["{package}"]) / build ({package})', None, None)
+            for package in sorted(SET)
+        ]
+        for package in sorted(SET):
+            self.write_outcome(f"r1-outcome-s0-{package}", "compiled")
+        code, out, err = self.run_main([
+            "verify-hermetic", self.jobs_file(stale_jobs),
+            "--pass", "pass1", "--locks", self.hermetic_locks(),
+            "--outcomes", str(self.work / "outcomes"),
+            "--set", json.dumps(sorted(SET)),
+            "--stage-dependency", "vulkan-loader=vulkan-headers",
+        ])
+        self.assertEqual(code, 0)
+        self.assertIn("- `vulkan-loader`: compiled, 1 locked packages", out)
+        self.assertEqual(err, "")
+
+    def test_verify_built_uses_outcome_artifacts_and_fails_closed_when_one_is_missing(self) -> None:
+        stale_jobs = [
+            job(f'pass6 / rebuild0 (["{package}"]) / build ({package})', None, None)
+            for package in sorted(SET)
+        ]
+        self.write_outcome("r6-outcome-s0-libical", "compiled")
+        self.write_outcome("r6-outcome-s0-vulkan-headers", "cache hit")
+        code, _, err = self.run_main([
+            "verify-built", self.jobs_file(stale_jobs),
+            "--pass", "pass6", "--outcomes", str(self.work / "outcomes"),
+            "--set", json.dumps(sorted(SET)),
+        ])
+        self.assertEqual(code, 1)
+        self.assertIn("missing outcome artifact", err)
+
+        self.write_outcome("r6-outcome-s1-vulkan-loader", "compiled")
+        code, out, err = self.run_main([
+            "verify-built", self.jobs_file(stale_jobs),
+            "--pass", "pass6", "--outcomes", str(self.work / "outcomes"),
+            "--set", json.dumps(sorted(SET)),
+        ])
+        self.assertEqual(code, 0)
+        self.assertIn("- `vulkan-loader`: compiled", out)
+        self.assertEqual(err, "")
+
+    def test_verify_cache_uses_outcome_artifacts_when_api_steps_are_stale(self) -> None:
+        stale_jobs = [
+            job('pass1 / rebuild0 (["libical", "vulkan-headers"]) / build (libical)', None, None),
+            job('pass1 / rebuild0 (["libical", "vulkan-headers"]) / build (vulkan-headers)', None, None),
+            job('pass1 / rebuild1 (["vulkan-loader"]) / build (vulkan-loader)', None, None),
+            job('pass2 / rebuild0 (["libical"]) / build (libical)', None, None),
+            job('pass2 / rebuild0 (["vulkan-headers"]) / build (vulkan-headers)', None, None),
+            job('pass2 / rebuild1 (["vulkan-loader"]) / build (vulkan-loader)', None, None),
+            job('pass3 / rebuild0 (["libical"]) / build (libical)', None, None),
+            job('pass3 / rebuild0 (["vulkan-headers"]) / build (vulkan-headers)', None, None),
+            job('pass3 / rebuild1 (["vulkan-loader"]) / build (vulkan-loader)', None, None),
+            job('pass3 / rebuild0 (["python-typing-inspection"]) / build (python-typing-inspection)', None, None),
+            # Concurrent pass6 job finished without its outcome downloaded yet.
+            job('pass6 / rebuild0 (["libical"]) / build (libical)', "success", "success"),
+        ]
+        for package in sorted(SET):
+            self.write_outcome(f"p1-outcome-s0-{package}", "compiled")
+            self.write_outcome(f"p2-outcome-s0-{package}", "cache hit")
+            self.write_outcome(f"p3-outcome-s0-{package}", "cache hit")
+        self.write_outcome("p3-outcome-s0-python-typing-inspection", "compiled")
+        code, out, err = self.run_main([
+            "verify-cache", self.jobs_file(stale_jobs),
+            "--set", json.dumps(sorted(SET)), "--perturbed", "python-typing-inspection",
+            "--outcomes", str(self.work / "outcomes"),
+        ])
+        self.assertEqual(code, 0)
+        self.assertIn("| pass2 | `vulkan-headers` | cache hit |", out)
+        self.assertIn("| pass6 | `libical` | compiled |", out)
+        self.assertEqual(err, "")
+
+    def test_verify_flaky_uses_outcome_artifacts_when_api_steps_are_stale(self) -> None:
+        stale_jobs = [dict(job(self.FLAKY_JOB, None, None), id=4242)]
+        self.write_outcome("p4-outcome-s0-libical", "compiled")
+        completed = subprocess.CompletedProcess([], 0, stdout=json.dumps(self.flaky_annotations()), stderr="")
+        with mock.patch.object(canary.subprocess, "run", return_value=completed), \
+                mock.patch.dict(os.environ, {"REPOSITORY": "projectbluefin/utah-packages"}):
+            code, out, err = self.run_main([
+                "verify-flaky", self.jobs_file(stale_jobs),
+                "--pass", "pass4", "--package", "libical",
+                "--outcomes", str(self.work / "outcomes"),
+            ])
+        self.assertEqual(code, 0)
+        self.assertIn("failed %check once, was retried, and built", out)
+        self.assertEqual(err, "")
 
     # -- the subcommand set itself -----------------------------------------
 

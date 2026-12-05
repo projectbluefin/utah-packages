@@ -110,6 +110,20 @@ which need a publish, so it does not replace the required `Canary` check: that
 still needs the maintainer run below. A failing read-only canary is a real
 build failure the author can fix.
 
+Canary verification (`verify-hermetic`, `verify-built`, `verify-cache`,
+`verify-flaky`) must not rely on `job.steps[]` from GitHub's Actions REST API
+to distinguish compiled builds from cache hits: the API updates
+`job.conclusion` to `success` before `job.steps[]` finishes syncing and can
+serve stale `null` step conclusions for six or more minutes after a job ends,
+failing green builds with `unclear (build None, restore None)` (#1394).
+Instead, `build-stage.yml` records each job's own step results synchronously
+in `<prefix>outcome-s<stage>-<package>` (`build-outcome.json`) whenever
+`inputs.artifact_prefix` is non-empty (leaving production full rebuilds with
+zero extra artifacts), and the verify jobs pass `--outcomes` to
+`tools/canary.py`. `build_outcomes` still checks `job.conclusion` from the
+jobs API so failed jobs stay failed, and fails closed when a recorded pass is
+missing an outcome artifact.
+
 Recipe imports can still need this proof when they add source-generation
 support under `tools/`, even if the change only registers a new package in
 `GIT_ARCHIVE_SOURCES` in `tools/generated_sources_vendored.py`. That is a pipeline
