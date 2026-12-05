@@ -72,6 +72,12 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
     against the post-predecessor tree (replay the spec's patch order
     locally), or use a scripted `sed` next to the spec's existing
     workarounds for backslash-continued lines unified diff cannot touch.
+- `unclear (build None, restore None)` from `verify-lane`, `verify-hermetic`
+  or `verify-cache`, while every `build` job is green, is not a build
+  failure: the jobs API listed the finished job before its steps (#1396).
+  Every verify step reads jobs through `tools/canary.py fetch-jobs`, which
+  re-reads until each successful build job lists its steps. Never read the
+  jobs API directly in a new verify step; use `fetch-jobs`.
 - A lane that fails only on recipes outside your wave is someone else's
   signal — do not re-run the whole lane to chase it; narrow `lane_packages`.
 

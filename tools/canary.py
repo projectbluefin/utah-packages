@@ -455,6 +455,51 @@ def verify_image(
 # The cache
 
 
+def jobs_missing_steps(jobs: list[dict]) -> list[str]:
+    """Build jobs that succeeded but whose steps the jobs API has not filled in.
+
+    The API can list a just-finished job as successful a few seconds before it
+    lists that job's steps; read then, build_outcomes calls the build "unclear
+    (build None, restore None)" and fails a run whose builds all passed (#1396).
+    """
+    names = (BUILD_STEP, HERMETIC_BUILD_STEP, RESTORE_STEP)
+    missing = []
+    for job in jobs:
+        if not BUILD_JOB.match(job.get("name", "")) or job.get("conclusion") != "success":
+            continue
+        steps = {step.get("name") for step in job.get("steps") or []}
+        if not any(name in steps for name in names):
+            missing.append(job["name"])
+    return missing
+
+
+def gh_run_jobs(repository: str, run_id: str, attempt: str) -> list[dict]:
+    """Every job of one run attempt, across all pages."""
+    pages = json.loads(subprocess.run(
+        ["gh", "api", "--paginate", "--slurp",
+         f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"],
+        check=True, capture_output=True, text=True,
+    ).stdout)
+    return [job for page in pages for job in page.get("jobs", [])]
+
+
+def fetch_jobs(fetch, tries: int = 6, delay: float = 10, sleep=time.sleep) -> list[dict]:
+    """Read the run's jobs again until no successful build job lacks its steps.
+
+    Waits delay, 2*delay, ... between reads. After the last try the jobs are
+    returned as read, so the verify step still names what stayed unclear."""
+    for attempt in range(1, tries + 1):
+        jobs = fetch()
+        missing = jobs_missing_steps(jobs)
+        if not missing:
+            return jobs
+        print(f"jobs API has no steps yet for {len(missing)} finished build job(s) "
+              f"({', '.join(missing[:3])}); read {attempt} of {tries}", file=sys.stderr)
+        if attempt < tries:
+            sleep(delay * attempt)
+    return jobs
+
+
 def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
     """pass -> package -> 'compiled' | 'cache hit' | 'failed' | other."""
     outcomes: dict[str, dict[str, str]] = {}
@@ -751,6 +796,10 @@ def main(argv: list[str] | None = None) -> int:
     hermetic.add_argument("--set", required=True)
     hermetic.add_argument("--stage-dependency", action="append", default=[],
                           help="consumer=provider the consumer's lock must take from a stage")
+    fetch = commands.add_parser("fetch-jobs", help="the run's jobs as JSON, once their steps are listed")
+    fetch.add_argument("--repository", required=True)
+    fetch.add_argument("--run-id", required=True)
+    fetch.add_argument("--attempt", required=True)
     built = commands.add_parser("verify-built")
     built.add_argument("jobs", type=Path)
     built.add_argument("--pass", dest="pass_name", required=True)
@@ -833,6 +882,11 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print(f"::error title=canary hermetic::{problem}", file=sys.stderr)
         return 1 if problems else 0
+    if args.command == "fetch-jobs":
+        jobs = fetch_jobs(lambda: gh_run_jobs(args.repository, args.run_id, args.attempt))
+        json.dump(jobs, sys.stdout)
+        print()
+        return 0
     if args.command == "verify-built":
         outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
         problems = built_problems(outcomes, set(json.loads(args.set)), args.pass_name)
