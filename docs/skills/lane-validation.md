@@ -237,6 +237,20 @@ to start a fresh run on the same commit. A maintainer-run Canary that does not
 pass is reported on the pull request and the check stays red. The press holds a
 runner for as long as that run takes (about half an hour).
 
+When a maintainer pushes `canary/pr-<N>` and dispatches `canary.yml` by hand
+(required for fork pull requests that edit `.github/`, or after a failed
+`canary-fork-pr.yml` copy), `canary-fork-pr.yml`'s `refresh` job never runs.
+Without a fallback, the passing check stays on `canary/pr-<N>` while the pull
+request keeps its stale red `pull_request` `Canary` run — and commit-level
+`check-runs` queries see the passing `canary/pr-<N>` check on the same SHA and
+assume `Canary` already passed (seen on #1273, #1303, #1304 and #1359 in
+#1377). `canary-fork-on-approve.yml` now checks each open fork pull request for
+a passing `workflow_dispatch` proof on `canary/pr-<N>` at its exact head and,
+unless an active `canary-fork-pr.yml` run is handling that head, calls
+`tools/fork_canary.py refresh` to re-run a stale failed `pull_request` `Canary`
+once (only when its latest attempt started before the passing proof finished,
+never looping if it fails again).
+
 A proven head survives merges of `main` that change no pipeline path. The
 repository requires branches to be up to date, so the hive or the author merges
 `main` into the fork branch, and that new head has no run of its own: on #862

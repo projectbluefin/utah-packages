@@ -1016,3 +1016,191 @@ class OnApproveWorkflowTests(unittest.TestCase):
         self.assertIn('"Canary for fork pull request #${pr} at ${head}"', self.runs)
         self.assertIn("check_name=Canary", self.runs)
         self.assertIn("branch=canary/pr-${pr}&head_sha=${head}", self.runs)
+
+    def test_it_refreshes_stale_pull_request_canary_through_the_tested_check(self):
+        self.assertIn("python3 tools/fork_canary.py refresh", self.runs)
+        self.assertIn("select(.status != \"completed\") | .display_title", self.runs)
+        self.assertIn('! grep -Fxq "Canary for fork pull request #${pr} at ${head}" active.txt', self.runs)
+        self.assertIn('gh run rerun "$rerun_id" -R "$REPOSITORY" --failed', self.runs)
+        for forbidden in ("/approve", "gh pr close", "gh pr reopen"):
+            self.assertNotIn(forbidden, self.runs)
+
+
+class RefreshRunTests(unittest.TestCase):
+    """A stale failed pull_request Canary is re-run once after a hand-dispatched proof passes."""
+
+    def fork_pr(self, **over):
+        base = pr(
+            number=1359,
+            head={
+                "sha": REVIEWED,
+                "ref": "fix/gate-hold-branch-scope",
+                "repo": {"full_name": "someone/utah-packages"},
+            },
+        )
+        base.update(over)
+        return base
+
+    def pr_run(self, **over):
+        base = {
+            "id": 46696195428,
+            "event": "pull_request",
+            "head_sha": REVIEWED,
+            "head_branch": "fix/gate-hold-branch-scope",
+            "head_repository": {"full_name": "someone/utah-packages"},
+            "status": "completed",
+            "conclusion": "failure",
+            "created_at": "2026-12-01T16:51:17Z",
+            "run_started_at": "2026-12-01T16:51:17Z",
+            "updated_at": "2026-12-01T16:51:56Z",
+        }
+        base.update(over)
+        return base
+
+    def proof(self, **over):
+        base = {
+            "id": 46696333697,
+            "event": "workflow_dispatch",
+            "head_branch": "canary/pr-1359",
+            "head_sha": REVIEWED,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-01T16:51:59Z",
+            "updated_at": "2026-12-01T17:23:52Z",
+        }
+        base.update(over)
+        return base
+
+    def test_selects_failed_pr_run_older_than_passing_proof(self):
+        self.assertEqual(
+            fork_canary.refresh_run(self.fork_pr(), [self.pr_run()], [self.proof()], REPO),
+            46696195428,
+        )
+
+    def test_does_not_loop_once_rerun_started_after_proof_finished(self):
+        # After one rerun (attempt 2), run_started_at moves past proof.updated_at.
+        reran = self.pr_run(
+            run_started_at="2026-12-01T17:37:00Z",
+            updated_at="2026-12-01T17:37:30Z",
+        )
+        self.assertIsNone(fork_canary.refresh_run(self.fork_pr(), [reran], [self.proof()], REPO))
+        at_same_second = self.pr_run(
+            run_started_at="2026-12-01T17:23:52Z",
+            updated_at="2026-12-01T17:24:10Z",
+        )
+        self.assertIsNone(fork_canary.refresh_run(self.fork_pr(), [at_same_second], [self.proof()], REPO))
+
+    def test_selects_run_started_before_proof_finished_and_falls_back_to_updated_at(self):
+        raced = self.pr_run(
+            run_started_at="2026-12-01T17:23:50Z",
+            updated_at="2026-12-01T17:23:55Z",
+        )
+        self.assertEqual(
+            fork_canary.refresh_run(self.fork_pr(), [raced], [self.proof()], REPO),
+            46696195428,
+        )
+        no_started = self.pr_run()
+        del no_started["run_started_at"]
+        self.assertEqual(
+            fork_canary.refresh_run(self.fork_pr(), [no_started], [self.proof()], REPO),
+            46696195428,
+        )
+
+    def test_skips_when_pr_canary_already_passed_or_is_in_progress(self):
+        for other in (
+            self.pr_run(id=99, conclusion="success"),
+            self.pr_run(id=99, status="in_progress", conclusion=None),
+            self.pr_run(id=99, status="queued", conclusion=None),
+        ):
+            with self.subTest(other=other):
+                self.assertIsNone(
+                    fork_canary.refresh_run(self.fork_pr(), [self.pr_run(), other], [self.proof()], REPO)
+                )
+
+    def test_picks_only_the_newest_matching_pr_run_and_never_touches_non_failure(self):
+        older = self.pr_run(id=100, created_at="2026-12-01T16:00:00Z")
+        newer_fail = self.pr_run(id=200, created_at="2026-12-01T16:51:17Z")
+        self.assertEqual(
+            fork_canary.refresh_run(self.fork_pr(), [older, newer_fail], [self.proof()], REPO),
+            200,
+        )
+        for conclusion in ("cancelled", "action_required", "skipped"):
+            newer_other = self.pr_run(id=200, created_at="2026-12-01T16:51:17Z", conclusion=conclusion)
+            with self.subTest(conclusion=conclusion):
+                self.assertIsNone(
+                    fork_canary.refresh_run(self.fork_pr(), [older, newer_other], [self.proof()], REPO)
+                )
+
+    def test_ignores_runs_from_other_forks_or_branches_and_unproven_runs(self):
+        other_fork = self.pr_run(head_repository={"full_name": "other/utah-packages"})
+        other_branch = self.pr_run(head_branch="other-branch")
+        self.assertIsNone(
+            fork_canary.refresh_run(self.fork_pr(), [other_fork, other_branch], [self.proof()], REPO)
+        )
+        for bad_proof in (
+            self.proof(conclusion="failure"),
+            self.proof(status="in_progress", conclusion=None),
+            self.proof(head_branch="canary/pr-9999"),
+            self.proof(head_branch="main"),
+            self.proof(event="pull_request"),
+            self.proof(head_sha=MOVED),
+            self.proof(updated_at=""),
+        ):
+            with self.subTest(bad_proof=bad_proof):
+                self.assertIsNone(
+                    fork_canary.refresh_run(self.fork_pr(), [self.pr_run()], [bad_proof], REPO)
+                )
+
+    def test_fails_closed_on_invalid_pr_or_run_metadata(self):
+        for bad_pr in (
+            self.fork_pr(state="closed"),
+            self.fork_pr(base={"ref": "release"}),
+            self.fork_pr(number=True),
+            self.fork_pr(head={"sha": REVIEWED, "ref": "x", "repo": {"full_name": REPO}}),
+            self.fork_pr(head={"sha": REVIEWED, "ref": "x", "repo": None}),
+            self.fork_pr(head={"sha": "short", "ref": "x", "repo": {"full_name": "someone/utah-packages"}}),
+        ):
+            with self.subTest(bad_pr=bad_pr):
+                self.assertIsNone(
+                    fork_canary.refresh_run(bad_pr, [self.pr_run()], [self.proof()], REPO)
+                )
+        for bad_run in (
+            self.pr_run(id=True),
+            self.pr_run(created_at="not-a-date"),
+            self.pr_run(run_started_at="not-a-date"),
+        ):
+            with self.subTest(bad_run=bad_run):
+                self.assertIsNone(
+                    fork_canary.refresh_run(self.fork_pr(), [bad_run], [self.proof()], REPO)
+                )
+
+    def test_cli_prints_rerun_id_only_when_stale_and_exits_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "pr.json").write_text(json.dumps(self.fork_pr()))
+            (tmp / "proof.json").write_text(json.dumps({"workflow_runs": [self.proof()]}))
+            (tmp / "pr_runs.json").write_text(json.dumps({"workflow_runs": [self.pr_run()]}))
+            with mock.patch("builtins.print") as out:
+                code = fork_canary.main([
+                    "refresh",
+                    "--pr-json", str(tmp / "pr.json"),
+                    "--pr-runs-json", str(tmp / "pr_runs.json"),
+                    "--proof-runs-json", str(tmp / "proof.json"),
+                    "--repository", REPO,
+                ])
+            self.assertEqual(code, 0)
+            self.assertEqual([call.args[0] for call in out.call_args_list], ["rerun_id=46696195428"])
+
+            (tmp / "pr_runs.json").write_text(
+                json.dumps({"workflow_runs": [self.pr_run(conclusion="success")]})
+            )
+            with mock.patch("builtins.print") as out:
+                code = fork_canary.main([
+                    "refresh",
+                    "--pr-json", str(tmp / "pr.json"),
+                    "--pr-runs-json", str(tmp / "pr_runs.json"),
+                    "--proof-runs-json", str(tmp / "proof.json"),
+                    "--repository", REPO,
+                ])
+            self.assertEqual(code, 0)
+            self.assertEqual(out.call_args_list, [])
