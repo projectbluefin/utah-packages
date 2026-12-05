@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
+ "dakota_revision": "5104b27bf02577dfed88d2b60c0805360573095b",
  "refs": {
-  "dakota": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
+  "dakota": "5104b27bf02577dfed88d2b60c0805360573095b",
   "gnome-build-meta": "8a89846df11e86cee57c728a86a247e61d604b84",
   "freedesktop-sdk": "114ae909ec9881958bd507c8b4414aa33f758d2b",
   "freedesktop-sdk-extra": "7825d44d436a51dcbf7d226904348e810c63bf75"
@@ -538,6 +538,9 @@
   },
   "bluefin/xdg-terminal-exec.bst": {
    "kind": "manual"
+  },
+  "bluefin/xdg-utils.bst": {
+   "kind": "autotools"
   },
   "bluefin/yaml-cpp.bst": {
    "kind": "cmake",

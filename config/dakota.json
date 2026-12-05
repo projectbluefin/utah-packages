@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "f507a0ecd175edb87e0b6c28da6bd894e0ad2c2d",
-    "publish_run": 47146694762,
-    "sbom": "projectbluefin/dakota publish.yml run 47146694762, artifact sbom-dakota",
+    "revision": "5104b27bf02577dfed88d2b60c0805360573095b",
+    "publish_run": 47480458275,
+    "sbom": "projectbluefin/dakota publish.yml run 47480458275, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:322d607c8b5c4b9e09028328345fd746adfbb49c575b0287cd66c2a3331789ac",
+    "image_digest": "sha256:dd82c0ae39510368c47c21f4b50c0d54da7705ebdf5a710069a352ea996cf0d0",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.4-0-g114ae909ec9881958bd507c8b4414aa33f758d2b"
@@ -1560,6 +1560,13 @@
       "fedora": "xdg-terminal-exec",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/xdg-terminal-exec exists"
+    },
+    "bluefin/xdg-utils.bst": {
+      "disposition": "factory",
+      "rpm": "xdg-utils",
+      "fedora": "xdg-utils",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/xdg-utils exists"
     },
     "bluefin/yaml-cpp.bst": {
       "disposition": "factory",
