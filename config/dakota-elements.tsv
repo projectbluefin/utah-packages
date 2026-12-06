@@ -4,11 +4,11 @@ bluefin/bindmounts.bst	bindmounts	yes	local			0	3	0	0	0
 bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.11.5	https://github.com/projectbluefin/documentation/releases/download/26.11.5/bluefin.pdf	0	1	0	0	0
 bluefin/boost.bst	boost	no	anitya	5c1d40cb8e19adbf740a4ec2da35b3e58f3f5804b1dce44deb53df72193cbc6c	https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.bz2	0	0	0	0	0
 bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
-bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:2dfbc7797850609fe2abde9e5ade8f412ac8bf9001847cc29601af32c2c43dc4	https://ghcr.io	0	1	0	0	0
-bluefin/brew.bst	brew	yes	git_repo	550a03e3d5f600282c8b4c73060bb830c91c1f74	https://github.com/ublue-os/brew.git	0	10	0	5	0
+bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:93debfe361bb4e6f36d225ccf6ecdce78a7708463f0d33dbc20c0d54f1bac10e	https://ghcr.io	0	1	0	0	0
+bluefin/brew.bst	brew	yes	git_repo	c231cbd61b725dd4b30fd83b7ad1cd876c6c309d	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
-bluefin/chairlift.bst	chairlift	yes	tar	26.12.1	https://github.com/projectbluefin/chairlift/releases/download/v26.12.1/chairlift_26.12.1_linux_amd64.tar.gz	0	5	0	0	1
-bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	3	268	4	18	10
+bluefin/chairlift.bst	chairlift	yes	tar	26.12.3	https://github.com/projectbluefin/chairlift/releases/download/v26.12.3/chairlift_26.12.3_linux_amd64.tar.gz	0	5	0	0	1
+bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	3	294	4	18	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
 bluefin/deps.bst	deps	no				0	0	0	0	0
@@ -75,15 +75,15 @@ bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	66c7e7a282
 bluefin/shell-extensions/budslink-companion.bst	budslink-companion	yes	git_repo+patch	c11b6cf5626ee5417efc0af91148736e0697c354	https://github.com/maniacx/BudsLink-Companion.git	1	136	0	0	0
 bluefin/shell-extensions/caffeine.bst	caffeine	yes	git_repo	0c35fdf997d2ffaa34f90b2cae7695b9014bc59c	https://github.com/eonpatapon/gnome-shell-extension-caffeine.git	0	42	0	0	0
 bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	35	0	0	0
-bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo+patch	2dfae3474d6984b566ef0c3dab1524a675bbba48	https://github.com/micheleg/dash-to-dock.git	1	70	0	0	0
+bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo+patch	4f3543407fa7a866cb933a114342832a17da6f91	https://github.com/micheleg/dash-to-dock.git	1	70	0	0	0
 bluefin/shell-extensions/disable-ext-validator.bst	disable-ext-validator	yes				0	1	0	0	0
 bluefin/shell-extensions/fuzzy-application-search.bst	fuzzy-application-search	yes	git_repo	6f8185b86963dfba89028f814c8c4af0e327fc6a	https://codeberg.org/mkhl/gnome-shell-extension-fuzzy-application-search.git	0	6	0	0	0
 bluefin/shell-extensions/gradia-capture.bst	gradia-capture	yes	git_repo	0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9	https://github.com/AlexanderVanhee/gradia-capture.git	0	29	0	0	0
 bluefin/shell-extensions/gsconnect.bst	gsconnect	yes	git_repo	61cc76b966f95a19d396fe0fc42a755fcb902bd4	https://github.com/gsconnect/gnome-shell-extension-gsconnect.git	0	188	2	0	0
-bluefin/shell-extensions/power-status-color.bst	power-status-color	yes	git_repo	79cebb470352cfaef01eafbb64864edd597f3212	https://github.com/projectbluefin/bluefin-bling.git	0	4	0	0	0
-bluefin/shell-extensions/quicksettings-audio-devices-hider.bst	quicksettings-audio-devices-hider	yes	zip	91cb3f43de4d865bc33417673d7baaf15844d2abca6516fbf51fec973251c26b	https://extensions.gnome.org/download-extension/quicksettings-audio-devices-hider@marcinjahn.com.shell-extension.zip?version_tag=77569	0	6	0	0	0
+bluefin/shell-extensions/power-status-color.bst	power-status-color	yes	git_repo	26.12.0	https://github.com/projectbluefin/bluefin-bling.git	0	4	0	0	0
+bluefin/shell-extensions/quicksettings-audio-devices-hider.bst	quicksettings-audio-devices-hider	yes	zip	dafb58f3898964296ec5afef953a1acb516b26ef39c1b3998d6c7c7afd930165	https://extensions.gnome.org/download-extension/quicksettings-audio-devices-hider@marcinjahn.com.shell-extension.zip?version_tag=79443	0	6	0	0	0
 bluefin/shell-extensions/quicksettings-audio-devices-renamer.bst	quicksettings-audio-devices-renamer	yes	zip	042a82d17c4c9952a8d9ff715c68cc39737d4031d86afa9731066ddf588ba8ce	https://extensions.gnome.org/download-extension/quicksettings-audio-devices-renamer@marcinjahn.com.shell-extension.zip?version_tag=77570	0	6	0	0	0
-bluefin/shell-extensions/syncthing-toggle.bst	syncthing-toggle	yes	git_repo	79cebb470352cfaef01eafbb64864edd597f3212	https://github.com/projectbluefin/bluefin-bling.git	0	13	0	0	0
+bluefin/shell-extensions/syncthing-toggle.bst	syncthing-toggle	yes	git_repo	26.12.0	https://github.com/projectbluefin/bluefin-bling.git	0	13	0	0	0
 bluefin/shell-extensions/tailscale-qs.bst	tailscale-qs	yes	git_repo+patch	3efe7313f6b67cfb7681beea748693b9554a4ff7	https://github.com/tailscale-qs/tailscale-gnome-qs.git	1	7	0	0	0
 bluefin/shell-extensions/tilingshell.bst	tilingshell	yes	zip	17ab42f990d9b55f66009f50089ca172c62d206b03d0534ac5d9b63cf44e1cd1	https://extensions.gnome.org/download-extension/tilingshell@ferrarodomenico.com.shell-extension.zip?version_tag=76684	0	94	0	0	0
 bluefin/signed-efi.bst	signed-efi	yes	local			0	3	0	0	0
@@ -94,7 +94,7 @@ bluefin/swapfile.bst	swapfile	yes	local			0	3	0	1	0
 bluefin/syncthing.bst	syncthing	yes	tar	2.1.7	https://github.com/syncthing/syncthing/releases/download/v2.1.7/syncthing-source-v2.1.7.tar.gz	0	66	0	1	1
 bluefin/sysstat.bst	sysstat	yes	git_repo	12.8.1	https://github.com/sysstat/sysstat.git	0	22	0	7	7
 bluefin/tailscale-setup.bst	tailscale-setup	yes	local			0	4	1	0	0
-bluefin/tailscale.bst	tailscale	yes	tar	1.106.3	https://pkgs.tailscale.com/stable/tailscale_1.106.3_amd64.tgz	0	4	0	1	2
+bluefin/tailscale.bst	tailscale	yes	tar	1.106.4	https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz	0	4	0	1	2
 bluefin/tealdeer.bst	tealdeer	yes	remote	1.9.1	https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer-linux-x86_64-musl	0	4	0	0	1
 bluefin/tiptop.bst	tiptop	yes	git_repo	e91f7d6099c1f97f6492237cad7addea591b530b	https://gitlab.inria.fr/rohou/tiptop.git	0	1	0	0	1
 bluefin/trace-cmd.bst	trace-cmd	yes	git_repo	3.4	https://git.kernel.org/pub/scm/utils/trace-cmd/trace-cmd.git	0	4	0	0	1
@@ -103,16 +103,17 @@ bluefin/umotd.bst	umotd	yes	remote	26.11.1	https://github.com/projectbluefin/umo
 bluefin/unsigned-modules.bst	unsigned-modules	no				0	0	0	0	0
 bluefin/usbmuxd.bst	usbmuxd	yes	git_repo	1.1.1	https://github.com/libimobiledevice/usbmuxd.git	0	8	0	1	1
 bluefin/user-avatars.bst	user-avatars	yes	local			0	1	0	0	0
-bluefin/uupd.bst	uupd	yes	tar	1.5.9	https://github.com/ublue-os/uupd/releases/download/v1.5.9/uupd_Linux_x86_64.tar.gz	0	6	0	3	1
+bluefin/uupd.bst	uupd	yes	tar	1.5.10	https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz	0	6	0	3	1
 bluefin/uutils-coreutils.bst	uutils-coreutils	yes	cargo2+git_repo	0.13.0	https://github.com/uutils/coreutils.git	0	1	0	0	1
 bluefin/uwelcome.bst	uwelcome	yes	remote	0.5.1	https://github.com/projectbluefin/uwelcome/releases/download/v0.5.1/uwelcome_0.5.1_linux_amd64	0	1	0	0	1
 bluefin/virtiofsd.bst	virtiofsd	yes	cargo2+git_repo	1.15.0	https://gitlab.com/virtio-fs/virtiofsd.git	0	3	0	0	0
 bluefin/virtualization.bst	virtualization	no				0	0	0	0	0
 bluefin/vte.bst	vte	yes	tar	0.84.0	https://download.gnome.org/sources/vte/0.84/vte-0.84.0.tar.xz	0	116	0	0	0
 bluefin/wallpaper-month.bst	wallpaper-month	yes	local			0	1	0	1	0
-bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:1a1814e276f0c2269697fae4594191c973c8deb6c5948d519e69cb5a98347b91	https://ghcr.io	0	60	0	0	0
+bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:6211d1a24de64e80359f2281368e64e33608d7117d473ad906963afb8651ef17	https://ghcr.io	0	60	0	0	0
 bluefin/wireplumber-pcsp.bst	wireplumber-pcsp	yes	local			0	1	0	0	0
 bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	2	0	0	1
+bluefin/xdg-utils.bst	xdg-utils	yes	git_repo	1.2.1	https://gitlab.freedesktop.org/xdg/xdg-utils.git	0	12	0	0	6
 bluefin/yaml-cpp.bst	yaml-cpp	yes	git_repo	0.9.0	https://github.com/jbeder/yaml-cpp.git	0	5	0	0	0
 bluefin/ydotool.bst	ydotool	yes	git_repo	1.0.4	https://github.com/ReimuNotMoe/ydotool.git	0	8	0	1	2
 bluefin/zig.bst	zig	no	tar	0.17.0	https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz	0	0	0	0	0
