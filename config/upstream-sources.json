@@ -7604,7 +7604,7 @@
       "version": "0.5.1",
       "url": "https://github.com/Mindwerks/wildmidi/archive/wildmidi-0.5.1.tar.gz",
       "filename": "wildmidi-0.5.1.tar.gz",
-      "sha512": "fd2da1df5a1eb177191208ea0465bde3089c61d3ce679d0f42755bfe7bde8046ffb541c116c3a6346ca492f14d182f77e4bcdb52c229ca5a599b5f8eb0847b7f"
+      "sha512": "fc828b26856d8b68152a48d622f38b891515503efcea0c2925a6090782b2e83db4bf5a8c3822c3c145a53d6aa85ca66ce87781a2dc4989a1de6c094385795f1a"
     },
     {
       "name": "wireguard-tools",

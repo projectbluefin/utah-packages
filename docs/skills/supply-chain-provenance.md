@@ -725,6 +725,21 @@ Debian's `v4l-utils_1.32.0.orig.tar.xz.asc`) and the digest Gentoo, Alpine
 and Arch pin, while linuxtv.org answers with an Anubis page, so the lookaside
 fallback serves it. Leave such a lock alone (#1280).
 
+A moved tag is the other half of that paragraph. When a GitHub `archive/`
+lock starts mismatching with a stable "got", check whether upstream re-cut
+the tag after the lock was written: clone the upstream repo, compare the
+tarball's extracted tree with `git archive <tag>` from the fresh clone, and
+look at the tag's tagger date against the lock's commit date. `wildmidi`
+0.5.1 (#1425) was locked at 11:52 UTC on 2026-12-05 against a tag that still
+pointed at the pre-release commit; upstream moved the tag to the release
+commit at 13:22 UTC the same day, so the archive bytes changed under the
+lock. When the tarball matches the current tag's tree and the content diff
+is only the release itself (version strings, changelog), the new bytes are
+legitimate: re-pin the lock's `sha512` and the package's `sources` manifest
+together, in one commit. When the tarball does *not* match the current tag,
+or the diff carries unrelated changes, stop and escalate — that is a
+substituted source, not a re-cut.
+
 ## The scheduled verification run is never cancelled
 
 `.github/workflows/source-pipeline.yml` runs every two hours over every lock;
