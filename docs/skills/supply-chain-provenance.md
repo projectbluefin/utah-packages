@@ -735,10 +735,12 @@ pointed at the pre-release commit; upstream moved the tag to the release
 commit at 13:22 UTC the same day, so the archive bytes changed under the
 lock. When the tarball matches the current tag's tree and the content diff
 is only the release itself (version strings, changelog), the new bytes are
-legitimate: re-pin the lock's `sha512` and the package's `sources` manifest
-together, in one commit. When the tarball does *not* match the current tag,
-or the diff carries unrelated changes, stop and escalate — that is a
-substituted source, not a re-cut.
+a re-pin candidate: change the lock's `sha512` and the package's `sources`
+manifest together, in one commit, put the evidence in the pull request body,
+and leave the merge to a human (AGENTS.md, Escalate). Name the upstream
+release asset as an alternative if one exists. When the tarball does *not*
+match the current tag, or the diff carries unrelated changes, stop and
+escalate — that is a substituted source, not a re-cut.
 
 ## The scheduled verification run is never cancelled
 
