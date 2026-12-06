@@ -180,6 +180,12 @@ gpgcheck=0
 priority=1
 """
 
+# A package an earlier stage of this run rebuilt must come only from the
+# stages repository. A full run can rebuild a package with the same NEVRA as
+# the published copy but different bytes (a build that is not reproducible),
+# and then both local repositories offer one NEVRA: the lock pairs one copy's
+# SIGMD5 with the other copy's file:// URL and verification fails. perl-
+# Unicode-Normalize did exactly that in run 47593058788 and sank 28 packages.
 FACTORY_REPO = """
 [factory]
 name=factory
@@ -187,7 +193,7 @@ baseurl={url}
 enabled=1
 gpgcheck=0
 priority=5
-"""
+{excludes}"""
 
 
 # What a hermetic build needs on top (tools/hermetic_build.sh): mock takes
@@ -235,7 +241,9 @@ def render(
     if stages_dir:
         extra += STAGES_REPO.format(path=stages_dir)
     if factory_repo:
-        extra += FACTORY_REPO.format(url=factory_repo)
+        # Nothing prior: no excludepkgs line at all, so the config is unchanged.
+        excludes = f"excludepkgs={','.join(prior_built)}\n" if prior_built else ""
+        extra += FACTORY_REPO.format(url=factory_repo, excludes=excludes)
     rendered = TEMPLATE.format(
         root_name=root_name,
         releasever=FEDORA_RELEASEVER,
