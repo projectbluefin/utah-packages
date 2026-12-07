@@ -5,14 +5,14 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "5104b27bf02577dfed88d2b60c0805360573095b",
-    "publish_run": 47480458275,
-    "sbom": "projectbluefin/dakota publish.yml run 47480458275, artifact sbom-dakota",
+    "revision": "7d663749f4a1aeb39bd6db4d459750cf7a115238",
+    "publish_run": 47741757704,
+    "sbom": "projectbluefin/dakota publish.yml run 47741757704, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:dd82c0ae39510368c47c21f4b50c0d54da7705ebdf5a710069a352ea996cf0d0",
+    "image_digest": "sha256:eee7d55a261b0e08dc4a4844fb8c1c9a3ca2dfe849b44b01462be119cd43cb6e",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
-      "freedesktop-sdk.bst": "freedesktop-sdk-26.08.4-0-g114ae909ec9881958bd507c8b4414aa33f758d2b"
+      "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
     }
   },
   "config_packages": {
@@ -888,14 +888,6 @@
       "hummingbird": false,
       "evidence": null
     },
-    "bluefin/flatpak-apps.bst": {
-      "disposition": "dakota-config",
-      "rpm": "dakota-config",
-      "fedora": null,
-      "hummingbird": false,
-      "evidence": null,
-      "subpackage": "dakota-config-flatpak-apps"
-    },
     "bluefin/fprintd-fingerprint-auth.bst": {
       "disposition": "not-applicable",
       "rpm": null,
@@ -1268,13 +1260,6 @@
       "fedora": "gnome-shell-extension-blur-my-shell",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/gnome-shell-extension-blur-my-shell exists"
-    },
-    "bluefin/shell-extensions/budslink-companion.bst": {
-      "disposition": "factory",
-      "rpm": "gnome-shell-extension-budslink-companion",
-      "fedora": null,
-      "hummingbird": false,
-      "evidence": null
     },
     "bluefin/shell-extensions/caffeine.bst": {
       "disposition": "factory",
@@ -4012,6 +3997,13 @@
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/liblc3 exists"
     },
+    "freedesktop-sdk.bst:components/libldac.bst": {
+      "disposition": "factory",
+      "rpm": "libldac",
+      "fedora": "libldac",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/libldac exists"
+    },
     "freedesktop-sdk.bst:components/libmbim.bst": {
       "disposition": "factory",
       "rpm": "libmbim",
@@ -4565,20 +4557,6 @@
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/nettle exists"
     },
-    "freedesktop-sdk.bst:components/networkmanager.bst": {
-      "disposition": "hummingbird",
-      "rpm": "NetworkManager",
-      "fedora": "NetworkManager",
-      "hummingbird": true,
-      "evidence": "rawhide source NetworkManager (case-folded from networkmanager); dist-git rpms/NetworkManager exists"
-    },
-    "freedesktop-sdk.bst:components/newt.bst": {
-      "disposition": "factory",
-      "rpm": "newt",
-      "fedora": "newt",
-      "hummingbird": false,
-      "evidence": "rawhide source; dist-git rpms/newt exists"
-    },
     "freedesktop-sdk.bst:components/nftables.bst": {
       "disposition": "hummingbird",
       "rpm": "nftables",
@@ -5055,6 +5033,13 @@
       "hummingbird": false,
       "evidence": null
     },
+    "freedesktop-sdk.bst:components/python3-bind11.bst": {
+      "disposition": "not-applicable",
+      "rpm": "pybind11",
+      "fedora": "pybind11",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/pybind11 exists"
+    },
     "freedesktop-sdk.bst:components/python3-blessings.bst": {
       "disposition": "factory",
       "rpm": "python-blessings",
@@ -5432,6 +5417,13 @@
       "fedora": "python-schema",
       "hummingbird": false,
       "evidence": "rawhide binary python3-schema; dist-git rpms/python-schema exists"
+    },
+    "freedesktop-sdk.bst:components/python3-scikit-build-core.bst": {
+      "disposition": "not-applicable",
+      "rpm": "python-scikit-build-core",
+      "fedora": "python-scikit-build-core",
+      "hummingbird": false,
+      "evidence": "rawhide binary python3-scikit-build-core; dist-git rpms/python-scikit-build-core exists"
     },
     "freedesktop-sdk.bst:components/python3-semantic-version.bst": {
       "disposition": "not-applicable",
@@ -5943,6 +5935,13 @@
       "fedora": "texinfo",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/texinfo exists"
+    },
+    "freedesktop-sdk.bst:components/tinyxxd.bst": {
+      "disposition": "not-applicable",
+      "rpm": null,
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null
     },
     "freedesktop-sdk.bst:components/tomlplusplus.bst": {
       "disposition": "factory",
@@ -6659,6 +6658,13 @@
       "evidence": null
     },
     "freedesktop-sdk.bst:public-stacks/buildsystem-python-poetry.bst": {
+      "disposition": "not-applicable",
+      "rpm": null,
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null
+    },
+    "freedesktop-sdk.bst:public-stacks/buildsystem-python-scikit-build-core.bst": {
       "disposition": "not-applicable",
       "rpm": null,
       "fedora": null,
@@ -7911,13 +7917,6 @@
       "fedora": null,
       "hummingbird": false,
       "evidence": null
-    },
-    "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/distrobox.bst": {
-      "disposition": "factory",
-      "rpm": "distrobox",
-      "fedora": "distrobox",
-      "hummingbird": false,
-      "evidence": "rawhide source; dist-git rpms/distrobox exists"
     },
     "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/dotconf.bst": {
       "disposition": "factory",
