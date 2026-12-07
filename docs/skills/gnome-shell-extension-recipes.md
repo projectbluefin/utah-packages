@@ -34,6 +34,11 @@ RPMs satisfy what Utah's `scripts/build-gnome-extensions.sh` and
 | `tailscale-qs` | `gnome-shell-extension-tailscale-qs` | `tailscale-gnome-qs@tailscale-qs.github.io` |
 | `tilingshell` | `gnome-shell-extension-tilingshell` | `tilingshell@ferrarodomenico.com` |
 
+Dakota deleted `budslink-companion.bst` at `7d663749f4a1`. Utah still enables
+the BudsLink-Companion extension, so its recipe stays, pinned to the element as
+it was at `bf271777da18`, until Utah drops the extension (projectbluefin/utah#1950).
+Then retire the recipe and its `config/upstream-sources.json` entry.
+
 ## Recipe layout
 
 - **Name**: `gnome-shell-extension-<element>`, `BuildArch: noarch`,
