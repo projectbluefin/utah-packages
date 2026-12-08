@@ -716,10 +716,10 @@
     },
     {
       "name": "dakota-config",
-      "version": "0^20261113gitbf27177",
-      "url": "https://github.com/projectbluefin/dakota/archive/bf271777da1808627f775f1d8816db2a89a931ea/dakota-bf27177.tar.gz",
-      "filename": "dakota-bf27177.tar.gz",
-      "sha512": "aceebc970b817cb91960e11b485444ba7e4e8a9ba2c5185975b2bfacc6dd499b426794df3ad7a3262a2f8c646098fe721eb998b19311271cb95687239657e7c7"
+      "version": "0^20261207git4e72c01",
+      "url": "https://github.com/projectbluefin/dakota/archive/4e72c01c2fa12198221a2f5e501c7e6545efec84/dakota-4e72c01.tar.gz",
+      "filename": "dakota-4e72c01.tar.gz",
+      "sha512": "b45d89996a2bd9c1354bea1bf27b30641d55ca58bfedb72ca193a678740bc79c2aa86dc276b6f04555bf11f39e32e1b5749fb1a8e9a49489de242650037506ae"
     },
     {
       "name": "davfs2",
