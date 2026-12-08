@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "dakota_revision": "7d663749f4a1aeb39bd6db4d459750cf7a115238",
+ "dakota_revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
  "refs": {
-  "dakota": "7d663749f4a1aeb39bd6db4d459750cf7a115238",
-  "gnome-build-meta": "8a89846df11e86cee57c728a86a247e61d604b84",
+  "dakota": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
+  "gnome-build-meta": "ec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
-  "freedesktop-sdk-extra": "7825d44d436a51dcbf7d226904348e810c63bf75"
+  "freedesktop-sdk-extra": "1c3778a286f87e2202d9af7b92542e5d49d50929"
  },
  "junction_patches": {
   "gnome-build-meta": [
@@ -16,38 +16,13 @@
     ]
    },
    {
-    "patch": "patches/gnome-build-meta/0004-recc-bounded-parallelism.patch",
-    "files": [
-     "include/recc.yml",
-     "project.conf"
-    ]
-   },
-   {
-    "patch": "patches/gnome-build-meta/0005-systemd-set-time-epoch.patch",
-    "files": [
-     "elements/core-deps/systemd-base.bst"
-    ]
-   },
-   {
     "patch": "patches/gnome-build-meta/0006-drop-sushi.patch",
     "files": [
      "elements/core/meta-gnome-core-shell.bst"
     ]
-   },
-   {
-    "patch": "patches/gnome-build-meta/0007-thermald-renamed-upstream-tag.patch",
-    "files": [
-     "elements/gnomeos-deps/thermald.bst"
-    ]
    }
   ],
   "freedesktop-sdk": [
-   {
-    "patch": "patches/freedesktop-sdk/0001-project.conf-Add-GNOME-CAS-servers.patch",
-    "files": [
-     "project.conf"
-    ]
-   },
    {
     "patch": "patches/freedesktop-sdk-dakota/0002-ffmpeg-enable-all-native-codecs.patch",
     "files": [
@@ -65,6 +40,12 @@
     "files": [
      "elements/components/linux-firmware.bst"
     ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0005-oci-builder-index-lower-layer-members.patch",
+    "files": [
+     "files/oci/oci_builder/layer_builder.py"
+    ]
    }
   ]
  },
@@ -79,6 +60,9 @@
    "kind": "manual"
   },
   "bluefin/bluefin-docs.bst": {
+   "kind": "manual"
+  },
+  "bluefin/boot-splash-kargs.bst": {
    "kind": "manual"
   },
   "bluefin/bootc-install-config.bst": {
@@ -111,11 +95,6 @@
      "path": "patches/common/0004-policy-drop-redhat-gpg-entries.patch",
      "subject": "",
      "hunks": "760e29b041beafb5"
-    },
-    {
-     "path": "patches/common/0006-fastfetch-drop-weekly-stats.patch",
-     "subject": "",
-     "hunks": "e3a89597d12a1653"
     }
    ]
   },
@@ -4472,8 +4451,15 @@
   "gnome-build-meta.bst:gnomeos-deps/snapd.bst": {
    "kind": "autotools",
    "options": {
-    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --with-snap-mount-dir=\"/snap\" --without-unit-tests"
-   }
+    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --enable-nvidia-biarch --with-snap-mount-dir=\"/snap\" --without-unit-tests"
+   },
+   "patches": [
+    {
+     "path": "patches/snapd/gnomeos-nvidia-gl-default.patch",
+     "subject": "",
+     "hunks": "db3d06d72d6ab2e9"
+    }
+   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/switcheroo-control.bst": {
    "kind": "meson",
@@ -4491,10 +4477,7 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-systemdsystemunitdir=%{indep-libdir}/systemd/system"
-   },
-   "dakota_junction_patches": [
-    "0007-thermald-renamed-upstream-tag.patch"
-   ]
+   }
   },
   "gnome-build-meta.bst:gnomeos-deps/udev-hide-usr.bst": {
    "kind": "manual"
@@ -4669,11 +4652,6 @@
     "conf-local": "--runstatedir=%{runstatedir} --disable-rpath --with-system-et --with-system-ss --with-keyutils"
    },
    "patches": [
-    {
-     "path": "patches/krb5/fix-strchr-conformance-to-c23.patch",
-     "subject": "",
-     "hunks": "66b91f11d8bde6f5"
-    },
     {
      "path": "patches/krb5/make-configure.ac-work-with-autoconf-2.73.patch",
      "subject": "",
