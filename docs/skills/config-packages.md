@@ -100,14 +100,13 @@ into the Utah image (`rpm -Uvh --test`) to prove they conflict with nothing.
    for new configuration elements. Re-run the ownership check and the byte
    comparison above.
 
-Moving `dakota-config` past `bf271777da18` is not a plain bump. At
-`7d663749f4a1` Dakota's `bluefin/uupd.bst` no longer writes `uupd.timer` or
+`dakota-config` is pinned at `4e72c01c2fa1`, past `7d663749f4a1`, where
+Dakota's `bluefin/uupd.bst` stopped writing `uupd.timer` and
 `/etc/uupd/config.json` (they come from `bluefin/common.bst`, that is
-projectbluefin/common), so `bst-heredoc.awk` finds neither and the build
-fails. `dakota-config-uupd` must drop both files, and Utah's contract, which
-asserts them, must get them from common first. The same commit also deletes
-`bluefin/shell-extensions/budslink-companion.bst` and the BudsLink section of
-`files/dconf/08-dakota-extension-defaults`.
+projectbluefin/common). `dakota-config-uupd` therefore no longer ships either
+file, and Utah's contract, which asserts them, must get them from common. The
+same commit deleted `bluefin/shell-extensions/budslink-companion.bst` and the
+BudsLink section of `files/dconf/08-dakota-extension-defaults`.
 
 `tools/upstream_bump.py` reads both locks as GitHub/GitLab tag feeds. Dakota's
 `stable-*` tags and gnome-build-meta's `51.x` tags never share the lock's
@@ -123,6 +122,7 @@ issues are projectbluefin/utah.
 
 | Element | Subpackage | Files |
 | --- | --- | --- |
+| `bluefin/boot-splash-kargs` | `dakota-config-boot-splash-kargs` | `/usr/lib/bootc/kargs.d/10-boot-splash.toml` |
 | `bluefin/composefs-loop-udisks-ignore` | `dakota-config-composefs-loop-udisks-ignore` | `/usr/lib/udev/rules.d/90-hide-composefs-loop.rules` |
 | `bluefin/shell-extensions/custom-command-menu` (dconf part) | `dakota-config-custom-command-menu-dconf` | `/etc/dconf/db/distro.d/{06-dakota-keybindings,08-dakota-extension-defaults}` |
 | `bluefin/firstboot-date` | `dakota-config-firstboot-date` | `ublue-firstboot-date.{service,path}`, `bluefin-remove-installer.service`, `ublue-booted-image.service`, their `multi-user.target.wants` links, `/usr/bin/{ublue-firstboot-date,ublue-booted-image-sync}` |
@@ -135,7 +135,7 @@ issues are projectbluefin/utah.
 | `bluefin/tailscale-setup` | `dakota-config-tailscale-setup` | `/usr/libexec/dakota-tailscale-{setup,authorize}`, desktop file, polkit action |
 | `bluefin/udev-groups` | `dakota-config-udev-groups` | `/usr/lib/sysusers.d/bluefin-udev-groups.conf` |
 | `bluefin/user-avatars` | `dakota-config-user-avatars` | `/etc/dconf/db/distro.d/07-dakota-avatar-directories` |
-| `bluefin/uupd` (all but the binary) | `dakota-config-uupd` | `uupd.service`, `uupd.timer`, `uupd-manual.service`, `/etc/uupd/config.json`, `/etc/polkit-1/rules.d/uupd.rules` |
+| `bluefin/uupd` (all but the binary) | `dakota-config-uupd` | `uupd.service`, `uupd-manual.service`, `/etc/polkit-1/rules.d/uupd.rules` |
 | `bluefin/wireplumber-pcsp` | `dakota-config-wireplumber-pcsp` | `/usr/share/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf` |
 | `gnomeos-deps/firewalld` (zone) | `gnome-os-config-firewalld` | `/usr/lib/firewalld/zones/lax.xml` |
 | `gnomeos-deps/hidraw-udev` | `gnome-os-config-hidraw-udev` | `/usr/lib/udev/rules.d/70-gnomeos-hidraw.rules`, `/usr/lib/udev/hwdb.d/80-solaar.hwdb` |
