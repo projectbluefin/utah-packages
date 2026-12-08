@@ -5,13 +5,13 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "7d663749f4a1aeb39bd6db4d459750cf7a115238",
-    "publish_run": 47741757704,
-    "sbom": "projectbluefin/dakota publish.yml run 47741757704, artifact sbom-dakota",
+    "revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
+    "publish_run": 47915558074,
+    "sbom": "projectbluefin/dakota publish.yml run 47915558074, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:eee7d55a261b0e08dc4a4844fb8c1c9a3ca2dfe849b44b01462be119cd43cb6e",
+    "image_digest": "sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c",
     "junctions": {
-      "gnome-build-meta.bst": "gnome-51 51.1-36-g8a89846df11e86cee57c728a86a247e61d604b84",
+      "gnome-build-meta.bst": "gnome-51 51.1-69-gec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
     }
   },
@@ -780,6 +780,14 @@
       "fedora": "boost",
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/boost exists"
+    },
+    "bluefin/boot-splash-kargs.bst": {
+      "disposition": "dakota-config",
+      "rpm": "dakota-config",
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null,
+      "subpackage": "dakota-config-boot-splash-kargs"
     },
     "bluefin/bootc-install-config.bst": {
       "disposition": "structural",
@@ -7518,6 +7526,13 @@
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/systemd exists"
     },
+    "gnome-build-meta.bst:core-deps/systemd-hwdb.bst": {
+      "disposition": "not-applicable",
+      "rpm": null,
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null
+    },
     "gnome-build-meta.bst:core-deps/systemd-libs.bst": {
       "disposition": "hummingbird",
       "rpm": "systemd",
@@ -8473,6 +8488,13 @@
       "fedora": "google-noto-sans-cjk-fonts",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/google-noto-sans-cjk-fonts exists"
+    },
+    "gnome-build-meta.bst:gnomeos-deps/ntsync.bst": {
+      "disposition": "not-applicable",
+      "rpm": null,
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null
     },
     "gnome-build-meta.bst:gnomeos-deps/oo7-cli.bst": {
       "disposition": "structural",
