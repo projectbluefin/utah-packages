@@ -182,9 +182,9 @@ issues are projectbluefin/utah.
 Utah's image carries hand-copied versions of several adopted files. Installing
 the subpackage replaces them, and Utah must stop writing its own copy:
 `ublue-firstboot-date.service`, `ublue-booted-image.service`,
-`ublue-booted-image-sync` and `08-dakota-extension-defaults`; the uupd units
-Utah fetches from ublue-os/uupd, and common's `/etc/uupd/config.json`, which
-differs from Dakota's (common disables the distrobox module there, Dakota on
-the service command line). `ublue-firstboot-date.path` waits for
+`ublue-booted-image-sync` and `08-dakota-extension-defaults`; and the uupd
+units Utah fetches from ublue-os/uupd. `uupd.timer` and `/etc/uupd/config.json`
+are not replaced: they come from common, as on Dakota (utah#1985).
+`ublue-firstboot-date.path` waits for
 systemd-timesyncd's sync flag, so it never fires on Utah while chrony keeps
 time (utah#1228).
