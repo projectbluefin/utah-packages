@@ -166,13 +166,14 @@ A distro dconf keyfile pointing avatar-directories at Bluefin's avatar
 directory, so GNOME Settings and GNOME Initial Setup list it.
 
 %package uupd
-Summary:        Dakota units, configuration and polkit rule for uupd (Dakota bluefin/uupd.bst)
+Summary:        Dakota services and polkit rule for uupd (Dakota bluefin/uupd.bst)
 Requires:       polkit
 
 %description uupd
-The uupd service, timer and manual-run service, its configuration, and the
-polkit rule that lets users start it, as Dakota writes them. The uupd binary
-itself is a release download in Dakota and is not part of this package.
+The uupd service and manual-run service, and the polkit rule that lets users
+start them, as Dakota writes them. uupd.timer and /etc/uupd/config.json come
+from Common, as in Dakota, and are not part of this package. The uupd binary
+itself is a release download in Dakota and is not part of this package either.
 
 %package wireplumber-pcsp
 Summary:        Hide the PC speaker from desktop audio (Dakota bluefin/wireplumber-pcsp.bst)
@@ -282,14 +283,16 @@ dconf update &>/dev/null || :
 %posttrans user-avatars
 dconf update &>/dev/null || :
 
+# uupd.timer belongs to Common: these scriptlets must not preset, stop or
+# disable it.
 %post uupd
-%systemd_post uupd.timer
+%systemd_post uupd.service uupd-manual.service
 
 %preun uupd
-%systemd_preun uupd.timer uupd.service uupd-manual.service
+%systemd_preun uupd.service uupd-manual.service
 
 %postun uupd
-%systemd_postun uupd.timer uupd.service uupd-manual.service
+%systemd_postun uupd.service uupd-manual.service
 
 %files
 %license LICENSE
