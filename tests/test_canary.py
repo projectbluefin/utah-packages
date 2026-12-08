@@ -397,6 +397,71 @@ class HermeticVerdictTests(unittest.TestCase):
         self.assertEqual(canary.build_outcomes(jobs)["pass6"]["libical"], "compiled")
 
 
+class LoadJobsTests(unittest.TestCase):
+    STALE = {
+        "name": 'pass6 / rebuild1 (["vulkan-loader"]) / build (vulkan-loader)',
+        "status": "completed", "conclusion": "success",
+        "steps": [{"name": canary.RESTORE_STEP, "conclusion": "success"}],
+    }
+    COMPLETE = {**STALE, "steps": STALE["steps"] + [
+        {"name": canary.HERMETIC_BUILD_STEP, "conclusion": "success"}]}
+    ENV = {"REPOSITORY": "owner/repo", "RUN_ID": "42", "RUN_ATTEMPT": "2"}
+
+    def test_unsettled_only_successful_completed_builds_missing_steps(self) -> None:
+        self.assertEqual(canary.unsettled_build_jobs([self.STALE]), [self.STALE["name"]])
+        self.assertEqual(canary.unsettled_build_jobs([self.COMPLETE]), [])
+        self.assertEqual(canary.unsettled_build_jobs([{**self.STALE, "conclusion": "failure"}]), [])
+
+    def test_reloads_and_persists_complete_jobs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "jobs.json"
+            path.write_text(json.dumps([self.STALE]))
+            with mock.patch.dict(os.environ, self.ENV, clear=True), \
+                    mock.patch.object(canary.time, "sleep") as sleep, \
+                    mock.patch.object(canary.subprocess, "run",
+                                      return_value=mock.Mock(stdout=json.dumps(self.COMPLETE) + "\n")) as run:
+                self.assertEqual(canary.load_jobs(path), [self.COMPLETE])
+            self.assertEqual(json.loads(path.read_text()), [self.COMPLETE])
+            sleep.assert_called_once_with(30.0)
+            run.assert_called_once_with(
+                ["gh", "api", "--paginate",
+                 "repos/owner/repo/actions/runs/42/attempts/2/jobs?per_page=100", "--jq", ".jobs[]"],
+                check=True, capture_output=True, text=True)
+
+    def test_missing_run_environment_reads_only_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "jobs.json"
+            path.write_text(json.dumps([self.STALE]))
+            with mock.patch.dict(os.environ, {"REPOSITORY": "owner/repo", "RUN_ATTEMPT": "2"}, clear=True), \
+                    mock.patch.object(canary.subprocess, "run") as run:
+                self.assertEqual(canary.load_jobs(path), [self.STALE])
+            run.assert_not_called()
+
+    def test_retry_limit_returns_stale_jobs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "jobs.json"
+            path.write_text(json.dumps([self.STALE]))
+            with mock.patch.dict(os.environ, self.ENV, clear=True), \
+                    mock.patch.object(canary.time, "sleep") as sleep, \
+                    mock.patch.object(canary.subprocess, "run",
+                                      return_value=mock.Mock(stdout=json.dumps(self.STALE))) as run:
+                self.assertEqual(canary.load_jobs(path), [self.STALE])
+            self.assertEqual(run.call_count, 4)
+            self.assertEqual(sleep.call_count, 4)
+
+    def test_verify_built_reloads_before_verdict(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "jobs.json"
+            path.write_text(json.dumps([self.STALE]))
+            with mock.patch.dict(os.environ, self.ENV, clear=True), \
+                    mock.patch.object(canary.time, "sleep"), \
+                    mock.patch.object(canary.subprocess, "run",
+                                      return_value=mock.Mock(stdout=json.dumps(self.COMPLETE))):
+                self.assertEqual(canary.main([
+                    "verify-built", str(path), "--pass", "pass6", "--set", '["vulkan-loader"]',
+                ]), 0)
+
+
 class EarlyPublishTests(unittest.TestCase):
     def jobs(self, oci="success", early_end="2026-09-26T02:05:00Z"):
         return [
@@ -431,6 +496,15 @@ class WorkflowShapeTests(unittest.TestCase):
         spec = (ROOT / "packages" / "vulkan-loader" / "vulkan-loader.spec").read_text()
         self.assertRegex(spec, r"(?m)^BuildRequires:\s+vulkan-headers = %\{version\}$")
         self.assertLess(stages["vulkan-headers"], stages["vulkan-loader"])
+
+    def test_the_read_only_canary_builds_the_same_set(self) -> None:
+        # fork_canary.py proof accepts a canary-read-only.yml run as proof
+        # for canary.yml's set, so the two must name the same packages.
+        read_only = yaml.safe_load((CANARY.parent / "canary-read-only.yml").read_text())
+        self.assertEqual(
+            json.loads(read_only["env"]["CANARY_SET"]),
+            json.loads(self.workflow["env"]["CANARY_SET"]),
+        )
 
     def test_every_canary_source_is_on_the_lookaside(self) -> None:
         from tools.package_inventory import source_locks
