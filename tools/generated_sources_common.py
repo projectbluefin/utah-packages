@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import errno
 import hashlib
+import http.client
 from pathlib import Path
 import re
 import socket
@@ -80,7 +81,11 @@ def is_transport_failure(error: BaseException) -> bool:
     A 404/410 is the server answering that the file is gone, a certificate
     failure is not an outage, and a URLError with a string reason is a local
     misconfiguration (unknown scheme, missing host): all of those are permanent.
+    A reply cut off part-way (``IncompleteRead``) is the host failing to serve
+    the file it promised, so it is retried and the next URL may be tried.
     """
+    if isinstance(error, http.client.IncompleteRead):
+        return True
     if isinstance(error, urllib.error.HTTPError):
         return transient_http_status(error.code)
     if isinstance(error, urllib.error.URLError):
@@ -97,7 +102,7 @@ def _fetch(url: str) -> bytes:
     try:
         with urllib.request.urlopen(request, timeout=300) as response:
             return response.read()
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
         if is_transport_failure(error):
             raise UpstreamUnreachable(f"could not reach {url}: {error}") from error
         raise
