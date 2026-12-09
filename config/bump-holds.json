@@ -37,8 +37,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.13",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+      "version": "2.7.16",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/47289367387"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -119,6 +119,10 @@
     "libkrunfw": {
       "version": "5.6.4",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
+    },
+    "liblouis": {
+      "version": "3.40.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46835709755"
     },
     "libmodplug": {
       "version": "0.8.9.2",
@@ -201,8 +205,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "snowball": {
-      "version": "3.2.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/42773931857"
+      "version": "3.2.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46835709755"
     },
     "speex": {
       "version": "1.2.1",
@@ -251,6 +255,10 @@
     "vvdec": {
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "wildmidi": {
+      "version": "0.5.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/47494960051"
     },
     "woff2": {
       "version": "1.0.3",

@@ -46,7 +46,8 @@ HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@")
 # What main may change under a carried proof: what the Canary neither runs nor
 # builds. That is docs, the site, tests, agent skills, top-level Markdown, and
 # recipes outside the canary set (packages/<name>/...). Every other path from
-# main is pipeline the proven head was never built with: .github/, tools/,
+# main is pipeline the proven head was never built with: .github/ (except
+# workflow and action files no Canary run uses; see carry_problem), tools/,
 # Justfile, config/, locks/, Containerfile, .packit.yaml, .gitattributes,
 # reports/, files directly under packages/, the canary set's own recipes, and
 # any path not named here.
@@ -67,6 +68,16 @@ class Refused(Exception):
 
 def branch_for(pr: int) -> str:
     return f"{BRANCH_PREFIX}{pr}"
+
+
+def refused_workflow(stderr: str) -> str | None:
+    """Find the workflow named in a remote workflow-permission refusal."""
+    for line in stderr.splitlines():
+        if "remote rejected" in line and all(word in line for word in ("without", "workflows", "permission")):
+            match = re.search(r"\.github/workflows/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", line)
+            if match:
+                return match.group()
+    return None
 
 
 def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> str:
@@ -387,14 +398,18 @@ def carry_problem(
     It does only when ``head`` adds nothing but clean merges of ``base`` to
     ``proven`` (``merge_only_problem``), and what main brought in, between the two
     heads' merge bases, touches no pipeline path: the Canary built the proven head
-    with main's pipeline as it was then.
+    with main's pipeline as it was then. Workflow and action files that no
+    Canary run uses (``canary.canary_reached`` at either merge base) do not count.
     """
     problem = merge_only_problem(proven, head, base, git)
     if problem:
         return problem
-    moved = git(["diff", "--no-renames", "--name-only", "-z",
-                 git(["merge-base", base, proven]).strip(), git(["merge-base", base, head]).strip()])
-    pipeline = pipeline_changes(moved.split("\0"), canary_set)
+    before = git(["merge-base", base, proven]).strip()
+    after = git(["merge-base", base, head]).strip()
+    moved = git(["diff", "--no-renames", "--name-only", "-z", before, after])
+    reached = canary.reached_between(before, after, git)
+    names = [name for name in moved.split("\0") if not canary.unreached_workflow(name, reached)]
+    pipeline = pipeline_changes(names, canary_set)
     if pipeline:
         shown = ", ".join(pipeline[:10]) + (f" and {len(pipeline) - 10} more" if len(pipeline) > 10 else "")
         return (

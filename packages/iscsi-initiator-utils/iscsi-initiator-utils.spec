@@ -5,6 +5,9 @@
 %global commitdate0		20260908
 # set this to 1 if commit0 is a snapshot after the tagged version
 %global with_snapshot		0
+%bcond isns %[0%{?rhel} < 11]
+%bcond iscsiuio %[0%{?rhel} < 11]
+%bcond python-iscsi-initiator-utils %[0%{?rhel} < 11]
 
 Summary: iSCSI daemon and utility programs
 Name: iscsi-initiator-utils
@@ -34,6 +37,8 @@ Patch07: 0007-Disable-Data-Digests.patch
 Patch08: 0008-Revert-iscsiadm-return-error-when-login-fails.patch
 Patch09: 0009-Coverity-scan-fixes.patch
 Patch10: 0010-use-Red-Hat-version-string-to-match-RPM-package-vers.patch
+Patch11: 0011-meson-Allow-conditional-build-of-iscsiuio.patch
+Patch12: 0012-meson-Conditionally-add-uio-socket-to-iscsid.conf.patch
 
 # libiscsi, deprecated but still needed until UDisks2 is converted to libopeniscsiusr
 Patch101: 0101-libiscsi.patch
@@ -44,9 +49,9 @@ Patch104: 0104-libiscsi-build-fixes.patch
 BuildRequires: meson git
 BuildRequires: flex bison doxygen kmod-devel systemd-units
 BuildRequires: autoconf automake libtool libmount-devel openssl-devel
-BuildRequires: isns-utils-devel
+%{?with_isns:BuildRequires: isns-utils-devel}
 BuildRequires: systemd-devel
-Requires: %{name}-iscsiuio >= %{version}-%{release}
+Requires: (%{name}-iscsiuio >= %{version}-%{release} if %{with iscsiuio})
 Requires: (fedora-release-common >= 38-0.23 if fedora-release-common)
 Requires(post): systemd
 Requires(preun): systemd
@@ -56,7 +61,10 @@ Requires(postun): systemd
 Conflicts: NetworkManager < 1.20
 
 %global _hardened_build 1
+
+%if %{with python-iscsi-initiator-utils}
 %global __provides_exclude_from ^(%{?python3_sitearch:%{python3_sitearch}/.*\\.so})$
+%endif
 
 %description
 The iscsi package provides the server daemon for the iSCSI protocol,
@@ -64,14 +72,18 @@ as well as the utility programs used to manage it. iSCSI is a protocol
 for distributed disk access using SCSI commands sent over Internet
 Protocol networks.
 
+%if %{with iscsiuio}
 %package iscsiuio
+Provides: deprecated()
 Summary: Userspace configuration daemon required for some iSCSI hardware
 License: BSD-4-Clause
 Requires: %{name} = %{version}-%{release}
+Recommends: logrotate
 
 %description iscsiuio
 The iscsiuio configuration daemon provides network configuration help
 for some iSCSI offload hardware.
+%endif
 
 %package devel
 Summary: Development files for %{name}
@@ -81,7 +93,9 @@ Requires: %{name} = %{version}-%{release}
 The %{name}-devel package contains libraries and header files for
 developing applications that use %{name}.
 
+%if %{with python-iscsi-initiator-utils}
 %package -n python3-%{name}
+Provides: deprecated()
 Summary: Python %{python3_version} bindings to %{name}
 Requires: %{name} = %{version}-%{release}
 BuildRequires: python3-devel
@@ -90,25 +104,30 @@ BuildRequires: make
 %description -n python3-%{name}
 The %{name}-python3 package contains Python %{python3_version} bindings to the
 libiscsi interface for interacting with %{name}
+%endif
 
 %prep
 %autosetup -p1 -n open-iscsi-%{commit0} -Sgit_am
 
+%if %{with python-iscsi-initiator-utils}
 %generate_buildrequires
 pushd libiscsi > /dev/null
 %pyproject_buildrequires
 popd > /dev/null
+%endif
 
 %build
 # avoid undefined references linking failures
 %undefine _ld_as_needed
 
-%meson -Diqn_prefix=iqn.1994-05.com.redhat -Discsi_sbindir=%{_sbindir}
+%meson -Diqn_prefix=iqn.1994-05.com.redhat -Discsi_sbindir=%{_sbindir} %{!?with_isns:-Disns=disabled} %{!?with_iscsiuio:-Discsiuio=false}
 %meson_build
 
 %make_build LDFLAGS="%{build_ldflags}" iqn_prefix=iqn.1994-05.com.redhat DBROOT=/var/lib/iscsi libiscsi
 pushd libiscsi
+%if %{with python-iscsi-initiator-utils}
 %pyproject_wheel
+%endif
 touch -r libiscsi.doxy html/*
 popd
 
@@ -118,7 +137,9 @@ popd
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/nodes
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/send_targets
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/static
+%if %{with isns}
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/isns
+%endif
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/slp
 %{__install} -d $RPM_BUILD_ROOT%{_sharedstatedir}/iscsi/ifaces
 
@@ -131,7 +152,7 @@ touch $RPM_BUILD_ROOT%{_rundir}/lock/iscsi/lock
 rm $RPM_BUILD_ROOT/etc/iscsi/initiatorname.iscsi
 rm $RPM_BUILD_ROOT/etc/udev/rules.d/50-iscsi-firmware-login.rules
 rm $RPM_BUILD_ROOT/usr/lib/systemd/system-generators/ibft-rule-generator
-rm $RPM_BUILD_ROOT/%{_sbindir}/brcm_iscsiuio
+rm -f $RPM_BUILD_ROOT/%{_sbindir}/brcm_iscsiuio
 rm $RPM_BUILD_ROOT/%{_sbindir}/iscsi_discovery
 rm $RPM_BUILD_ROOT/%{_sbindir}/iscsi_fw_login
 rm $RPM_BUILD_ROOT/%{_sbindir}/iscsi_offload
@@ -153,11 +174,13 @@ rm $RPM_BUILD_ROOT/usr/share/man/man8/iscsi_fw_login.8
 %{__install} -d $RPM_BUILD_ROOT%{_includedir}
 %{__install} -pm 644 libiscsi/libiscsi.h $RPM_BUILD_ROOT%{_includedir}
 
+%if %{with python-iscsi-initiator-utils}
 pushd libiscsi
 %{__install} -d $RPM_BUILD_ROOT%{python3_sitearch}
 %pyproject_install
 %pyproject_save_files '*'
 popd
+%endif
 
 %post
 %systemd_post iscsi.service iscsi-starter.service iscsid.service iscsid.socket iscsi-onboot.service iscsi-init.service iscsi-shutdown.service
@@ -168,6 +191,7 @@ popd
 %postun
 %systemd_postun iscsi.service iscsi-starter.service iscsid.service iscsid.socket iscsi-onboot.service iscsi-init.service iscsi-shutdown.service
 
+%if %{with iscsiuio}
 %post iscsiuio
 %systemd_post iscsiuio.service iscsiuio.socket
 
@@ -176,6 +200,7 @@ popd
 
 %postun iscsiuio
 %systemd_postun iscsiuio.service iscsiuio.socket
+%endif
 
 %triggerun -- %{name} < 6.2.1.4-8
 # This is for upgrades from previous versions before iscsi-starter.service was added.
@@ -185,7 +210,9 @@ systemctl --no-reload preset iscsi.service iscsi-starter.service &>/dev/null || 
 %doc README
 %dir %{_sharedstatedir}/iscsi
 %dir %{_sharedstatedir}/iscsi/nodes
+%if %{with isns}
 %dir %{_sharedstatedir}/iscsi/isns
+%endif
 %dir %{_sharedstatedir}/iscsi/static
 %dir %{_sharedstatedir}/iscsi/slp
 %dir %{_sharedstatedir}/iscsi/ifaces
@@ -217,12 +244,14 @@ systemctl --no-reload preset iscsi.service iscsi-starter.service &>/dev/null || 
 %{_mandir}/man8/iscsistart.8.gz
 %{_libdir}/libopeniscsiusr.so.*
 
+%if %{with iscsiuio}
 %files iscsiuio
 %{_sbindir}/iscsiuio
 %{_unitdir}/iscsiuio.service
 %{_unitdir}/iscsiuio.socket
 %config(noreplace) %{_sysconfdir}/logrotate.d/iscsiuiolog
 %{_mandir}/man8/iscsiuio.8.gz
+%endif
 
 %files devel
 %doc libiscsi/html
@@ -237,7 +266,9 @@ systemctl --no-reload preset iscsi.service iscsi-starter.service &>/dev/null || 
 %{_libdir}/pkgconfig/libopeniscsiusr.pc
 %{_mandir}/man3/*
 
+%if %{with python-iscsi-initiator-utils}
 %files -n python3-%{name} -f %{pyproject_files}
+%endif
 
 %changelog
 %autochangelog

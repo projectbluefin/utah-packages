@@ -18,8 +18,8 @@
 %global __strip /bin/true
 
 Name:           chairlift
-Version:        26.11.9
-Release:        2%{?dist}
+Version:        26.12.3
+Release:        1%{?dist}
 Summary:        Privileged helper, polkit actions and schemas for ChairLift
 
 License:        GPL-3.0-or-later
@@ -67,6 +67,12 @@ grep -q '<annotate key="org.freedesktop.policykit.exec.path">%{_bindir}/chairlif
 %{_datadir}/glib-2.0/schemas/io.projectbluefin.chairlift.firstrun.gschema.xml
 
 %changelog
+* Fri Dec 04 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.3-1
+- Update to 26.12.3
+
+* Thu Dec 03 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.1-1
+- Update to 26.12.1
+
 * Sat Nov 28 2026 Utah Packages <packages@projectbluefin.io> - 26.11.9-2
 - Declare the license as GPL-3.0-or-later, as upstream's README and About dialog state
 
