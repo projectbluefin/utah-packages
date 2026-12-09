@@ -508,10 +508,11 @@ Two things that fix needs:
   Download the mirror's file and hash it before locking it in: the primary
   stays on the project's own host, and the mirror is only there so the bytes
   stay reachable.
-- `rebuilt_fallback()` rewrites a lookaside fallback into the new digest;
-  any other mirror only has its version swapped. The swapped path has to
-  exist for the next release as well, and a mirror that carries one version
-  of a tarball does not carry the next.
+- When a version or digest changes, a bump keeps a new Fedora lookaside
+  candidate only if its downloaded SHA-512 matches the lock. Any other mirror
+  only has its version swapped. The swapped path has to exist for the next
+  release as well, and a mirror that carries one version of a tarball does not
+  carry the next.
 
 ## A source with no release archive: pin the tag's commit
 
@@ -723,6 +724,25 @@ Gregor Jasny signed (`05D0169C26E41593418129DF199A64FADFB500FF`, signature in
 Debian's `v4l-utils_1.32.0.orig.tar.xz.asc`) and the digest Gentoo, Alpine
 and Arch pin, while linuxtv.org answers with an Anubis page, so the lookaside
 fallback serves it. Leave such a lock alone (#1280).
+
+A moved tag is the other half of that paragraph. When a GitHub `archive/`
+lock starts mismatching with a stable "got", check whether upstream re-cut
+the tag after the lock was written: clone the upstream repo, compare the
+tarball's extracted tree with `git archive <tag>` from the fresh clone, and
+look at the tag's tagger date against the lock's commit date. `wildmidi`
+0.5.1 (#1425) was locked at 11:52 UTC on 2026-12-05 against a tag that still
+pointed at the pre-release commit; upstream moved the tag to the release
+commit at 13:22 UTC the same day, so the archive bytes changed under the
+lock. When the tarball matches the current tag's tree and the content diff
+is only the release itself (version strings, changelog), the new bytes are
+a re-pin candidate. Prefer switching the lock to the upstream release asset
+when one exists (its bytes do not depend on GitHub's archive generation; adjust
+`Source0` and the `%autosetup` directory to match); otherwise change the lock's
+`sha512` and the package's `sources` manifest together, in one commit. Put
+the evidence in the pull request body and leave the merge to a human
+(AGENTS.md, Escalate). When the tarball does *not*
+match the current tag, or the diff carries unrelated changes, stop and
+escalate — that is a substituted source, not a re-cut.
 
 ## The scheduled verification run is never cancelled
 

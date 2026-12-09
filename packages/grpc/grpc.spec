@@ -88,6 +88,16 @@
 # Running core tests under gdb may help debug crashes.
 %bcond gdb                 0
 
+# Utah: no Python bindings (python3-grpcio and its siblings). They need the
+# Python protobuf runtime 6.x (python3dist(protobuf) >= 6.31.1), and the only
+# one this build root has is python3-protobuf3 3.19.6: Fedora 44 ships the same
+# version and Hummingbird ships none. Moving that runtime is factory-wide (criu's
+# pycriu and libssc require an unversioned python3-protobuf), so grpc ships its
+# C and C++ libraries, the protoc plugins and grpc_cli until a 6.x runtime exists
+# (utah-packages#1136, #1381). Nothing the factory builds or Utah installs needs
+# python3-grpcio today.
+%bcond python 0
+
 # HTML documentation generated with Doxygen and/or Sphinx is not suitable for
 # packaging due to a minified JavaScript bundle inserted by
 # Doxygen/Sphinx/Sphinx themes itself. See discussion at
@@ -205,6 +215,11 @@ BuildRequires:  gdb
 # ~~~~ Python ~~~~
 
 BuildRequires:  python3-devel
+# Utah: the core tests' port server imports six, which the Python bindings'
+# test dependencies (oauth2client) used to pull in.
+BuildRequires:  python3dist(six)
+
+%if %{with python}
 BuildRequires:  python3dist(setuptools)
 BuildRequires:  python3dist(pip)
 BuildRequires:  python3dist(wheel)
@@ -247,13 +262,14 @@ BuildRequires:  python3dist(google-auth) >= 1.17.2
 
 # grpcio_tests (src/python/grpcio_tests/setup.py) install_requires:
 BuildRequires:  python3dist(requests) >= 2.14.2
+%endif
 
 # dns_server.py imports
 BuildRequires:  python3dist(twisted)
 BuildRequires:  python3dist(service-identity)
 BuildRequires:  python3dist(pyyaml)
 
-%if %{with python_gevent_tests}
+%if %{with python} && %{with python_gevent_tests}
 # Required for “test_gevent” tests:
 BuildRequires:  python3dist(gevent)
 %endif
@@ -502,6 +518,7 @@ This package provides development headers and files for gRPC libraries (both C
 and C++).
 
 
+%if %{with python}
 %package -n python3-grpcio
 Summary:        Python language bindings for gRPC
 # License:        same as base package
@@ -617,6 +634,7 @@ BuildArch:      noarch
 %description -n python3-grpcio-testing %{common_description}
 
 This package provides testing utilities for gRPC Python.
+%endif
 
 
 %prep
@@ -864,6 +882,8 @@ echo '===== Building C (core) and C++ components =====' 2>&1
     -DgRPC_DOWNLOAD_ARCHIVES:BOOL=OFF \
     -GNinja
 %cmake_build
+
+%if %{with python}
 # ~~~~ Python ~~~~
 
 echo '===== Building Python grpcio package =====' 2>&1
@@ -958,6 +978,7 @@ do
       -O1 --skip-build --root "${PYROOT}" --prefix %{_prefix}
   popd >/dev/null
 done
+%endif
 
 
 %install
@@ -990,6 +1011,7 @@ find %{buildroot} -type f -name '*.a' -print -delete
 find %{buildroot}%{_includedir}/grpc* -type f -name '*.h' -perm /0111 \
     -execdir chmod -v a-x '{}' '+'
 
+%if %{with python}
 # ~~~~ Python ~~~~
 
 # Since several packages have an install_requires: grpcio-tools, we must ensure
@@ -1008,6 +1030,7 @@ rm -rvf %{_pyproject_wheeldir}/grpcio_tests-*.whl
 rm -rvf %{_pyproject_wheeldir}/xds_protos-*.whl
 
 %pyproject_install
+%endif
 
 # ~~~~ Miscellaneous ~~~~
 
@@ -1251,6 +1274,7 @@ EOF
 curl "http://localhost:${PORT_SERVER_PORT}/quitquitquit" || :
 %endif
 
+%if %{with python}
 pushd src/python/grpcio_tests
 # disabled test_lite because it wants admin and csds and xds_protos, see Obsolete comment
 for suite in \
@@ -1266,6 +1290,7 @@ do
       %{python3} %{py_setup} %{?py_setup_args} "${suite}"
 done
 popd
+%endif
 
 %endif
 
@@ -1367,6 +1392,7 @@ fi
 %{_includedir}/grpcpp/
 
 
+%if %{with python}
 %files -n python3-grpcio
 %{python3_sitearch}/grpc/
 %{python3_sitearch}/grpcio-%{pyversion}.dist-info/
@@ -1403,6 +1429,7 @@ fi
 %files -n python3-grpcio-testing
 %{python3_sitelib}/grpc_testing/
 %{python3_sitelib}/grpcio_testing-%{pyversion}.dist-info/
+%endif
 
 
 %changelog
