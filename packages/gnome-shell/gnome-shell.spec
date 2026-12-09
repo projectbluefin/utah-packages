@@ -22,7 +22,7 @@
 %define gnome_settings_daemon_version 3.37.1
 
 Name:           gnome-shell
-Version:        51.1
+Version:        51.2
 Release:        %autorelease
 Summary:        Window management and application launching for GNOME
 
@@ -38,6 +38,12 @@ Patch: gnome-shell-favourite-apps-firefox.patch
 # Reserve submit-button space on the password entry itself, including its reveal icon.
 # https://github.com/projectbluefin/utah-packages/issues/289
 Patch: gnome-shell-lockscreen-entry-padding.patch
+
+# Enable startup extensions before the session is revealed, so dash-to-dock's
+# disable-overview-on-startup applies instead of the overview flashing open.
+# Regressed by upstream 6103618b6 (GNOME 50).
+# https://gitlab.gnome.org/GNOME/gnome-shell/-/work_items/8917
+Patch: gnome-shell-startup-wait-for-extensions.patch
 
 BuildRequires:  pkgconfig(bash-completion)
 BuildRequires:  gcc

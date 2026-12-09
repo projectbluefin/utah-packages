@@ -1,0 +1,8 @@
+{
+  "package": "ostree",
+  "branch": "rawhide",
+  "remote": "https://src.fedoraproject.org/rpms/ostree.git",
+  "commit": "498ea9a06047871923efddcf1cd4ef50b4e29876",
+  "tree": "a1d966b4178dea3f31d3fda7120a11e94e285fb7",
+  "imported_at": "2026-12-03T19:43:37.210843+00:00"
+}

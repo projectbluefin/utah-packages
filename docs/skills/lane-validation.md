@@ -185,6 +185,14 @@ request's own fork and branch, which GitHub records; the commit's own dates are
 set by its author and are not used. Only approve a fork pull request once you would have pressed the
 button for it; to approve without starting Canary, add `hold` first.
 
+GitHub can refuse to copy an approved fork head when it carries an older
+workflow file, even if the pull request itself changes nothing under `.github/`
+(#1309). Being behind `main` does not always cause a refusal; inspect the
+push's `remote rejected` message rather than predicting it. The copy workflow
+comments once per refused head, stays failed, and asks the author to merge
+`main`; a clean merge keeps the approval and the scheduler can dispatch the new
+head. Other push failures do not imply this remedy.
+
 An Approve also covers a later head that only merged `main` into the approved
 commit. When `main` changes a pipeline path, every fork branch has to merge it
 and run Canary again, and asking each maintainer to approve again after every
@@ -263,7 +271,12 @@ unbuilt between the two:
   Everything else counts, including `.github/`, `tools/`, `Justfile`,
   `config/` (the recipe-inventory exception above does not apply here),
   `locks/`, `Containerfile`, `.packit.yaml`, `.gitattributes`, `reports/`, files
-  directly under `packages/`, and the canary set's own recipes. Otherwise the
+  directly under `packages/`, and the canary set's own recipes. One exception
+  inside `.github/`: a workflow or action file that no Canary run uses does
+  not count (`tools/canary.py canary_reached` follows `canary.yml`'s local
+  `uses: ./.github/...` lines at both merge bases; when the chain cannot be
+  read, every `.github/workflows/` and `.github/actions/` path counts).
+  Otherwise the
   notice says "main changed pipeline paths since … was built (…) … A maintainer
   must dispatch 'Canary for a fork pull request' again with head …": do that,
   with the new head, or let `canary-fork-on-approve.yml` do it when a
@@ -303,7 +316,9 @@ membership list. It always compares that head's pipeline with the entire
 synthetic commit (`tools/canary.py merge-group`), including changes from other
 members. A docs-only member cannot exempt the group from this comparison.
 Pipeline drift from `main` or another member fails closed and requires
-"Update the branch so Canary proves the merged pipeline".
+"Update the branch so Canary proves the merged pipeline". A change to a
+workflow or action file that no Canary run uses is not drift
+(`tools/canary.py canary_reached`, the same rule as the carry-over above).
 Do that: update the branch, let `Canary` pass on the new head, queue again. A
 fork's proof carries over the same way, since its own `Canary` passed on proof
 before the queue accepted it.
