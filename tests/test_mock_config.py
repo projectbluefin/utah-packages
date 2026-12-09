@@ -105,6 +105,25 @@ class RenderTests(unittest.TestCase):
         updates = config.split("[updates]")[1]
         self.assertIn("accountsservice-libs", updates)
 
+    def test_the_published_repository_may_not_answer_for_what_this_run_rebuilt(
+        self,
+    ) -> None:
+        # A rebuilt package can share a NEVRA with the published copy while
+        # differing in bytes; only the stages repository may offer it.
+        config = render(
+            factory_repo="https://example.invalid/repo/",
+            stages_dir="/work/prior",
+            prior_built=("perl-Unicode-Normalize", "git"),
+        )
+        factory = config.split("[factory]")[1]
+        self.assertIn("excludepkgs=perl-Unicode-Normalize,git", factory)
+        stages = config.split("[stages]")[1].split("[factory]")[0]
+        self.assertNotIn("excludepkgs", stages)
+
+    def test_no_empty_excludepkgs_on_the_published_repository(self) -> None:
+        config = render(factory_repo="https://example.invalid/repo/")
+        self.assertNotIn("excludepkgs", config.split("[factory]")[1])
+
     def test_omits_the_optional_repositories_when_not_given(self) -> None:
         config = render()
         self.assertNotIn("[stages]", config)
