@@ -1567,10 +1567,10 @@
     },
     {
       "name": "gnome-os-config",
-      "version": "51.1^20261027git8a89846",
-      "url": "https://gitlab.gnome.org/GNOME/gnome-build-meta/-/archive/8a89846df11e86cee57c728a86a247e61d604b84/gnome-build-meta-8a89846df11e86cee57c728a86a247e61d604b84.tar.gz",
-      "filename": "gnome-build-meta-8a89846df11e86cee57c728a86a247e61d604b84.tar.gz",
-      "sha512": "44bd650a63d2d28719724c1b7add3dd4507c921a6463cc2e2e00cb11c522e30c3c47656720de042fd0bfa04d03fd5d54d3aaccdbd632fede1f49395516433e6b"
+      "version": "51.1^20261203gitec1fa27",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-build-meta/-/archive/ec1fa27342c4f5ae018fe2f06b20d6756ff98a13/gnome-build-meta-ec1fa27342c4f5ae018fe2f06b20d6756ff98a13.tar.gz",
+      "filename": "gnome-build-meta-ec1fa27342c4f5ae018fe2f06b20d6756ff98a13.tar.gz",
+      "sha512": "0c2fc3c68dd718995d794ec6a8e4b3ea89df7117631e9a6d485149e6f18662d788dd16a783b14062330ad547b9de22af3f35aa8a5481f751a9f2c4bcd6ea81b6"
     },
     {
       "name": "gnome-ponytail-daemon",
