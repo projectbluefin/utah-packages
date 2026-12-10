@@ -564,6 +564,30 @@ def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
     return outcomes
 
 
+def load_jobs(path: Path, reads: int = 4, wait: float = 30.0) -> list[dict]:
+    """Re-read finished builds missing steps; without run environment, read only the file."""
+    jobs = json.loads(path.read_text())
+    repository, run_id, attempt = (os.environ.get(k) for k in ("REPOSITORY", "RUN_ID", "RUN_ATTEMPT"))
+    if not (repository and run_id and attempt):
+        return jobs
+    for _ in range(reads):
+        stale = unsettled_build_jobs(jobs)
+        if not stale:
+            return jobs
+        print(f"::notice title=canary jobs::{len(stale)} finished build job(s) have no step "
+              f"results yet ({stale[0]}); reading the jobs again in {wait:.0f}s", file=sys.stderr)
+        time.sleep(wait)
+        out = subprocess.run(
+            ["gh", "api", "--paginate",
+             f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100",
+             "--jq", ".jobs[]"],
+            check=True, capture_output=True, text=True,
+        ).stdout
+        jobs = [json.loads(line) for line in out.splitlines() if line.strip()]
+        path.write_text(json.dumps(jobs))
+    return jobs
+
+
 def lock_nevras(lock: dict) -> list[str]:
     """Sorted NEVRAs recorded in a buildroot_lock.json."""
     rpms = lock.get("buildroot", {}).get("rpms", [])
@@ -845,7 +869,7 @@ def main(argv: list[str] | None = None) -> int:
                   "and it carries exactly the canary set")
         return 1 if problems else 0
     if args.command == "verify-flaky":
-        jobs = json.loads(args.jobs.read_text())
+        jobs = load_jobs(args.jobs)
         job = next((j for j in jobs if BUILD_JOB.match(j.get("name", ""))
                     and BUILD_JOB.match(j["name"])["pass"] == args.pass_name
                     and BUILD_JOB.match(j["name"])["package"] == args.package), None)
@@ -863,7 +887,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
     if args.command == "verify-incremental":
         problems = incremental_problems(
-            json.loads(args.jobs.read_text()), json.loads(args.build_list or "null"),
+            load_jobs(args.jobs), json.loads(args.build_list or "null"),
             json.loads(args.expect), "pass5",
         )
         print("### Canary incremental selection\n")
@@ -873,7 +897,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error title=canary incremental::{problem}", file=sys.stderr)
         return 1 if problems else 0
     if args.command == "verify-hermetic":
-        outcomes = build_outcomes(json.loads(args.jobs.read_text())).get(args.pass_name, {})
+        outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
         locks = read_locks(args.locks)
         dependencies = dict(item.split("=", 1) for item in args.stage_dependency)
         problems = hermetic_problems(outcomes, locks, set(json.loads(args.set)), dependencies,
@@ -891,7 +915,7 @@ def main(argv: list[str] | None = None) -> int:
         print()
         return 0
     if args.command == "verify-built":
-        outcomes = build_outcomes(json.loads(args.jobs.read_text())).get(args.pass_name, {})
+        outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
         problems = built_problems(outcomes, set(json.loads(args.set)), args.pass_name)
         print(f"### Canary {args.pass_name}\n")
         for package, outcome in sorted(outcomes.items()):
@@ -900,7 +924,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error title=canary {args.pass_name}::{problem}", file=sys.stderr)
         return 1 if problems else 0
     if args.command == "verify-early":
-        jobs = json.loads(args.jobs.read_text())
+        jobs = load_jobs(args.jobs)
         problems = early_publish_problems(jobs, args.pass_name, args.wave)
         for problem in problems:
             print(f"::error title=canary early publish::{problem}", file=sys.stderr)
@@ -908,7 +932,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{args.pass_name}: wave {args.wave} published on its own, before the final publication")
         return 1 if problems else 0
     if args.command == "verify-cache":
-        outcomes = build_outcomes(json.loads(args.jobs.read_text()))
+        outcomes = build_outcomes(load_jobs(args.jobs))
         locks = read_pass_locks(args.locks) if args.locks else None
         tolerated: list[str] = []
         problems = cache_problems(
