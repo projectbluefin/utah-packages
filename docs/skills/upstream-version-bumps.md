@@ -168,6 +168,13 @@ the reference when Fedora has one. Seen so far:
   (run 47494960051) carried PRs 293 and 294, both merged upstream before
   the release. Their reverse apply failed anyway: each patch was a
   multi-commit series that upstream squash-merged, then changed again.
+- A patch's context also moves when another patch in the same recipe stops
+  being applied, without any tarball change. #1449 dropped ffmpeg's
+  fdk-aac patch because no external fdk-aac is linked; that patch had
+  removed `libfdk_aac` from `EXTERNAL_LIBRARY_NONFREE_LIST` before the
+  DeckLink patch's hunk matched, so with it gone the hunk expected
+  `decklink` immediately above `libmpeghdec`. Rebase the dependent patch
+  against the lists `%prep` now hands it (run 48556571245).
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).
