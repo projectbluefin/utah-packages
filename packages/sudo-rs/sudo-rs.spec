@@ -1,5 +1,5 @@
 Name:           sudo-rs
-Version:        0.2.15
+Version:        0.2.16
 Release:        %autorelease
 Summary:        Memory safe implementation of sudo and su
 

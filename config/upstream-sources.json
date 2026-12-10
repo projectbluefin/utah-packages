@@ -24,10 +24,10 @@
     },
     {
       "name": "LCEVCdec",
-      "version": "4.3.1",
-      "url": "https://github.com/v-novaltd/LCEVCdec/archive/4.3.1.tar.gz",
-      "filename": "LCEVCdec-4.3.1.tar.gz",
-      "sha512": "4ec6d4cfc1ac4a12219b338c8473f695f16a86866eb538f2ad01c1587320651e8352e49e4f00a5f74a0515d35959a18dec5322436d94addf6ebd3ebfae389bc7"
+      "version": "4.3.2",
+      "url": "https://github.com/v-novaltd/LCEVCdec/archive/4.3.2.tar.gz",
+      "filename": "LCEVCdec-4.3.2.tar.gz",
+      "sha512": "03f491bf7728789ca54db4d3316fd752a34ef938ec2912851e9d2d7e32a9c38c6b1cccbb91dc6779c5327b8b935923969944812a7af8b4120679a5b74175fe43"
     },
     {
       "name": "LibRaw",
@@ -413,10 +413,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.11.5",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.11.5/bluefin.pdf",
-      "filename": "bluefin-docs-26.11.5.pdf",
-      "sha512": "a10e78417188c902319e0ea2b54c7a51410f2a05e7416dcfa16fa0dee712c53a555dd43ba9b6e129c66bd59edd9183240b6aaf96e01a48b64e5a6f09ecf7ca79"
+      "version": "26.12.1",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.1/bluefin.pdf",
+      "filename": "bluefin-docs-26.12.1.pdf",
+      "sha512": "93170d27857f790bde22235694e006713af4d7ee2fcba1c1c90fdd897e519a87bc0794737f07bd846452dcd30c5865c6b6c1fb0b1888f345ad0b46555a5a11c1"
     },
     {
       "name": "bluefin-wallpapers",
@@ -546,10 +546,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.3",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.3/chairlift_26.12.3_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.3-x86_64.tar.gz",
-      "sha512": "bfe3a1127fa02374853c32667937472dff057c67e6203bf4649d1f306a366d6b7fc68577ba541c17e6711390b717ade6740a6ee9111a2ea740ce7507c5f25736"
+      "version": "26.12.6",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.6/chairlift_26.12.6_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.6-x86_64.tar.gz",
+      "sha512": "c4f9575c3dfa8828bfa03c498aa1ad086672eb68268847797d76ef194fef5314043f34ae736bc5204e0c860ca520759e5b45f38ee5bbf2f2a1a2589d5c71599e"
     },
     {
       "name": "chromaprint",
@@ -1164,10 +1164,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.7.1",
-      "url": "https://github.com/dyne/frei0r/archive/v3.7.1/frei0r-plugins-3.7.1.tar.gz",
-      "filename": "frei0r-plugins-3.7.1.tar.gz",
-      "sha512": "c9bef5ea05108a4a6c16ac20690b7f83febda5b88fb3fd9547a92a764810edc305c273d671d85a253130eebbf7c8611a676b32a2075b991f0ffb47428c8c4245"
+      "version": "3.8.1",
+      "url": "https://github.com/dyne/frei0r/archive/v3.8.1/frei0r-plugins-3.8.1.tar.gz",
+      "filename": "frei0r-plugins-3.8.1.tar.gz",
+      "sha512": "3385965df7523f2b134e6630a8a6e9726e3c6781cf196010d31d65e3ac300fd26b5b874ac6c12cbeca78c2752098158edee460580a8c7fcd9a8279c036641d36"
     },
     {
       "name": "fribidi",
@@ -3576,13 +3576,13 @@
     },
     {
       "name": "libgtop2",
-      "version": "2.41.4",
-      "url": "https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.4.tar.xz",
-      "filename": "libgtop-2.41.4.tar.xz",
+      "version": "2.41.5",
+      "url": "https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.5.tar.xz",
+      "filename": "libgtop-2.41.5.tar.xz",
       "feed": "https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.3.tar.xz",
-      "sha512": "04a6bc6e5f48202ba3b940d9f90ba756f464d8bab19f42dc328f7d46c2df2ecd968c1310193394f47562456122c870a7647f9ed64ed66a25450d85c273a4c7d2",
+      "sha512": "401ad2708a4b1d697371c8b90d583a2a71217a50fe1c81d6fe231840e8b1c156794c1e1620fc9a1cc0c20db43bb2e3275909a2873966498808c912c7f0e07cbf",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libgtop2/libgtop-2.41.4.tar.xz/sha512/04a6bc6e5f48202ba3b940d9f90ba756f464d8bab19f42dc328f7d46c2df2ecd968c1310193394f47562456122c870a7647f9ed64ed66a25450d85c273a4c7d2/libgtop-2.41.4.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libgtop2/libgtop-2.41.5.tar.xz/sha512/401ad2708a4b1d697371c8b90d583a2a71217a50fe1c81d6fe231840e8b1c156794c1e1620fc9a1cc0c20db43bb2e3275909a2873966498808c912c7f0e07cbf/libgtop-2.41.5.tar.xz"
       ]
     },
     {
@@ -3704,14 +3704,12 @@
     },
     {
       "name": "libinput",
-      "version": "1.32.0",
-      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.0/libinput-1.32.0.tar.bz2",
-      "filename": "libinput-1.32.0.tar.bz2",
+      "version": "1.32.901",
+      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.901/libinput-1.32.901.tar.bz2",
+      "filename": "libinput-1.32.901.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.bz2",
-      "sha512": "e0f44cd1744986c0c4d721b60ef92874a74c20f5270b17469171241fee7fbe1fd9306e0f59add96040d9c96a1777ec1609cfb61c269ec7422e4b6e6930859c4a",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libinput/libinput-1.32.0.tar.bz2/sha512/e0f44cd1744986c0c4d721b60ef92874a74c20f5270b17469171241fee7fbe1fd9306e0f59add96040d9c96a1777ec1609cfb61c269ec7422e4b6e6930859c4a/libinput-1.32.0.tar.bz2"
-      ]
+      "sha512": "c3d342997c92018d237fc8f3c53f9865c721bb4fd0e83fce020eee3fef469c0dd6fe0a0fce8d9306188e1f814034c13987e5b9f5c7defa31ccf5135faf265ae2",
+      "fallback_urls": []
     },
     {
       "name": "libisoburn",
@@ -4350,10 +4348,10 @@
     },
     {
       "name": "libsrtp",
-      "version": "2.8.1",
-      "url": "https://github.com/cisco/libsrtp/archive/v2.8.1.tar.gz",
-      "filename": "v2.8.1.tar.gz",
-      "sha512": "78fc02a2341fedf84e5d539745cbae5410ce799ca9522dfe0be9133d13cd4373d79d6fc83d422e5f92e7f8db96e55feddd2cb8f03d9a9ac8c4ea7ac4697ec741"
+      "version": "2.8.3",
+      "url": "https://github.com/cisco/libsrtp/archive/v2.8.3.tar.gz",
+      "filename": "v2.8.3.tar.gz",
+      "sha512": "3de17fac1960370e8ab9cd85e6addc543136012e6c4a28e44ecf14ad9274702fe04ca5819142e8b54c68fce37d4dd51e4171820dd68fb020a2d08a86bc03b584"
     },
     {
       "name": "libssc",
@@ -4961,14 +4959,12 @@
     },
     {
       "name": "mobile-broadband-provider-info",
-      "version": "20240407",
-      "url": "https://download.gnome.org/sources/mobile-broadband-provider-info/20240407/mobile-broadband-provider-info-20240407.tar.xz",
-      "filename": "mobile-broadband-provider-info-20240407.tar.xz",
+      "version": "20261111",
+      "url": "https://download.gnome.org/sources/mobile-broadband-provider-info/20261111/mobile-broadband-provider-info-20261111.tar.xz",
+      "filename": "mobile-broadband-provider-info-20261111.tar.xz",
       "feed": "https://download.gnome.org/sources/mobile-broadband-provider-info/20240407/mobile-broadband-provider-info-20240407.tar.xz",
-      "sha512": "988d6a2b455580d16dd60f19f0057f440e5f9e57ea84723440c515039b23e1d76d77f18c0316ea5ca43eb2ed291c44c290c83b1e965df09ed75176c8df9728cd",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mobile-broadband-provider-info/mobile-broadband-provider-info-20240407.tar.xz/sha512/988d6a2b455580d16dd60f19f0057f440e5f9e57ea84723440c515039b23e1d76d77f18c0316ea5ca43eb2ed291c44c290c83b1e965df09ed75176c8df9728cd/mobile-broadband-provider-info-20240407.tar.xz"
-      ]
+      "sha512": "45ab99421e6b801436f5999510a03fb5b0ea4e209d459f0c688fc8ebf072c8cfd049a9e5d1bdefe0acd6e7cb2403e56effebc912cb936f4bb8eb9128d372bed8",
+      "fallback_urls": []
     },
     {
       "name": "mod_dnssd",
@@ -6366,14 +6362,12 @@
     },
     {
       "name": "rapidfuzz-cpp",
-      "version": "3.3.5",
-      "url": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.3.5/rapidfuzz-cpp-3.3.5.tar.gz",
-      "filename": "rapidfuzz-cpp-3.3.5.tar.gz",
+      "version": "3.4.0",
+      "url": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.4.0/rapidfuzz-cpp-3.4.0.tar.gz",
+      "filename": "rapidfuzz-cpp-3.4.0.tar.gz",
       "feed": "https://github.com/rapidfuzz/rapidfuzz-cpp/archive/v3.3.4/rapidfuzz-cpp-3.3.4.tar.gz",
-      "sha512": "aadcdabc7d74ea13114d7a3ff9e23a328d8ccc8947a04e77367bc8f72a05ad8ec3b8af314008dd50232d4339023b2d89a2278f10c8ed2c6ec7c8d1a9a0c3d977",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/rapidfuzz-cpp/rapidfuzz-cpp-3.3.5.tar.gz/sha512/aadcdabc7d74ea13114d7a3ff9e23a328d8ccc8947a04e77367bc8f72a05ad8ec3b8af314008dd50232d4339023b2d89a2278f10c8ed2c6ec7c8d1a9a0c3d977/rapidfuzz-cpp-3.3.5.tar.gz"
-      ]
+      "sha512": "93c5b515c752ecc83b280c772e19c676d259ef82e108e35d20ffc5b05da31f5e13ca55cc399aeba282cd3ceaef1738a92a98d5e98f42d8c1bd0d674344d50780",
+      "fallback_urls": []
     },
     {
       "name": "rclone",
@@ -6953,10 +6947,10 @@
     },
     {
       "name": "sudo-rs",
-      "version": "0.2.15",
-      "url": "https://github.com/trifectatechfoundation/sudo-rs/archive/v0.2.15/sudo-rs-0.2.15.tar.gz",
-      "filename": "sudo-rs-0.2.15.tar.gz",
-      "sha512": "18a2c8bc44fa2c0cea75379764c445e50e2a6ab086d10b7cb8135952dfc5fedcfc3069d57b03f5f74d8a31248aa0705bef7bbc13b3aab43ee90bf3dc2fae6801"
+      "version": "0.2.16",
+      "url": "https://github.com/trifectatechfoundation/sudo-rs/archive/v0.2.16/sudo-rs-0.2.16.tar.gz",
+      "filename": "sudo-rs-0.2.16.tar.gz",
+      "sha512": "2c7cd2ddb7cc5428ad6c52839fa04fb722c5d4a6af2392c2781dd6dd34d4be7aeb35eba74d8b3473d71a487b88d5504e645c2f690d41865f7bd156f2f218c3e2"
     },
     {
       "name": "sushi",
@@ -7628,14 +7622,12 @@
     {
       "name": "wireplumber",
       "stage": 4,
-      "version": "0.5.19",
-      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.19/wireplumber-0.5.19.tar.bz2",
-      "filename": "wireplumber-0.5.19.tar.bz2",
+      "version": "0.5.20",
+      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.20/wireplumber-0.5.20.tar.bz2",
+      "filename": "wireplumber-0.5.20.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.14/wireplumber-0.5.14.tar.bz2",
-      "sha512": "09ec2ed03226bf4f740ed932e583580576d95a0983a907c0373be39e802799bd78cc0acd5284e240a1320f0ad77668494ff11a4f8ae16ef9d6f38adfc72d5b5f",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/wireplumber/wireplumber-0.5.19.tar.bz2/sha512/09ec2ed03226bf4f740ed932e583580576d95a0983a907c0373be39e802799bd78cc0acd5284e240a1320f0ad77668494ff11a4f8ae16ef9d6f38adfc72d5b5f/wireplumber-0.5.19.tar.bz2"
-      ]
+      "sha512": "694285fddd06172c9c9f069fcc4f183da9e0a847eaabf03c6781fe12bd9c56310b6ee827d92dacf56a32728a61c0432e5105f3191ee9eedcf7f0e386f790882f",
+      "fallback_urls": []
     },
     {
       "name": "wl-clipboard",
@@ -7666,11 +7658,11 @@
     },
     {
       "name": "wpa_supplicant",
-      "version": "2.12.1",
-      "url": "https://w1.fi/releases/wpa_supplicant-2.12.1.tar.gz",
-      "filename": "wpa_supplicant-2.12.1.tar.gz",
+      "version": "2.12.2",
+      "url": "https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz",
+      "filename": "wpa_supplicant-2.12.2.tar.gz",
       "feed": "https://release-monitoring.org/project/5146",
-      "sha512": "85d2dca545b725cf1b4f5a97eea911ed2285944acb22f583a4ae8e504624dd68b67f252c5ff19303dff5a6e7d10d77471c9ae3df651fdecbe00ab250fb6837f0"
+      "sha512": "8ec95f7cd215ab310d569fb2dc63fb822d93d24cf93dd34c829b620b313c6912f82b33228d6d377beb47e63d430b0314e220febb47b1400ec90bbe89742dd8c1"
     },
     {
       "name": "wsdd",
