@@ -188,6 +188,10 @@
       "version": "2.9.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
     },
+    "python-fido2": {
+      "version": "2.3.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/48501028109"
+    },
     "python-httpx": {
       "version": "0.29.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45959567388"
