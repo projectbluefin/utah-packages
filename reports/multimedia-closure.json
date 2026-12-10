@@ -596,7 +596,7 @@
       "parity_note": null,
       "recipe": "packages/wireplumber",
       "stage": 4,
-      "version": "0.5.19",
+      "version": "0.5.20",
       "nevra": null,
       "recipe_provenance": "https://src.fedoraproject.org/rpms/wireplumber.git"
     }
