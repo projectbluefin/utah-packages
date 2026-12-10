@@ -1,5 +1,5 @@
 Name:           lame
-Version:        4.0
+Version:        4.1
 Release:        %autorelease
 Summary:        Free MP3 audio compressor
 License:        LGPL-2.0-or-later AND LGPL-2.1-or-later

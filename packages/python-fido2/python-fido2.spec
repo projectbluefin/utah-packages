@@ -1,7 +1,7 @@
 %global srcname fido2
 
 Name:           python-%{srcname}
-Version:        2.2.1
+Version:        2.3.0
 Release:        %autorelease
 Summary:        Functionality for FIDO 2.0, including USB device communication
 
