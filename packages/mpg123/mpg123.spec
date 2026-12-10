@@ -3,7 +3,7 @@
 %global syn syn123
 
 Name: mpg123
-Version: 1.33.7
+Version: 1.34.1
 Release: %autorelease
 
 Summary: Real time MPEG 1.0/2.0/2.5 audio player/decoder for layers 1, 2 and 3

@@ -19,7 +19,7 @@
 %endif
 
 Name:           vte291
-Version:        0.84.1
+Version:        0.84.3
 Release:        %autorelease
 Summary:        GTK terminal emulator library
 
