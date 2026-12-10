@@ -7,10 +7,13 @@ refresh-dakota.yml runs this. The workflow is plumbing (``gh``, ``skopeo``,
     dakota_repin.py resolve --out work/repin.json
         Find the newest successful publish.yml run on Dakota's ``testing``
         branch that still has its ``sbom-dakota`` and ``digest-default``
-        artifacts, prove its commit is on ``testing``, read the image digest
-        from ``digest-default`` and the junction refs from the ``.bst`` files at
+        artifacts and whose ``digest-default`` record names that run's own
+        commit, prove its commit is on ``testing``, read the image digest from
+        ``digest-default`` and the junction refs from the ``.bst`` files at
         that commit, and write the proposed ``source`` with ``changed``: false
         when it names the revision and digest config/dakota.json already pins.
+        A publish whose record names another commit is skipped for the next
+        newest one, never moving the pin to an older run.
     dakota_repin.py apply work/repin.json
         Write the proposed ``source`` into config/dakota.json, nothing else.
     dakota_repin.py checkout --into work/src
@@ -195,18 +198,33 @@ def _gh_json(path: str):
 def resolve(current: dict, gh_json=_gh_json, gh=_gh) -> dict:
     runs = gh_json(f"repos/{DAKOTA_REPO}/actions/workflows/publish.yml/runs"
                    f"?branch={BRANCH}&status=success&per_page=50")["workflow_runs"]
-    run = select_run(
-        runs,
-        lambda run_id: gh_json(f"repos/{DAKOTA_REPO}/actions/runs/{run_id}/artifacts"
-                               f"?per_page=100")["artifacts"],
-        lambda sha: compare_on_branch(gh_json(f"repos/{DAKOTA_REPO}/compare/{sha}...{BRANCH}")),
-    )
-    if run is None:
-        raise SystemExit(f"error: no successful {BRANCH} publish run of {DAKOTA_REPO} "
-                         f"has {SBOM_ARTIFACT} and {DIGEST_ARTIFACT}")
-    with tempfile.TemporaryDirectory() as tmp:
-        gh("run", "download", str(run["id"]), "-R", DAKOTA_REPO, "-n", DIGEST_ARTIFACT, "-D", tmp)
-        record = json.loads((Path(tmp) / "digest.json").read_text())
+    skipped = False
+    while True:
+        run = select_run(
+            runs,
+            lambda run_id: gh_json(f"repos/{DAKOTA_REPO}/actions/runs/{run_id}/artifacts"
+                                   f"?per_page=100")["artifacts"],
+            lambda sha: compare_on_branch(gh_json(f"repos/{DAKOTA_REPO}/compare/{sha}...{BRANCH}")),
+        )
+        if run is None:
+            raise SystemExit(f"error: no successful {BRANCH} publish run of {DAKOTA_REPO} "
+                             f"has {SBOM_ARTIFACT} and a matching {DIGEST_ARTIFACT}")
+        # Never move the pin backwards just because newer runs were skipped.
+        if skipped and run["id"] <= current.get("publish_run", 0):
+            return {"changed": False, "run": current["publish_run"], "run_url": None,
+                    "source": current}
+        with tempfile.TemporaryDirectory() as tmp:
+            gh("run", "download", str(run["id"]), "-R", DAKOTA_REPO,
+               "-n", DIGEST_ARTIFACT, "-D", tmp)
+            record = json.loads((Path(tmp) / "digest.json").read_text())
+        if record.get("sha") == run["head_sha"]:
+            break
+        # publish.yml is triggered by workflow_run: it records the commit that
+        # was built, while the run's head_sha can be a later testing commit.
+        print(f"skipping run {run['id']}: {DIGEST_ARTIFACT} names {record.get('sha')}, "
+              f"not {run['head_sha']}", file=sys.stderr)
+        runs = [other for other in runs if other["id"] != run["id"]]
+        skipped = True
     digest = verify_digest_record(record, run)
     junctions = {
         name: junction_pin(gh("api", "-H", "Accept: application/vnd.github.raw",
