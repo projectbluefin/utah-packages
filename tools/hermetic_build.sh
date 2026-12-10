@@ -366,13 +366,28 @@ build() {
   build_offline() {
     attempt=$1
     rm -rf /work/result/*
+    # mock keeps rpmbuild output in build.log rather than the Actions log.
+    # Sample it while the build runs: a job timeout cannot upload artifacts.
+    (
+      while sleep 60; do
+        if [ -s /work/result/build.log ]; then
+          printf 'Build progress (%s, attempt %s):\n' "$(date -u +%FT%TZ)" "$attempt"
+          tail -n 5 /work/result/build.log | cut -c 1-500 | sed 's/^/  | /'
+        fi
+      done
+    ) &
+    progress_pid=$!
+    local build_status=0
     offline runuser -u mockbuilder -- mock --hermetic-build "$H/lock/buildroot_lock.json" "$H/repo" \
       --resultdir /work/result \
       --define "dist $disttag" \
       --define "debug_package %{nil}" \
       --define "__debug_install_post %{nil}" \
       --define "canary_flaky_attempt $attempt" \
-      "$srpm"
+      "$srpm" || build_status=$?
+    kill "$progress_pid" 2>/dev/null || true
+    wait "$progress_pid" 2>/dev/null || true
+    return "$build_status"
   }
   # A failed %check is retried once, as in the other lanes.
   status=0
