@@ -1,7 +1,7 @@
 Name:       intel-vaapi-driver
 Epoch:      1
-Version:    2.4.6
-Release:    1%{?dist}
+Version:    2.4.5
+Release:    2%{?dist}
 Summary:    VA-API user mode driver for Intel GEN Graphics family
 License:    MIT and EPL-1.0
 URL:        https://github.com/irql-notlessorequal/intel-vaapi-driver
@@ -66,9 +66,6 @@ appstream-util validate --nonet %{buildroot}%{_metainfodir}/com.intel.vaapi_driv
 %{_metainfodir}/com.intel.vaapi_driver.metainfo.xml
 
 %changelog
-* Thu Dec 10 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1:2.4.6-1
-- Update to 2.4.6
-
 * Fri Oct 02 2026 Simone Caronni <negativo17@gmail.com> - 1:2.4.5-2
 - Switch to reverse DNS AppStream ID.
 - Do not use appstream-util add-provide, it drops the developer tag. Same fix

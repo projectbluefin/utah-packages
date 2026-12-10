@@ -1088,11 +1088,13 @@
     },
     {
       "name": "flex",
-      "version": "2.7.18",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.18/flex-2.7.18.tar.gz",
-      "filename": "flex-2.7.18.tar.gz",
-      "sha512": "848d21c2d6da990515dfc5d0613df26734514ea5c620192590c561682c9eb1333d8f55ddcfce230706fe061738261b3e59b57e21a5b6d26abc44e64e3fd66a4e",
-      "fallback_urls": []
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+      ]
     },
     {
       "name": "flite",
@@ -2551,10 +2553,10 @@
     },
     {
       "name": "intel-vaapi-driver",
-      "version": "2.4.6",
-      "url": "https://github.com/irql-notlessorequal/intel-vaapi-driver/archive/2.4.6.tar.gz",
-      "filename": "intel-vaapi-driver-2.4.6.tar.gz",
-      "sha512": "1e3f8a152ca0d669f383f3182f5fc423364996e91f64b247be5608bf72d551ea5fa83b8b77467e8efc10e90115d7388347883cb3b8c8caa541d61312eb0eacd7"
+      "version": "2.4.5",
+      "url": "https://github.com/irql-notlessorequal/intel-vaapi-driver/archive/2.4.5.tar.gz",
+      "filename": "intel-vaapi-driver-2.4.5.tar.gz",
+      "sha512": "53995050135afcc0b549b0619e115397353269a1b2b091653f623ebac25def08032ce4ea1c2d6c2974f22e085dc4bc21c5629fc8e4c088bb8d4e14000975961b"
     },
     {
       "name": "intel-vpl-gpu-rt",
@@ -2774,12 +2776,14 @@
     },
     {
       "name": "lame",
-      "version": "4.1",
-      "url": "https://downloads.sourceforge.net/lame/lame-4.1.tar.gz",
-      "filename": "lame-4.1.tar.gz",
+      "version": "4.0",
+      "url": "https://downloads.sourceforge.net/lame/lame-4.0.tar.gz",
+      "filename": "lame-4.0.tar.gz",
       "feed": "https://release-monitoring.org/project/12523",
-      "sha512": "3dec4bff466acb4211eb4e4926cd8845c247438b80cb1e51f87f320bf9fab44c7a2b541744e3c1b7166c826359e95ce61e16298be03ec4de9dbbf379e10f2601",
-      "fallback_urls": []
+      "sha512": "70fa51fe84dd499d171ebf6c05ec82399eb8b0148fb4c08470a61efe9cf826474132ee98166dc63ee5c3646b2c8e955680e4306dd26f590b7810732ab486dd8b",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/lame/lame-4.0.tar.gz/sha512/70fa51fe84dd499d171ebf6c05ec82399eb8b0148fb4c08470a61efe9cf826474132ee98166dc63ee5c3646b2c8e955680e4306dd26f590b7810732ab486dd8b/lame-4.0.tar.gz"
+      ]
     },
     {
       "name": "langtable",
@@ -4219,11 +4223,11 @@
     },
     {
       "name": "librist",
-      "version": "0.2.21",
-      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.21/librist-v0.2.21.tar.gz",
-      "filename": "librist-v0.2.21.tar.gz",
+      "version": "0.2.11",
+      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.11/librist-v0.2.11.tar.gz",
+      "filename": "librist-v0.2.11.tar.gz",
       "feed": "https://release-monitoring.org/project/267533",
-      "sha512": "47f0978a0847fc11c65f70e77d441afc27bc39c5346d31b1fa75ab132e92e1e6e14745aa462db3549b0c05e5d3d079855742bdd4b7fbc9c664607f9f742351f2"
+      "sha512": "2038d085a3f0d52ac8ebdef7eebb9eaa30649581cff83f60b7128ad0b8efec398a5f606157869c2c3bf0a0011e50360f38cb04d2ad5e9885fefaa5b9fc9a817a"
     },
     {
       "name": "librsvg2",
@@ -4908,13 +4912,13 @@
     },
     {
       "name": "mesa",
-      "version": "26.3.2",
-      "url": "https://archive.mesa3d.org/mesa-26.3.2.tar.xz",
-      "filename": "mesa-26.3.2.tar.xz",
+      "version": "26.2.1",
+      "url": "https://archive.mesa3d.org/mesa-26.2.1.tar.xz",
+      "filename": "mesa-26.2.1.tar.xz",
       "feed": "https://release-monitoring.org/project/1970",
-      "sha512": "5310730e3f3e4b8c258667dc0d38cb363da9ba29898ab20f47616e229817ca023ba6b2e660abf4392f72911e3211320d36ead699d09a615b3316060cbfd3b31a",
+      "sha512": "d4bc755442c6573a1b75cafad50ec66594fa0ca7599c525f368bdecbd551a970e890ed6b044d9251f84278d27dcaa30649fbf4f4bf0adbaa76e1cc1ba6a1181f",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/mesa/mesa-26.3.2.tar.xz/sha512/5310730e3f3e4b8c258667dc0d38cb363da9ba29898ab20f47616e229817ca023ba6b2e660abf4392f72911e3211320d36ead699d09a615b3316060cbfd3b31a/mesa-26.3.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mesa/mesa-26.2.1.tar.xz/sha512/d4bc755442c6573a1b75cafad50ec66594fa0ca7599c525f368bdecbd551a970e890ed6b044d9251f84278d27dcaa30649fbf4f4bf0adbaa76e1cc1ba6a1181f/mesa-26.2.1.tar.xz"
       ]
     },
     {
