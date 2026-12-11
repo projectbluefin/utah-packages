@@ -152,7 +152,20 @@ def dependents_from_primary(primary: bytes) -> dict[str, set[str]]:
 # against it looked satisfiable, was skipped as fresh, and then failed the very
 # transaction this check exists to predict -- which is how run 35413902261 lost
 # publication after 331 green builds.
-EXCLUDED_EXTERNAL: tuple[tuple[str, str], ...] = (("libicu", "77."),)
+#
+# jbigkit-libs 2.1 is the same shape (#1463): Hummingbird carries four
+# superseded 2.1 releases beside the current 2.2 under one package name, and
+# the published tree has migrated -- foo2zjs and ImageMagick-libs link
+# libjbig.so.2.2, which only 2.2 provides -- so dnf installs 2.2 and rejects
+# 2.1 outright. splix and c2esp, still linked against libjbig85.so.2.1, failed
+# the consumer transaction with "cannot install both jbigkit-libs-2.2 and
+# jbigkit-libs-2.1". Counting 2.1 as provided kept them looking satisfiable;
+# excluding it marks them stale, and the rebuild links them against 2.2 like
+# everything else.
+EXCLUDED_EXTERNAL: tuple[tuple[str, str], ...] = (
+    ("libicu", "77."),
+    ("jbigkit-libs", "2.1"),
+)
 
 
 def provides_from_primary(
