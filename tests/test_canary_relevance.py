@@ -331,5 +331,120 @@ class MergeGroupProofTests(unittest.TestCase):
 
 
 
+# A small chain: Canary calls a workflow that uses a local composite action.
+CANARY_CHAIN = {
+    ".github/workflows/canary.yml": "jobs:\n  pass1:\n    uses: ./.github/workflows/rebuild-rpms.yml\n",
+    ".github/workflows/rebuild-rpms.yml": (
+        "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n"
+        "      - uses: ./.github/actions/load-buildroot\n"
+    ),
+    ".github/actions/load-buildroot/action.yml": "runs:\n  using: composite\n",
+    ".github/actions/load-buildroot/helper.sh": "echo 1\n",
+    ".github/workflows/other.yml": "on: push\n",
+}
+
+
+class CanaryReachedTests(unittest.TestCase):
+    """Which files a Canary uses, and what main may change under a queued proof."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+
+        directory = tempfile.TemporaryDirectory(prefix="canary-reached-")
+        self.addCleanup(directory.cleanup)
+        self.repo = GitRepo(Path(directory.name))
+        self.main = self.repo.commit({**CANARY_CHAIN, "tools/tool.py": "x = 1\n", "docs/a.md": "a\n"})
+
+    def prove_after_main_changes(self, files, main=None):
+        main = main or self.main
+        pr_head = self.repo.commit({"docs/a.md": "member documentation\n"}, parent=main)
+        ahead = self.repo.commit(files, parent=main)
+        group = self.repo.commit({"docs/a.md": "member documentation\n"}, parent=ahead)
+        self.repo.publish_pr(7, pr_head)
+        self.repo.checkout_group(group)
+
+        def gh(args):
+            return json.dumps({"head": {"sha": pr_head}})
+
+        return canary.merge_group_proof("o/r", QUEUE_REF, group, SET, gh=gh, git=self.repo.git)
+
+    def test_the_chain_is_followed_through_workflows_and_actions(self):
+        self.assertEqual(canary.canary_reached(self.main, git=self.repo.origin_git), frozenset({
+            ".github/workflows/canary.yml",
+            ".github/workflows/rebuild-rpms.yml",
+            ".github/actions/load-buildroot/",
+        }))
+
+    def test_local_uses_in_alternate_yaml_forms_are_followed(self):
+        for uses in ("- {uses: ./.github/actions/load-buildroot}",
+                     '- "uses": ./.github/actions/load-buildroot',
+                     "- uses : ./.github/actions/load-buildroot"):
+            with self.subTest(uses=uses):
+                workflow = f"jobs:\n  build:\n    steps:\n      {uses}\n"
+                head = self.repo.commit({".github/workflows/rebuild-rpms.yml": workflow}, parent=self.main)
+                self.assertIn(".github/actions/load-buildroot/",
+                              canary.canary_reached(head, git=self.repo.origin_git))
+
+    def test_commented_local_uses_are_ignored(self):
+        workflow = "jobs:\n  build:\n    steps:\n      # uses: ./.github/actions/missing\n"
+        head = self.repo.commit({".github/workflows/rebuild-rpms.yml": workflow}, parent=self.main)
+        self.assertIsNotNone(canary.canary_reached(head, git=self.repo.origin_git))
+
+    def test_no_canary_workflow_means_unknown(self):
+        self.repo.run(self.repo.origin, "rm", "-q", "-r", ".github")
+        bare = self.repo.commit({})
+        self.assertIsNone(canary.canary_reached(bare, git=self.repo.origin_git))
+
+    def test_a_missing_called_workflow_means_unknown(self):
+        broken = self.repo.commit({".github/workflows/canary.yml": "jobs:\n  a:\n    uses: ./.github/workflows/gone.yml\n"})
+        self.assertIsNone(canary.canary_reached(broken, git=self.repo.origin_git))
+
+    def test_only_unused_workflow_and_action_paths_are_unreached(self):
+        reached = frozenset({".github/workflows/canary.yml", ".github/actions/load-buildroot/"})
+        self.assertTrue(canary.unreached_workflow(".github/workflows/other.yml", reached))
+        self.assertTrue(canary.unreached_workflow(".github/actions/other/action.yml", reached))
+        self.assertFalse(canary.unreached_workflow(".github/workflows/canary.yml", reached))
+        self.assertFalse(canary.unreached_workflow(".github/actions/load-buildroot/helper.sh", reached))
+        self.assertFalse(canary.unreached_workflow("tools/canary.py", reached))
+        self.assertFalse(canary.unreached_workflow(".github/CODEOWNERS", reached))
+        self.assertFalse(canary.unreached_workflow(".github/workflows/other.yml", None))
+
+    def test_a_workflow_no_canary_uses_keeps_the_proof(self):
+        proven, reason = self.prove_after_main_changes({".github/workflows/other.yml": "on: schedule\n"})
+        self.assertTrue(proven, reason)
+
+    def test_a_workflow_the_canary_uses_still_voids_the_proof(self):
+        proven, reason = self.prove_after_main_changes({".github/workflows/rebuild-rpms.yml": "changed\n"})
+        self.assertFalse(proven)
+        self.assertIn("Update the branch", reason)
+
+    def test_a_file_beside_a_used_action_still_voids_the_proof(self):
+        self.assertFalse(self.prove_after_main_changes({".github/actions/load-buildroot/helper.sh": "echo 2\n"})[0])
+
+    def test_an_unused_workflow_next_to_a_tools_change_still_voids_the_proof(self):
+        self.assertFalse(self.prove_after_main_changes({".github/workflows/other.yml": "on: schedule\n",
+                                                        "tools/tool.py": "x = 9\n"})[0])
+
+    def test_a_workflow_main_newly_calls_from_canary_still_voids_the_proof(self):
+        calls_other = CANARY_CHAIN[".github/workflows/canary.yml"] + "  extra:\n    uses: ./.github/workflows/other.yml\n"
+        self.assertFalse(self.prove_after_main_changes({".github/workflows/canary.yml": calls_other,
+                                                        ".github/workflows/other.yml": "on: schedule\n"})[0])
+
+    def test_the_chain_is_the_union_of_both_commits(self):
+        calls_other = CANARY_CHAIN[".github/workflows/canary.yml"] + "  extra:\n    uses: ./.github/workflows/other.yml\n"
+        later = self.repo.commit({".github/workflows/canary.yml": calls_other}, parent=self.main)
+        for base, head in ((self.main, later), (later, self.main)):
+            self.assertIn(".github/workflows/other.yml",
+                          canary.reached_between(base, head, git=self.repo.origin_git))
+
+    def test_without_a_canary_workflow_every_workflow_still_counts(self):
+        self.repo.run(self.repo.origin, "checkout", "-q", "--detach", self.main)
+        self.repo.run(self.repo.origin, "rm", "-q", ".github/workflows/canary.yml")
+        no_canary = self.repo.commit({})
+        self.assertFalse(self.prove_after_main_changes({".github/workflows/other.yml": "on: schedule\n"},
+                                                       main=no_canary)[0])
+
+
 if __name__ == "__main__":
     unittest.main()

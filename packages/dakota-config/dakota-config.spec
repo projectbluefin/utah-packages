@@ -23,7 +23,7 @@
 
 Name:           dakota-config
 Version:        0^%{gitdate}git%{shortcommit}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Project Bluefin Dakota configuration elements
 
 License:        MIT
@@ -37,7 +37,6 @@ BuildRequires:  systemd-rpm-macros
 Requires:       %{name}-composefs-loop-udisks-ignore = %{version}-%{release}
 Requires:       %{name}-custom-command-menu-dconf = %{version}-%{release}
 Requires:       %{name}-firstboot-date = %{version}-%{release}
-Requires:       %{name}-flatpak-apps = %{version}-%{release}
 Requires:       %{name}-kexec-disable = %{version}-%{release}
 Requires:       %{name}-network = %{version}-%{release}
 Requires:       %{name}-ntsync-modules-load = %{version}-%{release}
@@ -83,13 +82,6 @@ Records the installation date once the clock is synchronized, records the
 booted bootc image for unprivileged readers, and removes the bootc installer
 Flatpak from an installed system. The units are enabled by static
 multi-user.target.wants links, as in Dakota.
-
-%package flatpak-apps
-Summary:        Dakota Flatpak preinstall declarations (Dakota bluefin/flatpak-apps.bst)
-Requires:       flatpak
-
-%description flatpak-apps
-The Flathub preinstall files Dakota adds for the default desktop image.
 
 %package kexec-disable
 Summary:        Disable kexec at boot (Dakota bluefin/kexec-disable.bst)
@@ -227,12 +219,6 @@ for unit in ublue-firstboot-date.path bluefin-remove-installer.service ublue-boo
   ln -s ../$unit %{buildroot}%{_unitdir}/multi-user.target.wants/$unit
 done
 
-# bluefin/flatpak-apps.bst: every preinstall file, as the element does.
-for preinstall in files/oci/bluefin-flatpak/preinstall.d/*.preinstall; do
-  install -Dpm 0644 "$preinstall" \
-    %{buildroot}%{_datadir}/flatpak/preinstall.d/$(basename "$preinstall")
-done
-
 install -Dpm 0644 60-kexec-disable.conf %{buildroot}%{_sysctldir}/60-kexec-disable.conf
 install -Dpm 0644 bluefin-network.conf %{buildroot}%{_tmpfilesdir}/bluefin-network.conf
 install -Dpm 0644 ntsync.conf %{buildroot}%{_modulesloaddir}/ntsync.conf
@@ -313,10 +299,6 @@ dconf update &>/dev/null || :
 %{_unitdir}/multi-user.target.wants/ublue-booted-image.service
 %{_unitdir}/multi-user.target.wants/ublue-firstboot-date.path
 
-%files flatpak-apps
-%license LICENSE
-%{_datadir}/flatpak/preinstall.d/io.github.maniacx.BudsLink.preinstall
-
 %files kexec-disable
 %license LICENSE
 %{_sysctldir}/60-kexec-disable.conf
@@ -370,5 +352,9 @@ dconf update &>/dev/null || :
 %{_datadir}/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf
 
 %changelog
+* Mon Dec 07 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-2
+- Drop the flatpak-apps subpackage: Dakota removed bluefin/flatpak-apps.bst
+  (projectbluefin/dakota@7d66374) and Utah no longer installs it
+
 * Sat Nov 14 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-1
 - Initial package: Dakota configuration elements from projectbluefin/dakota@bf27177
