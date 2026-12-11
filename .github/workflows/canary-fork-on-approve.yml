@@ -27,10 +27,15 @@
 #   - a standing "changes requested" from any maintainer stops it;
 #   - draft pull requests and the labels hold, sentinel-alert and do-not-merge
 #     stop it;
-#   - reviews by bots and by the author never count.
+#   - reviews by bots and by the author never count;
+#   - a pull request that changes .github/ needs an Approve on its exact head:
+#     one carried over a merge of main does not start it (it waits, without
+#     using up its one dispatch, for a maintainer to approve the new head);
+#   - a pull request that changes canary-read-only.yml, whose runs date each
+#     push, is never started by an Approve; a maintainer presses the button.
 # canary-fork-pr.yml then runs its own checks unchanged: head not moved, open
-# against main, under 3000 files, and no .github/ change (those still need a
-# maintainer's push).
+# against main, under 3000 files, and a .github/ change only on a review of
+# that exact commit.
 #
 # When a maintainer-run Canary has passed on a head but the pull request's own
 # pull_request Canary run failed before it, that failed run is re-run once
@@ -167,6 +172,19 @@ jobs:
               --jq .total_count)
             if [ "$proven" -gt 0 ]; then
               echo "#$pr: a maintainer-run Canary already exists for $head"; continue
+            fi
+            # The button refuses these two, and a refused dispatch would use up
+            # this head's one start, so they are skipped here instead.
+            gh api --paginate "repos/$REPOSITORY/pulls/$pr/files" \
+              --jq '.[] | .filename, (.previous_filename // empty)' > pr-files.txt
+            # canary-read-only.yml dates the pushes the Approve is checked
+            # against, and the pull request controls it for its own runs.
+            if grep -qx '\.github/workflows/canary-read-only\.yml' pr-files.txt; then
+              echo "#$pr: changes canary-read-only.yml, which dates its pushes; a maintainer runs Canary for a fork pull request by hand"; continue
+            fi
+            # A carried Approve never copies a workflow change.
+            if [ "$approved_head" != "$head" ] && grep -q '^\.github/' pr-files.txt; then
+              echo "#$pr: changes .github/ and the Approve covers $approved_head, not $head; waiting for an Approve on $head"; continue
             fi
             echo "::notice title=fork canary::#$pr approved by $approved_by at $head; starting Canary for a fork pull request"
             gh workflow run canary-fork-pr.yml -R "$REPOSITORY" --ref main \
