@@ -623,6 +623,23 @@ class WorkflowShapeTests(unittest.TestCase):
             self.assertNotIn("/jobs?per_page=100", text, path.name)
             self.assertIn("tools/canary.py fetch-jobs", text, path.name)
 
+    def test_canary_publish_tag_is_scoped_to_the_tested_sha(self) -> None:
+        step = next(
+            step for step in self.jobs["changes"]["steps"]
+            if step.get("name") == "Name the canary tag and cache salt"
+        )
+        self.assertEqual(step["env"]["SHA"], "${{ github.sha }}")
+        script = step["run"]
+        self.assertIn('[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]', script)
+        self.assertIn('tag="canary-pr${PR}-${SHA}"', script)
+        self.assertIn('cut -c1-60)-${SHA}', script)
+        self.assertIn('test "$tag" != latest', script)
+        for name in ("pass1", "pass4"):
+            self.assertEqual(
+                self.jobs[name]["with"]["publish_tag"],
+                "${{ needs.changes.outputs.tag }}",
+            )
+
     def test_every_canary_source_is_on_the_lookaside(self) -> None:
         from tools.package_inventory import source_locks
 

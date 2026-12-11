@@ -11,15 +11,15 @@
 #   pass1  builds libical and vulkan-headers (stage 0) and vulkan-loader
 #          (stage 4, BuildRequires vulkan-headers = its own version, which
 #          only stage 0's output satisfies), publishes them to
-#          utah-packages:canary-<pr> -- never latest -- then verify-publish
-#          checks the image the way Utah will consume it.
+#          utah-packages:canary-<pr>-<tested-sha> -- never latest -- then
+#          verify-publish checks the image the way Utah will consume it.
 #   pass2  the same set again: every build must be a cache hit, zero compiles.
 #          Proves the cache key is stable from one run to the next.
 #   pass4  the same set with vulkan-loader failing on purpose, published to
-#          the same canary tag: the image must move, still carry pass1's
-#          vulkan-loader, and the run must report it as failed. Proves the
-#          incremental publish rule. libical's %check also fails once on
-#          purpose: it must compile, be retried, and publish.
+#          the same canary tag within this run: the image must move, still
+#          carry pass1's vulkan-loader, and the run must report it as failed.
+#          This proves the incremental publish rule. libical's %check also
+#          fails once on purpose: it must compile, be retried, and publish.
 #   pass5  an incremental run against pass1's image: vulkan-headers
 #          changes, and exactly vulkan-headers and vulkan-loader (which
 #          BuildRequires it) are selected, in solved waves 0 and 1.
@@ -30,6 +30,11 @@
 #          perturbed in the checkout: that one compiles, every canary package
 #          must still hit. Proves a change to one package does not
 #          invalidate the cache wholesale.
+#
+# Each run names its published image from the exact tested SHA. An earlier
+# run can leave an unsigned tag when the signing service fails; that image
+# must not become the seed for a later head. All publishing passes in one run
+# still share the same tag.
 #
 # pass2 and pass3 need only pass1's cache entries, so they run side by side.
 # Neither publishes; pass1 already proved that path.
@@ -193,14 +198,16 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
           FORCE: ${{ inputs.compile == true && github.run_id || '' }}
           LANE_PACKAGES: ${{ inputs.lane_packages }}
         run: |
           set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected tested SHA"; exit 1; }
           if [ -n "$PR" ]; then
-            tag="canary-pr${PR}"
+            tag="canary-pr${PR}-${SHA}"
           else
-            tag="canary-$(printf '%s' "$REF_NAME" | tr '/' '-' | tr -cd '[:alnum:]._-' | cut -c1-80)"
+            tag="canary-$(printf '%s' "$REF_NAME" | tr '/' '-' | tr -cd '[:alnum:]._-' | cut -c1-60)-${SHA}"
           fi
           test "$tag" != latest
           salt="$(python3 tools/canary.py salt)${FORCE:+-$FORCE}"
