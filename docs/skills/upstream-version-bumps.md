@@ -147,6 +147,19 @@ the reference when Fedora has one. Seen so far:
   non-draft release at all. If a project's releases lag its real versions,
   give the lock an Anitya `feed` rather than reading tags again. Do not
   build an interim tag; leave the lock where it is.
+- A lock with no forge URL, no GNOME module and no explicit feed is skipped by
+  `candidates()`: the daily scan cannot see releases for it. Query Anitya's
+  exact-name API (`/api/v2/projects/?name=<rpm>`) and add
+  `feed: https://release-monitoring.org/project/<id>` only when Anitya's
+  current version equals the lock's version. The same name alone is not
+  evidence; a generic name can name a different project. An Anitya feed lists
+  versions, not downloads. On a lookaside primary it stays review-only, but on
+  an upstream primary that carries its version a same-major release is derived
+  and applied unattended, so check `config/bump-review-only.txt` first. A
+  package that runs as root or handles login belongs on that list before its
+  feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
+  of such a batch: Anitya lists versions but supplies no tarball to move.
+  `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
   other suffix above. Without that, `version_key` read `2.13b171` (a build
@@ -168,6 +181,13 @@ the reference when Fedora has one. Seen so far:
   (run 47494960051) carried PRs 293 and 294, both merged upstream before
   the release. Their reverse apply failed anyway: each patch was a
   multi-commit series that upstream squash-merged, then changed again.
+- A patch's context also moves when another patch in the same recipe stops
+  being applied, without any tarball change. #1449 dropped ffmpeg's
+  fdk-aac patch because no external fdk-aac is linked; that patch had
+  removed `libfdk_aac` from `EXTERNAL_LIBRARY_NONFREE_LIST` before the
+  DeckLink patch's hunk matched, so with it gone the hunk expected
+  `decklink` immediately above `libmpeghdec`. Rebase the dependent patch
+  against the lists `%prep` now hands it (run 48556571245).
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).

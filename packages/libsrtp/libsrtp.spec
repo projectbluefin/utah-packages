@@ -1,5 +1,5 @@
 Name:		libsrtp
-Version:	2.8.1
+Version:	2.8.3
 Release:	1%{?dist}
 Summary:	An implementation of the Secure Real-time Transport Protocol (SRTP)
 License:	BSD-3-Clause
@@ -51,6 +51,9 @@ developing applications that use %{name}.
 %{_libdir}/*.so
 
 %changelog
+* Thu Dec 10 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.8.3-1
+- Update to 2.8.3
+
 * Fri Sep 25 2026 Tom Callaway <spot@fedoraproject.org> - 2.8.1-1
 - update to 2.8.1
 

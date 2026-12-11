@@ -684,6 +684,19 @@ because its git fetch or pinned-input download hit the same kind of outage
 (utah-packages#875). Nothing was verified for that package, and nothing was
 staged.
 
+A reply cut off part-way is the same outage (`http.client.IncompleteRead`).
+It is not an `OSError`, so it escaped every handler, and with a `Content-Length`
+the short body was hashed as the archive and reported as a `SHA-512 mismatch`,
+which reads like a re-rolled tarball. `fetch` in `tools/source_pipeline.py`
+now raises `IncompleteRead` when the body is shorter than an integer
+`Content-Length` and no `Content-Encoding` applies, and `is_transport_failure`
+classifies it with the other transport failures, so it is retried and the next
+configured URL is tried; every URL cut off leaves the package `unavailable`,
+not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
+`EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
+is still hashed, and a digest mismatch never tries another mirror
+(utah-packages#1360).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty
@@ -724,6 +737,25 @@ Gregor Jasny signed (`05D0169C26E41593418129DF199A64FADFB500FF`, signature in
 Debian's `v4l-utils_1.32.0.orig.tar.xz.asc`) and the digest Gentoo, Alpine
 and Arch pin, while linuxtv.org answers with an Anubis page, so the lookaside
 fallback serves it. Leave such a lock alone (#1280).
+
+A moved tag is the other half of that paragraph. When a GitHub `archive/`
+lock starts mismatching with a stable "got", check whether upstream re-cut
+the tag after the lock was written: clone the upstream repo, compare the
+tarball's extracted tree with `git archive <tag>` from the fresh clone, and
+look at the tag's tagger date against the lock's commit date. `wildmidi`
+0.5.1 (#1425) was locked at 11:52 UTC on 2026-12-05 against a tag that still
+pointed at the pre-release commit; upstream moved the tag to the release
+commit at 13:22 UTC the same day, so the archive bytes changed under the
+lock. When the tarball matches the current tag's tree and the content diff
+is only the release itself (version strings, changelog), the new bytes are
+a re-pin candidate. Prefer switching the lock to the upstream release asset
+when one exists (its bytes do not depend on GitHub's archive generation; adjust
+`Source0` and the `%autosetup` directory to match); otherwise change the lock's
+`sha512` and the package's `sources` manifest together, in one commit. Put
+the evidence in the pull request body and leave the merge to a human
+(AGENTS.md, Escalate). When the tarball does *not*
+match the current tag, or the diff carries unrelated changes, stop and
+escalate — that is a substituted source, not a re-cut.
 
 ## The scheduled verification run is never cancelled
 

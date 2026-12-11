@@ -198,6 +198,32 @@ class ResolveTest(unittest.TestCase):
         self.assertEqual(source["image"], SOURCE["image"])
         self.assertEqual(list(source), list(SOURCE))
 
+    def test_skips_a_run_whose_record_names_another_commit(self) -> None:
+        later = "c" * 40
+        records = {2: {"schema": 1, "variant": "default", "image": DAKOTA_IMAGE,
+                       "sha": NEW_SHA, "digest": NEW_DIGEST},
+                   3: {"schema": 1, "variant": "default", "image": DAKOTA_IMAGE,
+                       "sha": NEW_SHA, "digest": NEW_DIGEST}}
+        runs = [run(2, NEW_SHA, "2026-11-17"), run(3, later, "2026-11-18")]
+        gh_json, fake_gh = fake_github(runs, {2: artifacts(*BOTH), 3: artifacts(*BOTH)}, {},
+                                       {NEW_SHA, later})
+
+        def gh(*args: str) -> str:
+            if args[0] == "run":
+                Path(args[args.index("-D") + 1], "digest.json").write_text(
+                    json.dumps(records[int(args[2])]))
+                return ""
+            return fake_gh(*args)
+
+        result = resolve({**SOURCE, "publish_run": 1}, gh_json=gh_json, gh=gh)
+        self.assertTrue(result["changed"])
+        self.assertEqual(result["run"], 2)
+        # Falling back never moves the pin to a run older than the pinned one.
+        pinned = {**SOURCE, "publish_run": 2}
+        result = resolve(pinned, gh_json=gh_json, gh=gh)
+        self.assertFalse(result["changed"])
+        self.assertEqual(result["source"], pinned)
+
     def test_unchanged_pin(self) -> None:
         record = {"schema": 1, "variant": "default", "image": DAKOTA_IMAGE,
                   "sha": OLD_SHA, "digest": SOURCE["image_digest"]}
