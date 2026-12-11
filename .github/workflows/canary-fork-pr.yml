@@ -216,7 +216,7 @@ jobs:
             path=$(python3 -c 'import sys; from tools.fork_canary import refused_workflow; print(refused_workflow(sys.stdin.read()) or "")' < push-stderr.txt)
             if [ -n "$path" ]; then
               echo "::error title=fork canary::GitHub refused the workflow copy; merge main into the branch"
-              message="The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. A maintainer must review the new head. If the pull request changes .github/, they run Canary manually; otherwise, a new Approve starts it within 15 minutes."
+              message="The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. If a maintainer approved this pull request, a clean merge keeps that Approve and Canary starts by itself within 15 minutes; any other change needs a new review."
             fi
           fi
           if [ -n "$message" ]; then
