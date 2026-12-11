@@ -206,7 +206,7 @@ jobs:
           if [ -n "$stale" ]; then
             rc=1
             echo "::error title=fork canary::main changed ${stale} since this branch last merged it; merge main into the branch"
-            message="The copy for head \`${HEAD_SHA}\` was not made. This pull request changes \`.github/\`, and \`main\` changed \`${stale}\` since this branch last took from it, so the copy would run an older version of it. Please merge \`main\` into your branch. After the merge a maintainer reviews the new head and runs Canary for it by hand."
+            message="The copy for head \`${HEAD_SHA}\` was not made. This pull request changes \`.github/\`, and \`main\` changed \`${stale}\` since this branch last took from it, so the copy would run an older version of it. Please merge \`main\` into your branch. After the merge a maintainer must review the new head and start the Canary workflow for it by hand; an Approve does not start it."
           else
             git push --force "$remote" "${HEAD_SHA}:refs/heads/canary/pr-${PR}" 2> push-stderr.txt || rc=$?
             cat push-stderr.txt >&2
