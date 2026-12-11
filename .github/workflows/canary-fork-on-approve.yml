@@ -28,14 +28,13 @@
 #   - draft pull requests and the labels hold, sentinel-alert and do-not-merge
 #     stop it;
 #   - reviews by bots and by the author never count;
-#   - a pull request that changes .github/ needs an Approve on its exact head:
-#     one carried over a merge of main does not start it (it waits, without
-#     using up its one dispatch, for a maintainer to approve the new head);
+#   - a pull request that changes .github/ is never started by an Approve; a
+#     maintainer who reviewed the current head presses the button;
 #   - a pull request that changes canary-read-only.yml, whose runs date each
 #     push, is never started by an Approve; a maintainer presses the button.
 # canary-fork-pr.yml then runs its own checks unchanged: head not moved, open
-# against main, under 3000 files, and a .github/ change only on a review of
-# that exact commit.
+# against main, under 3000 files, and a .github/ change only on a maintainer's
+# manual start.
 #
 # When a maintainer-run Canary has passed on a head but the pull request's own
 # pull_request Canary run failed before it, that failed run is re-run once
