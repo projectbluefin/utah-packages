@@ -621,7 +621,7 @@ jobs:
           curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
           echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
-          cosign sign-blob --yes --bundle repository/repodata/repomd.xml.bundle repository/repodata/repomd.xml
+          bash tools/cosign_backoff.sh cosign sign-blob --yes --bundle repository/repodata/repomd.xml.bundle repository/repodata/repomd.xml
       # Which factory source, and which published NEVRA, answers each Bluefin
       # multimedia requirement (utah-packages#24). The committed report carries
       # the mapping; only a real repository can carry the NEVRAs, so it is
@@ -899,9 +899,11 @@ jobs:
           COSIGN_YES: "true"
           DOCKER_CONFIG: ${{ runner.temp }}/.docker
           REPOSITORY_OWNER: ${{ github.repository_owner }}
+          DIGEST: ${{ steps.oci.outputs.digest }}
         run: |
+          set -euo pipefail
           owner=$(printf '%s' "$REPOSITORY_OWNER" | tr "[:upper:]" "[:lower:]")
-          cosign sign "ghcr.io/${owner}/utah-packages@${{ steps.oci.outputs.digest }}"
+          bash tools/cosign_backoff.sh cosign sign "ghcr.io/${owner}/utah-packages@${DIGEST}"
       # A signature says this image came from here. Provenance says what built
       # it -- workflow, commit, runner -- which is the question asked after a
       # bad package ships, and the one a signature alone cannot answer.
