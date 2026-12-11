@@ -242,9 +242,16 @@ PY
 # that RPM. Nothing is trusted for it -- verify_hermetic_repo.py still checks
 # every file's SIGMD5 against the lock -- and createrepo_c, which failed on
 # the encoded file, runs again on the next attempt with nothing left to fetch.
+#
+# A file whose gzip stream is itself corrupt cannot be unwrapped: zlib raises
+# zlib.error, which is neither OSError nor EOFError. Letting that out of this
+# step stopped the fetch before verify_hermetic_repo.py ran, so the file that
+# could not be decoded was never removed and every retry fetched it again.
+# An undecodable file is left exactly as it is: the verifier rejects it and
+# the retry drops it.
 unwrap_gzip_rpms() {
   python3 - "$1" <<'PY'
-import gzip, sys
+import gzip, sys, zlib
 from pathlib import Path
 for rpm in sorted(Path(sys.argv[1]).glob("*.rpm")):
     with rpm.open("rb") as handle:
@@ -252,7 +259,7 @@ for rpm in sorted(Path(sys.argv[1]).glob("*.rpm")):
             continue
     try:
         body = gzip.decompress(rpm.read_bytes())
-    except (OSError, EOFError):
+    except (OSError, EOFError, zlib.error):
         continue
     if body[:4] != b"\xed\xab\xee\xdb":
         continue
@@ -364,13 +371,28 @@ build() {
   build_offline() {
     attempt=$1
     rm -rf /work/result/*
+    # mock keeps rpmbuild output in build.log rather than the Actions log.
+    # Sample it while the build runs: a job timeout cannot upload artifacts.
+    (
+      while sleep 60; do
+        if [ -s /work/result/build.log ]; then
+          printf 'Build progress (%s, attempt %s):\n' "$(date -u +%FT%TZ)" "$attempt"
+          tail -n 5 /work/result/build.log | cut -c 1-500 | sed 's/^/  | /'
+        fi
+      done
+    ) &
+    progress_pid=$!
+    local build_status=0
     offline runuser -u mockbuilder -- mock --hermetic-build "$H/lock/buildroot_lock.json" "$H/repo" \
       --resultdir /work/result \
       --define "dist $disttag" \
       --define "debug_package %{nil}" \
       --define "__debug_install_post %{nil}" \
       --define "canary_flaky_attempt $attempt" \
-      "$srpm"
+      "$srpm" || build_status=$?
+    kill "$progress_pid" 2>/dev/null || true
+    wait "$progress_pid" 2>/dev/null || true
+    return "$build_status"
   }
   # A failed %check is retried once, as in the other lanes.
   status=0

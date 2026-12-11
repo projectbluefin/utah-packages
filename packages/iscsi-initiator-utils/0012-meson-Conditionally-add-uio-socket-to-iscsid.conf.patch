@@ -1,0 +1,89 @@
+From 4b0b0fbdffc91450e2e7c0b07ce0aae961da3b19 Mon Sep 17 00:00:00 2001
+From: Jesse Taube <jtaubepe@redhat.com>
+Date: Tue, 1 Dec 2026 17:44:56 -0500
+Subject: [PATCH] meson: Conditionally add uio socket to iscsid.conf
+
+Now that iscsiuio is optional, we need to conditionally require the
+iscsiuio socket to be added to iscsid.conf.
+
+Make iscsid.conf a template file and add a config to set the socket.
+
+Signed-off-by: Jesse Taube <jtaubepe@redhat.com>
+---
+ etc/{iscsid.conf => iscsid.conf.template} |  2 +-
+ etc/meson.build                           | 12 ++++++++++--
+ meson.build                               | 11 ++++++++++-
+ 3 files changed, 21 insertions(+), 4 deletions(-)
+ rename etc/{iscsid.conf => iscsid.conf.template} (99%)
+
+diff --git a/etc/iscsid.conf b/etc/iscsid.conf.template
+similarity index 99%
+rename from etc/iscsid.conf
+rename to etc/iscsid.conf.template
+index 7719522..73da228 100644
+--- a/etc/iscsid.conf
++++ b/etc/iscsid.conf.template
+@@ -18,7 +18,7 @@
+ # the time then leave this attribute commented out.
+ #
+ # Default for Fedora and RHEL. Uncomment to activate.
+-iscsid.startup = /bin/systemctl start iscsid.socket iscsiuio.socket
++iscsid.startup = /bin/systemctl start iscsid.socket@ISCSIUIO_SOCKET@
+ #
+ # Default for Debian and Ubuntu. Uncomment to activate.
+ # iscsid.startup = /bin/systemctl start iscsid.socket
+diff --git a/etc/meson.build b/etc/meson.build
+index 56d755e..813a1b0 100644
+--- a/etc/meson.build
++++ b/etc/meson.build
+@@ -2,5 +2,13 @@
+ 
+ subdir('systemd')
+ 
+-# for our config file
+-iscsi_etc_config_file_src = files('iscsid.conf')
++# for our interface example file
++iscsi_etc_iface_file_src = files('iface.example')
++
++
++# # for our config file (NAME.template -> NAME)
++iscsi_etc_config_file = ['iscsid.conf']
++iscsi_etc_config_file_arr = {}
++foreach t: iscsi_etc_config_file
++  iscsi_etc_config_file_arr += {t: files(t + '.template')}
++endforeach
+diff --git a/meson.build b/meson.build
+index 39033cf..2f5c380 100644
+--- a/meson.build
++++ b/meson.build
+@@ -63,9 +63,11 @@ conf.set('IQN_PREFIX', iqn_prefix)
+ if get_option('iscsiuio')
+   conf.set('ISCSIUIO_SERVICE', 'iscsiuio.service ')
+   conf.set('ISCSIUIO_MAN', 'man:iscsiuio(8) ')
++  conf.set('ISCSIUIO_SOCKET', ' iscsiuio.socket')
+ else
+   conf.set('ISCSIUIO_SERVICE', '')
+   conf.set('ISCSIUIO_MAN', '')
++  conf.set('ISCSIUIO_SOCKET', '')
+ endif
+ 
+ # set up general C args
+@@ -278,7 +280,14 @@ if not no_systemd
+ endif
+ 
+ # the iscsid.conf config file
+-install_data(iscsi_etc_config_file_src, install_dir: home_dir)
++foreach k,v: iscsi_etc_config_file_arr
++  configure_file(
++    input: v,
++    output: k,
++    configuration: conf,
++    install: true,
++    install_dir: home_dir)
++endforeach
+ 
+ # create a *unique* initiatorname file
+ if not meson.is_cross_build()
+-- 
+2.56.0
+

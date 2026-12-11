@@ -60,15 +60,22 @@ under rootless podman). Its unpinned `fedora:rawhide` predecessor had to
 `gpgkey` it never mounted, and queried a repository id (`tunaos-hummingbird`)
 the file no longer defines; the job failed every run.
 
+[`bootstrap-direct-sources.yml`](../../.github/workflows/bootstrap-direct-sources.yml)
+carried the same three faults until #1272. It now runs in the factory build
+root, pulled by the digest in `config/buildroot-image`, installs `rpm-build`
+from Fedora before it adds the Hummingbird repo file, and mounts `config/` at
+`/repos` so the file's `gpgkey` paths resolve. A dnf `--repo` in any workflow
+must name a section `config/hummingbird.repo` defines;
+`tests/test_workflow_repo_ids.py` fails the next rename that leaves one behind.
+
 No RHHI image replaces the others, so do not swap them:
 
 | Image | Why it stays |
 | --- | --- |
-| `ghcr.io/projectbluefin/utah-buildroot` (`fedora:44` mirror), also mock's bootstrap image | The build root is Fedora 44 paired with the Hummingbird repo, as Hummingbird pairs them in `images/variables.yml`; RHHI has no RPM build root, and a runtime image is not one |
+| `ghcr.io/projectbluefin/utah-buildroot` (`fedora:44` mirror), also mock's bootstrap image and `bootstrap-direct-sources.yml`'s `rpmspec` | The build root is Fedora 44 paired with the Hummingbird repo, as Hummingbird pairs them in `images/variables.yml`; RHHI has no RPM build root, and a runtime image is not one. `rpmspec` over Fedora recipes needs `rpm-build` with Fedora's macros, which no RHHI image ships |
 | `quay.io/packit/packit` | Packit and its SRPM toolchain; RHHI has no packit image |
 | `quay.io/hummingbird-community/bootc-os` (gap report, runtime contract, publish fallback base) | The bootc base Utah consumes; community image, not in `/hi` |
 | `fedora:rawhide` in `detect-rawhide-updates.yml`, `import-bluefin-rawhide.yml` | They query Fedora Rawhide's own repositories; RHHI images carry only Hummingbird's |
-| `fedora:rawhide` in `bootstrap-direct-sources.yml` | `rpmspec` over Fedora recipes needs `rpm-build` with Fedora's macros, which no RHHI image ships |
 | cosign (canary, publish, `load-factory-repo`) | A checksum-pinned v2.4.1 release binary, not an image; RHHI's `cosign` is v3, whose signing defaults (bundle format) are a separate decision for the signature Utah verifies |
 
 ## The buildroot lock
@@ -167,6 +174,16 @@ by URL: a mirror or a redirect has to pass the same check.
 Retries retain verified RPMs and rebuild the derived repository metadata and
 bootstrap image. Mock accepts an existing output repository, but its image
 sync refuses to overwrite an existing bootstrap image directory.
+
+A step that repairs the repository before the check runs must never raise.
+`unwrap_gzip_rpms` undoes a `Content-Encoding: gzip` that an edge kept, and
+a gzip stream whose deflate data is corrupt raises `zlib.error` -- neither
+`OSError` nor `EOFError`. Uncaught, it ended the fetch before
+`verify_hermetic_repo.py` ran, so the file that could not be decoded was never
+removed and every retry fetched the same corrupt RPM again (#1323). A file
+such a step cannot decode is left exactly as it is: the verifier rejects it,
+the retry drops it, and the next attempt brings a good copy. Catch the
+decoder's own errors there, and let the verifier judge the bytes.
 
 When changing fetch retries, preserve the regression tests for three boundaries:
 only lock resolution and network fetch are retried; Fedora retries use Fedora's
@@ -468,6 +485,35 @@ When a primary host dies:
 - Leave the recipe's `Source:` line alone: the spec is Fedora's, and the build
   stages sources from the lock, not from the spec URL.
 
+### An expired certificate is a dead host with a fatal first URL
+
+`bitmath.org`'s Let's Encrypt certificate expired on 2026-11-24, so the daily
+bump's re-verify rejected `mtdev` and no bump PR opened. The primary failed
+with `SSL: CERTIFICATE_VERIFY_FAILED`, and the only fallback was a Fedora
+lookaside path for a file Fedora never uploaded — `rpms/mtdev` packages
+1.1.6 — so it answered 404. A certificate failure stays fatal for the URL it
+happens on: those bytes are never trusted. It is not fatal for the lock. The
+next configured URL is fetched over verified TLS and still has to match the
+pinned SHA-512, so a lock whose fallback serves those bytes is accepted
+while the primary's certificate is still expired.
+
+Two things that fix needs:
+
+- A fallback has to be a URL that serves the pinned bytes today. The Fedora
+  lookaside holds only what Fedora packaged, so a version Fedora never built
+  has no lookaside object: the lookaside is not the fallback that always
+  works. `mtdev` 1.1.7 lives on the BLFS conglomerate mirror at
+  `ftp.osuosl.org`, whose bytes hash to the locked
+  `e6174a38cf67a7f12a3b91e4e27bf74a18d6b40a956950ebb748b0ff87092333daa07e647b26038a5a533f8c48e845d649848e6ba99ea009ab87fd96ed188152`.
+  Download the mirror's file and hash it before locking it in: the primary
+  stays on the project's own host, and the mirror is only there so the bytes
+  stay reachable.
+- When a version or digest changes, a bump keeps a new Fedora lookaside
+  candidate only if its downloaded SHA-512 matches the lock. Any other mirror
+  only has its version swapped. The swapped path has to exist for the next
+  release as well, and a mirror that carries one version of a tarball does not
+  carry the next.
+
 ## A source with no release archive: pin the tag's commit
 
 Some projects tag source revisions without publishing release files.
@@ -534,6 +580,15 @@ snapshot, which still builds at v7.3.1), and fails if any of them is
 missing. kernel.org signs only `sha256sums.asc`: check the archive against
 its line there before pinning the SHA-512. Moving to a newer kernel is the
 spec `Version:` plus a `HYPERV_KERNEL_INPUT_SHA512` entry.
+
+Every new generator ships with generate-step tests in
+`tests/test_generated_sources_generate.py`, not only transform tests: an
+unpinned version fails before any download, a download whose SHA-512 does not
+match fails with nothing written, and the pinned input produces the named
+target. A generator that fetches one pinned archive subclasses
+`SinglePinGenerateCases` there and supplies the URL, pin table, target name and
+a synthetic archive. The transform tests alone leave the pin check unexecuted,
+so a refactor that drops it would still pass CI.
 
 Rust vendor generators must read the release root's exact lock path, not
 the first archive member ending in `Cargo.lock`. For `prefixdevname`, both
@@ -629,6 +684,19 @@ because its git fetch or pinned-input download hit the same kind of outage
 (utah-packages#875). Nothing was verified for that package, and nothing was
 staged.
 
+A reply cut off part-way is the same outage (`http.client.IncompleteRead`).
+It is not an `OSError`, so it escaped every handler, and with a `Content-Length`
+the short body was hashed as the archive and reported as a `SHA-512 mismatch`,
+which reads like a re-rolled tarball. `fetch` in `tools/source_pipeline.py`
+now raises `IncompleteRead` when the body is shorter than an integer
+`Content-Length` and no `Content-Encoding` applies, and `is_transport_failure`
+classifies it with the other transport failures, so it is retried and the next
+configured URL is tried; every URL cut off leaves the package `unavailable`,
+not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
+`EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
+is still hashed, and a digest mismatch never tries another mirror
+(utah-packages#1360).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty
@@ -669,6 +737,25 @@ Gregor Jasny signed (`05D0169C26E41593418129DF199A64FADFB500FF`, signature in
 Debian's `v4l-utils_1.32.0.orig.tar.xz.asc`) and the digest Gentoo, Alpine
 and Arch pin, while linuxtv.org answers with an Anubis page, so the lookaside
 fallback serves it. Leave such a lock alone (#1280).
+
+A moved tag is the other half of that paragraph. When a GitHub `archive/`
+lock starts mismatching with a stable "got", check whether upstream re-cut
+the tag after the lock was written: clone the upstream repo, compare the
+tarball's extracted tree with `git archive <tag>` from the fresh clone, and
+look at the tag's tagger date against the lock's commit date. `wildmidi`
+0.5.1 (#1425) was locked at 11:52 UTC on 2026-12-05 against a tag that still
+pointed at the pre-release commit; upstream moved the tag to the release
+commit at 13:22 UTC the same day, so the archive bytes changed under the
+lock. When the tarball matches the current tag's tree and the content diff
+is only the release itself (version strings, changelog), the new bytes are
+a re-pin candidate. Prefer switching the lock to the upstream release asset
+when one exists (its bytes do not depend on GitHub's archive generation; adjust
+`Source0` and the `%autosetup` directory to match); otherwise change the lock's
+`sha512` and the package's `sources` manifest together, in one commit. Put
+the evidence in the pull request body and leave the merge to a human
+(AGENTS.md, Escalate). When the tarball does *not*
+match the current tag, or the diff carries unrelated changes, stop and
+escalate — that is a substituted source, not a re-cut.
 
 ## The scheduled verification run is never cancelled
 

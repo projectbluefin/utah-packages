@@ -1,5 +1,5 @@
 Name:           uresourced
-Version:        0.5.5
+Version:        0.5.6
 Release:        %autorelease
 Summary:        Dynamically allocate resources to the active user
 

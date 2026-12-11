@@ -2,7 +2,7 @@
 %global debug_package %{nil}
 
 %global forgeurl https://github.com/rapidfuzz/rapidfuzz-cpp
-Version: 3.3.4
+Version: 3.4.0
 %forgemeta
 
 Name: rapidfuzz-cpp

@@ -2,6 +2,7 @@
 
 import contextlib
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -42,7 +43,6 @@ from tools.upstream_bump import (
     forge_proposal,
     forge_versions,
     newer,
-    rebuilt_fallback,
     strip_tag_prefix,
     swap_version,
     candidates,
@@ -358,15 +358,20 @@ class EntryRewriteTests(unittest.TestCase):
         self.assertNotIn("51.beta", rendered)
         self.assertNotIn("old" * 42, rendered)
 
-    def test_the_lookaside_fallback_carries_the_new_digest_and_name(self) -> None:
+    def test_drops_the_unverified_lookaside_fallback(self) -> None:
         new = planned_entry(self.entry, "51.0", "f" * 128)
-        self.assertEqual(
-            new["fallback_urls"],
-            [
-                "https://src.fedoraproject.org/repo/pkgs/rpms/gnome-shell/"
-                "gnome-shell-51.0.tar.xz/sha512/" + "f" * 128 + "/gnome-shell-51.0.tar.xz"
-            ],
-        )
+        self.assertEqual(new["fallback_urls"], [])
+
+    def test_retains_unchanged_lookaside_and_updates_other_mirrors(self) -> None:
+        entry = dict(self.entry, fallback_urls=[
+            *self.entry["fallback_urls"], "https://mirror.example/gnome-shell-51.beta.tar.xz"
+        ])
+        same = planned_entry(entry, entry["version"], entry["sha512"])
+        self.assertEqual(same["fallback_urls"], entry["fallback_urls"])
+        changed = planned_entry(entry, "51.0", "f" * 128)
+        self.assertEqual(changed["fallback_urls"], ["https://mirror.example/gnome-shell-51.0.tar.xz"])
+        repinned = planned_entry(entry, entry["version"], "f" * 128)
+        self.assertEqual(repinned["fallback_urls"], [entry["fallback_urls"][1]])
 
     def test_keeps_the_fields_a_bump_must_not_touch(self) -> None:
         new = planned_entry(self.entry, "51.0", "f" * 128)
@@ -793,6 +798,16 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len(proposals), 1)
         self.assertIn("error", proposals[0])
 
+    def test_a_cut_off_module_index_is_reported_not_raised(self) -> None:
+        # read() raises IncompleteRead when the server closes the connection
+        # early. It is not an OSError, so it needs its own place in the handler.
+        def cut_off(request, timeout=None):
+            raise http.client.IncompleteRead(b"[", 1000)
+
+        proposals = plan(ROOT, only="gnome-shell", opener=cut_off)
+        self.assertEqual(len(proposals), 1)
+        self.assertIn("IncompleteRead", proposals[0]["error"])
+
     def test_coverage_notes_do_not_include_tracked_or_unselected_locks(self) -> None:
         entries = [
             dict(LOOKASIDE_NAUTILUS),
@@ -1159,6 +1174,60 @@ class RelockTests(unittest.TestCase):
 class ApplyTests(unittest.TestCase):
     """apply() moves all three files together, against a scratch tree."""
 
+    def test_verifies_changed_fedora_fallbacks_before_writing(self) -> None:
+        import hashlib
+
+        payload = b"new release"
+        digest = hashlib.sha512(payload).hexdigest()
+        filename = "gtk-1.1.tar.xz"
+        candidate = (
+            "https://src.fedoraproject.org/repo/pkgs/rpms/gtk3/"
+            f"{filename}/sha512/{digest}/{filename}"
+        )
+        old = "https://src.fedoraproject.org/repo/pkgs/rpms/gtk3/old/md5/old/old"
+        primary = "https://download.gnome.org/sources/gtk/1/gtk-1.1.tar.xz"
+        forge = "https://github.com/example/gtk/releases/download/1.1/gtk-1.1.tar.xz"
+        for kind in ("gnome", "gnome-relock", "forge-relock"):
+            for result in ("match", "mismatch", "missing", "incomplete"):
+                with self.subTest(kind=kind, result=result), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    (root / "config").mkdir()
+                    entry = {
+                        "name": "gtk3", "version": "1.0", "sha512": "0" * 128,
+                        "filename": "gtk-1.0.tar.xz",
+                        "url": "https://download.gnome.org/sources/gtk/1.0/gtk-1.0.tar.xz",
+                        "fallback_urls": [old, "https://mirror.example/gtk-1.0.tar.xz"],
+                    }
+                    proposal = {"name": "gtk3", "latest": "1.1"}
+                    target = primary
+                    if kind != "gnome":
+                        entry["url"] = old
+                        proposal["kind"] = "relock"
+                        if kind == "gnome-relock":
+                            proposal["module"] = "gtk"
+                        else:
+                            entry["feed"] = "https://github.com/example/gtk/releases/download/1.0/gtk-1.0.tar.xz"
+                            target = forge
+                    config = root / "config" / "upstream-sources.json"
+                    config.write_text(json.dumps({"packages": [entry]}))
+
+                    def opener(request, timeout=None):
+                        if request.full_url == target:
+                            return io.BytesIO(payload)
+                        self.assertEqual(request.full_url, candidate)
+                        if result == "missing":
+                            raise OSError("not found")
+                        if result == "incomplete":
+                            raise http.client.IncompleteRead(b"partial")
+                        return io.BytesIO(payload if result == "match" else b"wrong")
+
+                    updated = apply(root, proposal, opener=opener)
+                    expected = ["https://mirror.example/gtk-1.1.tar.xz"]
+                    if result == "match":
+                        expected.append(candidate)
+                    self.assertEqual(updated["fallback_urls"], expected)
+                    self.assertEqual(json.loads(config.read_text())["packages"][0], updated)
+
     def test_writes_inventory_spec_and_manifest_from_the_fetched_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1337,6 +1406,24 @@ class MainApplyTests(unittest.TestCase):
         def side_effect(root, bump):
             if bump["name"] == "broken":
                 raise urllib.error.HTTPError("https://x/broken", 404, "Not Found", {}, None)
+            return {}
+
+        code, applied, err, _ = self.run_main(proposals, side_effect)
+        self.assertEqual(code, 0)
+        self.assertEqual(applied.call_count, 2)
+        self.assertIn("skipped broken", err)
+
+    def test_a_cut_off_download_skips_only_that_package(self) -> None:
+        # A release file sent in chunks and cut off part-way raises
+        # IncompleteRead out of apply(), before apply() has written anything.
+        proposals = [
+            {"kind": "update", "name": "broken", "current": "1.0", "latest": "1.1"},
+            {"kind": "update", "name": "fine", "current": "2.0", "latest": "2.1"},
+        ]
+
+        def side_effect(root, bump):
+            if bump["name"] == "broken":
+                raise http.client.IncompleteRead(b"", 1000)
             return {}
 
         code, applied, err, _ = self.run_main(proposals, side_effect)
@@ -1671,6 +1758,14 @@ class ForgeProposalTests(unittest.TestCase):
         self.assertIn("error", p)
         self.assertIn("ddcutil", p["error"])
 
+    def test_a_cut_off_forge_answer_is_reported_and_not_fatal(self):
+        def cut_off(request, timeout=None):
+            raise http.client.IncompleteRead(b"[", 1000)
+
+        p = forge_proposal("ddcutil", self.ENTRY, self.FEED, opener=cut_off)
+        self.assertIn("error", p)
+        self.assertIn("IncompleteRead", p["error"])
+
     def test_a_suffixed_lock_is_compared_by_its_numeric_prefix(self):
         # 2.13b171 is a build after 2.13, a ^git snapshot comes after its
         # base, and an rc comes before its final. version_key alone reads
@@ -1723,13 +1818,7 @@ class ForgeEntryRewriteTests(unittest.TestCase):
         # The v-prefixed tag moves in the same substitution as the bare version.
         self.assertIn("/archive/v2.3.0/", updated["url"])
         self.assertEqual(updated["filename"], "ddcutil-2.3.0.tar.gz")
-        # The lookaside fallback embeds both the filename and the digest, and
-        # is exactly what a field-by-field rebuild leaves pointing at the old
-        # tarball.
-        fallback = updated["fallback_urls"][0]
-        self.assertNotIn("2.2.1", fallback)
-        self.assertNotIn("old" * 10, fallback)
-        self.assertIn("new" * 10, fallback)
+        self.assertEqual(updated["fallback_urls"], [])
 
     def test_the_signature_url_moves_with_the_version(self):
         # cryptopp verifies a detached .sig beside its release asset; the old
@@ -1868,14 +1957,7 @@ class ExplicitGnomeFeedTests(unittest.TestCase):
         )
         self.assertEqual(written["sha512"], expected)
         self.assertNotIn("feed", written)
-        # The lookaside stays as a fallback, under the Fedora package's name.
-        self.assertEqual(
-            written["fallback_urls"],
-            [
-                "https://src.fedoraproject.org/repo/pkgs/rpms/gtk3/gtk-3.24.52.tar.xz/"
-                f"sha512/{expected}/gtk-3.24.52.tar.xz"
-            ],
-        )
+        self.assertEqual(written["fallback_urls"], [])
         # validate.py fails on a stale ratchet entry; the relock retires it.
         self.assertEqual(ratchet, "# header\nzzz-other\n")
         self.assertIn("Version:        3.24.52", spec)
@@ -1922,13 +2004,7 @@ class ExplicitForgeRelockTests(unittest.TestCase):
         self.assertEqual(written["filename"], "srt-1.5.8.tar.gz")
         self.assertEqual(written["sha512"], expected)
         self.assertNotIn("feed", written)
-        self.assertEqual(
-            written["fallback_urls"],
-            [
-                "https://src.fedoraproject.org/repo/pkgs/rpms/srt/srt-1.5.8.tar.gz/"
-                f"sha512/{expected}/srt-1.5.8.tar.gz"
-            ],
-        )
+        self.assertEqual(written["fallback_urls"], [])
         self.assertEqual(ratchet, "# header\nzzz-other\n")
         self.assertEqual(manifest, f"SHA512 (srt-1.5.8.tar.gz) = {expected}\n")
 
@@ -2341,46 +2417,25 @@ def explicit_feed_tree(tmp: str, entry: dict) -> Path:
     return root
 
 
-class RebuiltFallbackTests(unittest.TestCase):
-    """Every lookaside shape in the lock is rebuilt in the SHA-512 form."""
-
-    LOOKASIDE = "https://src.fedoraproject.org/repo/pkgs/rpms"
-    DIGEST = "c" * 128
-
-    def test_a_five_segment_lookaside_pin_gets_the_new_name_and_digest(self) -> None:
-        for algo, old in (("sha512", "a" * 128), ("md5", "b" * 32)):
-            with self.subTest(algo=algo):
-                url = (f"{self.LOOKASIDE}/mesa/mesa-26.2.1.tar.xz/{algo}/{old}/"
-                       "mesa-26.2.1.tar.xz")
-                self.assertEqual(
-                    rebuilt_fallback(url, "26.2.1", "26.2.6", self.DIGEST),
-                    f"{self.LOOKASIDE}/mesa/mesa-26.2.6.tar.xz/sha512/{self.DIGEST}/"
-                    "mesa-26.2.6.tar.xz",
-                )
-
-    def test_a_legacy_four_segment_md5_pin_is_not_left_with_its_old_hash(self) -> None:
-        # libatasmart's real lock entry: <file>/<md5>/<file>, no algorithm segment.
-        url = (f"{self.LOOKASIDE}/libatasmart/libatasmart-0.19.tar.xz/"
-               "53afe2b155c36f658e121fe6def33e77/libatasmart-0.19.tar.xz")
-        self.assertEqual(
-            rebuilt_fallback(url, "0.19", "0.20", self.DIGEST),
-            f"{self.LOOKASIDE}/libatasmart/libatasmart-0.20.tar.xz/sha512/{self.DIGEST}/"
-            "libatasmart-0.20.tar.xz",
-        )
-
-    def test_a_lookaside_url_whose_file_names_differ_is_only_version_swapped(self) -> None:
-        url = f"{self.LOOKASIDE}/mesa/mesa-26.2.1.tar.xz/{'b' * 32}/other-26.2.1.tar.xz"
-        self.assertEqual(
-            rebuilt_fallback(url, "26.2.1", "26.2.6", self.DIGEST),
-            f"{self.LOOKASIDE}/mesa/mesa-26.2.6.tar.xz/{'b' * 32}/other-26.2.6.tar.xz",
-        )
-
-    def test_another_mirror_only_has_its_version_swapped(self) -> None:
-        self.assertEqual(
-            rebuilt_fallback("https://mirror.example/mesa-26.2.1.tar.xz",
-                             "26.2.1", "26.2.6", self.DIGEST),
-            "https://mirror.example/mesa-26.2.6.tar.xz",
-        )
+class FallbackRewriteTests(unittest.TestCase):
+    def test_forge_keeps_same_bytes_and_drops_changed_fedora_urls(self) -> None:
+        entry = {
+            "name": "mesa",
+            "version": "26.2.1",
+            "url": "https://archive.mesa3d.org/mesa-26.2.1.tar.xz",
+            "sha512": "a" * 128,
+            "fallback_urls": [
+                "https://src.fedoraproject.org/repo/pkgs/rpms/mesa/mesa-26.2.1.tar.xz/"
+                + "b" * 32 + "/mesa-26.2.1.tar.xz",
+                "https://mirror.example/mesa-26.2.1.tar.xz",
+            ],
+        }
+        self.assertEqual(forge_planned_entry(entry, "26.2.1", entry["sha512"])["fallback_urls"],
+                         entry["fallback_urls"])
+        self.assertEqual(forge_planned_entry(entry, "26.2.6", "c" * 128)["fallback_urls"],
+                         ["https://mirror.example/mesa-26.2.6.tar.xz"])
+        self.assertEqual(forge_planned_entry(entry, "26.2.1", "c" * 128)["fallback_urls"],
+                         [entry["fallback_urls"][1]])
 
 
 class ExplicitFeedMoveTests(unittest.TestCase):
@@ -2432,14 +2487,27 @@ class ExplicitFeedMoveTests(unittest.TestCase):
         self.assertEqual(updated["filename"], "mesa-26.2.6.tar.xz")
         self.assertEqual(updated["version"], "26.2.6")
         self.assertEqual(updated["sha512"], digest)
-        # The feed stays; every fallback is the content-addressed SHA-512 form.
+        # The feed stays, but Fedora has not been verified to have these bytes.
         self.assertEqual(updated["feed"], self.MESA["feed"])
-        lookaside = ("https://src.fedoraproject.org/repo/pkgs/rpms/mesa/mesa-26.2.6.tar.xz/"
-                     f"sha512/{digest}/mesa-26.2.6.tar.xz")
-        self.assertEqual(updated["fallback_urls"], [lookaside, lookaside])
+        self.assertEqual(updated["fallback_urls"], [])
         self.assertIn("Version:        26.2.6", spec)
         self.assertIn("Release:        1%{?dist}", spec)
         self.assertEqual(manifest, f"SHA512 (mesa-26.2.6.tar.xz) = {digest}\n")
+
+    def test_verified_fallback_uses_dist_git_name(self) -> None:
+        tarball = b"mesa 26.2.6 bytes"
+        digest = hashlib.sha512(tarball).hexdigest()
+        primary = "https://archive.mesa3d.org/mesa-26.2.6.tar.xz"
+        fallback = (
+            "https://src.fedoraproject.org/repo/pkgs/rpms/mesa-upstream/"
+            f"mesa-26.2.6.tar.xz/sha512/{digest}/mesa-26.2.6.tar.xz"
+        )
+        entry = {**self.MESA, "dist_git_name": "mesa-upstream"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = explicit_feed_tree(tmp, entry)
+            updated = apply(root, {"name": "mesa", "latest": "26.2.6"},
+                            opener=fake_opener({primary: tarball, fallback: tarball}))
+        self.assertEqual(updated["fallback_urls"], [fallback])
 
     def test_a_cross_major_release_is_still_review(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

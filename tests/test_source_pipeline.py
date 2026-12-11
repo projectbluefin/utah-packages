@@ -3,6 +3,7 @@
 import contextlib
 import email.message
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -372,6 +373,63 @@ class FetchRetryTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "failed to fetch"):
                     fetch("https://upstream.example/source", destination)
             self.assertEqual(urlopen.call_count, FETCH_ATTEMPTS)
+
+    @staticmethod
+    def declared_response(payload: bytes, declared: int, content_type: str = "application/x-xz"):
+        response = FetchRetryTests.typed_response(payload, content_type)
+        response.headers["Content-Length"] = str(declared)
+        return response
+
+    @staticmethod
+    def cut_off_response(payload: bytes = b"partial"):
+        class CutOff(io.BytesIO):
+            def read(self, size: int = -1) -> bytes:
+                raise http.client.IncompleteRead(payload, 1000)
+        return CutOff(b"")
+
+    def test_a_body_shorter_than_its_content_length_is_retried(self) -> None:
+        """A truncated body used to be returned and hashed as a short archive."""
+        body = XZ + b"the whole archive"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "source"
+            responses = [self.declared_response(body[:-11], len(body)), self.declared_response(body, len(body))]
+            with patch("tools.source_pipeline.urllib.request.urlopen", side_effect=responses) as urlopen, \
+                    patch("tools.source_pipeline.time.sleep"):
+                fetch("https://upstream.example/demo-1.0.tar.xz", destination)
+            self.assertEqual(destination.read_bytes(), body)
+            self.assertEqual(urlopen.call_count, 2)
+
+    def test_a_cut_off_reply_is_retried_and_the_mirror_is_tried(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "source"
+            responses = [self.cut_off_response() for _ in range(FETCH_ATTEMPTS)] + [
+                self.typed_response(XZ + b"mirror bytes", "application/x-xz")
+            ]
+            with patch("tools.source_pipeline.urllib.request.urlopen", side_effect=responses) as urlopen, \
+                    patch("tools.source_pipeline.time.sleep"):
+                chosen = fetch_with_fallbacks(
+                    ["https://upstream.example/demo-1.0.tar.xz", "https://mirror.example/demo-1.0.tar.xz"],
+                    destination,
+                )
+            self.assertEqual(chosen, "https://mirror.example/demo-1.0.tar.xz")
+            self.assertEqual(destination.read_bytes(), XZ + b"mirror bytes")
+            self.assertEqual(urlopen.call_count, FETCH_ATTEMPTS + 1)
+
+    def test_every_url_cut_off_is_unavailable_not_rejected(self) -> None:
+        urls = ["https://upstream.example/demo-1.0.tar.xz", "https://mirror.example/demo-1.0.tar.xz"]
+        for name, response in (
+            ("no length", self.cut_off_response),
+            ("content length", lambda: self.declared_response(XZ + b"half", 1000)),
+        ):
+            with self.subTest(reply=name), tempfile.TemporaryDirectory() as directory:
+                destination = Path(directory) / "source"
+                replies = [response() for _ in range(FETCH_ATTEMPTS * len(urls))]
+                with patch("tools.source_pipeline.urllib.request.urlopen", side_effect=replies), \
+                        patch("tools.source_pipeline.time.sleep"):
+                    with self.assertRaises(UnavailableSource) as raised:
+                        fetch_with_fallbacks(urls, destination)
+                for url in urls:
+                    self.assertIn(url, str(raised.exception))
 
     @staticmethod
     def typed_response(payload: bytes, content_type: str):

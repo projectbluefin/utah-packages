@@ -10,7 +10,7 @@
 #
 # The pin is the commit Dakota's gnome-build-meta junction tracks
 # (projectbluefin/dakota elements/gnome-build-meta.bst, ref
-# 51.1-36-g8a89846df11e), so Utah gets the files Dakota ships. Dakota's
+# 51.1-69-gec1fa27342c), so Utah gets the files Dakota ships. Dakota's
 # gnome-build-meta patch queue does not touch them.
 #
 # Elements left out, and why, are listed in docs/skills/config-packages.md.
@@ -19,9 +19,9 @@
 # in Dakota's junction at the dakota-config pin, relock Source0 in
 # config/upstream-sources.json and sources, rebuild, and diff every element
 # below against the new tree.
-%global commit 8a89846df11e86cee57c728a86a247e61d604b84
+%global commit ec1fa27342c4f5ae018fe2f06b20d6756ff98a13
 %global shortcommit %(printf '%s\\n' %{commit} | cut -c1-7)
-%global gitdate 20261027
+%global gitdate 20261203
 
 Name:           gnome-os-config
 Version:        51.1^%{gitdate}git%{shortcommit}
@@ -216,6 +216,13 @@ install -Dpm 0644 files/gnomeos/wpa-supplicant-config/wpa-supplicant.preset \
 %{_presetdir}/wpa-supplicant.preset
 
 %changelog
+* Wed Dec 09 2026 Utah Packages <packages@projectbluefin.io> - 51.1^20261203gitec1fa27-1
+- Re-pin to the gnome-build-meta commit Dakota's junction tracks at
+  4e72c01c2fa1 (ref 51.1-69-gec1fa27342c, tag 51.1), so Utah gets the
+  files Dakota ships (projectbluefin/utah-packages#1446)
+- Every adopted file is byte-identical to 8a89846df11e, including the
+  fallback-DNS list extracted from core-deps/systemd-base.bst
+
 * Sat Nov 14 2026 Utah Packages <packages@projectbluefin.io> - 51.1^20261027git8a89846-1
 - Initial package: GNOME OS configuration from GNOME/gnome-build-meta@8a89846
 - Add resolved-fallback-dns from core-deps/systemd-base.bst

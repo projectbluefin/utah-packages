@@ -14,7 +14,7 @@
 %global __strip /bin/true
 
 Name:           uupd
-Version:        1.5.8
+Version:        1.5.10
 Release:        1%{?dist}
 Summary:        Universal Blue unattended system, Flatpak, Homebrew and distrobox updater
 
@@ -51,6 +51,12 @@ test "$(./uupd --version)" = "uupd version %{version}"
 %{_bindir}/uupd
 
 %changelog
+* Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.10-1
+- Update to 1.5.10
+
+* Wed Nov 25 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.9-1
+- Update to 1.5.9
+
 * Sun Nov 22 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.5.8-1
 - Update to 1.5.8
 

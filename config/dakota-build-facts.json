@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "dakota_revision": "bf271777da1808627f775f1d8816db2a89a931ea",
+ "dakota_revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
  "refs": {
-  "dakota": "bf271777da1808627f775f1d8816db2a89a931ea",
-  "gnome-build-meta": "8a89846df11e86cee57c728a86a247e61d604b84",
-  "freedesktop-sdk": "114ae909ec9881958bd507c8b4414aa33f758d2b",
-  "freedesktop-sdk-extra": "7825d44d436a51dcbf7d226904348e810c63bf75"
+  "dakota": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
+  "gnome-build-meta": "ec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
+  "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
+  "freedesktop-sdk-extra": "1c3778a286f87e2202d9af7b92542e5d49d50929"
  },
  "junction_patches": {
   "gnome-build-meta": [
@@ -16,36 +16,35 @@
     ]
    },
    {
-    "patch": "patches/gnome-build-meta/0004-recc-bounded-parallelism.patch",
+    "patch": "patches/gnome-build-meta/0006-drop-sushi.patch",
     "files": [
-     "include/recc.yml",
-     "project.conf"
-    ]
-   },
-   {
-    "patch": "patches/gnome-build-meta/0005-systemd-set-time-epoch.patch",
-    "files": [
-     "elements/core-deps/systemd-base.bst"
+     "elements/core/meta-gnome-core-shell.bst"
     ]
    }
   ],
   "freedesktop-sdk": [
    {
-    "patch": "patches/freedesktop-sdk/0001-project.conf-Add-GNOME-CAS-servers.patch",
-    "files": [
-     "project.conf"
-    ]
-   },
-   {
-    "patch": "patches/freedesktop-sdk-dakota/0001-ghostscript-use-bundled-zlib-for-rom.patch",
-    "files": [
-     "elements/components/ghostscript.bst"
-    ]
-   },
-   {
     "patch": "patches/freedesktop-sdk-dakota/0002-ffmpeg-enable-all-native-codecs.patch",
     "files": [
      "elements/components/ffmpeg.bst"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0003-libp11-drop-openssl-engine-autoload.patch",
+    "files": [
+     "elements/components/libp11.bst"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0004-linux-firmware-compress-at-zstd-19.patch",
+    "files": [
+     "elements/components/linux-firmware.bst"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0005-oci-builder-index-lower-layer-members.patch",
+    "files": [
+     "files/oci/oci_builder/layer_builder.py"
     ]
    }
   ]
@@ -61,6 +60,9 @@
    "kind": "manual"
   },
   "bluefin/bluefin-docs.bst": {
+   "kind": "manual"
+  },
+  "bluefin/boot-splash-kargs.bst": {
    "kind": "manual"
   },
   "bluefin/bootc-install-config.bst": {
@@ -90,24 +92,20 @@
      "hunks": "6840ada1a1615810"
     },
     {
-     "path": "patches/common/0003-uwelcome-interactive-only.patch",
-     "subject": "",
-     "hunks": "d575b59757a3c68e"
-    },
-    {
      "path": "patches/common/0004-policy-drop-redhat-gpg-entries.patch",
      "subject": "",
      "hunks": "760e29b041beafb5"
-    },
-    {
-     "path": "patches/common/0006-fastfetch-drop-weekly-stats.patch",
-     "subject": "",
-     "hunks": "e3a89597d12a1653"
     }
    ]
   },
   "bluefin/composefs-loop-udisks-ignore.bst": {
    "kind": "manual"
+  },
+  "bluefin/ddcutil.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--disable-build-timestamp"
+   }
   },
   "bluefin/distrobox.bst": {
    "kind": "manual"
@@ -125,9 +123,6 @@
    "kind": "manual"
   },
   "bluefin/firstboot-services.bst": {
-   "kind": "manual"
-  },
-  "bluefin/flatpak-apps.bst": {
    "kind": "manual"
   },
   "bluefin/fprintd-fingerprint-auth.bst": {
@@ -178,6 +173,43 @@
   },
   "bluefin/ifuse.bst": {
    "kind": "autotools"
+  },
+  "bluefin/incus-deps/cowsql.bst": {
+   "kind": "autotools",
+   "patches": [
+    {
+     "path": "patches/cowsql/0001-server-fix-memchr-const-qualifiers.patch",
+     "subject": "server: keep buf cursor non-const for memchr under C23",
+     "hunks": "fb44859fb0d5abb5"
+    }
+   ]
+  },
+  "bluefin/incus-deps/libuv.bst": {
+   "kind": "cmake",
+   "options": {
+    "cmake-local": "-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DLIBUV_BUILD_TESTS=OFF -DLIBUV_BUILD_BENCH=OFF"
+   }
+  },
+  "bluefin/incus-deps/lxc.bst": {
+   "kind": "meson",
+   "options": {
+    "meson-local": "-Dtests=false -Dexamples=false -Dman=false -Dtools=false -Dcommands=false -Dseccomp=true -Dapparmor=true -Dselinux=false -Dcapabilities=true -Dinstall-init-files=false -Dspecfile=false"
+   }
+  },
+  "bluefin/incus-deps/lxcfs.bst": {
+   "kind": "meson",
+   "options": {
+    "meson-local": "-Dtests=false -Dinit-script=systemd -Ddocs=false"
+   }
+  },
+  "bluefin/incus-deps/raft.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--enable-uv=yes --enable-example=no --enable-benchmark=no"
+   }
+  },
+  "bluefin/incus.bst": {
+   "kind": "manual"
   },
   "bluefin/intel-media-driver.bst": {
    "kind": "manual"
@@ -289,6 +321,15 @@
     "cmake-local": "-DUSE_SYSTEM_MARISA=ON -DLIB_INSTALL_DIR=%{libdir} -DENABLE_GTEST=OFF -DBUILD_DOCUMENTATION=OFF"
    }
   },
+  "bluefin/pam-u2f.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--with-pam-dir=%{libdir}/security --disable-man"
+   }
+  },
+  "bluefin/password-auth.bst": {
+   "kind": "manual"
+  },
   "bluefin/plymouth-bluefin-theme.bst": {
    "kind": "manual"
   },
@@ -319,16 +360,6 @@
   },
   "bluefin/shell-extensions/blur-my-shell.bst": {
    "kind": "make"
-  },
-  "bluefin/shell-extensions/budslink-companion.bst": {
-   "kind": "manual",
-   "patches": [
-    {
-     "path": "patches/shell-extensions/budslink-companion-startup.patch",
-     "subject": "Handle delayed Bluetooth initialization and companion installation",
-     "hunks": "09bffdedc98bcade"
-    }
-   ]
   },
   "bluefin/shell-extensions/caffeine.bst": {
    "kind": "make"
@@ -369,19 +400,12 @@
     {
      "path": "patches/shell-extensions/tailscale-setup.patch",
      "subject": "Provide Tailscale setup and recover from unavailable or unauthorized daemon",
-     "hunks": "6bb67b782c8fdf1f"
+     "hunks": "3e74750b7104b6fd"
     }
    ]
   },
   "bluefin/shell-extensions/tilingshell.bst": {
-   "kind": "manual",
-   "patches": [
-    {
-     "path": "patches/tilingshell/0001-gnome-51-support.patch",
-     "subject": "GNOME 51 support: fractional scaling detection without the removed org.gnome.mutter experimental-features key",
-     "hunks": "d2bd5491569005d0"
-    }
-   ]
+   "kind": "manual"
   },
   "bluefin/signed-efi.bst": {
    "kind": "manual",
@@ -473,6 +497,9 @@
   },
   "bluefin/xdg-terminal-exec.bst": {
    "kind": "manual"
+  },
+  "bluefin/xdg-utils.bst": {
+   "kind": "autotools"
   },
   "bluefin/yaml-cpp.bst": {
    "kind": "cmake",
@@ -593,14 +620,7 @@
   },
   "freedesktop-sdk.bst:bootstrap/gawk.bst": {
    "kind": "autotools",
-   "conditional_variables": true,
-   "patches": [
-    {
-     "path": "patches/gawk/0001-Workaround-fix-for-systems-without-MPFR-and-GMP.patch",
-     "subject": "Workaround fix for systems without MPFR and GMP.",
-     "hunks": "fb49f3ef1ae9d57d"
-    }
-   ]
+   "conditional_variables": true
   },
   "freedesktop-sdk.bst:bootstrap/glibc.bst": {
    "kind": "autotools",
@@ -734,6 +754,10 @@
   },
   "freedesktop-sdk.bst:components/_private/libsmbios.bst": {
    "kind": "autotools"
+  },
+  "freedesktop-sdk.bst:components/_private/ovmf.bst": {
+   "kind": "manual",
+   "conditional_variables": true
   },
   "freedesktop-sdk.bst:components/_private/systemd-hwdb.bst": {
    "kind": "script"
@@ -991,6 +1015,11 @@
      "path": "patches/ca-certificates/remove-emsign-ecc-root-ca-g3.patch",
      "subject": "",
      "hunks": "bbcfba0c6ca885ca"
+    },
+    {
+     "path": "patches/ca-certificates/remove-emsign-root-cs-ca-g3.patch",
+     "subject": "",
+     "hunks": "a362671d37898efc"
     }
    ]
   },
@@ -1433,10 +1462,7 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-drivers=ALL --with-system-libtiff=yes --with-local-zlib=yes"
-   },
-   "dakota_junction_patches": [
-    "0001-ghostscript-use-bundled-zlib-for-rom.patch"
-   ]
+   }
   },
   "freedesktop-sdk.bst:components/giflib.bst": {
    "kind": "manual"
@@ -1459,6 +1485,11 @@
     "cmake-local": "-DCMAKE_SKIP_RPATH:BOOL=yes -DBUILD_SHARED_LIBS:BOOL=yes -DENABLE_OPT=\"OFF\""
    },
    "patches": [
+    {
+     "path": "patches/spirv-headers/0001-support-for-SPV_INTEL_subgroup_bitcast_shuffle-634.patch",
+     "subject": "support for SPV_INTEL_subgroup_bitcast_shuffle (#634)",
+     "hunks": "448878ed8d9a8995"
+    },
     {
      "path": "patches/spirv-tools/Remove-libSPIRV-Tools-shared.so.patch",
      "subject": "",
@@ -1575,8 +1606,8 @@
     },
     {
      "path": "patches/grpc/unpin_cython.patch",
-     "subject": "",
-     "hunks": "eb0a15df98bf72b8"
+     "subject": "Unpin Cython",
+     "hunks": "f05daaecbb10ca2d"
     },
     {
      "path": "patches/grpc/unvendor_absl.patch",
@@ -1749,7 +1780,14 @@
    "kind": "autotools",
    "options": {
     "conf-local": "PYTHON=\"/usr/bin/python3\""
-   }
+   },
+   "patches": [
+    {
+     "path": "patches/itstool/fix-insufficently-quoted-regular-expressions.patch",
+     "subject": "Fix insufficiently quoted regular expressions",
+     "hunks": "508c4d9a9a083264"
+    }
+   ]
   },
   "freedesktop-sdk.bst:components/jansson.bst": {
    "kind": "autotools"
@@ -2098,6 +2136,12 @@
   "freedesktop-sdk.bst:components/liblc3.bst": {
    "kind": "meson"
   },
+  "freedesktop-sdk.bst:components/libldac.bst": {
+   "kind": "cmake",
+   "options": {
+    "cmake-local": "-DINSTALL_LIBDIR=%{libdir}"
+   }
+  },
   "freedesktop-sdk.bst:components/libmbim.bst": {
    "kind": "meson"
   },
@@ -2176,7 +2220,10 @@
    }
   },
   "freedesktop-sdk.bst:components/libp11.bst": {
-   "kind": "autotools"
+   "kind": "autotools",
+   "dakota_junction_patches": [
+    "0003-libp11-drop-openssl-engine-autoload.patch"
+   ]
   },
   "freedesktop-sdk.bst:components/libpaper.bst": {
    "kind": "autotools"
@@ -2357,12 +2404,15 @@
    "kind": "autotools"
   },
   "freedesktop-sdk.bst:components/linux-firmware.bst": {
-   "kind": "make"
+   "kind": "make",
+   "dakota_junction_patches": [
+    "0004-linux-firmware-compress-at-zstd-19.patch"
+   ]
   },
   "freedesktop-sdk.bst:components/linux-pam-base.bst": {
    "kind": "meson",
    "options": {
-    "meson-local": "-Dpam_lastlog=enabled -Dexamples=false -Dlogind=disabled -Dnis=disabled -Dselinux=disabled -Ddocs=disabled -Delogind=disabled -Dpwaccess=disabled"
+    "meson-local": "-Dexamples=false -Dlogind=disabled -Dnis=disabled -Dselinux=disabled -Ddocs=disabled -Delogind=disabled -Dpwaccess=disabled"
    }
   },
   "freedesktop-sdk.bst:components/linux-pam.bst": {
@@ -2445,16 +2495,6 @@
   "freedesktop-sdk.bst:components/nettle.bst": {
    "kind": "autotools"
   },
-  "freedesktop-sdk.bst:components/networkmanager.bst": {
-   "kind": "meson",
-   "options": {
-    "meson-local": "-Diwd=true -Dpolkit=true -Dppp=false -Dmodem_manager=false -Dqt=false -Dtests=no"
-   },
-   "conditional_variables": true
-  },
-  "freedesktop-sdk.bst:components/newt.bst": {
-   "kind": "autotools"
-  },
   "freedesktop-sdk.bst:components/nftables.bst": {
    "kind": "autotools",
    "options": {
@@ -2500,7 +2540,14 @@
    "kind": "meson",
    "options": {
     "meson-local": "-Dslp=disabled -Dsystemddir=\"%{indep-libdir}/systemd\""
-   }
+   },
+   "patches": [
+    {
+     "path": "patches/open-isns/CVE-2026-55995.patch",
+     "subject": "Fix issue in error path causing double-free.",
+     "hunks": "5ad6f41f9775d9db"
+    }
+   ]
   },
   "freedesktop-sdk.bst:components/openal.bst": {
    "kind": "cmake",
@@ -2533,7 +2580,29 @@
   },
   "freedesktop-sdk.bst:components/openssl.bst": {
    "kind": "autotools",
-   "conditional_variables": true
+   "conditional_variables": true,
+   "patches": [
+    {
+     "path": "patches/openssl/CVE-2026-124709.patch",
+     "subject": "QUIC: garbage collect deleted streams whose receive part is",
+     "hunks": "b85639b8f77031cb"
+    },
+    {
+     "path": "patches/openssl/CVE-2026-88823.patch",
+     "subject": "AES-GCM-SIV: no-op on zero-length update and clear stale AAD",
+     "hunks": "389f407ea9993ba0"
+    },
+    {
+     "path": "patches/openssl/CVE-2026-95691.patch",
+     "subject": "QUIC: covering CRYPTO frame retransmission may induce",
+     "hunks": "32b88fd5011d3d33"
+    },
+    {
+     "path": "patches/openssl/CVE-2026-95692.patch",
+     "subject": "Reject unsupported IV lengths for AES-GCM-SIV",
+     "hunks": "4a20b37326bf3dc3"
+    }
+   ]
   },
   "freedesktop-sdk.bst:components/opus.bst": {
    "kind": "cmake",
@@ -2613,8 +2682,15 @@
     "element": "freedesktop-sdk.bst:components/_private/pipewire-base.bst",
     "kind": "meson",
     "options": {
-     "meson-local": "-Daudiotestsrc=disabled -Djack=disabled -Droc=disabled -Dvideotestsrc=disabled -Dvolume=disabled -Dvulkan=disabled -Ddocs=enabled -Dman=enabled -Dbluez5-codec-ldac=disabled -Dbluez5-codec-aptx=disabled -Dbluez5-codec-aac=disabled -Dlibcamera=enabled -Dpipewire-v4l2=disabled -Dlibcanberra=disabled -Dbluez5-codec-lc3plus=disabled -Dlv2=disabled -Dlibjack-path=%{libdir} -Djack-devel=true -Dudevrulesdir=$(pkg-config --variable=udevdir udev)/rules.d -Dsession-managers=[] -Dlibffado=disabled -Dsdl2=disabled -Dsnap=disabled -Dfftw=enabled -Dbluez5-codec-ldac-dec=disabled -Dbluez5-plc-spandsp=disabled -Donnxruntime=disabled"
-    }
+     "meson-local": "-Daudiotestsrc=disabled -Djack=disabled -Droc=disabled -Dvideotestsrc=disabled -Dvolume=disabled -Dvulkan=disabled -Ddocs=enabled -Dman=enabled -Dbluez5-codec-ldac=enabled -Dbluez5-codec-ldac-dec=disabled -Dbluez5-codec-aptx=disabled -Dbluez5-codec-aac=disabled -Dlibcamera=enabled -Dpipewire-v4l2=disabled -Dlibcanberra=disabled -Dbluez5-codec-lc3plus=disabled -Dlv2=disabled -Dlibjack-path=%{libdir} -Djack-devel=true -Dudevrulesdir=$(pkg-config --variable=udevdir udev)/rules.d -Dsession-managers=[] -Dlibffado=disabled -Dsdl2=disabled -Dsnap=disabled -Dfftw=enabled -Dbluez5-plc-spandsp=disabled -Donnxruntime=disabled"
+    },
+    "patches": [
+     {
+      "path": "patches/pipewire/0001-spa-libcamera-device-0.8-compatibility.patch",
+      "subject": "spa: libcamera: device: 0.8 compatibility",
+      "hunks": "656cbf43fd47e79e"
+     }
+    ]
    }
   },
   "freedesktop-sdk.bst:components/pipewire.bst": {
@@ -2623,8 +2699,15 @@
     "element": "freedesktop-sdk.bst:components/_private/pipewire-base.bst",
     "kind": "meson",
     "options": {
-     "meson-local": "-Daudiotestsrc=disabled -Djack=disabled -Droc=disabled -Dvideotestsrc=disabled -Dvolume=disabled -Dvulkan=disabled -Ddocs=enabled -Dman=enabled -Dbluez5-codec-ldac=disabled -Dbluez5-codec-aptx=disabled -Dbluez5-codec-aac=disabled -Dlibcamera=enabled -Dpipewire-v4l2=disabled -Dlibcanberra=disabled -Dbluez5-codec-lc3plus=disabled -Dlv2=disabled -Dlibjack-path=%{libdir} -Djack-devel=true -Dudevrulesdir=$(pkg-config --variable=udevdir udev)/rules.d -Dsession-managers=[] -Dlibffado=disabled -Dsdl2=disabled -Dsnap=disabled -Dfftw=enabled -Dbluez5-codec-ldac-dec=disabled -Dbluez5-plc-spandsp=disabled -Donnxruntime=disabled"
-    }
+     "meson-local": "-Daudiotestsrc=disabled -Djack=disabled -Droc=disabled -Dvideotestsrc=disabled -Dvolume=disabled -Dvulkan=disabled -Ddocs=enabled -Dman=enabled -Dbluez5-codec-ldac=enabled -Dbluez5-codec-ldac-dec=disabled -Dbluez5-codec-aptx=disabled -Dbluez5-codec-aac=disabled -Dlibcamera=enabled -Dpipewire-v4l2=disabled -Dlibcanberra=disabled -Dbluez5-codec-lc3plus=disabled -Dlv2=disabled -Dlibjack-path=%{libdir} -Djack-devel=true -Dudevrulesdir=$(pkg-config --variable=udevdir udev)/rules.d -Dsession-managers=[] -Dlibffado=disabled -Dsdl2=disabled -Dsnap=disabled -Dfftw=enabled -Dbluez5-plc-spandsp=disabled -Donnxruntime=disabled"
+    },
+    "patches": [
+     {
+      "path": "patches/pipewire/0001-spa-libcamera-device-0.8-compatibility.patch",
+      "subject": "spa: libcamera: device: 0.8 compatibility",
+      "hunks": "656cbf43fd47e79e"
+     }
+    ]
    }
   },
   "freedesktop-sdk.bst:components/pixman.bst": {
@@ -2740,8 +2823,8 @@
     },
     {
      "path": "patches/grpc/unpin_cython.patch",
-     "subject": "",
-     "hunks": "eb0a15df98bf72b8"
+     "subject": "Unpin Cython",
+     "hunks": "f05daaecbb10ca2d"
     },
     {
      "path": "patches/grpc/unvendor_absl.patch",
@@ -2757,14 +2840,7 @@
    "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-lxml.bst": {
-   "kind": "pyproject",
-   "patches": [
-    {
-     "path": "patches/python3-lxml/0001-Revert-Avoid-Cython-3.3-for-lxml-6.1.x.patch",
-     "subject": "Revert \"Avoid Cython 3.3 for lxml 6.1.x.\"",
-     "hunks": "e1b71419d4a41adb"
-    }
-   ]
+   "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-mako.bst": {
    "kind": "pyproject"
@@ -2786,14 +2862,7 @@
    }
   },
   "freedesktop-sdk.bst:components/python3-pil.bst": {
-   "kind": "pyproject",
-   "patches": [
-    {
-     "path": "patches/python3-pil/drop-pybind.patch",
-     "subject": "Drop pybind11",
-     "hunks": "c9c642a02b8296e3"
-    }
-   ]
+   "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-pluginbase.bst": {
    "kind": "pyproject"
@@ -2860,7 +2929,12 @@
     {
      "path": "patches/python3/python3-multiarch-include.patch",
      "subject": "",
-     "hunks": "c3d9262ae79056b1"
+     "hunks": "f994edc07b116f51"
+    },
+    {
+     "path": "patches/python3/python3-constant-interning.patch",
+     "subject": "gh-129724: Intern string constants in the compiler, not per",
+     "hunks": "89a46298ceb1a8bb"
     }
    ]
   },
@@ -2954,6 +3028,11 @@
      "path": "patches/sndfile/CVE-2024-50612-Update-mpeg_l3_encode.c.patch",
      "subject": "Update mpeg_l3_encode.c",
      "hunks": "891a4ffc457c838d"
+    },
+    {
+     "path": "patches/sndfile/CVE-2025-52194-use-psf_lrintf-when-reading-samplerate.patch",
+     "subject": "ircam: use psf_lrintf when reading samplerate",
+     "hunks": "fd50dbcb896cfcd1"
     },
     {
      "path": "patches/sndfile/CVE-2025-56226-src-ogg-better-error-checking-for-vorbis.-Fixes-1035.patch",
@@ -3082,7 +3161,14 @@
    "kind": "meson",
    "options": {
     "meson-local": "-Dudevdir=$(pkg-config --variable=udevdir udev) -Dqvidcap=disabled -Dqv4l2=disabled -Dgconv=disabled -Dv4l2-tracer=disabled"
-   }
+   },
+   "patches": [
+    {
+     "path": "patches/v4l-utils/sort-doxygen-brief-docs.patch",
+     "subject": "",
+     "hunks": "d146672be9187cfe"
+    }
+   ]
   },
   "freedesktop-sdk.bst:components/vim.bst": {
    "kind": "autotools",
@@ -3113,6 +3199,11 @@
     "cmake-local": "-DCMAKE_SKIP_RPATH:BOOL=yes -DCMAKE_INSTALL_SYSCONFDIR:PATH=%{sysconfdir} -DBUILD_TESTS=OFF -DBUILD_WSI_XCB_SUPPORT=On -DBUILD_WSI_XLIB_SUPPORT=On -DBUILD_WSI_WAYLAND_SUPPORT=On"
    },
    "patches": [
+    {
+     "path": "patches/spirv-headers/0001-support-for-SPV_INTEL_subgroup_bitcast_shuffle-634.patch",
+     "subject": "support for SPV_INTEL_subgroup_bitcast_shuffle (#634)",
+     "hunks": "448878ed8d9a8995"
+    },
     {
      "path": "patches/spirv-tools/Remove-libSPIRV-Tools-shared.so.patch",
      "subject": "",
@@ -3381,7 +3472,14 @@
    ]
   },
   "freedesktop-sdk.bst:extensions/mesa/libclc.bst": {
-   "kind": "cmake"
+   "kind": "cmake",
+   "patches": [
+    {
+     "path": "patches/llvm/fix-btf-forward-declaration-order.patch",
+     "subject": "",
+     "hunks": "3887701435617962"
+    }
+   ]
   },
   "freedesktop-sdk.bst:extensions/mesa/libdrm.bst": {
    "kind": "meson",
@@ -3395,7 +3493,7 @@
   "freedesktop-sdk.bst:extensions/mesa/mesa-extra.bst": {
    "kind": "meson",
    "options": {
-    "meson-local": "-Db_ndebug=true -Degl=enabled -Dgallium-drivers=%{gallium_drivers} -Dgallium-rusticl=true -Dgallium-va=enabled -Dgallium-mediafoundation=disabled -Dgallium-rusticl-enable-drivers=%{rusticl_enabled} -Dgbm=enabled -Dgbm-backends-path=\"/usr/lib/%{gcc_triplet}/GL/lib/gbm\" -Dgles1=disabled -Dgles2=enabled -Dglvnd=enabled -Dglx=auto -Dlibunwind=%{libunwind} -Dllvm=enabled -Dlmsensors=disabled -Dmicrosoft-clc=disabled -Dandroid-libbacktrace=disabled -Dplatforms=x11,wayland -Dvalgrind=disabled -Dvulkan-layers=device-select,overlay,intel-nullhw,screenshot,anti-lag -Dvulkan-drivers=%{vulkan_drivers} -Dvulkan-icd-dir=\"%{libdir}/vulkan/icd.d\" -Dxlib-lease=enabled -Dzstd=enabled -Dvideo-codecs=all -Drust_std=2021 -Dintel-rt=disabled -Dteflon=true -Ddisplay-info=disabled -Damdgpu-virtio=true"
+    "meson-local": "-Db_ndebug=true -Degl=enabled -Dgallium-drivers=%{gallium_drivers} -Dgallium-rusticl=true -Dgallium-va=enabled -Dgallium-mediafoundation=disabled -Dgallium-rusticl-enable-drivers=%{rusticl_enabled} -Dgbm=enabled -Dgbm-backends-path=\"/usr/lib/%{gcc_triplet}/GL/lib/gbm\" -Dgles1=enabled -Dgles2=enabled -Dglvnd=enabled -Dglx=auto -Dlibunwind=%{libunwind} -Dllvm=enabled -Dlmsensors=disabled -Dmicrosoft-clc=disabled -Dandroid-libbacktrace=disabled -Dplatforms=x11,wayland -Dvalgrind=disabled -Dvulkan-layers=device-select,overlay,intel-nullhw,screenshot,anti-lag -Dvulkan-drivers=%{vulkan_drivers} -Dvulkan-icd-dir=\"%{libdir}/vulkan/icd.d\" -Dxlib-lease=enabled -Dzstd=enabled -Dvideo-codecs=all -Drust_std=2021 -Dintel-rt=disabled -Dteflon=true -Ddisplay-info=disabled -Damdgpu-virtio=true"
    },
    "conditional_variables": true
   },
@@ -3719,9 +3817,6 @@
     "meson-local": "-Dsoup2=false"
    }
   },
-  "gnome-build-meta.bst:core-deps/libspelling.bst": {
-   "kind": "meson"
-  },
   "gnome-build-meta.bst:core-deps/libtatsu.bst": {
    "kind": "autotools"
   },
@@ -3819,7 +3914,7 @@
     "element": "freedesktop-sdk.bst:components/_private/systemd-base.bst",
     "kind": "meson",
     "options": {
-     "meson-local": "-Dmode=release -Dsysvinit-path=%{sysconfdir}/init.d -Daudit=enabled -Dseccomp=enabled -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dusers-gid=100 -Dopenssl=enabled -Dpam=enabled -Dbootloader=false -Defi=false -Dfirstboot=true -Dzlib=enabled -Dzstd=enabled -Dbzip2=enabled -Dxz=enabled -Dlz4=enabled -Ddefault-dnssec=no -Didn=true -Drepart=enabled -Dman=enabled -Dhtml=enabled -Dlibcryptsetup=enabled -Dlibcryptsetup-plugins=enabled -Dp11kit=enabled -Dlibfido2=enabled -Dapparmor=enabled -Dtpm=true -Dtpm2=enabled -Dsbat-distro=freedesktop-sdk -Dsbat-distro-generation=1 -Dsbat-distro-summary=\"Freedesktop SDK\" -Dsbat-distro-url=https://gitlab.com/freedesktop-sdk/freedesktop-sdk/ -Dversion-tag=\"$(git describe --abbrev=7 | sed \"s/^v//\")\" -Dqrencode=enabled -Dxkbcommon=enabled -Dlibidn2=enabled -Dlibiptc=enabled -Dxenctrl=disabled -Dbpf-framework=disabled -Dgnutls=disabled -Dglib=disabled -Ddbus=disabled -Dukify=false -Dkernel-install=true -Dvmlinux-h=provided -Dvmlinux-h-path='%{includedir}/%{gcc_triplet}/linux/vmlinux.h' -Dselinux=disabled -Dsysupdated=enabled"
+     "meson-local": "-Dmode=release -Dsysvinit-path=%{sysconfdir}/init.d -Daudit=enabled -Dseccomp=enabled -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dusers-gid=100 -Dopenssl=enabled -Dpam=enabled -Dbootloader=false -Defi=false -Dfirstboot=true -Dzlib=enabled -Dzstd=enabled -Dbzip2=enabled -Dxz=enabled -Dlz4=enabled -Ddefault-dnssec=no -Didn=true -Drepart=enabled -Dman=enabled -Dhtml=enabled -Dlibcryptsetup=enabled -Dlibcryptsetup-plugins=enabled -Dp11kit=enabled -Dlibfido2=enabled -Dapparmor=enabled -Dtpm=true -Dtpm2=enabled -Dsbat-distro=freedesktop-sdk -Dsbat-distro-generation=1 -Dsbat-distro-summary=\"Freedesktop SDK\" -Dsbat-distro-url=https://gitlab.com/freedesktop-sdk/freedesktop-sdk/ -Dversion-tag=\"$(git describe --abbrev=7 | sed \"s/^v//\")\" -Dqrencode=enabled -Dxkbcommon=enabled -Dlibidn2=enabled -Dlibiptc=enabled -Dxenctrl=disabled -Dbpf-framework=disabled -Dgnutls=disabled -Dglib=disabled -Ddbus=disabled -Dukify=false -Dkernel-install=true -Dvmlinux-h=provided -Dvmlinux-h-path='%{includedir}/%{gcc_triplet}/linux/vmlinux.h' -Dselinux=disabled -Dsysupdated=enabled -Dtime-epoch=$(git log --no-show-signature -1 --format=%at $(git describe --abbrev=0 --tags))"
     },
     "conditional_variables": true
    }
@@ -3830,7 +3925,7 @@
     "element": "freedesktop-sdk.bst:components/_private/systemd-base.bst",
     "kind": "meson",
     "options": {
-     "meson-local": "-Dmode=release -Dsysvinit-path=%{sysconfdir}/init.d -Daudit=enabled -Dseccomp=enabled -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dusers-gid=100 -Dopenssl=enabled -Dpam=enabled -Dbootloader=false -Defi=false -Dfirstboot=true -Dzlib=enabled -Dzstd=enabled -Dbzip2=enabled -Dxz=enabled -Dlz4=enabled -Ddefault-dnssec=no -Didn=true -Drepart=enabled -Dman=enabled -Dhtml=enabled -Dlibcryptsetup=enabled -Dlibcryptsetup-plugins=enabled -Dp11kit=enabled -Dlibfido2=enabled -Dapparmor=enabled -Dtpm=true -Dtpm2=enabled -Dsbat-distro=freedesktop-sdk -Dsbat-distro-generation=1 -Dsbat-distro-summary=\"Freedesktop SDK\" -Dsbat-distro-url=https://gitlab.com/freedesktop-sdk/freedesktop-sdk/ -Dversion-tag=\"$(git describe --abbrev=7 | sed \"s/^v//\")\" -Dqrencode=enabled -Dxkbcommon=enabled -Dlibidn2=enabled -Dlibiptc=enabled -Dxenctrl=disabled -Dbpf-framework=disabled -Dgnutls=disabled -Dglib=disabled -Ddbus=disabled -Dukify=false -Dkernel-install=true -Dvmlinux-h=provided -Dvmlinux-h-path='%{includedir}/%{gcc_triplet}/linux/vmlinux.h' -Dselinux=disabled -Dsysupdated=enabled"
+     "meson-local": "-Dmode=release -Dsysvinit-path=%{sysconfdir}/init.d -Daudit=enabled -Dseccomp=enabled -Dsystem-uid-max=999 -Dsystem-gid-max=999 -Dusers-gid=100 -Dopenssl=enabled -Dpam=enabled -Dbootloader=false -Defi=false -Dfirstboot=true -Dzlib=enabled -Dzstd=enabled -Dbzip2=enabled -Dxz=enabled -Dlz4=enabled -Ddefault-dnssec=no -Didn=true -Drepart=enabled -Dman=enabled -Dhtml=enabled -Dlibcryptsetup=enabled -Dlibcryptsetup-plugins=enabled -Dp11kit=enabled -Dlibfido2=enabled -Dapparmor=enabled -Dtpm=true -Dtpm2=enabled -Dsbat-distro=freedesktop-sdk -Dsbat-distro-generation=1 -Dsbat-distro-summary=\"Freedesktop SDK\" -Dsbat-distro-url=https://gitlab.com/freedesktop-sdk/freedesktop-sdk/ -Dversion-tag=\"$(git describe --abbrev=7 | sed \"s/^v//\")\" -Dqrencode=enabled -Dxkbcommon=enabled -Dlibidn2=enabled -Dlibiptc=enabled -Dxenctrl=disabled -Dbpf-framework=disabled -Dgnutls=disabled -Dglib=disabled -Ddbus=disabled -Dukify=false -Dkernel-install=true -Dvmlinux-h=provided -Dvmlinux-h-path='%{includedir}/%{gcc_triplet}/linux/vmlinux.h' -Dselinux=disabled -Dsysupdated=enabled -Dtime-epoch=$(git log --no-show-signature -1 --format=%at $(git describe --abbrev=0 --tags))"
     },
     "conditional_variables": true
    }
@@ -3870,9 +3965,6 @@
    "kind": "autotools"
   },
   "gnome-build-meta.bst:core-deps/xdg-user-dirs-gtk.bst": {
-   "kind": "meson"
-  },
-  "gnome-build-meta.bst:core/baobab.bst": {
    "kind": "meson"
   },
   "gnome-build-meta.bst:core/gdm.bst": {
@@ -3978,16 +4070,7 @@
     "meson-local": "-Dmathcat=false"
    }
   },
-  "gnome-build-meta.bst:core/papers.bst": {
-   "kind": "meson",
-   "options": {
-    "meson-local": "-Dcomics=disabled -Ddjvu=disabled -Dnautilus=true"
-   }
-  },
   "gnome-build-meta.bst:core/rygel.bst": {
-   "kind": "meson"
-  },
-  "gnome-build-meta.bst:core/sushi.bst": {
    "kind": "meson"
   },
   "gnome-build-meta.bst:core/sysprof-app.bst": {
@@ -4010,9 +4093,6 @@
    "kind": "meson"
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/android-udev-rules.bst": {
-   "kind": "manual"
-  },
-  "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/distrobox.bst": {
    "kind": "manual"
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/dotconf.bst": {
@@ -4056,6 +4136,19 @@
    "options": {
     "cmake-local": "-DBUILD_SHARED_LIBS=1"
    }
+  },
+  "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/libtpms.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--with-openssl --with-tpm2"
+   },
+   "patches": [
+    {
+     "path": "patches/libtpms/libtpms-gcc16.patch",
+     "subject": "Fix a compilation error in TPMLIB_GetPlaintext",
+     "hunks": "19a0f8a0e04713cf"
+    }
+   ]
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/mokutil.bst": {
    "kind": "autotools"
@@ -4146,6 +4239,12 @@
    "kind": "meson",
    "options": {
     "meson-local": "-Dgstreamer=1.0 -Dtests=false"
+   }
+  },
+  "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/swtpm.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "ac_cv_path_EXPECT=/usr/bin/false ac_cv_path_SOCAT=/usr/bin/false --disable-hardening"
    }
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/toolbox.bst": {
@@ -4352,8 +4451,15 @@
   "gnome-build-meta.bst:gnomeos-deps/snapd.bst": {
    "kind": "autotools",
    "options": {
-    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --with-snap-mount-dir=\"/snap\" --without-unit-tests"
-   }
+    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --enable-nvidia-biarch --with-snap-mount-dir=\"/snap\" --without-unit-tests"
+   },
+   "patches": [
+    {
+     "path": "patches/snapd/gnomeos-nvidia-gl-default.patch",
+     "subject": "",
+     "hunks": "db3d06d72d6ab2e9"
+    }
+   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/switcheroo-control.bst": {
    "kind": "meson",
@@ -4546,11 +4652,6 @@
     "conf-local": "--runstatedir=%{runstatedir} --disable-rpath --with-system-et --with-system-ss --with-keyutils"
    },
    "patches": [
-    {
-     "path": "patches/krb5/fix-strchr-conformance-to-c23.patch",
-     "subject": "",
-     "hunks": "66b91f11d8bde6f5"
-    },
     {
      "path": "patches/krb5/make-configure.ac-work-with-autoconf-2.73.patch",
      "subject": "",
