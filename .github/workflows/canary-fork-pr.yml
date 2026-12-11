@@ -191,7 +191,7 @@ jobs:
           # A workflow-file token gets no "older workflow" refusal from GitHub,
           # so copy_plan already refused (STALE) any .github/ change main made
           # since the branch last took from it, including files the pull
-          # request edits, or chose it only for workflows no Canary run uses.
+          # request edits.
           if [ -z "$stale" ] && [ "$TOKEN_KIND" = workflow ]; then
             test -n "$WORKFLOW_TOKEN"
             # Drop checkout's GITHUB_TOKEN header wherever it is configured
@@ -206,7 +206,7 @@ jobs:
           if [ -n "$stale" ]; then
             rc=1
             echo "::error title=fork canary::main changed ${stale} since this branch last merged it; merge main into the branch"
-            message="The copy for head \`${HEAD_SHA}\` was not made. This pull request changes \`.github/\`, and \`main\` changed \`${stale}\` since this branch last took from it, so the copy would run an older version of it. Please merge \`main\` into your branch. After the merge a maintainer approves the new head, and Canary starts within 15 minutes."
+            message="The copy for head \`${HEAD_SHA}\` was not made. This pull request changes \`.github/\`, and \`main\` changed \`${stale}\` since this branch last took from it, so the copy would run an older version of it. Please merge \`main\` into your branch. After the merge a maintainer reviews the new head and runs Canary for it by hand."
           else
             git push --force "$remote" "${HEAD_SHA}:refs/heads/canary/pr-${PR}" 2> push-stderr.txt || rc=$?
             cat push-stderr.txt >&2
@@ -216,7 +216,7 @@ jobs:
             path=$(python3 -c 'import sys; from tools.fork_canary import refused_workflow; print(refused_workflow(sys.stdin.read()) or "")' < push-stderr.txt)
             if [ -n "$path" ]; then
               echo "::error title=fork canary::GitHub refused the workflow copy; merge main into the branch"
-              message="The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. A clean merge needs no new review, and Canary will start by itself within 15 minutes."
+              message="The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. A maintainer must review the new head. If the pull request changes .github/, they run Canary manually; otherwise, a new Approve starts it within 15 minutes."
             fi
           fi
           if [ -n "$message" ]; then
