@@ -703,6 +703,13 @@ class EnqueueBehaviorTests(unittest.TestCase):
             "if args[:2] == ['pr', 'list']:\n"
             "    name = 'prs.json'\n"
             "elif any('/jobs?' in arg for arg in args):\n"
+            "    sequence = root / 'jobs-sequence.json'\n"
+            "    if sequence.exists():\n"
+            "        queued = json.loads(sequence.read_text())\n"
+            "        data = queued.pop(0) if len(queued) > 1 else queued[0]\n"
+            "        sequence.write_text(json.dumps(queued))\n"
+            "        print(json.dumps(data))\n"
+            "        sys.exit(0)\n"
             "    name = 'jobs.json'\n"
             "elif args[:2] == ['api', 'graphql']:\n"
             "    if any('enqueuePullRequest' in arg for arg in args):\n"
@@ -957,6 +964,30 @@ class EnqueueBehaviorTests(unittest.TestCase):
                 job[key] = value
                 self.assert_rejected()
                 job[key] = original
+
+    def test_jobs_steps_arriving_late_still_enqueue(self) -> None:
+        late = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([late, self.jobs]))
+        result = self.run_validation()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.root / "outputs").read_text(), f"pr=42\nsha={self.sha}\n")
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 2)
+
+    def test_jobs_steps_that_never_arrive_reject_after_a_bounded_wait(self) -> None:
+        empty = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([empty]))
+        self.assert_rejected()
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 6)
 
     def test_changed_branch_tools_are_rejected_without_execution(self) -> None:
         self.put("tools/bump_gate.py", "raise SystemExit('UNTRUSTED TOOL EXECUTED')\n")

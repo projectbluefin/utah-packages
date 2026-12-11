@@ -430,7 +430,10 @@ Constraints that shaped it, so they are not rediscovered:
 - The trusted receiver verifies that exact gate attempt completed successfully,
   the readiness step passed on the same SHA, and the unique open daily PR
   still names that head. It reruns main's diff allowlist and review-only
-  checks without checking out or executing candidate code.
+  checks without checking out or executing candidate code. The jobs API can
+  list the finished merge job before its steps (#1396), so it re-reads that
+  attempt for up to 75 seconds until the readiness step is listed; a missing
+  step is never read as a pass.
 - Only a separate fresh-runner job mints a repository-scoped mergeraptor App
   token with contents and pull-request write access. It enqueues the exact
   built head when a queue exists, retrying for up to 20 minutes while the
