@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Only discard a missing-signature image when it is a Canary seed."""
+
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parent.parent
+VERIFIER = ROOT / "tools" / "verify_factory_seed.sh"
+
+
+def run_verifier(publish_tag: str, output: str, status: int) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory() as directory:
+        bin_dir = Path(directory) / "bin"
+        bin_dir.mkdir()
+        fake_cosign = bin_dir / "cosign"
+        fake_cosign.write_text(
+            "#!/usr/bin/env bash\n"
+            'printf "%s" "$COSIGN_OUTPUT"\n'
+            'exit "$COSIGN_STATUS"\n'
+        )
+        fake_cosign.chmod(0o755)
+        env = os.environ.copy()
+        env.update(
+            PATH=f"{bin_dir}:{env['PATH']}",
+            COSIGN_OUTPUT=output,
+            COSIGN_STATUS=str(status),
+        )
+        return subprocess.run(
+            [
+                "bash",
+                str(VERIFIER),
+                "ghcr.io/projectbluefin/utah-packages@sha256:abc123",
+                publish_tag,
+                "^https://github.com/projectbluefin/utah-packages/.*$",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+
+class VerifyFactorySeedTests(unittest.TestCase):
+    def test_missing_signature_on_canary_tag_requests_discard(self) -> None:
+        result = run_verifier("canary-pr1473", "Error: no signatures found\n", 10)
+        self.assertEqual(result.returncode, 20)
+        self.assertIn("discarding canary-pr1473", result.stderr)
+        self.assertIn("Error: no signatures found", result.stderr)
+
+    def test_missing_signature_on_production_seed_stays_fatal(self) -> None:
+        result = run_verifier("", "Error: no signatures found\n", 10)
+        self.assertEqual(result.returncode, 10)
+        self.assertNotIn("discarding", result.stderr)
+
+    def test_canary_tag_match_is_anchored(self) -> None:
+        result = run_verifier("canary-pr1473-extra", "Error: no signatures found\n", 10)
+        self.assertEqual(result.returncode, 10)
+        self.assertNotIn("discarding", result.stderr)
+
+    def test_invalid_signature_on_canary_tag_stays_fatal(self) -> None:
+        result = run_verifier("canary-pr1473", "Error: invalid signature for signer\n", 1)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("discarding", result.stderr)
+
+    def test_valid_canary_seed_passes(self) -> None:
+        result = run_verifier("canary-pr1473", "Verified OK\n", 0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verified OK", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

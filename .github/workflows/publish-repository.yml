@@ -402,19 +402,32 @@ jobs:
             # publish-repository.yml since -- a reusable workflow signs as
             # itself. The pattern admits exactly those two files, at exactly
             # the ref that matched, anchored at both ends.
-            cosign verify "$current" \
-              --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-              --certificate-identity-regexp "^$(printf '%s' "https://github.com/${REPOSITORY}/.github/workflows/" | sed 's/[.]/[.]/g')(rebuild-rpms|publish-repository)[.]yml@$(printf '%s' "$current_ref" | sed 's/[.]/[.]/g')\$"
-            # The factory image is FROM scratch with only COPY layers, no CMD or
-            # ENTRYPOINT, so a bare create exits 125 with "no command or
-            # entrypoint provided". A command is only recorded here, never run
-            # -- the container exists to be copied out of -- so naming one that
-            # the image does not even contain is enough to satisfy create.
-            container=$(podman create "$current" /bin/true)
-            podman cp "$container:/repository/." repository/
-            podman rm "$container"
-            # The state it was published with, which this publish extends.
-            podman image inspect "$current" --format '{{json .Labels}}' > work/seed-labels.json
+            identity_regexp="^$(printf '%s' "https://github.com/${REPOSITORY}/.github/workflows/" | sed 's/[.]/[.]/g')(rebuild-rpms|publish-repository)[.]yml@$(printf '%s' "$current_ref" | sed 's/[.]/[.]/g')\$"
+            verify_status=0
+            bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp" || verify_status=$?
+            if [ "$verify_status" -eq 20 ]; then
+              # A prior Canary may have pushed its test image before Rekor
+              # recovered, leaving the tag unsigned. The verifier returns 20
+              # only for that exact missing-signature case on a canary tag;
+              # never copy its contents into a new repository.
+              current=
+              current_ref=
+            elif [ "$verify_status" -ne 0 ]; then
+              exit "$verify_status"
+            fi
+            if [ -n "$current" ]; then
+              # The factory image is FROM scratch with only COPY layers, no CMD
+              # or ENTRYPOINT, so a bare create exits 125 with "no command or
+              # entrypoint provided". A command is only recorded here, never
+              # run -- the container exists to be copied out of -- so naming
+              # one that the image does not even contain is enough to satisfy
+              # create.
+              container=$(podman create "$current" /bin/true)
+              podman cp "$container:/repository/." repository/
+              podman rm "$container"
+              # The state it was published with, which this publish extends.
+              podman image inspect "$current" --format '{{json .Labels}}' > work/seed-labels.json
+            fi
           fi
           # The seed carries the previous run's reports back with it, and one
           # of those is an attestation rather than a description: a buildroot
