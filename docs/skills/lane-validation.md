@@ -82,16 +82,6 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
   jobs through `tools/canary.py fetch-jobs`, which reads again until those
   steps settle; never read the jobs API directly in a new verify step.
 
-## Canary publication tags
-
-Each run publishes to a tag containing the exact tested SHA (`github.sha`;
-for a pull request this is the merge commit). The passes that exercise
-incremental publication share that tag within the run, while a later tested
-tree gets a fresh tag. Keep this boundary: a publish that cannot finish
-signing may leave an unsigned image, and the seed step must continue to reject
-that image rather than copy from it. Reusing a stable per-PR tag can make a
-later head fail on an unsigned image from an earlier attempt.
-
 ## Fork limits
 
 Fork dispatches run the same workflow but publish to the fork registry, where
