@@ -711,6 +711,18 @@ class UnsignedSeedRecoveryTests(unittest.TestCase):
         self.assertIsNone(seed, "nothing verified, so nothing may be copied")
         self.assertIn("publishing a new repository", result.stdout)
 
+    def test_an_unsigned_plain_branch_tag_publishes_fresh_after_prepare_drops_the_witness(self):
+        # prepare resolves the unsigned branch tag, finds it unsigned, and
+        # hands publish the same digest as its seed with no publish_tag.
+        # The freshness guard must see them equal (not "advanced") and the
+        # recovery must write a fresh repository, which is #1476's plain
+        # branch run.
+        result, seed = self._run(signed=[], expected=self.A)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(seed, "nothing verified, so nothing may be copied")
+        self.assertIn("publishing a new repository", result.stdout)
+        self.assertNotIn("factory image advanced", result.stdout + result.stderr)
+
     def test_an_unsigned_consumer_tag_is_refused(self):
         result, seed = self._run(signed=[], expected=self.A, ref="refs/heads/main")
         self.assertNotEqual(result.returncode, 0)
