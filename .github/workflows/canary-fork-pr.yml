@@ -32,10 +32,10 @@
 # recipes and docs needs no new run (#862). Any other commit, a resolved
 # conflict, an edited merge, or a pipeline change on main needs a new run.
 #
-# Pull requests that change .github/ are copied only on a review of the exact
-# head: a maintainer pressing this button with it, or an Approve on it. An
-# Approve carried over from an earlier commit (approved_head differs) is
-# refused, because those workflows hold this repository's credentials. A push
+# Pull requests that change .github/ are copied only when a maintainer who
+# reviewed the exact head presses this button with it. A run started by an
+# Approve (approved_head set) is refused, because those workflows hold this
+# repository's credentials. A push
 # with GITHUB_TOKEN may not carry workflow changes, so that copy alone is pushed
 # with a repository-scoped mergeraptor token that may write workflow files. The
 # push is the same one a maintainer used to make by hand, and like theirs it
