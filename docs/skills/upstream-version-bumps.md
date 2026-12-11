@@ -147,6 +147,19 @@ the reference when Fedora has one. Seen so far:
   non-draft release at all. If a project's releases lag its real versions,
   give the lock an Anitya `feed` rather than reading tags again. Do not
   build an interim tag; leave the lock where it is.
+- A lock with no forge URL, no GNOME module and no explicit feed is skipped by
+  `candidates()`: the daily scan cannot see releases for it. Query Anitya's
+  exact-name API (`/api/v2/projects/?name=<rpm>`) and add
+  `feed: https://release-monitoring.org/project/<id>` only when Anitya's
+  current version equals the lock's version. The same name alone is not
+  evidence; a generic name can name a different project. An Anitya feed lists
+  versions, not downloads. On a lookaside primary it stays review-only, but on
+  an upstream primary that carries its version a same-major release is derived
+  and applied unattended, so check `config/bump-review-only.txt` first. A
+  package that runs as root or handles login belongs on that list before its
+  feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
+  of such a batch: Anitya lists versions but supplies no tarball to move.
+  `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
   other suffix above. Without that, `version_key` read `2.13b171` (a build
@@ -168,6 +181,13 @@ the reference when Fedora has one. Seen so far:
   (run 47494960051) carried PRs 293 and 294, both merged upstream before
   the release. Their reverse apply failed anyway: each patch was a
   multi-commit series that upstream squash-merged, then changed again.
+- A patch's context also moves when another patch in the same recipe stops
+  being applied, without any tarball change. #1449 dropped ffmpeg's
+  fdk-aac patch because no external fdk-aac is linked; that patch had
+  removed `libfdk_aac` from `EXTERNAL_LIBRARY_NONFREE_LIST` before the
+  DeckLink patch's hunk matched, so with it gone the hunk expected
+  `decklink` immediately above `libmpeghdec`. Rebase the dependent patch
+  against the lists `%prep` now hands it (run 48556571245).
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).
@@ -410,7 +430,10 @@ Constraints that shaped it, so they are not rediscovered:
 - The trusted receiver verifies that exact gate attempt completed successfully,
   the readiness step passed on the same SHA, and the unique open daily PR
   still names that head. It reruns main's diff allowlist and review-only
-  checks without checking out or executing candidate code.
+  checks without checking out or executing candidate code. The jobs API can
+  list the finished merge job before its steps (#1396), so it re-reads that
+  attempt for up to 75 seconds until the readiness step is listed; a missing
+  step is never read as a pass.
 - Only a separate fresh-runner job mints a repository-scoped mergeraptor App
   token with contents and pull-request write access. It enqueues the exact
   built head when a queue exists, retrying for up to 20 minutes while the
@@ -462,13 +485,13 @@ Constraints that shaped it, so they are not rediscovered:
   `expectedHeadOid` for queue entry or the merge API's `sha` for direct
   landing. A newer bump's gate cancels an older one through the concurrency
   group; a later branch push cannot reuse a successful build verdict.
-- Partial failure holds instead of blocking. When the only problem is that
-  some bumped packages failed (the build reached a verdict, both outputs
-  are present, every bumped package was selected, every failure is a
-  bumped package), `bump_gate.py holdable` names them and the gate's
-  `Hold the failed packages and gate the rest` step runs `bump_gate.py
-  trim`: their lock entries and `packages/<name>/` go back to the merge
-  base exactly, and `config/bump-holds.json` records
+- Partial failure holds instead of blocking — on `bump/upstream-sources`
+  only. When the only problem is that some bumped packages failed (the build
+  reached a verdict, both outputs are present, every bumped package was
+  selected, every failure is a bumped package), `bump_gate.py holdable` names
+  them and the gate's `Hold the failed packages and gate the rest` step runs
+  `bump_gate.py trim`: their lock entries and `packages/<name>/` go back to
+  the merge base exactly, and `config/bump-holds.json` records
   `{"holds": {"<name>": {"version", "run"}}}`. It commits that on top
   of the commit it built, pushes as a fast-forward (a moved branch refuses
   it), and dispatches itself on the new head. That run rebuilds only what
@@ -479,6 +502,14 @@ Constraints that shaped it, so they are not rediscovered:
   merges after Canary. Each round removes at least one package, so this
   converges. The dispatched run cancels the trimming run through the
   concurrency group, so the trimming run can show as cancelled.
+  Rawhide recipe re-imports (`bump/rawhide-imports`) never hold:
+  `config/bump-holds.json` records a version that only `upstream_bump.py`
+  reads, and pushing a hold commit from a Rawhide run would target
+  `bump/upstream-sources` with the wrong branch's changes. Both
+  `bump_gate.py decide --branch` (`holdable`) and the hold step's
+  `github.ref == 'refs/heads/bump/upstream-sources'` guard restrict holding
+  to the upstream bump branch, so a failed Rawhide build stays open with a
+  comment naming the packages and `bump/rawhide-imports`.
 - A download outage is not a failure to hold. A version that never got a
   build proved nothing, and a held version is never proposed again: run
   43825333649 held 16 good bumps while the Hummingbird package server was

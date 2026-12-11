@@ -25,9 +25,12 @@ to Fedora, or to the build environment.
 - The run was **cancelled** by a later push, so it was superseded. Nothing
   broke. A single job cancelled at six hours is different: it hit GitHub's
   hosted-runner job limit (grpc in run 47435260838, #1416, cancelled after
-  six hours in the offline build with `core_tests` on). That is a capacity
-  problem: do not fix it by skipping tests (see **Never**); it needs build
-  progress evidence and a runner or test-policy decision from a human.
+  six hours in the offline build with `core_tests` on). Do not fix it by
+  skipping tests. The offline step samples the last five lines of mock's
+  `build.log` every minute in the Actions log, so a timed-out job can show
+  whether it was compiling or running tests even when no artifact is uploaded.
+  Use those samples before choosing a runner or test-policy change; they do not
+  prove a particular test caused the timeout.
 - The job is `preflight`. It is `continue-on-error` and its output is a
   worklist, not a gate; a package it flags as unsatisfied may simply be built
   by a later wave.

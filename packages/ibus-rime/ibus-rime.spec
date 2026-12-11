@@ -12,8 +12,6 @@ BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig, cmake
 BuildRequires:  librime-devel >= 1.2
 BuildRequires:  ibus-devel, libnotify-devel
-BuildRequires:  brise >= 0.35
-Requires:       brise >= 0.35
 
 %description
 ibus-rime: Rime Input Method Engine for IBus
@@ -38,12 +36,15 @@ Rime 預設輸入方案有：朙月拼音、語句流、倉頡、速成、五筆
 
 
 %build
-%cmake
+%cmake -DRIME_DATA_DIR=%{_datadir}/rime-data
 %cmake_build
 
 
 %install
 %cmake_install
+# Like Dakota: Rime schemes, dictionaries and frontend settings are user-managed.
+rm %{buildroot}%{_datadir}/rime-data/ibus_rime.yaml
+rmdir %{buildroot}%{_datadir}/rime-data
 
 
 %files
@@ -51,7 +52,6 @@ Rime 預設輸入方案有：朙月拼音、語句流、倉頡、速成、五筆
 %{_libexecdir}/ibus-rime/ibus-engine-rime
 %{_datadir}/ibus/component/rime.xml
 %{_datadir}/ibus-rime/
-%{_datadir}/rime-data/ibus_rime.yaml
 
 
 %changelog

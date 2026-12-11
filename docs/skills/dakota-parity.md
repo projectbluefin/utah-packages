@@ -124,8 +124,12 @@ digest come from `digest-default`'s `digest.json` (`variant: default`,
 `image: ghcr.io/projectbluefin/dakota`, `sha` equal to the run's), and the
 junction refs from `elements/{gnome-build-meta,freedesktop-sdk}.bst` at that
 commit, in the committed shape (`<track> <ref>`, or the ref alone when it
-already names the track). When revision and digest equal the pin, the job
-stops. Otherwise it writes the source, copies the image with
+already names the track). A run whose `digest.json` names another commit is
+skipped for the next newest one (`publish.yml` is triggered by `workflow_run`,
+so the run's `head_sha` can be later than the commit it built); the fallback
+never moves the pin to a run older than the pinned one. When revision and
+digest equal the pin, the job stops. Otherwise it writes the source, copies
+the image with
 `skopeo copy --preserve-digests` (about 3.6 GB), runs `--import-sbom ...
 --refresh`, fetches the four projects with `dakota_repin.py checkout` and
 runs `--import-build-facts`, and opens or force-updates one pull request on

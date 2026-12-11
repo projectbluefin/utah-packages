@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import shutil
@@ -132,6 +133,17 @@ def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> No
                 shutil.copyfileobj(response, output)
             if destination.stat().st_size == 0:
                 raise EmptyDownload(f"{url} returned an empty body")
+            # copyfileobj reads in blocks, so a reply cut off before its
+            # Content-Length does not raise by itself: what arrived would pass
+            # the archive-magic check and fail later as a SHA-512 mismatch,
+            # which reads like a re-rolled tarball. A compressed body is
+            # skipped because its Content-Length is the encoded size. The short
+            # body is the outage it is: retried, then the next URL is tried.
+            declared = headers.get("Content-Length") if headers is not None else None
+            if declared is not None and declared.isdigit() and not headers.get("Content-Encoding"):
+                missing = int(declared) - destination.stat().st_size
+                if missing > 0:
+                    raise http.client.IncompleteRead(b"", missing)
             path = urllib.parse.urlsplit(url).path
             if content_type == "text/html" and not path.endswith((".html", ".htm")):
                 raise ChallengePage(f"{url} returned an HTML page instead of the file ({describe_body(destination, content_type)})")
@@ -142,7 +154,7 @@ def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> No
                     f"{url} returned bytes that are not the expected archive type ({describe_body(destination, content_type)})"
                 )
             return
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
             if not is_transport_failure(error):
                 # The server answered (404/410) or the request itself is wrong
                 # (bad certificate, unknown scheme): retrying cannot help, and
