@@ -8,6 +8,7 @@ here.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
 import lzma
@@ -236,7 +237,7 @@ def _registry_fetch(path: str, token: str, accept: str | None = None) -> bytes:
     try:
         with urllib.request.urlopen(request, timeout=300) as response:
             return response.read()
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+    except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
         if is_transport_failure(error):
             raise UpstreamUnreachable(f"could not reach {url}: {error}") from error
         raise

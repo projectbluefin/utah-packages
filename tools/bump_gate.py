@@ -22,13 +22,15 @@ are tested rather than restated in shell:
     bump_gate.py decide --bumped JSON --build-list JSON --failed JSON
                         --result RESULT --sha SHA --run-url URL --comment FILE
                         --failed-output FILE --hold-output FILE [--holds-only]
+                        [--branch BRANCH]
         exit 0 only when the build job succeeded, every bumped package was
         selected, and none failed (or, with --holds-only, when nothing was
         bumped and nothing was built). Otherwise exit 1 and write the pull
         request comment naming why, with a marker so a repeat of the same
         verdict on the same commit is not posted twice. --hold-output gets
-        the bumped packages to hold, non-empty only when the failure is
-        nothing but some bumped packages failing to build (see holdable).
+        the bumped packages to hold, non-empty only on bump/upstream-sources
+        and only when the failure is nothing but some bumped packages failing
+        to build (see holdable).
 
     bump_gate.py trim --head SHA --base REV --hold JSON --run-url URL
         in a checkout of SHA, take the held packages' lock entries and
@@ -77,8 +79,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCK = "config/upstream-sources.json"
 # Bumps the gate refused, by package and version. upstream_bump.py does not
 # propose a held version again; a newer release, or a human deleting the
-# entry, releases the hold.
+# entry, releases the hold. Only bump/upstream-sources uses holds: Rawhide
+# recipe re-imports do not read this file.
 HOLDS = "config/bump-holds.json"
+HOLD_BRANCH = "bump/upstream-sources"
 # Packages whose upstream bytes never self-merge. A bump pins the SHA-512 of
 # whatever the forge serves at bump time -- nothing but the forge vouches for
 # it -- so a release-side compromise (a replaced release asset, a stolen
@@ -238,17 +242,21 @@ def holds_only_verdict(bumped_raw: str, result: str) -> Verdict:
 
 
 def holdable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
-             infra_failed_raw: str = "[]") -> list[str]:
+             infra_failed_raw: str = "[]", branch: str = HOLD_BRANCH) -> list[str]:
     """The bumped packages to hold so the rest can merge, or [] to hold none.
 
-    Only when the failure is fully accounted for: the build ran to a verdict
-    (success or failure, not cancelled or skipped), reported every output,
-    selected every bumped package, and every failure is a bumped package
-    while at least one other bumped package built. A package that failed on
-    the network never got a build, so its version proved nothing: if any did,
-    hold nothing and let the next daily bump retry (#1179). Anything else
-    stays the old fail-closed verdict, with no trimming, for a human.
+    Only on bump/upstream-sources (Rawhide recipe re-imports do not read
+    config/bump-holds.json, so a failed Rawhide build leaves its PR open with
+    a comment), and only when the failure is fully accounted for: the build
+    ran to a verdict (success or failure, not cancelled or skipped), reported
+    every output, selected every bumped package, and every failure is a bumped
+    package. A package that failed on the network never got a build, so its
+    version proved nothing: if any did, hold nothing and let the next daily
+    bump retry (#1179). Anything else stays the old fail-closed verdict, with
+    no trimming, for a human.
     """
+    if branch != HOLD_BRANCH:
+        return []
     wanted = _names(bumped_raw)
     build_list = _names(build_list_raw)
     failed = _names(failed_raw)
@@ -275,7 +283,8 @@ def already_posted(text: str, sha: str, failed: list[str]) -> bool:
     )
 
 
-def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = None) -> str:
+def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = None,
+            branch: str = HOLD_BRANCH) -> str:
     if held:
         after = (
             "Nothing was merged or published. The gate is holding "
@@ -294,11 +303,12 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
             "nothing needs fixing in their recipes for that."
         )
     else:
+        target = branch or HOLD_BRANCH
         after = (
             "Nothing was merged or published. The next daily bump retries the gate; "
             "a fix to a failing recipe goes in its own pull request, and this one "
             "can then be gated again by dispatching `bump-upstream-gate.yml` on "
-            "`bump/upstream-sources` with this pull request number."
+            f"`{target}` with this pull request number."
         )
     lines = [
         f"The bump gate did not merge this pull request at `{sha[:12]}`.",
@@ -315,7 +325,7 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
 
 
 # The branches bump-upstream-gate.yml merges by itself (its plan job's if).
-GATED_BRANCHES = ("bump/upstream-sources", "bump/rawhide-imports")
+GATED_BRANCHES = (HOLD_BRANCH, "bump/rawhide-imports")
 
 
 def _when(stamp: object) -> datetime | None:
@@ -513,14 +523,14 @@ def _cli_decide(args: argparse.Namespace) -> int:
         result = verdict(args.bumped, args.build_list, args.failed, args.result,
                          args.infra_failed)
         held = holdable(args.bumped, args.build_list, args.failed, args.result,
-                        args.infra_failed)
+                        args.infra_failed, branch=args.branch)
     if result.ok:
         print("only holds changed; nothing to build" if args.holds_only
               else f"every bumped package built: {args.bumped}")
         return 0
     for reason in result.reasons:
         print(f"::error title=bump gate::{reason}")
-    args.comment.write_text(comment(result, args.sha, args.run_url, held))
+    args.comment.write_text(comment(result, args.sha, args.run_url, held, branch=args.branch))
     args.failed_output.write_text(json.dumps(result.failed))
     args.hold_output.write_text(json.dumps(held))
     return 1
@@ -571,6 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     decide_cmd.add_argument("--failed-output", type=Path, required=True)
     decide_cmd.add_argument("--hold-output", type=Path, required=True)
     decide_cmd.add_argument("--holds-only", action="store_true")
+    decide_cmd.add_argument("--branch", default=HOLD_BRANCH)
     trim_cmd = commands.add_parser("trim")
     trim_cmd.add_argument("--base", required=True)
     trim_cmd.add_argument("--head", required=True)

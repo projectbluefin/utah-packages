@@ -70,6 +70,16 @@ def branch_for(pr: int) -> str:
     return f"{BRANCH_PREFIX}{pr}"
 
 
+def refused_workflow(stderr: str) -> str | None:
+    """Find the workflow named in a remote workflow-permission refusal."""
+    for line in stderr.splitlines():
+        if "remote rejected" in line and all(word in line for word in ("without", "workflows", "permission")):
+            match = re.search(r"\.github/workflows/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", line)
+            if match:
+                return match.group()
+    return None
+
+
 def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> str:
     """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise."""
     if not FULL_SHA.fullmatch(reviewed_sha):
@@ -495,6 +505,45 @@ def approved_main(argv: list[str], git: Git = _git) -> int:
     return 0
 
 
+def refresh_run(runs: list[dict], proof_at: str) -> tuple[str | None, str]:
+    """The pull request's own failed Canary run to re-run once a maintainer's proof passed.
+
+    ``runs`` are the pull_request-event canary.yml runs on the head, ``proof_at``
+    when the passing maintainer-run Canary finished. Returns (run id or None, why).
+    A run is re-run only when it failed and both finished and started before the
+    proof, so a run attempt that began after the proof is never re-run again.
+    """
+    proof = _when(proof_at)
+    if proof is None:
+        return None, "no passing maintainer-run Canary to refresh from"
+    if not runs:
+        return None, "no pull_request Canary run on the head"
+    run = max(runs, key=lambda run: run.get("created_at") or "")
+    if run.get("status") != "completed":
+        return None, f"pull request Canary run {run.get('id')} is still {run.get('status')}"
+    if run.get("conclusion") == "success":
+        return None, f"pull request Canary run {run.get('id')} already passes"
+    if run.get("conclusion") != "failure":
+        return None, f"pull request Canary run {run.get('id')} is {run.get('conclusion')}, not a failure"
+    finished, started = _when(run.get("updated_at")), _when(run.get("run_started_at"))
+    if finished is None or finished >= proof:
+        return None, f"pull request Canary run {run.get('id')} finished after the proof"
+    if started is not None and started >= proof:
+        return None, f"pull request Canary run {run.get('id')} was already re-run after the proof"
+    return str(run["id"]), f"pull request Canary run {run.get('id')} failed before the proof"
+
+
+def refresh_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="fork_canary.py refresh")
+    parser.add_argument("--runs-json", required=True, type=Path,
+                        help="the head's pull_request canary.yml runs, [{id, status, conclusion, ...}]")
+    parser.add_argument("--proof-at", required=True, help="when the passing maintainer-run Canary finished")
+    args = parser.parse_args(argv)
+    run_id, why = refresh_run(json.loads(args.runs_json.read_text()), args.proof_at)
+    print(f"rerun={run_id}" if run_id else f"skip: {why}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Called with no argument it is the command line; tests pass the list.
     if argv is None:
@@ -503,6 +552,8 @@ def main(argv: list[str] | None = None) -> int:
         return proof_main(argv[1:])
     if argv and argv[0] == "approved":
         return approved_main(argv[1:])
+    if argv and argv[0] == "refresh":
+        return refresh_main(argv[1:])
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr-json", required=True, type=Path)
     parser.add_argument("--files", required=True, type=Path)

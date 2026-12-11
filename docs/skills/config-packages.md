@@ -100,6 +100,15 @@ into the Utah image (`rpm -Uvh --test`) to prove they conflict with nothing.
    for new configuration elements. Re-run the ownership check and the byte
    comparison above.
 
+Moving `dakota-config` past `bf271777da18` is not a plain bump. At
+`7d663749f4a1` Dakota's `bluefin/uupd.bst` no longer writes `uupd.timer` or
+`/etc/uupd/config.json` (they come from `bluefin/common.bst`, that is
+projectbluefin/common), so `bst-heredoc.awk` finds neither and the build
+fails. `dakota-config-uupd` must drop both files, and Utah's contract, which
+asserts them, must get them from common first. The same commit also deletes
+`bluefin/shell-extensions/budslink-companion.bst` and the BudsLink section of
+`files/dconf/08-dakota-extension-defaults`.
+
 `tools/upstream_bump.py` reads both locks as GitHub/GitLab tag feeds. Dakota's
 `stable-*` tags and gnome-build-meta's `51.x` tags never share the lock's
 major, so they surface as review items and are never applied automatically.
@@ -117,7 +126,6 @@ issues are projectbluefin/utah.
 | `bluefin/composefs-loop-udisks-ignore` | `dakota-config-composefs-loop-udisks-ignore` | `/usr/lib/udev/rules.d/90-hide-composefs-loop.rules` |
 | `bluefin/shell-extensions/custom-command-menu` (dconf part) | `dakota-config-custom-command-menu-dconf` | `/etc/dconf/db/distro.d/{06-dakota-keybindings,08-dakota-extension-defaults}` |
 | `bluefin/firstboot-date` | `dakota-config-firstboot-date` | `ublue-firstboot-date.{service,path}`, `bluefin-remove-installer.service`, `ublue-booted-image.service`, their `multi-user.target.wants` links, `/usr/bin/{ublue-firstboot-date,ublue-booted-image-sync}` |
-| `bluefin/flatpak-apps` | `dakota-config-flatpak-apps` | `/usr/share/flatpak/preinstall.d/io.github.maniacx.BudsLink.preinstall` |
 | `bluefin/kexec-disable` | `dakota-config-kexec-disable` | `/usr/lib/sysctl.d/60-kexec-disable.conf` |
 | `bluefin/network` | `dakota-config-network` | `/usr/lib/tmpfiles.d/bluefin-network.conf` (not `/etc/hosts`) |
 | `core/ntsync-modules-load` | `dakota-config-ntsync-modules-load` | `/usr/lib/modules-load.d/ntsync.conf` |
@@ -167,6 +175,7 @@ issues are projectbluefin/utah.
 | gbm `gnomeos-deps/flathub-config` | Flathub's file, not gnome-build-meta's; Utah pins its own descriptor |
 | gbm `core/gdm` files, `core-deps/cups-pk-helper`, `NetworkManager-openconnect`/`-openvpn` sysusers, `noto-cjk` | Fedora packages carry their own |
 | `bluefin-nvidia/*`, `gaming/*` | Variant images, outside this inventory |
+| `bluefin/flatpak-apps` | Was `dakota-config-flatpak-apps`; dropped because Dakota deleted the element at `7d663749f4a1` and Utah stopped installing it (utah#1951, #1433) |
 
 ## Handing over to Utah
 

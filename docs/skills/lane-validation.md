@@ -74,6 +74,13 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
     workarounds for backslash-continued lines unified diff cannot touch.
 - A lane that fails only on recipes outside your wave is someone else's
   signal — do not re-run the whole lane to chase it; narrow `lane_packages`.
+- `unclear (build None, restore None)` from `verify-hermetic`, `verify-lane`,
+  `verify-cache` or `verify-flaky` while every `build` job is green is not a
+  build failure: GitHub concludes a job before it reports that job's step
+  results, so a read taken then shows the build steps with no conclusion and
+  the check calls a passing build unclear (#1397). Every verify step reads the
+  jobs through `tools/canary.py fetch-jobs`, which reads again until those
+  steps settle; never read the jobs API directly in a new verify step.
 
 ## Fork limits
 
@@ -184,6 +191,14 @@ newest `Canary (read-only)` pull_request run on the head from the pull
 request's own fork and branch, which GitHub records; the commit's own dates are
 set by its author and are not used. Only approve a fork pull request once you would have pressed the
 button for it; to approve without starting Canary, add `hold` first.
+
+GitHub can refuse to copy an approved fork head when it carries an older
+workflow file, even if the pull request itself changes nothing under `.github/`
+(#1309). Being behind `main` does not always cause a refusal; inspect the
+push's `remote rejected` message rather than predicting it. The copy workflow
+comments once per refused head, stays failed, and asks the author to merge
+`main`; a clean merge keeps the approval and the scheduler can dispatch the new
+head. Other push failures do not imply this remedy.
 
 An Approve also covers a later head that only merged `main` into the approved
 commit. When `main` changes a pipeline path, every fork branch has to merge it

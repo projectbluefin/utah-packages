@@ -206,6 +206,22 @@ class HoldableTests(unittest.TestCase):
     def test_an_unreported_network_list_holds_nothing(self) -> None:
         self.assertEqual(holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]', "failure", ""), [])
 
+    def test_rawhide_reimports_and_other_branches_hold_nothing(self) -> None:
+        # Rawhide recipe re-imports do not read config/bump-holds.json; a failed
+        # build leaves the PR open with a comment instead of holding (#1358).
+        for branch in ("bump/rawhide-imports", "main", ""):
+            with self.subTest(branch=branch):
+                self.assertEqual(
+                    holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]',
+                             "failure", "[]", branch=branch),
+                    [],
+                )
+        self.assertEqual(
+            holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]',
+                     "failure", "[]", branch="bump/upstream-sources"),
+            ["gtk4"],
+        )
+
 
 class HoldsFileTests(unittest.TestCase):
     def test_missing_or_empty_is_no_holds(self) -> None:
@@ -270,6 +286,13 @@ class CommentTests(unittest.TestCase):
         self.assertIn("holding `gtk4`", text)
         self.assertIn(HOLDS, text)
         self.assertIn(marker(SHA, ["gtk4"]), text)
+
+    def test_non_holding_comment_names_the_gated_branch(self) -> None:
+        result = verdict('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]', "failure")
+        text = comment(result, SHA, "u", held=[], branch="bump/rawhide-imports")
+        self.assertIn("`bump/rawhide-imports`", text)
+        self.assertNotIn("`bump/upstream-sources`", text)
+        self.assertNotIn("holding", text)
 
     def test_the_same_verdict_on_the_same_commit_is_posted_once(self) -> None:
         earlier = "first\n" + marker(SHA, ["gtk4", "glib2"]) + "\nsecond"
@@ -473,6 +496,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
 
+    def test_decide_holds_nothing_and_names_branch_for_rawhide_imports(self) -> None:
+        code, _ = self.decide("--bumped", '["glib2","gtk4"]', "--build-list", '["glib2","gtk4"]',
+                              "--failed", '["gtk4"]', "--result", "failure",
+                              "--branch", "bump/rawhide-imports")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
+        text = (self.tmp / "c.md").read_text()
+        self.assertIn("`gtk4`", text)
+        self.assertIn("`bump/rawhide-imports`", text)
+        self.assertNotIn("`bump/upstream-sources`", text)
+        self.assertNotIn(HOLDS, text)
+
     def test_decide_passes_a_holds_only_change_that_built_nothing(self) -> None:
         code, _ = self.decide("--bumped", "[]", "--holds-only", "--result", "skipped")
         self.assertEqual(code, 0)
@@ -613,8 +648,13 @@ class GateWorkflowTests(unittest.TestCase):
 
     def test_a_partial_failure_holds_and_regates_without_merging(self) -> None:
         steps = self.jobs["merge"]["steps"]
+        verdict_step = next(s for s in steps if s.get("name") == "Every bumped package built")
+        self.assertEqual(verdict_step["env"]["BRANCH"], "${{ github.ref_name }}")
+        self.assertIn('--branch "$BRANCH"', verdict_step["run"])
         hold = next(s for s in steps if s.get("name") == "Hold the failed packages and gate the rest")
         self.assertIn("failure()", hold["if"])
+        self.assertIn("github.ref == 'refs/heads/bump/upstream-sources'", hold["if"])
+        self.assertNotIn("bump/rawhide-imports", hold["if"])
         self.assertIn("steps.verdict.outputs.hold != '[]'", hold["if"])
         run = hold["run"]
         self.assertIn("tools/bump_gate.py trim", run)
@@ -694,6 +734,13 @@ class EnqueueBehaviorTests(unittest.TestCase):
             "if args[:2] == ['pr', 'list']:\n"
             "    name = 'prs.json'\n"
             "elif any('/jobs?' in arg for arg in args):\n"
+            "    sequence = root / 'jobs-sequence.json'\n"
+            "    if sequence.exists():\n"
+            "        queued = json.loads(sequence.read_text())\n"
+            "        data = queued.pop(0) if len(queued) > 1 else queued[0]\n"
+            "        sequence.write_text(json.dumps(queued))\n"
+            "        print(json.dumps(data))\n"
+            "        sys.exit(0)\n"
             "    name = 'jobs.json'\n"
             "elif args[:2] == ['api', 'graphql']:\n"
             "    if any('enqueuePullRequest' in arg for arg in args):\n"
@@ -948,6 +995,30 @@ class EnqueueBehaviorTests(unittest.TestCase):
                 job[key] = value
                 self.assert_rejected()
                 job[key] = original
+
+    def test_jobs_steps_arriving_late_still_enqueue(self) -> None:
+        late = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([late, self.jobs]))
+        result = self.run_validation()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.root / "outputs").read_text(), f"pr=42\nsha={self.sha}\n")
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 2)
+
+    def test_jobs_steps_that_never_arrive_reject_after_a_bounded_wait(self) -> None:
+        empty = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([empty]))
+        self.assert_rejected()
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 6)
 
     def test_changed_branch_tools_are_rejected_without_execution(self) -> None:
         self.put("tools/bump_gate.py", "raise SystemExit('UNTRUSTED TOOL EXECUTED')\n")

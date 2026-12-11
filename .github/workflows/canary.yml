@@ -277,8 +277,8 @@ jobs:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-early jobs.json --pass pass1 --wave 0
       - name: Verify the signature and provenance of the canary image
         env:
@@ -369,8 +369,8 @@ jobs:
             -o check-repo-availability.py
           # libical's %check failed once on purpose; it must have compiled,
           # been retried, and published.
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-flaky jobs.json --pass pass4 --package libical
           # vulkan-loader is still there: pass1's build, kept.
           python3 tools/canary.py verify-image "${IMAGE%:*}@${DIGEST}" \
@@ -408,8 +408,8 @@ jobs:
           BUILD_LIST: ${{ needs.pass5.outputs.build_list }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-incremental jobs.json --build-list "$BUILD_LIST" \
             --expect '{"vulkan-headers": 0, "vulkan-loader": 1}' >> "$GITHUB_STEP_SUMMARY"
 
@@ -436,8 +436,8 @@ jobs:
           SET: ${{ needs.changes.outputs.set }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-hermetic jobs.json --pass pass1 --locks locks --set "$SET" \
             --stage-dependency vulkan-loader=vulkan-headers >> "$GITHUB_STEP_SUMMARY"
 
@@ -474,8 +474,8 @@ jobs:
           SET: ${{ needs.changes.outputs.lane_set }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-built jobs.json --pass pass6 --set "$SET" >> "$GITHUB_STEP_SUMMARY"
 
   verify-cache:
@@ -497,8 +497,8 @@ jobs:
           SET: ${{ needs.changes.outputs.set }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-            --jq '.jobs[]' | jq -s . > jobs.json
+          python3 tools/canary.py fetch-jobs --repository "$REPOSITORY" --run-id "$RUN_ID" \
+            --attempt "$RUN_ATTEMPT" > jobs.json
           python3 tools/canary.py verify-cache jobs.json --set "$SET" \
             --perturbed python-typing-inspection \
             ${{ hashFiles('locks/**/buildroot_lock.json') != '' && '--locks locks' || '' }} >> "$GITHUB_STEP_SUMMARY"

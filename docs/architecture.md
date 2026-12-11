@@ -52,6 +52,7 @@ Each workflow runs a digest-pinned container:
 | `build-stage.yml` (package builds), `rebuild-rpms.yml` `preflight`, `publish-repository.yml` `precedence` | `ghcr.io/projectbluefin/utah-buildroot`, the factory's copy of `fedora:44`. The pin is in `config/buildroot-image`; `refresh-buildroot.yml` moves it weekly. The run pulls it once and shares the bytes with every job. |
 | `packit-srpm-chunk.yml`, `import-rawhide-package.yml` (SRPM generation and import only) | `quay.io/packit/packit`, digest pinned |
 | `recalculate-hummingbird-gaps.yml` | `quay.io/hummingbird-community/bootc-os`, digest pinned, for the installed set; `registry.access.redhat.com/hi/core-runtime:latest-builder`, a signed Red Hat Hardened Image, digest pinned and Renovate-tracked, for the Hummingbird repoquery |
+| `bootstrap-direct-sources.yml` (dispatch only) | `ghcr.io/projectbluefin/utah-buildroot`, pulled by the digest in `config/buildroot-image`, for `rpmspec` with Fedora's macros |
 
 Package builds use the hermetic mock lane (default since [#264](https://github.com/projectbluefin/utah-packages/issues/264)): mock resolves
 a build-root lock, and then builds offline from exactly the locked RPMs. [#43](https://github.com/projectbluefin/utah-packages/issues/43)
@@ -261,6 +262,12 @@ The full rationale and invariants are in
 | daily, `03:17 UTC` | the same, plus every package whose last attempt failed |
 | weekly, Sunday `01:23 UTC` | everything, against the cache |
 | dispatch | the same as daily, or everything with `full` |
+
+`refresh-buildroot.yml` opens the build-root pin PR on Saturday 04:23 UTC.
+The rule is to merge it on Saturday, early enough for the merge's push run to
+finish before the Sunday full run. That push run is the week's one cold rebuild,
+and it writes the cache the full run then reads (#1213). Holding the PR for the
+rest of the week is deliberate (#1207).
 
 What changed is read from the `org.projectbluefin.factory.state` label on the
 published image: the input digest of every build in it -- recipe files,
