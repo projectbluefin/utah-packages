@@ -173,93 +173,19 @@ def stale_workflows(compare: dict) -> list[str]:
     return sorted(names)
 
 
-def copy_plan(compare: dict, workflows: bool, reached: frozenset[str] | None,
-              head_text: Callable[[str], str | None] | None = None) -> tuple[str, str]:
-    """Which token pushes the copy (``workflow`` or ``github``), and the path that refuses it, if any.
+def copy_plan(compare: dict, workflows: bool) -> tuple[str, str]:
+    """Choose the copy token and the stale workflow path, if any.
 
-    A pull request that changes .github/ is pushed with the workflow-file token
-    and refused when main changed anything under .github/ since the branch last
-    took from it (``stale_workflows``). Any other pull request is pushed with
-    GITHUB_TOKEN, which GitHub refuses when the branch carries an older copy of a
-    workflow main has changed since (#1309), and the author has to merge main.
-    Most of those refusals are Renovate pin bumps in workflows no Canary run uses,
-    which an older copy cannot affect. So when every out-of-date workflow or action
-    file is outside the Canary chain at both main and the head (``reached``,
-    ``canary.unreached_workflow``, the rule a carried proof already uses), the copy
-    is pushed with the workflow-file token instead and needs no merge of main.
-    When the chain cannot be read, or any such file is one Canary uses, it stays
-    on GITHUB_TOKEN and GitHub's refusal stands.
-
-    Unlike a GITHUB_TOKEN push, an App push starts the copy's own push-triggered
-    workflows, from the head's (older) files. So each out-of-date file must also
-    be one, at the head, that no push to ``canary/pr-<N>`` can start
-    (``branch_push_safe``); ``head_text(path)`` reads it (None when the head has
-    no such file, which then cannot run).
+    Only a pull request that changes .github/ uses the workflow-file token, and
+    it is refused when main changed anything under .github/ since the branch last
+    took from it (``stale_workflows``). Every other pull request uses
+    GITHUB_TOKEN. GitHub may refuse that push when the branch carries an older
+    workflow file (#1309); the author must merge main before the copy can proceed.
     """
     stale = stale_workflows(compare)
     if workflows:
         return "workflow", stale[0] if stale else ""
-    behind = [name for name in stale if name.startswith(canary.WORKFLOW_PATHS)]
-    if (
-        behind
-        and all(canary.unreached_workflow(name, reached) for name in behind)
-        and head_text is not None
-        and all(branch_push_safe(head_text(name)) for name in behind)
-    ):
-        return "workflow", ""
     return "github", ""
-
-
-# Events a push of a branch (creating or moving it) can start.
-BRANCH_PUSH_EVENTS = frozenset({"push", "create", "delete"})
-
-
-def branch_push_safe(text: str | None) -> bool:
-    """Whether a workflow file cannot be started by pushing ``canary/pr-<N>``.
-
-    Safe: no file, an action file (only ever called), or a workflow whose
-    triggers include no push-type event, or only a push limited by literal
-    ``branches`` names (no wildcards) none of which is a copy branch, or only by
-    tags. Anything else, including a file that does not parse, is not safe.
-    """
-    if text is None:
-        return True
-    try:
-        import yaml  # noqa: PLC0415  (only this path needs it; the runner has it)
-
-        doc = yaml.safe_load(text)
-    except Exception:  # noqa: BLE001  (any parse failure is unsafe)
-        return False
-    if not isinstance(doc, dict):
-        return False
-    if "runs" in doc and "on" not in doc and True not in doc:
-        return True  # an action.yml
-    on = doc.get("on", doc.get(True))
-    if isinstance(on, str):
-        on = [on]
-    if isinstance(on, list):
-        return not BRANCH_PUSH_EVENTS & set(on)
-    if not isinstance(on, dict):
-        return False
-    if {"create", "delete"} & set(on):
-        return False
-    if "push" not in on:
-        return True
-    push = on["push"]
-    if not isinstance(push, dict):
-        return False
-    if "branches-ignore" in push:
-        return False
-    branches = push.get("branches")
-    if branches is None:
-        # A push filtered to tags only never runs for a branch.
-        return "tags" in push or "tags-ignore" in push
-    if not isinstance(branches, list) or not branches:
-        return False
-    return all(
-        isinstance(name, str) and not set("*?[]!+") & set(name) and not name.startswith(BRANCH_PREFIX)
-        for name in branches
-    )
 
 
 # Who may start a fork Canary by approving: the people who may press the button,
@@ -802,34 +728,18 @@ def stale_workflows_main(argv: list[str]) -> int:
     return 0
 
 
-def copy_plan_main(argv: list[str], git: Git = _git) -> int:
+def copy_plan_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="fork_canary.py copy-plan")
     parser.add_argument("--compare-json", required=True, type=Path,
                         help="GET repos/{repo}/compare/{head}...{main}")
-    parser.add_argument("--head", required=True, help="the reviewed head, already fetched")
-    parser.add_argument("--base", default="HEAD", help="main as checked out")
     parser.add_argument("--workflows", required=True, choices=("true", "false"))
     args = parser.parse_args(argv)
-    if not FULL_SHA.fullmatch(args.head):
-        print(f"::error title=fork canary::--head must be a full commit, got {args.head!r}")
-        return 2
     compare = json.loads(args.compare_json.read_text())
     if not isinstance(compare, dict) or not isinstance(compare.get("files", []), list):
         print("::error title=fork canary::the compare answer has no file list")
         return 2
     workflows = args.workflows == "true"
-    reached = None if workflows else canary.reached_between(args.base, args.head, git)
-
-    def head_text(path: str) -> str | None:
-        try:
-            return git(["show", f"{args.head}:{path}"])
-        except subprocess.CalledProcessError:
-            return None
-
-    token, stale = copy_plan(compare, workflows, reached, head_text)
-    if token == "workflow" and not workflows:
-        print("::notice title=fork canary::main changed only workflows no Canary run uses since this "
-              "branch last took from it; the copy is pushed with the workflow-file token")
+    token, stale = copy_plan(compare, workflows)
     print(f"token={token}")
     print(f"stale={stale}")
     return 0

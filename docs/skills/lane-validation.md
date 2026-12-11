@@ -225,21 +225,12 @@ comments once per refused head, stays failed, and asks the author to merge
 `main`; a clean merge keeps the approval and the scheduler can dispatch the new
 head. Other push failures do not imply this remedy.
 
-Most of those refusals were Renovate pin bumps in a workflow no Canary run uses
-(`recalculate-hummingbird-gaps.yml`, two to four times a day), which an older
-copy cannot affect. So before the copy, the check asks GitHub what `main`
-changed under `.github/` since the branch last took from it
-(`tools/fork_canary.py copy-plan`). When every out-of-date workflow or action
-file is outside the Canary chain at both `main` and the head (the rule a carried
-proof already uses, `canary.unreached_workflow`), the copy is pushed with the
-workflow-file token and needs no merge of `main`. Unlike a `GITHUB_TOKEN` push,
-that push starts the copy's own push-triggered workflows from the head's older
-files, so each out-of-date file must also be one no push of `canary/pr-<N>` can
-start (`branch_push_safe`: no push, create or delete trigger, or a push limited
-to literal branch names or to tags). When the chain cannot be read, any
-out-of-date file is one Canary uses or could start on the copy, or the compare
-call fails, it is pushed with `GITHUB_TOKEN` as before, and GitHub's refusal
-stands.
+Unrelated stale workflow files do not use the workflow-file token. They stay on
+`GITHUB_TOKEN`; if GitHub refuses the copy because it carries an older workflow,
+the workflow comments once for that head and asks the author to merge `main`.
+Only a pull request that changes `.github/` gets the workflow-file token, and
+that copy still refuses when `main` changed anything under `.github/` since the
+branch last took from it.
 
 An Approve also covers a later head that only merged `main` into the approved
 commit. When `main` changes a pipeline path, every fork branch has to merge it

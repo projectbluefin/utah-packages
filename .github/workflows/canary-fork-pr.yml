@@ -42,15 +42,13 @@
 # triggers the copy's own push workflows (main's only listen on main).
 # Even without a .github/ change, GitHub can refuse a copy carrying an older
 # workflow than main. Tell the author to merge main; do not dispatch that head.
-# GITHUB_TOKEN's refusal of an older workflow copy is mostly Renovate pin bumps
-# in workflows no Canary run uses; when every out-of-date workflow is outside
-# the Canary chain, the copy is pushed with the workflow-file token instead
-# (tools/fork_canary.py copy_plan) and needs no merge of main.
-# The workflow-file token would not be refused, so for a .github/ change the
-# copy refuses on its own when main changed anything under .github/ since the
-# branch last took from it (tools/fork_canary.py stale-workflows), including a
-# file the pull request edits too. An Approve never starts a pull request that
-# changes canary-read-only.yml, whose runs date each push for the Approve check.
+# An unrelated older workflow file still needs a merge of main. Only a pull
+# request that changes .github/ can use the workflow-file token
+# (tools/fork_canary.py copy_plan). That copy refuses when main changed anything
+# under .github/ since the branch last took from it, including a file the pull
+# request edits too (tools/fork_canary.py stale-workflows). An Approve never
+# starts a pull request that changes canary-read-only.yml, whose runs date each
+# push for the Approve check.
 name: Canary for a fork pull request
 # canary-fork-on-approve.yml reads this to see which heads already have a run.
 run-name: "Canary for fork pull request #${{ inputs.pr }} at ${{ inputs.head_sha }}"
@@ -152,16 +150,15 @@ jobs:
               echo '{"files": []}' > compare.json
             fi
             python3 tools/fork_canary.py copy-plan --compare-json compare.json \
-              --head "$HEAD_SHA" --workflows "${workflows:-false}" | tee plan.txt
+              --workflows "${workflows:-false}" | tee plan.txt
             echo "token=$(sed -n 's/^token=//p' plan.txt)" >> "$GITHUB_OUTPUT"
             echo "stale=$(sed -n 's/^stale=//p' plan.txt)" >> "$GITHUB_OUTPUT"
           fi
-      # Only for a copy GITHUB_TOKEN may not push (copy_plan): a reviewed head that
-      # changes .github/, or one whose only out-of-date workflows are outside the
-      # Canary chain. Scoped to this repository, contents and workflows.
+      # Only for a copy GITHUB_TOKEN may not push (copy_plan): a reviewed head
+      # that changes .github/. Scoped to this repository, contents and workflows.
       - name: Get a token that may push workflow files
         id: workflow-token
-        if: steps.check.outputs.action == 'copy' && steps.check.outputs.token == 'workflow'
+        if: steps.check.outputs.action == 'copy' && steps.check.outputs.workflows == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           client-id: ${{ secrets.MERGERAPTOR_APP_ID }}

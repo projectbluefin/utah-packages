@@ -237,59 +237,19 @@ class StaleWorkflowTests(unittest.TestCase):
 class CopyPlanTests(unittest.TestCase):
     """Which token pushes a copy, and when main's .github/ changes refuse it."""
 
-    REACHED = frozenset({".github/workflows/canary.yml", ".github/workflows/build.yml", ".github/actions/pkg/"})
-
     @staticmethod
     def compare(*names):
         return {"files": [{"filename": name} for name in names]}
 
-    SAFE = "on:\n  schedule:\n    - cron: '0 1 * * *'\n  push:\n    branches: [main]\njobs: {}\n"
-
-    def plan(self, names, workflows=False, reached=REACHED, head_text=lambda path: CopyPlanTests.SAFE):
-        return fork_canary.copy_plan(self.compare(*names), workflows, reached, head_text)
-
-    def test_an_out_of_date_workflow_that_a_branch_push_could_start_keeps_github_token(self):
-        # An App push starts the copy's own push workflows, from the head's files.
-        for text in ("on: push\njobs: {}\n",
-                     "on: [push, pull_request]\njobs: {}\n",
-                     "on:\n  push:\n    branches: ['**']\njobs: {}\n",
-                     "on:\n  push:\n    branches: ['canary/pr-7']\njobs: {}\n",
-                     "on:\n  push:\n    branches-ignore: [main]\njobs: {}\n",
-                     "on:\n  create:\njobs: {}\n",
-                     "on: {push: {paths: ['x']}}\njobs: {}\n",
-                     "not: [valid",
-                     "- a list\n"):
-            with self.subTest(text=text):
-                self.assertEqual(self.plan([".github/workflows/unused.yml"], head_text=lambda path: text),
-                                 ("github", ""))
-
-    def test_workflows_no_branch_push_can_start_are_safe(self):
-        for text in (None, "on: workflow_dispatch\njobs: {}\n",
-                     "on:\n  push:\n    tags: ['v*']\njobs: {}\n",
-                     "on:\n  push:\n    branches: [main, release]\n  workflow_dispatch:\njobs: {}\n",
-                     "runs:\n  using: composite\n  steps: []\n"):
-            with self.subTest(text=text):
-                self.assertTrue(fork_canary.branch_push_safe(text))
-
-    def test_without_a_way_to_read_the_head_it_keeps_github_token(self):
-        self.assertEqual(fork_canary.copy_plan(self.compare(".github/workflows/unused.yml"), False,
-                                               self.REACHED), ("github", ""))
+    def plan(self, names, workflows=False):
+        return fork_canary.copy_plan(self.compare(*names), workflows)
 
     def test_nothing_out_of_date_keeps_github_token(self):
         self.assertEqual(self.plan(["packages/foo/foo.spec"]), ("github", ""))
 
-    def test_only_workflows_no_canary_uses_get_the_workflow_token(self):
-        # The Renovate digest bump in recalculate-hummingbird-gaps.yml (#1309).
+    def test_unrelated_stale_workflow_keeps_github_token(self):
         self.assertEqual(self.plan([".github/workflows/recalculate-hummingbird-gaps.yml", "tools/x.py"]),
-                         ("workflow", ""))
-
-    def test_a_workflow_canary_uses_leaves_it_to_githubs_refusal(self):
-        for used in (".github/workflows/build.yml", ".github/actions/pkg/action.yml"):
-            with self.subTest(used=used):
-                self.assertEqual(self.plan([".github/workflows/unused.yml", used]), ("github", ""))
-
-    def test_an_unreadable_chain_never_gets_the_workflow_token(self):
-        self.assertEqual(self.plan([".github/workflows/unused.yml"], reached=None), ("github", ""))
+                         ("github", ""))
 
     def test_other_dot_github_files_alone_need_no_workflow_token(self):
         self.assertEqual(self.plan([".github/CODEOWNERS"]), ("github", ""))
@@ -299,42 +259,27 @@ class CopyPlanTests(unittest.TestCase):
         self.assertEqual(self.plan([".github/workflows/unused.yml"], workflows=True),
                          ("workflow", ".github/workflows/unused.yml"))
 
-    def test_the_command_reads_the_chain_at_main_and_the_head(self):
-        import subprocess
-
-        files = {".github/workflows/canary.yml": "jobs:\n  b:\n    uses: ./.github/workflows/build.yml\n",
-                 ".github/workflows/build.yml": "jobs: {}\n"}
-        asked = []
-
-        def git(args):
-            asked.append(args[1].split(":")[0] if args[0] == "show" else args[0])
-            if args[0] == "show":
-                path = args[1].split(":", 1)[1]
-                if path in files:
-                    return files[path]
-            raise subprocess.CalledProcessError(128, ["git", *args])
-
-        for names, token in (([".github/workflows/unused.yml"], "workflow"),
-                             ([".github/workflows/build.yml"], "github")):
-            with tempfile.TemporaryDirectory() as tmp, self.subTest(names=names):
+    def test_the_command_uses_the_workflow_flag_to_choose_the_token(self):
+        cases = (("false", [".github/workflows/recalculate-hummingbird-gaps.yml"], "github"),
+                 ("true", [".github/workflows/unused.yml"], "workflow"))
+        for workflows, names, token in cases:
+            with tempfile.TemporaryDirectory() as tmp, self.subTest(workflows=workflows):
                 compare = Path(tmp) / "compare.json"
                 compare.write_text(json.dumps(self.compare(*names)))
                 with mock.patch("builtins.print") as out:
-                    code = fork_canary.copy_plan_main(["--compare-json", str(compare), "--head", REVIEWED,
-                                                       "--workflows", "false"], git=git)
-                lines = [c.args[0] for c in out.call_args_list]
+                    code = fork_canary.copy_plan_main(["--compare-json", str(compare),
+                                                       "--workflows", workflows])
+                lines = [call.args[0] for call in out.call_args_list]
                 self.assertEqual(code, 0)
                 self.assertIn(f"token={token}", lines)
-                self.assertIn("stale=", lines)
-        self.assertIn("HEAD", asked)
-        self.assertIn(REVIEWED, asked)
+                self.assertTrue(any(line.startswith("stale=") for line in lines))
 
-    def test_the_command_refuses_anything_but_a_full_commit(self):
+    def test_the_command_rejects_a_compare_answer_without_a_file_list(self):
         with tempfile.TemporaryDirectory() as tmp:
             compare = Path(tmp) / "compare.json"
-            compare.write_text("{}")
+            compare.write_text(json.dumps({"files": "not-a-list"}))
             with mock.patch("builtins.print"):
-                self.assertEqual(fork_canary.copy_plan_main(["--compare-json", str(compare), "--head", "main",
+                self.assertEqual(fork_canary.copy_plan_main(["--compare-json", str(compare),
                                                              "--workflows", "false"]), 2)
 
 
@@ -413,7 +358,7 @@ class WorkflowTests(unittest.TestCase):
     def test_the_workflow_token_is_minted_only_for_a_reviewed_workflow_change(self):
         token = next(s for s in self.steps if s.get("id") == "workflow-token")
         self.assertEqual(token["if"],
-                         "steps.check.outputs.action == 'copy' && steps.check.outputs.token == 'workflow'")
+                         "steps.check.outputs.action == 'copy' && steps.check.outputs.workflows == 'true'")
         self.assertTrue(token["uses"].startswith("actions/create-github-app-token@"))
         self.assertEqual(token["with"]["repositories"], "${{ github.event.repository.name }}")
         self.assertNotIn("owner", token["with"])
