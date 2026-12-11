@@ -27,3 +27,21 @@ acceptance needs the rebuilt package in a GNOME session: check both the lock
 screen and initial login, in left-to-right and right-to-left layouts, with the
 password entry focused and the reveal and submit controls visible. Source
 checks alone do not establish that the controls render without overlap.
+
+## JavaScript behaviour patches
+
+The same recipe carries fixes to GNOME Shell's JavaScript, such as
+`gnome-shell-startup-wait-for-extensions.patch` (the session opened in the
+Activities overview because the startup animation ran before dash-to-dock was
+enabled, GNOME issue 8917). Generate the patch with `git format-patch` against
+the release tag the lock names, so `%autosetup -S git` applies it.
+
+You can test a JavaScript patch in a running image without rebuilding the
+package. The Shell's JavaScript is compiled into a GResource, and GLib lets you
+overlay single files. Put the patched files in the VM and set, for example,
+`G_RESOURCE_OVERLAYS=/org/gnome/shell/ui/layout.js=/var/tmp/overlay/ui/layout.js`
+in `/etc/environment.d/`. Then end the user's session with
+`loginctl terminate-user <user>`, so the next login starts a new user manager
+that reads the variable. The journal of that session shows `Opened file ...
+as a resource overlay`. The overlaid files must come from the same Shell
+release as the image.

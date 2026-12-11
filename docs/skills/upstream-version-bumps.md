@@ -107,9 +107,9 @@ bcond back, and drop the inert `.gitignore`. The vendor tarball stays out of
 `config/upstream-sources.json`: its only lock is its `SHA512 (...)` line in
 `packages/<pkg>/sources`, which `source_pipeline.py` `bundled_sources()`
 fetches from the lookaside by that digest. Move the Source0 lock as a GNOME
-bump would (`planned_entry()`: URL, filename, SHA-512, lookaside fallback),
-and check both digests against the bytes you download (GNOME's
-`.sha256sum` for Source0, the lookaside URL for the vendor tarball).
+bump would (`planned_entry()`: URL, filename, SHA-512), and check both
+digests against the bytes you download (GNOME's `.sha256sum` for Source0,
+the lookaside URL for the vendor tarball).
 glycin 2.2~beta -> 2.2.2 (Rawhide `f3250ea`) took this path. The vendor
 tarball was cut after Fedora's patch 0001, so take Rawhide's patch set as
 it is: 2.2.2 dropped the gufo backport (0005) that 2.2~beta needed.
@@ -147,6 +147,19 @@ the reference when Fedora has one. Seen so far:
   non-draft release at all. If a project's releases lag its real versions,
   give the lock an Anitya `feed` rather than reading tags again. Do not
   build an interim tag; leave the lock where it is.
+- A lock with no forge URL, no GNOME module and no explicit feed is skipped by
+  `candidates()`: the daily scan cannot see releases for it. Query Anitya's
+  exact-name API (`/api/v2/projects/?name=<rpm>`) and add
+  `feed: https://release-monitoring.org/project/<id>` only when Anitya's
+  current version equals the lock's version. The same name alone is not
+  evidence; a generic name can name a different project. An Anitya feed lists
+  versions, not downloads. On a lookaside primary it stays review-only, but on
+  an upstream primary that carries its version a same-major release is derived
+  and applied unattended, so check `config/bump-review-only.txt` first. A
+  package that runs as root or handles login belongs on that list before its
+  feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
+  of such a batch: Anitya lists versions but supplies no tarball to move.
+  `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
   other suffix above. Without that, `version_key` read `2.13b171` (a build
@@ -159,6 +172,22 @@ the reference when Fedora has one. Seen so far:
   means drop it, along with anything the spec marks as needed only for it
   (libgphoto2 2.5.34 dropped an `autoreconf`; libmtp 1.1.23 and libheif
   1.23.5 dropped theirs too).
+  When the reverse apply fails, look for the patch's upstream pull
+  request or commit between the two release tags (for example
+  `gh api repos/<owner>/<repo>/compare/<old-tag>...<new-tag>`) before
+  rebasing the patch; a merged pull request means drop it too.
+  The bump gate shows this only as a hermetic build that fails within
+  seconds of starting, with no `Hunk` line in the job log: wildmidi 0.5.1
+  (run 47494960051) carried PRs 293 and 294, both merged upstream before
+  the release. Their reverse apply failed anyway: each patch was a
+  multi-commit series that upstream squash-merged, then changed again.
+- A patch's context also moves when another patch in the same recipe stops
+  being applied, without any tarball change. #1449 dropped ffmpeg's
+  fdk-aac patch because no external fdk-aac is linked; that patch had
+  removed `libfdk_aac` from `EXTERNAL_LIBRARY_NONFREE_LIST` before the
+  DeckLink patch's hunk matched, so with it gone the hunk expected
+  `decklink` immediately above `libmpeghdec`. Rebase the dependent patch
+  against the lists `%prep` now hands it (run 48556571245).
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).
@@ -205,12 +234,11 @@ the reference when Fedora has one. Seen so far:
   dist-git branch says it has, and its patch set is the reference for the
   bump. Import it with `--ref` and say in the pull request that the commit
   is not Koji-built.
-- After any hand or tool relock, check that each `fallback_urls` entry
-  contains the new `sha512`, and that a lookaside fallback uses the `sha512`
-  form. Plain substitution once rewrote the "72" inside gsconnect's old
-  digest on 72 -> 74 and kept libtheora's legacy `/md5/<old md5>/` path;
-  `rebuilt_fallback()` (see `swap_version()` below) now rebuilds lookaside
-  fallbacks from the new file name and digest.
+- A Fedora lookaside path built from a new filename and digest does not prove
+  Fedora has uploaded those bytes. When a version or SHA-512 changes, the
+  bumper downloads the new lookaside candidate and retains it only if its
+  SHA-512 matches; otherwise it drops the Fedora fallback. Unchanged pins
+  keep their existing fallbacks. Other mirrors have their versions substituted.
 
 Verify a fix with `rebuild-rpms.yml` dispatched on the `fix/recipe-<name>`
 ref with `packages=["<name>"]`; a non-main ref publishes only a
@@ -583,17 +611,18 @@ What a feed on a lookaside lock can do:
   not in the lookaside, and no unattended run moves a primary off it.
 - A **`--package <name>` dispatch relocks** a GNOME or forge feed: the
   primary moves to the feed (the forge URL is the feed with the version
-  substituted, so the feed must contain the locked version), the old lookaside
-  URL becomes the fallback, the explicit `feed` is dropped, and the package is
-  deleted from `config/fedora-primary-sources.txt`. Before that last step
-  existed, every relock left a stale ratchet entry and failed
+  substituted, so the feed must contain the locked version). The old lookaside
+  URL is kept for unchanged bytes; for changed bytes the replacement is kept
+  only if its downloaded SHA-512 matches. The explicit `feed` is dropped,
+  and the package is deleted from
+  `config/fedora-primary-sources.txt`. Before that last step existed, every
+  relock left a stale ratchet entry and failed
   `tools/validate.py`. The workflow's PR step commits the ratchet file too.
 - An **Anitya feed never relocks**: it names versions, not a download URL.
 
-The lookaside fallback is keyed by the Fedora package, not the GNOME module
-(`rpms/gtk3/gtk-3.24.52.tar.xz/...`). `planned_entry()` used the module
-until 2026-10-03, which left gtk4 and gnome-desktop3 with `rpms/gtk/` and
-`rpms/gnome-desktop/` fallbacks that 404ed; both were corrected then.
+The lookaside candidate is keyed by the Fedora package, not the GNOME module
+(`rpms/gtk3/gtk-3.24.52.tar.xz/...`). Historically, `planned_entry()` used
+the module, which produced incorrect paths for gtk4 and gnome-desktop3.
 
 ### Same-major moves on a project primary
 
@@ -620,14 +649,11 @@ primary derivable from the current one:
   2026-11-06. cryptopp's bump to 2026.11.0 would have kept the 2026.10.0
   `.sig`, and `source_pipeline.py` would have rejected the new tarball. The
   `gpg_key` belongs to the project, not the release, and does not move.
-- `rebuilt_fallback()` rebuilds every lookaside fallback in the SHA-512 form
-  `planned_entry()` writes, from the new file name and digest. That covers
-  both `<file>/<algo>/<hash>/<file>` and the legacy `<file>/<md5>/<file>`
-  form with no algorithm segment (libatasmart, sound-theme-freedesktop,
-  startup-notification). Before 2026-11-07 the legacy form
-  missed the pattern and kept its old md5 under the new file name, a URL
-  that never resolves. Md5 pins (hyphen, libao, libtheora) cannot be updated
-  by substitution. Other mirrors only get the version swapped.
+- When a version or SHA-512 changes, `apply()` downloads the SHA-512 Fedora
+  lookaside candidate and keeps it only if its digest matches; unavailable
+  or mismatched candidates are dropped. An unchanged pin keeps its Fedora
+  fallbacks, including md5 and legacy forms. Other mirrors get the version
+  swapped.
 - `apply()` pins the SHA-512 of whatever the derived URL serves, as for
   every bump. A URL that is not served fails as `skipped X: derived
   download <url>: HTTP Error 404`, naming the URL to fix. On 2026-11-06 that
@@ -708,9 +734,9 @@ Left stuck, with the reason:
 
 ### Hand version moves (2026-11-06, 2026-11-25)
 
-Each move is a separate commit with an upstream primary, a SHA-512 lock, the
-lookaside fallback in `planned_entry`'s form, and the spec's `Version:` and
-`sources` changed together.
+Each move is a separate commit with an upstream primary, a SHA-512 lock, and
+the spec's `Version:` and `sources` changed together. Add a lookaside fallback
+only after downloading it and checking that it serves the locked SHA-512.
 
 - **When Rawhide already builds the target version**, re-import its recipe
   at the Koji-built commit (`tools/import_rawhide.py <pkg> --ref <commit>
@@ -781,3 +807,23 @@ tags mix spec `v1.4.365` with SDK `vulkan-sdk-1.4.350.0`).
   the daily branch and stays human-merged. Writing it to the daily branch
   would let the next scheduled create-pull-request run rebuild that branch
   from a non-relocking plan and force-update the relock commit away (#341).
+
+## Carrying a base package ahead of Hummingbird
+
+The remit is what Hummingbird does not ship, and `precedence` notes every
+name both repositories provide. The one reason to carry a base package anyway
+is a released upstream fix that a Utah image needs before Hummingbird ships
+it. Import the recipe as usual, bump it to the release that carries the fix
+(`tools/upstream_bump.py --package <name> --apply`; a GitHub release `url`
+is its own feed, so the daily bump keeps it moving), and state in the pull
+request the upstream change, the Hummingbird merge request that will make the
+copy unnecessary, and the drop condition. When Hummingbird ships that
+version, remove the recipe (see `docs/contributing.md`, "Removing a
+package") instead of letting two builds of the same base package race.
+
+`ostree` is carried this way: 2026.7 contains ostreedev/ostree#3690, without
+which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
+`/boot` automount has expired, and every staged update is dropped at shutdown
+(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
+redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
+Hummingbird publishes ostree >= 2026.7.
