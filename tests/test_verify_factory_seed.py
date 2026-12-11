@@ -51,13 +51,19 @@ class VerifyFactorySeedTests(unittest.TestCase):
         self.assertIn("discarding canary-pr1473", result.stderr)
         self.assertIn("Error: no signatures found", result.stderr)
 
+    def test_missing_signature_on_dispatched_canary_tag_requests_discard(self) -> None:
+        tag = "canary-bump-upstream-sources"
+        result = run_verifier(tag, "Error: no signatures found\n", 10)
+        self.assertEqual(result.returncode, 20)
+        self.assertIn(f"discarding {tag}", result.stderr)
+
     def test_missing_signature_on_production_seed_stays_fatal(self) -> None:
         result = run_verifier("", "Error: no signatures found\n", 10)
         self.assertEqual(result.returncode, 10)
         self.assertNotIn("discarding", result.stderr)
 
-    def test_canary_tag_match_is_anchored(self) -> None:
-        result = run_verifier("canary-pr1473-extra", "Error: no signatures found\n", 10)
+    def test_non_canary_tag_does_not_match(self) -> None:
+        result = run_verifier("latest", "Error: no signatures found\n", 10)
         self.assertEqual(result.returncode, 10)
         self.assertNotIn("discarding", result.stderr)
 

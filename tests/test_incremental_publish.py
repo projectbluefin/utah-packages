@@ -559,7 +559,7 @@ class SeedImageVerificationTests(unittest.TestCase):
         self.assertIn("current=", script)
         self.assertIn('elif [ "$verify_status" -ne 0 ]; then', script)
         verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
-        self.assertIn('[[ "$publish_tag" =~ ^canary-pr[0-9]+$ ]]', verifier)
+        self.assertIn('[[ "$publish_tag" =~ ^canary-[[:alnum:]._-]+$ ]]', verifier)
         self.assertIn("grep -Fq 'Error: no signatures found'", verifier)
 
     def test_cosign_is_installed_before_the_seed_step(self):

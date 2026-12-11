@@ -24,7 +24,7 @@ else
 fi
 
 cat "$verify_log" >&2
-if [[ "$publish_tag" =~ ^canary-pr[0-9]+$ ]] \
+if [[ "$publish_tag" =~ ^canary-[[:alnum:]._-]+$ ]] \
   && grep -Fq 'Error: no signatures found' "$verify_log"; then
   echo "::warning title=unsigned canary seed::discarding ${publish_tag}; starting from an empty repository" >&2
   exit 20
