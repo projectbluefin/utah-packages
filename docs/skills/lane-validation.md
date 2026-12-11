@@ -163,20 +163,19 @@ and dispatches `canary.yml` there, so the `Canary` check is created on the
 pull request's own head commit. It refuses when the head moved since review,
 when the pull request is not open against `main`, when it changes 3000 or
 more files (GitHub's file list stops there). A pull request that changes
-`.github/` is copied only on a review of that exact commit: a maintainer
-pressing the button with it, or an Approve on it (below). An Approve carried
-over a merge of `main` does not cover a workflow change, because those workflows
-run with this repository's credentials. `GITHUB_TOKEN` cannot push workflow
-files, so that copy alone is pushed with a repository-scoped `mergeraptor` token
-(contents and workflows) instead. It is the same push a maintainer used to make
-by hand. That token gets no "older workflow" refusal from GitHub (below), so
-before it pushes, the copy refuses on its own when `main` changed anything under
+`.github/` is copied only when a maintainer manually starts the workflow with
+the exact head they reviewed. An Approve never starts fork-authored workflows
+with this repository's credentials. `GITHUB_TOKEN` cannot push workflow files,
+so this copy uses a repository-scoped `mergeraptor` token (contents and
+workflows). The App installation must have **Workflows: Read and write** for
+that token step to work. This is an installation-level permission shared by
+other workflows that mint tokens; until a maintainer grants it, this path
+cannot run. The copy refuses on its own when `main` changed anything under
 `.github/` since the branch last took from it, including a file the pull request
 edits too (`GET compare/<head>...<main>`, `tools/fork_canary.py
-stale-workflows`). The author merges `main`, and a maintainer approves the new
-head. A new push to the pull request needs a new
-review and a new run, unless it only merges `main` and `main` changed no
-pipeline path (below).
+stale-workflows`). The author merges `main`, then a maintainer reviews the new
+head and starts the workflow. A new push needs a new review and a new run,
+unless it only merges `main` and `main` changed no pipeline path (below).
 
 The canary run builds the fork's code with `packages: write`, so the review is
 the security boundary, exactly as it was when a maintainer pushed the branch by
@@ -193,12 +192,11 @@ author never count, and neither do comments. It starts each head once: it
 skips a head whose `Canary` already passes, one with a maintainer-run Canary,
 and one already dispatched (`canary-fork-pr.yml`'s run name names the pull
 request and head). A failed run is not retried. Every refusal in the button
-itself still applies. For a pull request that changes `.github/` it starts only
-on an Approve of the exact head; with only a carried Approve it waits without
-dispatching, so the head keeps its one start for that Approve. It never starts a
-pull request that changes `canary-read-only.yml`: that workflow's runs date each
-push for the check below, and a pull request controls it for its own runs. A
-maintainer presses the button for one. GitHub
+itself still applies. A pull request that changes `.github/` is never dispatched
+automatically; a maintainer starts it by hand after reviewing the current head.
+It never starts a pull request that changes `canary-read-only.yml`: that
+workflow's runs date each push for the check below, and a pull request controls
+it for its own runs. A maintainer presses the button for one. GitHub
 moves a reviewer's latest review onto a later merge of `main` (stale reviews
 are not dismissed here), so `commit_id` alone is not trusted: the head must
 also have reached the pull request before the Approve. The push time is the
@@ -317,11 +315,13 @@ changed `tools/generated_sources.py`, `.packit.yaml` and `config/`.
 The proof still cannot survive on a fork pull request that `main` keeps
 overtaking with pipeline changes: each such merge from `main` is a new head
 that does not carry over, and the hive cannot update a fork branch once `main`
-changes `.github/workflows/` (its App has no `workflows` permission). In that
-case a maintainer either updates the branch (a clean merge of `main`; a pull
-request that changes `.github/` then needs an Approve on the new head) or
-re-homes it instead. The maintainer creates `hive/adopt-<N>` from `main`,
-cherry-picks only the pull request's own non-merge commits with `--signoff`
+changes `.github/workflows/` (the mergeraptor App currently lacks
+`Workflows: Read and write`). Granting that installation permission is a
+maintainer-owned credential decision; this workflow cannot run until it is
+granted. In that case a maintainer either updates the branch (a clean merge of
+`main`; a pull request that changes `.github/` then needs a manual run on its
+new head) or re-homes it instead. The maintainer creates `hive/adopt-<N>` from
+`main`, cherry-picks only the pull request's own non-merge commits with `--signoff`
 (authorship is preserved), resolves conflicts, runs `just check`, opens a new
 pull request naming the original author, then links and closes the original.
 An in-repository branch runs `Canary` with its own credentials, so no dispatch

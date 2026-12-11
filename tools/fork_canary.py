@@ -31,10 +31,9 @@ BRANCH_PREFIX = "canary/pr-"
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 # What a push with GITHUB_TOKEN cannot carry: the workflows themselves.
 # canary.yml and the workflows it calls run with packages: write, so a fork's
-# change to them is copied only on a review of that exact commit (an Approve on
-# it, or a maintainer pressing the button with it), never on an Approve carried
-# over from an earlier commit, and the copy is pushed with a token that may
-# write workflow files (canary-fork-pr.yml).
+# change to them is copied only after a maintainer manually starts this workflow
+# with the exact reviewed commit. An Approve never starts a fork workflow copy;
+# manual copies use a token that may write workflow files (canary-fork-pr.yml).
 PROTECTED_PREFIX = ".github/"
 # canary-read-only.yml's pull_request runs date each push of a fork branch
 # (canary-fork-on-approve.yml), and a pull request controls that file for its own
@@ -98,10 +97,9 @@ def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str,
            approved_head: str = "") -> str:
     """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise.
 
-    ``approved_head`` is the commit an Approve covered when
-    canary-fork-on-approve.yml started the run, or "" when a maintainer pressed
-    the button with ``reviewed_sha`` themselves. A change under .github/ is
-    copied only when that review was of ``reviewed_sha`` itself.
+    ``approved_head`` is set when canary-fork-on-approve.yml started the run;
+    it is empty when a maintainer pressed the button with ``reviewed_sha``.
+    Fork changes under .github/ require that manual start.
     """
     if not FULL_SHA.fullmatch(reviewed_sha):
         raise Refused(
@@ -132,13 +130,11 @@ def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str,
             "checked. A maintainer must review it and push the branch by hand"
         )
     protected = workflow_changes(files)
-    if protected and approved_head and approved_head != reviewed_sha:
+    if protected and approved_head:
         raise Refused(
-            f"the pull request changes {', '.join(protected)}, and the Approve "
-            f"that started this run is on {approved_head}, an earlier commit. A "
-            "workflow change from a fork runs with this repository's credentials "
-            "only after a review of the exact commit: review the current head and "
-            "approve it, or run this workflow with it yourself"
+            f"the pull request changes {', '.join(protected)}; an Approve cannot "
+            "start a fork workflow change with this repository's credentials. A "
+            "maintainer who reviewed the current head must run this workflow with it"
         )
     if approved_head and PUSH_CLOCK_WORKFLOW in files:
         raise Refused(

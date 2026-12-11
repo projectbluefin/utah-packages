@@ -67,18 +67,21 @@ class DecideTests(unittest.TestCase):
         with self.assertRaises(fork_canary.Refused):
             fork_canary.decide(pr(base={"ref": "release"}), [], REPO, REVIEWED)
 
-    def test_a_workflow_change_is_never_copied_on_an_approve_of_an_earlier_commit(self):
-        # canary.yml and the workflows it calls hold packages: write, so an
-        # Approve carried over a merge of main does not cover them.
+    def test_a_workflow_change_is_never_copied_on_an_approve(self):
+        # Workflow changes need a deliberate maintainer-run dispatch, even when
+        # the Approve names the exact current head.
         for name in (".github/workflows/canary.yml", ".github/actions/x/action.yml", ".github/CODEOWNERS"):
-            with self.subTest(name=name), self.assertRaisesRegex(fork_canary.Refused, r"\.github/.*earlier commit"):
-                fork_canary.decide(pr(), ["packages/foo/foo.spec", name], REPO, REVIEWED, approved_head=MOVED)
+            for approved in (MOVED, REVIEWED):
+                with self.subTest(name=name, approved=approved), self.assertRaisesRegex(
+                    fork_canary.Refused, "must run this workflow"
+                ):
+                    fork_canary.decide(pr(), ["packages/foo/foo.spec", name], REPO, REVIEWED,
+                                       approved_head=approved)
 
-    def test_a_workflow_change_is_copied_on_a_review_of_that_exact_commit(self):
-        # An Approve on the head itself, or a maintainer pressing the button
-        # with it (no approved_head), is the review the copy relies on.
+    def test_a_workflow_change_requires_a_maintainer_run(self):
         files = ["packages/foo/foo.spec", ".github/workflows/canary.yml"]
-        self.assertEqual(fork_canary.decide(pr(), files, REPO, REVIEWED, approved_head=REVIEWED), "copy")
+        with self.assertRaisesRegex(fork_canary.Refused, "must run this workflow"):
+            fork_canary.decide(pr(), files, REPO, REVIEWED, approved_head=REVIEWED)
         self.assertEqual(fork_canary.decide(pr(), files, REPO, REVIEWED), "copy")
 
     def test_the_other_refusals_still_apply_to_a_workflow_change(self):
@@ -154,12 +157,17 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("workflows=false", out.splitlines())
 
     def test_a_reviewed_workflow_change_asks_for_the_workflow_token(self):
-        for approved in (None, "", REVIEWED):
+        for approved in (None, ""):
             with self.subTest(approved=approved):
                 code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=approved)
                 self.assertEqual(code, 0)
                 self.assertIn("action=copy", out.splitlines())
                 self.assertIn("workflows=true", out.splitlines())
+
+        code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=REVIEWED)
+        self.assertEqual(code, 1)
+        self.assertIn("must run this workflow", out)
+        self.assertNotIn("workflows=true", out.splitlines())
 
     def test_a_refusal_fails_the_run_with_an_annotation_and_no_action(self):
         code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=MOVED)
@@ -1230,12 +1238,12 @@ class OnApproveWorkflowTests(unittest.TestCase):
         self.assertEqual(re.findall(r"git fetch[^\n]*", self.runs), [
             'git fetch --no-tags --quiet --filter=blob:none origin "+refs/pull/${pr}/head:refs/remotes/pull/${pr}"; then'])
 
-    def test_a_carried_approve_does_not_start_a_workflow_change(self):
-        # The button would refuse it, and a refused dispatch would use up the
-        # head's one start, so the scheduler waits for an Approve on the head.
+    def test_an_approve_does_not_start_a_workflow_change(self):
+        # A refused dispatch would use up this head's one start, so the scheduler
+        # leaves workflow changes to a maintainer's manual start.
         files = self.runs.index('"repos/$REPOSITORY/pulls/$pr/files"')
         check = self.runs.index(
-            'if [ "$approved_head" != "$head" ] && grep -q \'^\\.github/\' pr-files.txt; then', files)
+            'if grep -q \'^\\.github/\' pr-files.txt; then', files)
         start = self.runs.index("gh workflow run canary-fork-pr.yml")
         self.assertLess(check, start)
         # Read into a file first: grep -q closing a pipe early would fail it under pipefail.

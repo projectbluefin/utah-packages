@@ -173,7 +173,7 @@ jobs:
             if [ "$proven" -gt 0 ]; then
               echo "#$pr: a maintainer-run Canary already exists for $head"; continue
             fi
-            # The button refuses these two, and a refused dispatch would use up
+            # The button refuses these, and a refused dispatch would use up
             # this head's one start, so they are skipped here instead.
             gh api --paginate "repos/$REPOSITORY/pulls/$pr/files" \
               --jq '.[] | .filename, (.previous_filename // empty)' > pr-files.txt
@@ -182,9 +182,9 @@ jobs:
             if grep -qx '\.github/workflows/canary-read-only\.yml' pr-files.txt; then
               echo "#$pr: changes canary-read-only.yml, which dates its pushes; a maintainer runs Canary for a fork pull request by hand"; continue
             fi
-            # A carried Approve never copies a workflow change.
-            if [ "$approved_head" != "$head" ] && grep -q '^\.github/' pr-files.txt; then
-              echo "#$pr: changes .github/ and the Approve covers $approved_head, not $head; waiting for an Approve on $head"; continue
+            # Fork-authored workflow changes need a deliberate maintainer start.
+            if grep -q '^\.github/' pr-files.txt; then
+              echo "#$pr: changes .github/; a maintainer who reviewed this head must run Canary by hand"; continue
             fi
             echo "::notice title=fork canary::#$pr approved by $approved_by at $head; starting Canary for a fork pull request"
             gh workflow run canary-fork-pr.yml -R "$REPOSITORY" --ref main \
