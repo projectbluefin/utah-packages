@@ -482,13 +482,13 @@ Constraints that shaped it, so they are not rediscovered:
   `expectedHeadOid` for queue entry or the merge API's `sha` for direct
   landing. A newer bump's gate cancels an older one through the concurrency
   group; a later branch push cannot reuse a successful build verdict.
-- Partial failure holds instead of blocking. When the only problem is that
-  some bumped packages failed (the build reached a verdict, both outputs
-  are present, every bumped package was selected, every failure is a
-  bumped package), `bump_gate.py holdable` names them and the gate's
-  `Hold the failed packages and gate the rest` step runs `bump_gate.py
-  trim`: their lock entries and `packages/<name>/` go back to the merge
-  base exactly, and `config/bump-holds.json` records
+- Partial failure holds instead of blocking — on `bump/upstream-sources`
+  only. When the only problem is that some bumped packages failed (the build
+  reached a verdict, both outputs are present, every bumped package was
+  selected, every failure is a bumped package), `bump_gate.py holdable` names
+  them and the gate's `Hold the failed packages and gate the rest` step runs
+  `bump_gate.py trim`: their lock entries and `packages/<name>/` go back to
+  the merge base exactly, and `config/bump-holds.json` records
   `{"holds": {"<name>": {"version", "run"}}}`. It commits that on top
   of the commit it built, pushes as a fast-forward (a moved branch refuses
   it), and dispatches itself on the new head. That run rebuilds only what
@@ -499,6 +499,14 @@ Constraints that shaped it, so they are not rediscovered:
   merges after Canary. Each round removes at least one package, so this
   converges. The dispatched run cancels the trimming run through the
   concurrency group, so the trimming run can show as cancelled.
+  Rawhide recipe re-imports (`bump/rawhide-imports`) never hold:
+  `config/bump-holds.json` records a version that only `upstream_bump.py`
+  reads, and pushing a hold commit from a Rawhide run would target
+  `bump/upstream-sources` with the wrong branch's changes. Both
+  `bump_gate.py decide --branch` (`holdable`) and the hold step's
+  `github.ref == 'refs/heads/bump/upstream-sources'` guard restrict holding
+  to the upstream bump branch, so a failed Rawhide build stays open with a
+  comment naming the packages and `bump/rawhide-imports`.
 - A download outage is not a failure to hold. A version that never got a
   build proved nothing, and a held version is never proposed again: run
   43825333649 held 16 good bumps while the Hummingbird package server was
