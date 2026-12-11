@@ -479,7 +479,116 @@ class EarlyPublishTests(unittest.TestCase):
         self.assertTrue(canary.early_publish_problems([], "pass1", 0))
 
 
+class SettledStepTests(unittest.TestCase):
+    """The jobs API reports a finished job before its steps settle (#1397).
+
+    Reading then makes every passing build look `unclear (build None, restore
+    None)`, which failed verify-hermetic and verify-lane on unrelated pull
+    requests at once. These prove the read waits for the settled shape and
+    that only a step GitHub has not concluded is waited on.
+    """
+
+    LIBICAL = 'pass1 / rebuild0 (["libical"]) / build (libical)'
+
+    def build_job(self, steps: list[dict], conclusion: str = "success") -> dict:
+        return {"name": self.LIBICAL, "conclusion": conclusion, "steps": steps}
+
+    def test_no_steps_yet_is_unsettled(self) -> None:
+        self.assertEqual(canary.unsettled_build_jobs([self.build_job([])]), [self.LIBICAL])
+
+    def test_a_step_still_missing_its_conclusion_is_unsettled(self) -> None:
+        # The shape seen in run 47250853866: restore concluded, build had not.
+        steps = [{"name": canary.RESTORE_STEP, "conclusion": "success"},
+                 {"name": canary.BUILD_STEP, "conclusion": None}]
+        self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [self.LIBICAL])
+
+    def test_a_hermetic_lane_still_settling_is_unsettled_not_a_cache_hit(self) -> None:
+        # The container lane is skipped as it always is on a hermetic build;
+        # the hermetic step is listed but has no conclusion yet. It must not
+        # read as skipped, which would turn the job into a settled cache hit.
+        steps = [{"name": canary.BUILD_STEP, "conclusion": "skipped"},
+                 {"name": canary.HERMETIC_BUILD_STEP, "conclusion": None},
+                 {"name": canary.RESTORE_STEP, "conclusion": "success"}]
+        self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [self.LIBICAL])
+        outcome = canary.build_outcomes([self.build_job(steps)])["pass1"]["libical"]
+        self.assertNotEqual(outcome, "cache hit")
+        self.assertTrue(outcome.startswith("unclear"))
+
+    def test_settled_compiled_hermetic_and_cache_hit_jobs_are_not(self) -> None:
+        compiled = [{"name": canary.BUILD_STEP, "conclusion": "success"},
+                    {"name": canary.RESTORE_STEP, "conclusion": "success"}]
+        hermetic = [{"name": canary.BUILD_STEP, "conclusion": "skipped"},
+                    {"name": canary.HERMETIC_BUILD_STEP, "conclusion": "success"},
+                    {"name": canary.RESTORE_STEP, "conclusion": "success"}]
+        cache_hit = [{"name": canary.BUILD_STEP, "conclusion": "skipped"},
+                     {"name": canary.RESTORE_STEP, "conclusion": "success"}]
+        for steps in (compiled, hermetic, cache_hit):
+            with self.subTest(steps=steps):
+                self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [])
+
+    def test_failed_skipped_and_non_build_jobs_are_not_waited_on(self) -> None:
+        jobs = [
+            self.build_job([], conclusion="failure"),
+            self.build_job([], conclusion="skipped"),
+            {"name": "pass1 / rebuild3", "conclusion": "success", "steps": []},
+            {"name": "verify-lane", "conclusion": "success", "steps": []},
+        ]
+        self.assertEqual(canary.unsettled_build_jobs(jobs), [])
+
+    def test_a_settled_skipped_build_is_reported_not_waited_on(self) -> None:
+        steps = [{"name": canary.BUILD_STEP, "conclusion": "skipped"},
+                 {"name": canary.RESTORE_STEP, "conclusion": "skipped"}]
+        self.assertEqual(canary.unsettled_build_jobs([self.build_job(steps)]), [])
+
+    def test_reads_again_until_the_steps_settle(self) -> None:
+        settled = self.build_job([{"name": canary.RESTORE_STEP, "conclusion": "success"},
+                                  {"name": canary.BUILD_STEP, "conclusion": "success"}])
+        reads = iter([[self.build_job([])], [self.build_job([])], [settled]])
+        times = FakeTime()
+        with contextlib.redirect_stderr(io.StringIO()):
+            jobs = canary.fetch_jobs(lambda: next(reads), timeout=600, interval=15,
+                                     sleep=times.sleep, clock=times.clock)
+        self.assertEqual(times.slept, [15, 15])
+        self.assertEqual(canary.build_outcomes(jobs), {"pass1": {"libical": "compiled"}})
+
+    def test_gives_up_at_the_timeout_and_reports_what_it_read(self) -> None:
+        empty = [self.build_job([])]
+        times = FakeTime()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            jobs = canary.fetch_jobs(lambda: empty, timeout=40, interval=15,
+                                     sleep=times.sleep, clock=times.clock)
+        self.assertEqual(jobs, empty)
+        self.assertEqual(times.slept, [15, 15, 10])
+        self.assertIn("still reports no step results", err.getvalue())
+
+    def test_gh_run_jobs_flattens_every_page(self) -> None:
+        pages = [{"jobs": [{"name": "a"}]}, {"jobs": [{"name": "b"}]}]
+        done = subprocess.CompletedProcess([], 0, stdout=json.dumps(pages), stderr="")
+        with mock.patch.object(canary.subprocess, "run", return_value=done) as run:
+            jobs = canary.gh_run_jobs("o/r", "17", "2")
+        self.assertEqual([j["name"] for j in jobs], ["a", "b"])
+        self.assertEqual(
+            run.call_args.args[0][-1],
+            "repos/o/r/actions/runs/17/attempts/2/jobs?per_page=100",
+        )
+
+
+class FakeTime:
+    def __init__(self) -> None:
+        self.now = 0.0
+        self.slept: list[float] = []
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+
 class WorkflowShapeTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.workflow = yaml.safe_load(CANARY.read_text())
@@ -505,6 +614,14 @@ class WorkflowShapeTests(unittest.TestCase):
             json.loads(read_only["env"]["CANARY_SET"]),
             json.loads(self.workflow["env"]["CANARY_SET"]),
         )
+
+    def test_every_verify_step_reads_jobs_through_fetch_jobs(self) -> None:
+        # A direct read can catch a finished build before its steps settle and
+        # fail the check on a build that passed (#1397).
+        for path in (CANARY, CANARY.parent / "canary-read-only.yml"):
+            text = path.read_text()
+            self.assertNotIn("/jobs?per_page=100", text, path.name)
+            self.assertIn("tools/canary.py fetch-jobs", text, path.name)
 
     def test_every_canary_source_is_on_the_lookaside(self) -> None:
         from tools.package_inventory import source_locks
@@ -708,6 +825,26 @@ class MainTests(unittest.TestCase):
             ])
         self.assertEqual(code, 1)
         self.assertIn("::error title=canary image::one layer", err)
+
+    # -- fetch-jobs (every verify step) ------------------------------------
+
+    def test_fetch_jobs_prints_the_jobs_once_they_settle(self) -> None:
+        settled = [dict(job('pass1 / rebuild0 (["libical"]) / build (libical)',
+                            "success", "success"), id=7)]
+        seen = {}
+
+        def run(*args):
+            seen["args"] = args
+            return settled
+
+        with mock.patch.object(canary, "gh_run_jobs", run):
+            code, out, err = self.run_main([
+                "fetch-jobs", "--repository", "o/r", "--run-id", "17", "--attempt", "2",
+            ])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), settled)
+        self.assertEqual(seen["args"], ("o/r", "17", "2"))
+        self.assertEqual(err, "")
 
     # -- verify-flaky (canary.yml:312) -------------------------------------
 

@@ -14,6 +14,9 @@ workflow is plumbing; what it concludes lives here, where it is under test:
     canary.py merge-group --repository R --head-ref REF --head-sha SHA --set JSON
                                                  exit 0 when a merge queue group is proven
                                                  without building (see merge_group_proof)
+    canary.py fetch-jobs --repository R --run-id ID --attempt N
+                                                 one attempt's jobs, read again until GitHub
+                                                 has settled every build job's step results
     canary.py salt                               the cache namespace for pass1
     canary.py verify-image REF@DIGEST --utah-reader PATH --expect JSON
     canary.py verify-cache JOBS.json --set JSON --perturbed NAME
@@ -455,6 +458,92 @@ def verify_image(
 # The cache
 
 
+def _step_conclusions(job: dict) -> dict[str, str | None]:
+    return {step.get("name"): step.get("conclusion") for step in job.get("steps") or []}
+
+
+def _build_and_restore(steps: dict[str, str | None]) -> tuple[str | None, str | None]:
+    """The job's build conclusion (either lane) and its cache restore.
+
+    Only the lane that is listed decides: GitHub lists a skipped step with
+    its conclusion, so an absent lane step is one this workflow does not
+    have, while a listed step with no conclusion is one still settling. The
+    latter must read as None (unsettled), never as skipped -- a cache hit is
+    the one shape where both lanes are skipped, and it is settled.
+    """
+    lanes = [steps[name] for name in (BUILD_STEP, HERMETIC_BUILD_STEP) if name in steps]
+    concluded = [c for c in lanes if c not in (None, "skipped")]
+    if concluded:
+        build = concluded[0]
+    elif any(c is None for c in lanes):
+        build = None
+    elif lanes:
+        build = "skipped"
+    else:
+        build = None
+    return build, steps.get(RESTORE_STEP)
+
+
+def unsettled_build_jobs(jobs: list[dict]) -> list[str]:
+    """Successful build jobs whose step results the jobs API has not settled.
+
+    GitHub concludes a job before it finishes reporting that job's steps: a
+    read can list it successful with no ``steps`` at all, or with the build
+    steps still carrying a null conclusion. Read then, build_outcomes calls a
+    build that passed ``unclear (build None, restore None)`` and fails the
+    verify step (#1397). Only a step GitHub has not concluded can still
+    change, so a step it settled -- a skipped build, say -- is not waited on.
+    """
+    unsettled = []
+    for job in jobs:
+        if not BUILD_JOB.match(job.get("name", "")) or job.get("conclusion") != "success":
+            continue
+        build, restore = _build_and_restore(_step_conclusions(job))
+        unclear = build != "success" and not (build == "skipped" and restore == "success")
+        if unclear and (build is None or restore is None):
+            unsettled.append(job["name"])
+    return unsettled
+
+
+def gh_run_jobs(repository: str, run_id: str, attempt: str) -> list[dict]:
+    """Every job of one run attempt, across all pages."""
+    pages = json.loads(subprocess.run(
+        ["gh", "api", "--paginate", "--slurp",
+         f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"],
+        check=True, capture_output=True, text=True,
+    ).stdout)
+    return [job for page in pages for job in page.get("jobs", [])]
+
+
+def fetch_jobs(fetch, timeout: float = 600, interval: float = 15,
+               sleep=time.sleep, clock=time.monotonic) -> list[dict]:
+    """Read the run's jobs until GitHub has settled every build job's steps.
+
+    Waiting is the only accurate answer while the API still reports null
+    conclusions, so read again until they settle or `timeout` passes. The
+    last read is returned either way: the verify step then names exactly
+    what stayed unclear instead of hiding it.
+    """
+    deadline = clock() + timeout
+    for read in range(1, 1000):
+        jobs = fetch()
+        unsettled = unsettled_build_jobs(jobs)
+        if not unsettled:
+            return jobs
+        names = ", ".join(unsettled[:3])
+        wait = min(interval, deadline - clock())
+        if wait <= 0:
+            print(f"after {timeout:.0f}s and {read} reads the jobs API still reports no "
+                  f"step results for {len(unsettled)} finished build job(s): {names}",
+                  file=sys.stderr)
+            return jobs
+        print(f"the jobs API reports no step results yet for {len(unsettled)} finished "
+              f"build job(s) ({names}); read {read}, asking again in {wait:.0f}s",
+              file=sys.stderr)
+        sleep(wait)
+    return jobs
+
+
 def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
     """pass -> package -> 'compiled' | 'cache hit' | 'failed' | other."""
     outcomes: dict[str, dict[str, str]] = {}
@@ -462,11 +551,7 @@ def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
         match = BUILD_JOB.match(job.get("name", ""))
         if not match:
             continue
-        steps = {step["name"]: step.get("conclusion") for step in job.get("steps", [])}
-        build = steps.get(BUILD_STEP)
-        if build in (None, "skipped") and steps.get(HERMETIC_BUILD_STEP) not in (None, "skipped"):
-            build = steps[HERMETIC_BUILD_STEP]
-        restore = steps.get(RESTORE_STEP)
+        build, restore = _build_and_restore(_step_conclusions(job))
         if job.get("conclusion") != "success":
             outcome = "failed"
         elif build == "success":
@@ -477,20 +562,6 @@ def build_outcomes(jobs: list[dict]) -> dict[str, dict[str, str]]:
             outcome = f"unclear (build {build}, restore {restore})"
         outcomes.setdefault(match["pass"], {})[match["package"]] = outcome
     return outcomes
-
-
-def unsettled_build_jobs(jobs: list[dict]) -> list[str]:
-    """Finished successful builds whose step results have not appeared yet."""
-    names = []
-    for job in jobs:
-        if not BUILD_JOB.match(job.get("name", "")):
-            continue
-        if job.get("status") != "completed" or job.get("conclusion") != "success":
-            continue
-        steps = {step.get("name") for step in job.get("steps", [])}
-        if RESTORE_STEP not in steps or not steps & {BUILD_STEP, HERMETIC_BUILD_STEP}:
-            names.append(job["name"])
-    return names
 
 
 def load_jobs(path: Path, reads: int = 4, wait: float = 30.0) -> list[dict]:
@@ -786,6 +857,11 @@ def main(argv: list[str] | None = None) -> int:
     hermetic.add_argument("--set", required=True)
     hermetic.add_argument("--stage-dependency", action="append", default=[],
                           help="consumer=provider the consumer's lock must take from a stage")
+    fetch = commands.add_parser("fetch-jobs", help="one run attempt's jobs, once GitHub has "
+                                "settled every build job's step results")
+    fetch.add_argument("--repository", required=True)
+    fetch.add_argument("--run-id", required=True)
+    fetch.add_argument("--attempt", required=True)
     built = commands.add_parser("verify-built")
     built.add_argument("jobs", type=Path)
     built.add_argument("--pass", dest="pass_name", required=True)
@@ -868,6 +944,11 @@ def main(argv: list[str] | None = None) -> int:
         for problem in problems:
             print(f"::error title=canary hermetic::{problem}", file=sys.stderr)
         return 1 if problems else 0
+    if args.command == "fetch-jobs":
+        jobs = fetch_jobs(lambda: gh_run_jobs(args.repository, args.run_id, args.attempt))
+        json.dump(jobs, sys.stdout)
+        print()
+        return 0
     if args.command == "verify-built":
         outcomes = build_outcomes(load_jobs(args.jobs)).get(args.pass_name, {})
         problems = built_problems(outcomes, set(json.loads(args.set)), args.pass_name)
