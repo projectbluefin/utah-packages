@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """A passing maintainer-run Canary refreshes the fork pull request's own failed Canary once."""
 
+import contextlib
+import io
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -42,6 +46,44 @@ class RefreshTests(unittest.TestCase):
 
     def test_a_running_run_is_left_alone(self):
         self.assertIsNone(fork_canary.refresh_run([run(status="in_progress", conclusion=None)], PROOF)[0])
+
+    def test_a_cancelled_run_is_left_alone(self):
+        # Only a failure is re-run; a cancelled run was stopped on purpose.
+        run_id, why = fork_canary.refresh_run([run(conclusion="cancelled")], PROOF)
+        self.assertIsNone(run_id)
+        self.assertIn("cancelled, not a failure", why)
+
+
+class RefreshCommandTests(unittest.TestCase):
+    """The workflow reads `rerun=<id>` from stdout; anything else must not start a re-run."""
+
+    def refresh(self, runs, proof_at=PROOF):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs_json = Path(tmp) / "pr-runs.json"
+            runs_json.write_text(json.dumps(runs))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = fork_canary.main(["refresh", "--runs-json", str(runs_json), "--proof-at", proof_at])
+        return status, out.getvalue().splitlines()
+
+    def test_a_failure_before_the_proof_prints_the_run_to_rerun(self):
+        self.assertEqual(self.refresh([run(id=4242)]), (0, ["rerun=4242"]))
+
+    def test_nothing_to_rerun_prints_a_skip_and_no_rerun_line(self):
+        status, lines = self.refresh([run(conclusion="success")])
+        self.assertEqual(status, 0)
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("skip: "), lines)
+        self.assertFalse(any(line.startswith("rerun=") for line in lines))
+
+    def test_no_proof_prints_a_skip(self):
+        self.assertEqual(self.refresh([run()], proof_at=""),
+                         (0, ["skip: no passing maintainer-run Canary to refresh from"]))
+
+    def test_the_runs_json_and_proof_are_required(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            fork_canary.main(["refresh", "--proof-at", PROOF])
+        self.assertNotEqual(raised.exception.code, 0)
 
 
 class WorkflowTests(unittest.TestCase):
