@@ -67,17 +67,46 @@ class DecideTests(unittest.TestCase):
         with self.assertRaises(fork_canary.Refused):
             fork_canary.decide(pr(base={"ref": "release"}), [], REPO, REVIEWED)
 
-    def test_workflow_changes_from_a_fork_are_never_copied(self):
-        # canary.yml and the workflows it calls hold packages: write.
+    def test_a_workflow_change_is_never_copied_on_an_approve(self):
+        # Workflow changes need a deliberate maintainer-run dispatch, even when
+        # the Approve names the exact current head.
         for name in (".github/workflows/canary.yml", ".github/actions/x/action.yml", ".github/CODEOWNERS"):
-            with self.subTest(name=name), self.assertRaisesRegex(fork_canary.Refused, r"\.github/"):
-                fork_canary.decide(pr(), ["packages/foo/foo.spec", name], REPO, REVIEWED)
+            for approved in (MOVED, REVIEWED):
+                with self.subTest(name=name, approved=approved), self.assertRaisesRegex(
+                    fork_canary.Refused, "must run this workflow"
+                ):
+                    fork_canary.decide(pr(), ["packages/foo/foo.spec", name], REPO, REVIEWED,
+                                       approved_head=approved)
+
+    def test_a_workflow_change_requires_a_maintainer_run(self):
+        files = ["packages/foo/foo.spec", ".github/workflows/canary.yml"]
+        with self.assertRaisesRegex(fork_canary.Refused, "must run this workflow"):
+            fork_canary.decide(pr(), files, REPO, REVIEWED, approved_head=REVIEWED)
+        self.assertEqual(fork_canary.decide(pr(), files, REPO, REVIEWED), "copy")
+
+    def test_the_other_refusals_still_apply_to_a_workflow_change(self):
+        files = [".github/workflows/canary.yml"]
+        moved = pr(head={"sha": MOVED, "repo": {"full_name": "someone/utah-packages"}})
+        with self.assertRaisesRegex(fork_canary.Refused, "moved"):
+            fork_canary.decide(moved, files, REPO, REVIEWED)
+        with self.assertRaisesRegex(fork_canary.Refused, "by hand"):
+            fork_canary.decide(pr(changed_files=3000), files, REPO, REVIEWED)
+
+    def test_an_approve_never_starts_a_change_to_the_push_clock(self):
+        # canary-read-only.yml dates the pushes an Approve is checked against.
+        files = [fork_canary.PUSH_CLOCK_WORKFLOW]
+        with self.assertRaisesRegex(fork_canary.Refused, "canary-read-only.yml"):
+            fork_canary.decide(pr(), files, REPO, REVIEWED, approved_head=REVIEWED)
+        # A maintainer pressing the button with the reviewed head still can.
+        self.assertEqual(fork_canary.decide(pr(), files, REPO, REVIEWED), "copy")
 
     def test_a_rename_out_of_dot_github_is_still_a_workflow_change(self):
         # The workflow lists previous_filename too, so moving a workflow away
         # is judged like editing it.
+        files = ["workflows/x.yml", ".github/workflows/x.yml"]
+        self.assertEqual(fork_canary.workflow_changes(files), [".github/workflows/x.yml"])
         with self.assertRaises(fork_canary.Refused):
-            fork_canary.decide(pr(), ["workflows/x.yml", ".github/workflows/x.yml"], REPO, REVIEWED)
+            fork_canary.decide(pr(), files, REPO, REVIEWED, approved_head=MOVED)
 
     def test_a_path_that_only_looks_like_dot_github_is_fine(self):
         for name in ("docs/.github/notes.md", "x.github/y", "packages/.github-keep/x"):
@@ -108,13 +137,15 @@ class DecideTests(unittest.TestCase):
 
 
 class CommandLineTests(unittest.TestCase):
-    def run_cli(self, pull, files, sha=REVIEWED):
+    def run_cli(self, pull, files, sha=REVIEWED, approved_head=None):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "pr.json").write_text(json.dumps(pull))
             (tmp / "files.txt").write_text("\n".join(files) + ("\n" if files else ""))
             argv = ["--pr-json", str(tmp / "pr.json"), "--files", str(tmp / "files.txt"),
                     "--repository", REPO, "--head-sha", sha]
+            if approved_head is not None:
+                argv += ["--approved-head", approved_head]
             with mock.patch("builtins.print") as out:
                 code = fork_canary.main(argv)
             return code, "\n".join(str(c.args[0]) for c in out.call_args_list)
@@ -123,18 +154,92 @@ class CommandLineTests(unittest.TestCase):
         code, out = self.run_cli(pr(), ["packages/foo/foo.spec"])
         self.assertEqual(code, 0)
         self.assertIn("action=copy", out.splitlines())
+        self.assertIn("workflows=false", out.splitlines())
+
+    def test_a_reviewed_workflow_change_asks_for_the_workflow_token(self):
+        for approved in (None, ""):
+            with self.subTest(approved=approved):
+                code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=approved)
+                self.assertEqual(code, 0)
+                self.assertIn("action=copy", out.splitlines())
+                self.assertIn("workflows=true", out.splitlines())
+
+        code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=REVIEWED)
+        self.assertEqual(code, 1)
+        self.assertIn("must run this workflow", out)
+        self.assertNotIn("workflows=true", out.splitlines())
 
     def test_a_refusal_fails_the_run_with_an_annotation_and_no_action(self):
-        code, out = self.run_cli(pr(), [".github/workflows/canary.yml"])
+        code, out = self.run_cli(pr(), [".github/workflows/canary.yml"], approved_head=MOVED)
         self.assertEqual(code, 1)
         self.assertIn("::error", out)
         self.assertNotIn("action=", out)
+        self.assertNotIn("workflows=", out)
+
+    def test_an_in_repository_workflow_change_needs_no_token(self):
+        own = pr(head={"sha": REVIEWED, "repo": {"full_name": REPO}})
+        code, out = self.run_cli(own, [".github/workflows/canary.yml"])
+        self.assertEqual(code, 0)
+        self.assertIn("action=skip", out.splitlines())
+        self.assertIn("workflows=false", out.splitlines())
+
 
     def test_an_in_repository_pull_request_succeeds_with_skip(self):
         own = pr(head={"sha": REVIEWED, "repo": {"full_name": REPO}})
         code, out = self.run_cli(own, ["packages/foo/foo.spec"])
         self.assertEqual(code, 0)
         self.assertIn("action=skip", out.splitlines())
+
+class StaleWorkflowTests(unittest.TestCase):
+    """A copy pushed with the workflow token must not run older .github/ files than main's."""
+
+    @staticmethod
+    def compare(*files):
+        return {"files": [dict(f) if isinstance(f, dict) else {"filename": f} for f in files]}
+
+    def test_anything_main_changed_under_dot_github_is_stale(self):
+        compare = self.compare(".github/workflows/other.yml", "packages/foo/foo.spec", ".github/CODEOWNERS")
+        self.assertEqual(fork_canary.stale_workflows(compare),
+                         [".github/CODEOWNERS", ".github/workflows/other.yml"])
+
+    def test_a_file_the_pull_request_also_edits_is_still_stale(self):
+        # Review finding: main hardens canary.yml after the branch point and the
+        # pull request edits the same file. Its copy would undo main's change.
+        self.assertEqual(fork_canary.stale_workflows(self.compare(".github/workflows/canary.yml")),
+                         [".github/workflows/canary.yml"])
+
+    def test_a_rename_on_main_counts_by_either_name(self):
+        moved = {"filename": "ci/x.yml", "previous_filename": ".github/workflows/x.yml"}
+        self.assertEqual(fork_canary.stale_workflows(self.compare(moved)), [".github/workflows/x.yml"])
+
+    def test_main_changing_nothing_under_dot_github_is_fine(self):
+        self.assertEqual(fork_canary.stale_workflows(self.compare("packages/foo/foo.spec", "docs/x.md")), [])
+        self.assertEqual(fork_canary.stale_workflows({"files": []}), [])
+        self.assertEqual(fork_canary.stale_workflows({}), [])
+
+    def test_a_list_github_cut_short_is_refused(self):
+        many = self.compare(*[f"packages/p{i}/p.spec" for i in range(fork_canary.COMPARE_FILES_LIMIT)])
+        stale = fork_canary.stale_workflows(many)
+        self.assertEqual(len(stale), 1)
+        self.assertTrue(stale[0].startswith(".github/"))
+
+    def test_the_command_prints_one_path_per_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            compare = Path(tmp) / "compare.json"
+            compare.write_text(json.dumps(self.compare(".github/workflows/b.yml", ".github/workflows/a.yml")))
+            with mock.patch("builtins.print") as out:
+                code = fork_canary.stale_workflows_main(["--compare-json", str(compare)])
+        self.assertEqual(code, 0)
+        self.assertEqual([c.args[0] for c in out.call_args_list],
+                         [".github/workflows/a.yml", ".github/workflows/b.yml"])
+
+    def test_the_command_fails_on_an_answer_without_a_file_list(self):
+        for answer in ([], {"files": "x"}):
+            with tempfile.TemporaryDirectory() as tmp:
+                compare = Path(tmp) / "compare.json"
+                compare.write_text(json.dumps(answer))
+                with self.subTest(answer=answer), mock.patch("builtins.print"):
+                    self.assertEqual(fork_canary.stale_workflows_main(["--compare-json", str(compare)]), 2)
 
 
 class WorkflowTests(unittest.TestCase):
@@ -188,8 +293,9 @@ class WorkflowTests(unittest.TestCase):
         # Fetched head must equal the reviewed sha before it is pushed, and the
         # push names that sha, never a branch that could move.
         verify = runs.index('test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"')
-        push = runs.index('git push --force origin "${HEAD_SHA}:refs/heads/canary/pr-${PR}"')
+        push = runs.index('git push --force "$remote" "${HEAD_SHA}:refs/heads/canary/pr-${PR}"')
         self.assertLess(verify, push)
+        self.assertLess(runs.index("remote=origin"), push)
         self.assertIn(fork_canary.BRANCH_PREFIX + "${PR}", runs)
 
     def test_the_dispatch_names_no_pr_so_an_older_canary_yml_still_runs_it_unconditionally(self):
@@ -200,11 +306,162 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('gh workflow run canary.yml -R "$REPOSITORY" --ref "canary/pr-${PR}"', dispatch["run"])
         self.assertNotRegex(dispatch["run"], r"-f\s+pr=")
 
+    def test_the_check_passes_the_approved_head_through_the_environment(self):
+        check = next(s for s in self.steps if s.get("id") == "check")
+        self.assertEqual(check["env"]["APPROVED_HEAD"], "${{ inputs.approved_head }}")
+        self.assertIn('--approved-head "$APPROVED_HEAD"', check["run"])
+        self.assertIn('[[ "$APPROVED_HEAD" =~ ^[0-9a-f]{40}$ ]]', check["run"])
+        self.assertIn('echo "workflows=${workflows:-false}" >> "$GITHUB_OUTPUT"', check["run"])
+
+    def test_the_workflow_token_is_minted_only_for_a_reviewed_workflow_change(self):
+        token = next(s for s in self.steps if s.get("id") == "workflow-token")
+        self.assertEqual(token["if"],
+                         "steps.check.outputs.action == 'copy' && steps.check.outputs.workflows == 'true'")
+        self.assertTrue(token["uses"].startswith("actions/create-github-app-token@"))
+        self.assertEqual(token["with"]["repositories"], "${{ github.event.repository.name }}")
+        self.assertNotIn("owner", token["with"])
+        scopes = {k: v for k, v in token["with"].items() if k.startswith("permission-")}
+        self.assertEqual(scopes, {"permission-contents": "write", "permission-workflows": "write"})
+        # Minted before the copy that uses it, and used nowhere else.
+        names = [s.get("name") for s in self.steps]
+        self.assertLess(names.index(token["name"]), names.index("Copy the reviewed commit into this repository"))
+        for step in self.steps:
+            if step is not token and step.get("name") != "Copy the reviewed commit into this repository":
+                self.assertNotIn("workflow-token", json.dumps(step))
+
+    def test_the_workflow_token_pushes_only_after_the_stale_check_passes(self):
+        copy = next(s for s in self.steps if s.get("name") == "Copy the reviewed commit into this repository")
+        run = copy["run"]
+        verify = run.index('test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"')
+        compare = run.index('gh api "repos/$REPOSITORY/compare/${HEAD_SHA}...${MAIN_SHA}" > compare.json')
+        stale = run.index("python3 tools/fork_canary.py stale-workflows --compare-json compare.json")
+        use = run.index('remote="https://x-access-token:${WORKFLOW_TOKEN}@github.com/${REPOSITORY}.git"')
+        push = run.index('git push --force "$remote" "${HEAD_SHA}:refs/heads/canary/pr-${PR}"')
+        self.assertLess(verify, compare)
+        self.assertLess(compare, stale)
+        self.assertLess(stale, use)
+        self.assertLess(use, push)
+        # The token is only used inside the workflows branch, and never saved.
+        self.assertIn('if [ "$WORKFLOWS" = true ]; then', run[:use])
+        self.assertNotIn("git remote set-url", run)
+        self.assertNotIn("git config", run)
+        self.assertEqual(copy["env"]["WORKFLOW_TOKEN"], "${{ steps.workflow-token.outputs.token }}")
+        self.assertEqual(copy["env"]["MAIN_SHA"], "${{ github.sha }}")
+
     def test_every_later_step_waits_for_the_decision_to_copy(self):
         for name in ("Copy the reviewed commit into this repository", "Dispatch Canary on the copy",
                      "Tell the pull request"):
             step = next(s for s in self.steps if s.get("name") == name)
             self.assertEqual(step["if"], "steps.check.outputs.action == 'copy'")
+
+
+class CopyStepTests(unittest.TestCase):
+    """Run the copy step's own shell with stand-in git and gh."""
+
+    def copy(self, workflows, compare_files=(), push_error=""):
+        import os
+        import subprocess
+        import sys
+
+        workflow = yaml.safe_load(WORKFLOW.read_text())
+        script = next(step["run"] for step in workflow["jobs"]["dispatch"]["steps"]
+                      if step.get("name") == "Copy the reviewed commit into this repository")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            work = root / "work"
+            work.mkdir()
+            (work / "tools").symlink_to(ROOT / "tools")
+            (bin_dir / "python3").symlink_to(sys.executable)
+            log = root / "log.jsonl"
+            stub = """#!{python}
+import json, os, sys
+with open(os.environ["STUB_LOG"], "a") as f:
+    f.write(json.dumps({{"cmd": "{name}", "args": sys.argv[1:],
+                        "env": {{k: v for k, v in os.environ.items() if k.startswith("GIT_CONFIG")}}}}) + "\\n")
+{body}
+"""
+            git = """
+if sys.argv[1:3] == ["rev-parse", "FETCH_HEAD"]:
+    print(os.environ["HEAD_SHA"])
+elif sys.argv[1] == "push" and os.environ["PUSH_ERROR"]:
+    sys.stderr.write(os.environ["PUSH_ERROR"])
+    sys.exit(1)
+"""
+            gh = """
+if "/compare/" in " ".join(sys.argv):
+    print(os.environ["COMPARE"])
+"""
+            for name, body in (("git", git), ("gh", gh)):
+                path = bin_dir / name
+                path.write_text(stub.format(python=sys.executable, name=name, body=body))
+                path.chmod(0o755)
+            result = subprocess.run(
+                ["bash", "-c", script], cwd=work, capture_output=True, text=True,
+                env={**{k: v for k, v in os.environ.items() if not k.startswith("GIT_CONFIG")},
+                     "PATH": f"{bin_dir}:{os.environ['PATH']}", "STUB_LOG": str(log),
+                     "PR": "7", "HEAD_SHA": REVIEWED, "MAIN_SHA": MOVED, "REPOSITORY": REPO,
+                     "GH_TOKEN": "gh-token", "WORKFLOWS": "true" if workflows else "false",
+                     "WORKFLOW_TOKEN": "wf-token" if workflows else "",
+                     "COMPARE": json.dumps({"files": [{"filename": f} for f in compare_files]}),
+                     "PUSH_ERROR": push_error},
+            )
+            calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+            return result, calls
+
+    @staticmethod
+    def pushes(calls):
+        return [c for c in calls if c["cmd"] == "git" and c["args"][:1] == ["push"]]
+
+    @staticmethod
+    def comments(calls):
+        return [c for c in calls if c["cmd"] == "gh" and c["args"][:2] == ["pr", "comment"]]
+
+    def test_an_ordinary_copy_pushes_to_origin_with_no_workflow_token(self):
+        result, calls = self.copy(workflows=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        [push] = self.pushes(calls)
+        self.assertEqual(push["args"], ["push", "--force", "origin", f"{REVIEWED}:refs/heads/canary/pr-7"])
+        self.assertEqual(push["env"], {})
+        self.assertFalse([c for c in calls if "/compare/" in " ".join(c["args"])])
+
+    def test_a_reviewed_workflow_change_pushes_with_the_workflow_token_only(self):
+        result, calls = self.copy(workflows=True, compare_files=["packages/foo/foo.spec"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        [push] = self.pushes(calls)
+        self.assertEqual(push["args"][:3],
+                         ["push", "--force", f"https://x-access-token:wf-token@github.com/{REPO}.git"])
+        # checkout's GITHUB_TOKEN header is reset for that push.
+        self.assertEqual(push["env"], {"GIT_CONFIG_COUNT": "1",
+                                       "GIT_CONFIG_KEY_0": "http.https://github.com/.extraheader",
+                                       "GIT_CONFIG_VALUE_0": ""})
+        self.assertFalse([c for c in calls if c["cmd"] == "git" and c["args"][:1] in (["remote"], ["config"])])
+
+    def test_a_stale_workflow_change_is_not_pushed_and_says_why(self):
+        result, calls = self.copy(workflows=True, compare_files=[".github/workflows/canary.yml"])
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.pushes(calls), [])
+        [comment] = self.comments(calls)
+        body = comment["args"][comment["args"].index("--body") + 1]
+        self.assertIn("was not made", body)
+        self.assertIn(".github/workflows/canary.yml", body)
+        self.assertNotIn("GitHub does not let", body)
+        self.assertIn("main changed .github/workflows/canary.yml", result.stdout)
+
+    def test_githubs_own_refusal_keeps_its_comment(self):
+        error = (" ! [remote rejected] x -> canary/pr-7 (refusing to allow a GitHub App to create or update "
+                 "workflow .github/workflows/x.yml without workflows permission)\n")
+        result, calls = self.copy(workflows=False, push_error=error)
+        self.assertEqual(result.returncode, 1)
+        [comment] = self.comments(calls)
+        body = comment["args"][comment["args"].index("--body") + 1]
+        self.assertIn("GitHub does not let this workflow copy", body)
+
+    def test_another_push_failure_fails_without_a_comment(self):
+        result, calls = self.copy(workflows=False, push_error="fatal: network down\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.comments(calls), [])
 
 
 class CleanupTests(unittest.TestCase):
@@ -980,6 +1237,23 @@ class OnApproveWorkflowTests(unittest.TestCase):
         # under a ref of their own; nothing is checked out from them.
         self.assertEqual(re.findall(r"git fetch[^\n]*", self.runs), [
             'git fetch --no-tags --quiet --filter=blob:none origin "+refs/pull/${pr}/head:refs/remotes/pull/${pr}"; then'])
+
+    def test_an_approve_does_not_start_a_workflow_change(self):
+        # A refused dispatch would use up this head's one start, so the scheduler
+        # leaves workflow changes to a maintainer's manual start.
+        files = self.runs.index('"repos/$REPOSITORY/pulls/$pr/files"')
+        check = self.runs.index(
+            'if grep -q \'^\\.github/\' pr-files.txt; then', files)
+        start = self.runs.index("gh workflow run canary-fork-pr.yml")
+        self.assertLess(check, start)
+        # Read into a file first: grep -q closing a pipe early would fail it under pipefail.
+        self.assertNotIn("| grep -q '^\\.github/'", self.runs)
+
+    def test_a_change_to_the_push_clock_is_never_started_by_an_approve(self):
+        files = self.runs.index('"repos/$REPOSITORY/pulls/$pr/files"')
+        check = self.runs.index("grep -qx '\\.github/workflows/canary-read-only\\.yml' pr-files.txt", files)
+        self.assertLess(check, self.runs.index("gh workflow run canary-fork-pr.yml"))
+        self.assertEqual(fork_canary.PUSH_CLOCK_WORKFLOW, ".github/workflows/canary-read-only.yml")
 
     def test_an_approve_carries_over_merges_of_main_only_through_the_tested_check(self):
         self.assertIn('--pushes-json pushes.json', self.runs)
