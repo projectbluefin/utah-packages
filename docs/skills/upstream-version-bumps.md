@@ -188,6 +188,16 @@ the reference when Fedora has one. Seen so far:
   DeckLink patch's hunk matched, so with it gone the hunk expected
   `decklink` immediately above `libmpeghdec`. Rebase the dependent patch
   against the lists `%prep` now hands it (run 48556571245).
+- A patch that upstream still needs but whose context moved has to be
+  rebased, not dropped. gflags 2.3.1 changed `cmake/package.pc.in` from
+  `bindir=${prefix}/...` to `bindir=${exec_prefix}/...`, so Fedora's
+  `gflags-fix_pkgconfig.patch` stopped matching and the held 2.3.1 build
+  died in `%prep`. A failed forward apply together with a failed reverse
+  apply is how the two are told apart: the reverse apply is clean when
+  upstream took the patch, and the patch is still needed when neither
+  direction applies. Rebase it onto the new file and keep its effect (the
+  `libdir` line the patch fixes), rather than dropping the patch and
+  shipping the `.pc` it corrects.
 - Rawhide at the same version has often already dropped, rebased or added a
   patch (libayatana-appindicator 0.6.0 needed Rawhide's gapi metadata patch
   for its mono bindings).
@@ -785,6 +795,28 @@ only after downloading it and checking that it serves the locked SHA-512.
   `LICENSE`, so the recipe installs those texts. Both carried patches go:
   `0049` is upstreamed (4.0.4 already passes `objcopy --output-target`)
   and `0048` was never applied.
+- **gflags 2.2.2 -> 2.3.1.** The daily gate proposed this release and held
+  it against run 44765133559: 2.3.1 changed `cmake/package.pc.in` from
+  `bindir=${prefix}/...` to `bindir=${exec_prefix}/...`, so
+  `gflags-fix_pkgconfig.patch` no longer applied and the build died in
+  `%prep`. A hold blocks only that version, and the gate will not make a
+  recipe change, so the fix is a hand move. Rawhide still builds 2.2.2, so
+  the payload is the upstream tag archive; the patch was rebased onto the
+  new template with its effect unchanged (the generated `.pc` keeps the
+  absolute `libdir`). Upstream takes the soname from major.minor, so the
+  move also turns `libgflags.so.2.2` into `libgflags.so.2.3`, and every
+  minor release moves it again: gflags joins
+  `config/bump-review-only.txt`. The tag archive still declares
+  `PACKAGE_VERSION` 2.3.0, so `pkgconfig(gflags)` and `cmake(gflags)`
+  report 2.3.0 and the library file is `libgflags.so.2.3.0`, while the RPM
+  `Version:` is 2.3.1. At this move, checked against the published
+  repository, glog is the only recipe whose binary requires the soname;
+  librime and jpegxl are rebuilt by the build graph through their
+  `gflags-devel` BuildRequires. Prove the move with
+  `rebuild-rpms.yml` dispatched over
+  `["gflags","glog","librime","jpegxl"]`; a fork pull request cannot
+  dispatch that run, so a maintainer runs it on the pull request's Canary
+  copy.
 
 ### Locks left without a feed
 

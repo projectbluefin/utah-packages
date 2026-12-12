@@ -30,6 +30,10 @@ fprintd
 fuse
 fwupd
 gdm
+# gflags 2.3 moves the soname to libgflags.so.2.3 (glog links
+# libgflags.so.2.2; librime and jpegxl BuildRequire gflags-devel), and every
+# minor release moves it again. Move it by hand and rebuild its consumers.
+gflags
 # These run as root or handle login. An Anitya feed on their upstream primary
 # makes a same-major release an unattended, self-merging bump (#1189), so keep
 # them on the review list even though the bytes are versioned in the URL.
