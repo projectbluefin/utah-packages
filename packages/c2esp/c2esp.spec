@@ -65,6 +65,9 @@ make -C src/ install DESTDIR=%{buildroot}
 %{_datadir}/cups/drv/c2esp
 
 %changelog
+* Fri Dec 11 2026 Project Bluefin <noreply@projectbluefin.io> - 2.7-38
+- Rebuild against jbigkit-libs 2.2 (utah-packages#1466)
+
 * Wed Jul 15 2026 Fedora Release Engineering <releng@fedoraproject.org> - 2.7-38
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 
