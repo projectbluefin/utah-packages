@@ -246,6 +246,9 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
         fedora = [
             "https://mirror.acm.umn.edu/fedora/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-1.noarch.rpm",
             "http://example.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/g-1.noarch.rpm",
+            # mirror.dst.ca serves Fedora under /fedora-linux/; run 48662266208
+            # kept retrying it because the rewrite did not recognize the layout.
+            "http://mirror.dst.ca/fedora-linux/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-2.noarch.rpm",
         ]
         with tempfile.TemporaryDirectory() as directory:
             lock = Path(directory) / "remote.json"
@@ -256,6 +259,7 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
         self.assertEqual(urls[2:], [
             "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-1.noarch.rpm",
             "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/g-1.noarch.rpm",
+            "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-2.noarch.rpm",
         ])
 
     def test_each_retry_asks_hummingbird_for_a_different_spelling_of_the_same_file(self) -> None:

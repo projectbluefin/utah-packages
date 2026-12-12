@@ -178,15 +178,17 @@ PY
   ls "$H"/lock/*.src.rpm
 }
 
-# Rewrite every Fedora mirror URL in a lock to Fedora's redirector. Only a
-# URL with a /fedora/linux/ path (optionally under /pub/, or the doubled
-# /fedora/fedora/linux/ some mirrors use) matches; anything else, such as
-# packages.redhat.com, is left exactly as it is.
+# Rewrite every Fedora mirror URL in a lock to Fedora's redirector. Any path
+# that ends in fedora/linux/ (or the doubled fedora/fedora/linux/ some mirrors
+# use), under whatever prefix that mirror serves it from -- /pub/, /fedora-linux/
+# (run 48662266208: mirror.dst.ca refused connections and every retry kept the
+# dead URL because its layout did not match), and so on -- matches; anything
+# else, such as packages.redhat.com, is left exactly as it is.
 redirect_fedora_urls() {
   python3 - "$1" <<'PY'
 import json, re, sys
 path = sys.argv[1]
-FEDORA_PATH = re.compile(r"^https?://[^/]+/(?:pub/)?fedora/(?:fedora/)?linux/")
+FEDORA_PATH = re.compile(r"^https?://[^/]+/(?:[^/]+/)*?fedora/(?:fedora/)?linux/")
 REDIRECTOR = "https://download.fedoraproject.org/pub/fedora/linux/"
 lock = json.load(open(path))
 for r in lock["buildroot"]["rpms"]:
