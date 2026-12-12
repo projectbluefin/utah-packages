@@ -788,6 +788,41 @@ def summary(
     return "\n".join(lines) + "\n"
 
 
+def job_annotations(repository: str, job: dict, run_id: str | None,
+                    run_attempt: int) -> list[dict]:
+    """Annotations for a build job. A failed-jobs re-run copies a passing job
+    into the new attempt under a new id with no annotations; the annotations
+    stay on the job in the attempt that ran it, which has the same name and
+    the same started_at."""
+    def fetch(job_id) -> list[dict]:
+        return json.loads(subprocess.run(
+            ["gh", "api", f"repos/{repository}/check-runs/{job_id}/annotations"],
+            check=True, capture_output=True, text=True,
+        ).stdout)
+
+    annotations = fetch(job["id"])
+    if annotations or not run_id or run_attempt <= 1 or not job.get("started_at"):
+        return annotations
+    for attempt in range(run_attempt - 1, 0, -1):
+        lines = subprocess.run(
+            ["gh", "api", "--paginate",
+             f"repos/{repository}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100",
+             "--jq", ".jobs[]"],
+            check=True, capture_output=True, text=True,
+        ).stdout.splitlines()
+        parsed = (json.loads(line) for line in lines if line.strip())
+        earlier = next((j for j in parsed
+                        if j.get("name") == job["name"]
+                        and j.get("started_at") == job["started_at"]), None)
+        if earlier is None:
+            return annotations
+        if earlier.get("id") != job["id"]:
+            found = fetch(earlier["id"])
+            if found:
+                return found
+    return annotations
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -875,10 +910,10 @@ def main(argv: list[str] | None = None) -> int:
                     and BUILD_JOB.match(j["name"])["package"] == args.package), None)
         annotations = []
         if job is not None:
-            annotations = json.loads(subprocess.run(
-                ["gh", "api", f"repos/{os.environ['REPOSITORY']}/check-runs/{job['id']}/annotations"],
-                check=True, capture_output=True, text=True,
-            ).stdout)
+            annotations = job_annotations(
+                os.environ["REPOSITORY"], job,
+                os.environ.get("RUN_ID"), int(os.environ.get("RUN_ATTEMPT") or "1"),
+            )
         problems = flaky_problems(jobs, args.pass_name, args.package, annotations)
         for problem in problems:
             print(f"::error title=canary flaky check::{problem}", file=sys.stderr)
