@@ -623,6 +623,9 @@ class UnsignedSeedRecoveryTests(unittest.TestCase):
             created = tmp / "created"
             run_dir = tmp / "run"
             run_dir.mkdir()
+            # The step invokes tools/verify_factory_seed.sh by a workspace
+            # path, so the sandbox needs the real tools directory.
+            (run_dir / "tools").symlink_to(Path(__file__).resolve().parent.parent / "tools")
 
             (bin_dir / "podman").write_text(
                 "#!/usr/bin/env bash\n"
