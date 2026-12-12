@@ -72,9 +72,6 @@ CXXFLAGS="%{optflags} -fno-strict-aliasing" \
 %{_datadir}/cups/drv/splix
 
 %changelog
-* Fri Dec 11 2026 Project Bluefin <noreply@projectbluefin.io> - 2.0.1-7
-- Rebuild against jbigkit-libs 2.2 (utah-packages#1466)
-
 * Fri Jul 17 2026 Fedora Release Engineering <releng@fedoraproject.org> - 2.0.1-7
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 
