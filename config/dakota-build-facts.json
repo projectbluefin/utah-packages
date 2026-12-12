@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "dakota_revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
+ "dakota_revision": "f2d7ad1c9936a8664f0ab3cdc8ee0cab8ed2be89",
  "refs": {
-  "dakota": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
-  "gnome-build-meta": "ec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
+  "dakota": "f2d7ad1c9936a8664f0ab3cdc8ee0cab8ed2be89",
+  "gnome-build-meta": "f9deeaf49d2f83b79768955456ca68ff86f93d05",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
-  "freedesktop-sdk-extra": "1c3778a286f87e2202d9af7b92542e5d49d50929"
+  "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
  },
  "junction_patches": {
   "gnome-build-meta": [
@@ -112,6 +112,12 @@
   },
   "bluefin/efibootmgr.bst": {
    "kind": "make"
+  },
+  "bluefin/evolution-ews.bst": {
+   "kind": "cmake",
+   "options": {
+    "cmake-local": "-DLIB_INSTALL_DIR=%{libdir} -DSYSCONF_INSTALL_DIR=%{sysconfdir} -DWITH_EVOLUTION=OFF -DWITH_MSPACK=ON -DENABLE_TESTS=OFF"
+   }
   },
   "bluefin/fastfetch.bst": {
    "kind": "cmake"
@@ -229,6 +235,12 @@
     "cmake-local": "-DBUILD_SHARED_LIBS=ON -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF"
    }
   },
+  "bluefin/libmspack.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--disable-static"
+   }
+  },
   "bluefin/librime.bst": {
    "kind": "cmake",
    "options": {
@@ -321,6 +333,9 @@
     "cmake-local": "-DUSE_SYSTEM_MARISA=ON -DLIB_INSTALL_DIR=%{libdir} -DENABLE_GTEST=OFF -DBUILD_DOCUMENTATION=OFF"
    }
   },
+  "bluefin/p11-kit-server-units.bst": {
+   "kind": "manual"
+  },
   "bluefin/pam-u2f.bst": {
    "kind": "autotools",
    "options": {
@@ -400,7 +415,7 @@
     {
      "path": "patches/shell-extensions/tailscale-setup.patch",
      "subject": "Provide Tailscale setup and recover from unavailable or unauthorized daemon",
-     "hunks": "3e74750b7104b6fd"
+     "hunks": "1a3212bc01eafda4"
     }
    ]
   },
@@ -486,14 +501,17 @@
     "meson-local": "-Dgtk3=true -Dgtk4=true -Ddocs=false -Dvapi=false -Dglade=false"
    }
   },
-  "bluefin/wallpaper-month.bst": {
-   "kind": "manual"
-  },
   "bluefin/wallpapers.bst": {
    "kind": "manual"
   },
   "bluefin/wireplumber-pcsp.bst": {
    "kind": "manual"
+  },
+  "bluefin/xdg-native-messaging-proxy.bst": {
+   "kind": "meson",
+   "options": {
+    "meson-local": "-Dsystemd-user-unit-dir=/usr/lib/systemd/user"
+   }
   },
   "bluefin/xdg-terminal-exec.bst": {
    "kind": "manual"
@@ -4141,14 +4159,7 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-openssl --with-tpm2"
-   },
-   "patches": [
-    {
-     "path": "patches/libtpms/libtpms-gcc16.patch",
-     "subject": "Fix a compilation error in TPMLIB_GetPlaintext",
-     "hunks": "19a0f8a0e04713cf"
-    }
-   ]
+   }
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/mokutil.bst": {
    "kind": "autotools"
