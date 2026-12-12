@@ -1,5 +1,5 @@
 Name:       wireplumber
-Version:    0.5.20
+Version:    0.5.21
 Release:    1%{?dist}
 Summary:    A modular session/policy manager for PipeWire
 
@@ -133,6 +133,9 @@ fi
 %{_datadir}/doc/wireplumber/
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.5.21-1
+- Update to 0.5.21
+
 * Thu Dec 10 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.5.20-1
 - Update to 0.5.20
 

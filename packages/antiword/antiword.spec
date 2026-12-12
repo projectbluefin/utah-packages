@@ -1,7 +1,7 @@
 Summary:    MS Word to ASCII/Postscript converter
 Name:       antiword
-Version:    0.37
-Release:    45%{?dist}
+Version:    0.38.1
+Release:    1%{?dist}
 # Original host is gone. This release import has identical source files;
 # the maintained mirror adds only LICENSE and README.md.
 %global source_commit 3f371a2fd2e8b7ba3c0793381e1a1df0d561f961
@@ -59,6 +59,9 @@ iconv -f iso-8859-1 -t utf-8 Docs/Netscape > Docs/Netscape.utf8
 %{_datadir}/%{name}
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.38.1-1
+- Update to 0.38.1
+
 * Wed Jul 15 2026 Fedora Release Engineering <releng@fedoraproject.org> - 0.37-45
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

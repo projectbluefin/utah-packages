@@ -12,7 +12,7 @@
 %bcond_with unwind
 
 Name:           gstreamer1
-Version:        1.28.9
+Version:        1.28.10
 Release:        1%{?dist}
 Summary:        GStreamer streaming media framework runtime
 
@@ -205,6 +205,9 @@ install -m0644 -D %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/fileattrs/gstreamer
 
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.28.10-1
+- Update to 1.28.10
+
 * Fri Nov 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.28.9-1
 - Update to 1.28.9
 
