@@ -13,6 +13,7 @@ half may read. These tests hold that shape.
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -470,6 +471,194 @@ class IcuAgreementTests(unittest.TestCase):
         for line in uncommented(BUILD_STAGE).splitlines():
             if "fedora.excludepkgs" in line:
                 self.assertNotIn("libicu-77", line)
+
+
+class PrepareUnsignedFactoryTests(unittest.TestCase):
+    """prepare must not wedge on an unsigned tag before publish can recover.
+
+    Publish's seed step classifies and recovers from an unsigned seed (see
+    ``tests/test_incremental_publish.py``), but prepare runs first and hands
+    the resolved digest to ``load-factory-repo``, whose own ``cosign verify``
+    failed there with "no signatures found" -- so a new run on a plain branch
+    still stopped in prepare (#1476). Run prepare's own resolution step
+    against stubbed ``docker`` and ``cosign`` and prove it applies the same
+    rule: an unsigned branch, canary, or factory_tag image is no witness and
+    nothing is skipped; an unsigned ``latest`` on main is refused before any
+    build, and a foreign signature is never worked around.
+    """
+
+    IMAGE = "ghcr.io/projectbluefin/utah-packages"
+    A = IMAGE + "@sha256:aaa"
+
+    @classmethod
+    def setUpClass(cls):
+        step = next(
+            s for s in yaml.safe_load(REBUILD.read_text())["jobs"]["prepare"]["steps"]
+            if s.get("id") == "factory_image"
+        )
+        cls.script = step["run"]
+
+    def _run(self, *, signed=(), ref, publish_tag="", factory_tag="", pullable=(),
+             cosign_error="", digest="sha256:aaa", ref_name=None):
+        if ref_name is None:
+            ref_name = ref.removeprefix("refs/heads/")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            bin_dir = tmp / "bin"
+            bin_dir.mkdir()
+            calls = tmp / "calls.log"
+            output = tmp / "output"
+            output.touch()
+            run_dir = tmp / "run"
+            run_dir.mkdir()
+
+            (bin_dir / "docker").write_text(
+                "#!/usr/bin/env bash\n"
+                "set -u\n"
+                'echo "docker $*" >> "$CALLS"\n'
+                'case "$1" in\n'
+                "  login) exit 0 ;;\n"
+                "  pull)\n"
+                '    ref="${!#}"\n'
+                '    tag="${ref##*:}"\n'
+                '    case ",${PULLABLE:-}," in\n'
+                '      *",${tag},"*) exit 0 ;;\n'
+                "    esac\n"
+                "    exit 1 ;;\n"
+                "  image)\n"
+                '    case "$*" in\n'
+                '      *RepoDigests*) printf \'%s@%s\\n\' "$IMAGE" "$PODMAN_DIGEST" ;;\n'
+                '      *Labels*) printf \'{}\\n\' ;;\n'
+                "      *) printf '\\n' ;;\n"
+                "    esac ;;\n"
+                "  *) exit 0 ;;\n"
+                "esac\n"
+            )
+            (bin_dir / "cosign").write_text(
+                "#!/usr/bin/env bash\n"
+                "set -u\n"
+                'echo "cosign $*" >> "$CALLS"\n'
+                'if [ -n "${COSIGN_ERROR:-}" ]; then\n'
+                '  printf \'%s\\n\' "$COSIGN_ERROR" >&2\n'
+                "  exit 10\n"
+                "fi\n"
+                'case ",${SIGNED:-}," in\n'
+                '  *",${2:-},"*) printf \'Verified OK\\n\'; exit 0 ;;\n'
+                "esac\n"
+                'printf \'Error: no signatures found\\n\' >&2\n'
+                "exit 10\n"
+            )
+            for stub in (bin_dir / "docker", bin_dir / "cosign"):
+                stub.chmod(0o755)
+
+            env = {
+                "PATH": f"{bin_dir}:/usr/bin:/bin",
+                "CALLS": str(calls),
+                "GITHUB_OUTPUT": str(output),
+                "GITHUB_TOKEN": "token",
+                "ACTOR": "someone",
+                "REPOSITORY": "projectbluefin/utah-packages",
+                "REPOSITORY_OWNER": "projectbluefin",
+                "REF_NAME": ref_name,
+                "REF": ref,
+                "NO_FACTORY": "",
+                "PUBLISH_TAG": publish_tag,
+                "FACTORY_TAG": factory_tag,
+                "IMAGE": self.IMAGE,
+                "PODMAN_DIGEST": digest,
+                "PULLABLE": ",".join(pullable),
+                "SIGNED": ",".join(signed),
+                "COSIGN_ERROR": cosign_error,
+            }
+            result = subprocess.run(
+                ["bash", "-c", self.script],
+                cwd=run_dir, env=env, capture_output=True, text=True, timeout=60,
+            )
+            outputs = {}
+            for line in output.read_text().splitlines():
+                key, _, value = line.partition("=")
+                outputs[key] = value
+            if cosign_error or signed or pullable:
+                self.assertTrue(calls.exists(), "the step must actually resolve and verify")
+            return result, outputs, calls.read_text() if calls.exists() else ""
+
+    def test_a_signed_branch_tag_is_the_witness(self):
+        result, out, _ = self._run(
+            signed=[self.A], ref="refs/heads/fix/mesa", pullable=["fix-mesa", "latest"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], self.A)
+        self.assertEqual(out["signer_ref"], "refs/heads/fix/mesa")
+        self.assertEqual(out["seed"], self.A)
+
+    def test_a_signed_latest_read_from_a_branch_pins_main(self):
+        result, out, _ = self._run(
+            signed=[self.A], ref="refs/heads/bump/glib2", pullable=["latest"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], self.A)
+        self.assertEqual(out["signer_ref"], "refs/heads/main")
+
+    def test_an_unsigned_branch_tag_prepares_without_a_witness(self):
+        result, out, calls = self._run(
+            signed=[], ref="refs/heads/fix/mesa", pullable=["fix-mesa", "latest"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], "", "an unsigned tag may not become the witness")
+        self.assertEqual(out["signer_ref"], "")
+        # The seed stays the digest prepare witnessed: publish verifies it
+        # itself, and its freshness guard needs to know what prepare saw.
+        self.assertEqual(out["seed"], self.A)
+        self.assertIn("::warning title=unsigned factory image::", result.stdout)
+        self.assertIn(f"cosign verify {self.A}", calls)
+
+    def test_an_unsigned_latest_fallback_on_a_branch_is_not_the_consumer_refusal(self):
+        result, out, _ = self._run(
+            signed=[], ref="refs/heads/bump/glib2", pullable=["latest"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], "")
+        self.assertNotIn("::error", result.stdout)
+
+    def test_an_unsigned_canary_tag_leaves_publish_to_write_fresh(self):
+        result, out, _ = self._run(
+            signed=[], ref="refs/pull/7/merge", ref_name="7/merge",
+            publish_tag="canary-pr7", pullable=["7-merge", "canary-pr7"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], "")
+        # The canary's own tag stays the seed candidate: publish's seed step
+        # verifies whatever prepare witnessed, and an unsigned tag there is
+        # the case it recovers from by writing fresh.
+        self.assertEqual(out["seed"], self.A)
+
+    def test_an_unsigned_factory_tag_on_main_is_only_a_witness(self):
+        result, out, _ = self._run(
+            signed=[], ref="refs/heads/main", factory_tag="pass1-digest",
+            pullable=["pass1-digest"],
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(out["image"], "", "a witness tag is dropped, not treated as the consumer tag")
+        self.assertEqual(out["seed"], self.A, "the seed remains what prepare witnessed for publish to check")
+        self.assertNotIn("::error", result.stdout)
+
+    def test_an_unsigned_latest_on_main_is_refused_before_building(self):
+        result, out, _ = self._run(
+            signed=[], ref="refs/heads/main", pullable=["latest"],
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(out, {})
+        self.assertIn("the consumer tag is unsigned; refusing to publish over it", result.stderr)
+        self.assertIn("::error title=unsigned consumer tag::", result.stdout)
+
+    def test_a_foreign_signature_is_not_worked_around(self):
+        result, out, _ = self._run(
+            signed=[self.A], ref="refs/heads/fix/mesa", pullable=["fix-mesa", "latest"],
+            cosign_error="Error: no matching signatures: none of the expected identities matched",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(out, {})
+        self.assertIn("the factory image did not verify", result.stderr)
 
 
 class WorkflowSyntaxTests(unittest.TestCase):

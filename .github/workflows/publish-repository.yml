@@ -377,7 +377,7 @@ jobs:
               --format '{{ index .Labels "org.projectbluefin.factory.run" }}' 2>/dev/null || true)
           fi
           if [ "$current" != "$EXPECTED_IMAGE" ] && [ "$moved_by" = "$GITHUB_RUN_ID" ]; then
-            echo "the tag moved only by an earlier attempt of this run ($GITHUB_RUN_ID); seeding from it"
+            echo "the tag moved only by an earlier attempt of this run ($GITHUB_RUN_ID); it is this run's candidate seed, still subject to the signature check below"
           elif [ "$current" != "$EXPECTED_IMAGE" ]; then
             echo "factory image advanced while this run was building" >&2
             echo "  prepare witnessed: ${EXPECTED_IMAGE:-<none>}" >&2
@@ -387,47 +387,78 @@ jobs:
           fi
           mkdir -p work
           echo null > work/seed-labels.json
-          if [ -z "$current" ]; then
-            echo "prepare witnessed no published image; publishing a new repository"
-          else
-            # The seed image is only trustworthy if this workflow signed it.
-            # Verify the digest actually pulled -- never the mutable tag,
-            # which could move again after this check -- before creating a
-            # container or copying anything out of it. Without this, anyone
-            # able to push to the GHCR package once could plant RPMs in
-            # :latest and have every subsequent run copy them forward, sign
-            # over them, and re-publish them as verified factory output.
-            # Two workflow files have signed this tag: rebuild-rpms.yml,
-            # before publication moved into publish-repository.yml, and
-            # publish-repository.yml since -- a reusable workflow signs as
-            # itself. The pattern admits exactly those two files, at exactly
-            # the ref that matched, anchored at both ends.
-            identity_regexp="^$(printf '%s' "https://github.com/${REPOSITORY}/.github/workflows/" | sed 's/[.]/[.]/g')(rebuild-rpms|publish-repository)[.]yml@$(printf '%s' "$current_ref" | sed 's/[.]/[.]/g')\$"
+          # The seed image is only trustworthy if this workflow signed it.
+          # Verify the digest actually pulled -- never the mutable tag,
+          # which could move again after this check -- before creating a
+          # container or copying anything out of it. Without this, anyone
+          # able to push to the GHCR package once could plant RPMs in
+          # :latest and have every subsequent run copy them forward, sign
+          # over them, and re-publish them as verified factory output.
+          # Two workflow files have signed this tag: rebuild-rpms.yml,
+          # before publication moved into publish-repository.yml, and
+          # publish-repository.yml since -- a reusable workflow signs as
+          # itself. The pattern admits exactly those two files, at exactly
+          # the ref that matched, anchored at both ends.
+          identity_regexp="^$(printf '%s' "https://github.com/${REPOSITORY}/.github/workflows/" | sed 's/[.]/[.]/g')(rebuild-rpms|publish-repository)[.]yml@$(printf '%s' "$current_ref" | sed 's/[.]/[.]/g')\$"
+          if [ -n "$current" ]; then
+            # "any" also reports a missing signature on a branch or latest
+            # tag, not only a Canary one: the recovery below never copies
+            # those bytes and decides by ref what may replace them.
             verify_status=0
-            bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp" || verify_status=$?
+            bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp" any \
+              || verify_status=$?
             if [ "$verify_status" -eq 20 ]; then
-              # A prior Canary may have pushed its test image before Rekor
-              # recovered, leaving the tag unsigned. The verifier returns 20
-              # only for that exact missing-signature case on a canary tag;
-              # never copy its contents into a new repository.
-              current=
-              current_ref=
+              # The image is unsigned. That is what a Sigstore outage leaves
+              # behind when `cosign sign` fails after `podman push`: the tag
+              # moves, no signature is attached, and every later run used to
+              # die here with "no signatures found" -- including a re-run of
+              # the same workflow, and every new run until a successful
+              # publish. It is also what one poisoned push to the mutable tag
+              # would look like, so the bytes still never get copied forward.
+              # Recover, in this order:
+              #   * the image prepare witnessed, when it is a different,
+              #     signed digest -- same tag state, before the bad push;
+              #   * a repository built from this run's own artifacts, for a
+              #     branch or canary tag, which nothing consumes as `latest`;
+              #   * otherwise refuse: `latest` is the consumer tag and has no
+              #     trusted seed left, so a human has to look at it.
+              if [ -n "$EXPECTED_IMAGE" ] && [ "$EXPECTED_IMAGE" != "$current" ] \
+                  && podman pull --authfile "${DOCKER_CONFIG}/config.json" "$EXPECTED_IMAGE" \
+                  && bash tools/verify_factory_seed.sh "$EXPECTED_IMAGE" "" "$identity_regexp"; then
+                echo "the image at this tag is unsigned; seeding from the signed prepare-time image $EXPECTED_IMAGE"
+                current="$EXPECTED_IMAGE"
+              elif [ -n "$PUBLISH_TAG" ] || [ "$REF" != "refs/heads/main" ]; then
+                echo "::warning title=unsigned seed::${current} has no cosign signature (a signing outage after push, or a foreign push); publishing a new repository for this ref instead of copying it forward"
+                echo "the image at this tag is unsigned; publishing a new repository from this run's artifacts"
+                current=
+              else
+                echo "::error title=unsigned consumer tag::${current} has no cosign signature, and no signed image from this run can replace it; the consumer tag will not be overwritten from untrusted bytes"
+                echo "the consumer tag is unsigned; refusing to publish over it" >&2
+                echo "  seen at:           ${current}" >&2
+                echo "  prepare witnessed: ${EXPECTED_IMAGE:-<none>}" >&2
+                echo "re-sign or delete the unsigned tag (a human must decide), then rerun" >&2
+                exit 1
+              fi
             elif [ "$verify_status" -ne 0 ]; then
-              exit "$verify_status"
+              # Any other verification failure -- a signature by something
+              # else, or a registry error -- is not ours to work around.
+              echo "the seed image did not verify; refusing to copy it forward" >&2
+              exit 1
             fi
-            if [ -n "$current" ]; then
-              # The factory image is FROM scratch with only COPY layers, no CMD
-              # or ENTRYPOINT, so a bare create exits 125 with "no command or
-              # entrypoint provided". A command is only recorded here, never
-              # run -- the container exists to be copied out of -- so naming
-              # one that the image does not even contain is enough to satisfy
-              # create.
-              container=$(podman create "$current" /bin/true)
-              podman cp "$container:/repository/." repository/
-              podman rm "$container"
-              # The state it was published with, which this publish extends.
-              podman image inspect "$current" --format '{{json .Labels}}' > work/seed-labels.json
-            fi
+          fi
+          if [ -z "$current" ]; then
+            echo "publishing a new repository; there is no signed seed to copy"
+          else
+            # The factory image is FROM scratch with only COPY layers, no CMD or
+            # ENTRYPOINT, so a bare create exits 125 with "no command or
+            # entrypoint provided". A command is only recorded here, never run
+            # -- the container exists to be copied out of -- so naming one that
+            # the image does not even contain is enough to satisfy create.
+            container=$(podman create "$current" /bin/true)
+            podman cp "$container:/repository/." repository/
+            podman rm "$container"
+            # The state it was published with, which this publish extends.
+            podman image inspect "$current" --format '{{json .Labels}}' > work/seed-labels.json
           fi
           # The seed carries the previous run's reports back with it, and one
           # of those is an attestation rather than a description: a buildroot
