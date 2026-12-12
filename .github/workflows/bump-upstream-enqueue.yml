@@ -58,11 +58,22 @@ jobs:
           attempt=$(jq -r .run_attempt gate.json)
           # A success with every job skipped is not a build verdict. Read the
           # exact attempt, including all pages of the reusable build's jobs.
-          gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$attempt/jobs?per_page=100" > jobs.json
-          jq -e --arg sha "$sha" '
-            any(.[].jobs[]; .name == "merge" and .head_sha == $sha and .conclusion == "success"
-              and any(.steps[]; .name == "Ready to land the commit that built"
-                and .conclusion == "success"))' jobs.json > /dev/null
+          # The jobs API can list a just-finished job before its steps (#1396),
+          # so re-read until the handoff step is listed rather than dropping a
+          # green gate because the steps had not arrived yet.
+          ready=false
+          for fetch in $(seq 1 6); do
+            gh api --paginate --slurp "repos/$REPOSITORY/actions/runs/$RUN_ID/attempts/$attempt/jobs?per_page=100" > jobs.json
+            if jq -e --arg sha "$sha" '
+              any(.[].jobs[]; .name == "merge" and .head_sha == $sha and .conclusion == "success"
+                and any(.steps[]; .name == "Ready to land the commit that built"
+                  and .conclusion == "success"))' jobs.json > /dev/null; then
+              ready=true
+              break
+            fi
+            if [ "$fetch" -lt 6 ]; then sleep $((fetch * 5)); fi
+          done
+          [ "$ready" = true ]
           gh pr list -R "$REPOSITORY" --state open --base main --head "$branch" \
             --json number,state,baseRefName,headRefName,headRefOid,isCrossRepository > prs.json
           # The gate dispatch input is untrusted; discover the unique same-repo
