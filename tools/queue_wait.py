@@ -9,12 +9,11 @@ of this tool is to make it a number we can watch instead of a story we tell
 after the fact.
 
 "Queue wait" is the time between a run (attempt) starting and its first job
-actually running -- the earliest ``started_at`` among its jobs minus the run's
-``run_started_at`` (falling back to ``created_at`` when the run record carries
-none). ``run_started_at`` is used rather than ``created_at`` because the jobs
-endpoint returns the latest attempt, so a re-run is measured from when that
-attempt started. That is the wall-clock time a contributor spent waiting,
-which is exactly the saturation this issue is about.
+actually running -- the earliest eligible ``started_at`` among its jobs minus
+the run's ``run_started_at`` (falling back to ``created_at`` when absent).
+``run_started_at`` measures a re-run from when that attempt started. Jobs
+retained from earlier attempts that started before it are ignored; if no
+eligible job remains, the run is a measurement gap.
 
 The GitHub Actions API is the source of truth for both timestamps, so this
 tool reads runs and their jobs rather than trusting anything a workflow prints.
@@ -89,14 +88,19 @@ def first_started_at(jobs: list[dict]) -> datetime | None:
 def queue_wait_seconds(run: dict, jobs: list[dict] | None) -> float | None:
     """Queue wait in seconds for one run, or ``None`` if it cannot be measured.
 
-    ``jobs`` is ``None`` when the jobs endpoint could not be read for this run;
-    that is a measurement gap, not a zero wait, so it returns ``None`` rather
-    than a misleadingly small number.
+    A missing run timestamp, unreadable jobs endpoint, or lack of a started
+    job at or after the attempt start is a measurement gap, not a zero wait.
     """
     created = parse_timestamp(run.get("run_started_at") or run.get("created_at"))
     if created is None:
         return None
-    started = first_started_at(jobs or [])
+    # Partial reruns can include jobs retained from an earlier attempt.
+    current_jobs = (
+        job for job in (jobs or [])
+        if (started := parse_timestamp(job.get("started_at"))) is not None
+        and started >= created
+    )
+    started = first_started_at(current_jobs)
     if started is None:
         return None
     return (started - created).total_seconds()
@@ -108,14 +112,14 @@ def job_wait_seconds(job: dict) -> float | None:
     A job's ``created_at`` is when its record was created and it was queued; its
     ``started_at`` is when a runner picked it up. The gap is how long that specific
     job waited for a runner -- the per-runner-pool view of saturation that a run-level
-    number hides when one run fans out across many jobs. Returns ``None`` when
-    either timestamp is missing (a job that never scheduled), which callers skip.
+    number hides when one run fans out across many jobs. Returns ``None`` for
+    skipped jobs, missing timestamps, or a start before creation.
     """
     if job.get("conclusion") == "skipped":
         return None
     created = parse_timestamp(job.get("created_at"))
     started = parse_timestamp(job.get("started_at"))
-    if created is None or started is None:
+    if created is None or started is None or started < created:
         return None
     return (started - created).total_seconds()
 
