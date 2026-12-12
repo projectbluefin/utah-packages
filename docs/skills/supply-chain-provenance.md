@@ -838,3 +838,13 @@ own digest resolution failed — nothing can be judged and nothing is discarded;
 that case is covered by the prune, not by the tool.
 
 A fork source migration must also pass the native Canary on a maintainer-owned branch. Independently stream and hash every promoted primary archive; a preserved feed or a fallback download alone does not prove the new primary URL serves the locked bytes.
+
+## Keyless cosign signing retries transient Sigstore outages
+
+Both keyless signing calls in [`.github/workflows/publish-repository.yml`](../../.github/workflows/publish-repository.yml) — `cosign sign-blob` over `repository/repodata/repomd.xml` and `cosign sign` over the published OCI digest — run through [`tools/cosign_backoff.sh`](../../tools/cosign_backoff.sh).
+
+`cosign` v2.4.1 uploads each signature to Sigstore's Rekor v1 transparency log (`POST https://rekor.sigstore.dev/api/v1/log/entries`) through `go-retryablehttp`, which exhausts its four internal attempts in roughly 7.5 seconds. During intermittent Rekor 5xx degradation (issue #1470), both signing steps fail inside the same bad window — and a `cosign sign` failure after `podman push` leaves the published tag pointing at an unsigned digest, which fails the next run's `cosign verify` seed check with `no signatures found`.
+
+`cosign_with_backoff` spreads up to five outer attempts across 10s / 20s / 40s / 80s backoff (~2.5 minutes) only when cosign fails on a transient signing-service or transport error (retry exhaustion, HTTP 429/500/502/503/504, timeouts, connection resets, unexpected EOF). Permanent failures — bad flags, missing files, denied credentials, or verification mismatches — fail immediately on attempt 1 with cosign's own exit status. Keep `cosign` pinned at v2.4.1 and keep every signing invocation wrapped by `tools/cosign_backoff.sh` (`tests/test_cosign_backoff.py` pins the wiring).
+
+If all retries fail after a Canary image was pushed, its publish tag can point at an unsigned digest. `tools/verify_factory_seed.sh` treats only the exact `no signatures found` result on Canary publish tags matching `^canary-[[:alnum:]._-]+$` as an absent seed and returns a discard status; this includes both `canary-pr<number>` and the dispatched `canary-bump-upstream-sources` tag. The publish step then starts with an empty repository and copies nothing from the unsigned image. Missing signatures on production or ordinary branch tags, invalid signatures, signer mismatches, and other verification errors remain fatal. `tests/test_verify_factory_seed.py` pins this boundary.

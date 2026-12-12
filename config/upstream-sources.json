@@ -519,7 +519,12 @@
       "version": "2.7",
       "url": "https://downloads.sourceforge.net/cupsdriverkodak/c2esp-27.tar.gz",
       "filename": "c2esp-27.tar.gz",
-      "sha512": "d3ff9dc6de7cf692e4be4f4b316f862d271bff06181f0000daf1ce2fb6921f1b24efe88ec24f7b811d78cb9dca18fcba3f17dd5273ac84ceb9f6bfcecedeecce"
+      "sha512": "d3ff9dc6de7cf692e4be4f4b316f862d271bff06181f0000daf1ce2fb6921f1b24efe88ec24f7b811d78cb9dca18fcba3f17dd5273ac84ceb9f6bfcecedeecce",
+      "dist_bump": {
+        "count": 1,
+        "baseline": "38"
+      },
+      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published c2esp still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 38 has not moved, so the .1 counter makes the relink outrank the stale build."
     },
     {
       "name": "cairo",
@@ -6918,7 +6923,12 @@
       "version": "2.0.1",
       "url": "https://github.com/OpenPrinting/splix/releases/download/2.0.1/splix-2.0.1.tar.xz",
       "filename": "splix-2.0.1.tar.xz",
-      "sha512": "45708d65576e87c9f0c9cc7d4919ea19b1418bb932854b14a80bbcf890e28f7ee11ac64a5b9ccca1b8f4aec803822392ab738329d3e9894ad60b5393bffeef74"
+      "sha512": "45708d65576e87c9f0c9cc7d4919ea19b1418bb932854b14a80bbcf890e28f7ee11ac64a5b9ccca1b8f4aec803822392ab738329d3e9894ad60b5393bffeef74",
+      "dist_bump": {
+        "count": 1,
+        "baseline": "7"
+      },
+      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published splix still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 7 has not moved, so the .1 counter makes the relink outrank the stale build."
     },
     {
       "name": "squashfs-tools",
