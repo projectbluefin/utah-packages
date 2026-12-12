@@ -6,13 +6,16 @@ network.
 
 from __future__ import annotations
 
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 import yaml
 
+from tools.audit_dakota import contract_problems, load_pin, read_snapshot
 from tools.dakota_repin import (
     DAKOTA_IMAGE,
     PROJECT_REMOTES,
@@ -22,8 +25,10 @@ from tools.dakota_repin import (
     compare_on_branch,
     has_artifacts,
     junction_pin,
+    main,
     pin_changed,
     proposed_source,
+    prune,
     render_pr_body,
     resolve,
     select_run,
@@ -267,6 +272,98 @@ class ApplyTest(unittest.TestCase):
                 apply(path, {**pin["source"], "image_digest": "latest"})
 
 
+SNAPSHOT_HEADER = ("element\tname\tin_image\tsources\tversion\turl\tpatches\t"
+                   "files\tapps\tunits\tcommands\n")
+
+
+def write_snapshot(path: Path, elements: list[str]) -> None:
+    rows = "".join(
+        f"{element}\t{element.rsplit('/', 1)[-1].removesuffix('.bst')}\tyes"
+        f"\t\t\t\t0\t0\t0\t0\t0\n"
+        for element in elements)
+    path.write_text(SNAPSHOT_HEADER + rows)
+
+
+def pin_document(**sections: dict) -> dict:
+    pin = {
+        "schema": 1,
+        "source": dict(SOURCE),
+        "config_packages": {"dakota": "dakota-config"},
+        "elements": {"bluefin/kept.bst": {"disposition": "factory"}},
+        "drift_reviews": {},
+        "overrides": {},
+        "aliases": {},
+        "config_subpackages": {},
+    }
+    pin.update(sections)
+    return pin
+
+
+class PruneTest(unittest.TestCase):
+    STALE = {"disposition": "not-applicable", "reason": "Dakota dropped it"}
+    KEPT = {"disposition": "not-applicable", "reason": "still an element"}
+
+    def write(self, tmp: Path, **sections: dict) -> tuple[Path, Path]:
+        pin_path = tmp / "dakota.json"
+        snapshot_path = tmp / "dakota-elements.tsv"
+        pin_path.write_text(json.dumps(pin_document(**sections), indent=2) + "\n")
+        write_snapshot(snapshot_path, ["bluefin/kept.bst"])
+        return pin_path, snapshot_path
+
+    def test_removes_stale_decisions_and_reports_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            pin_path, snapshot_path = self.write(
+                tmp,
+                overrides={"bluefin/kept.bst": self.KEPT,
+                           "bluefin/wallpaper-month.bst": self.STALE},
+                aliases={"bluefin/kept.bst": ["kept-rpm"],
+                         "gnome-build-meta.bst:gone.bst": ["gone-rpm"]},
+                config_subpackages={"bluefin/kept.bst": ["dakota-config-kept"],
+                                    "bluefin/gone.bst": ["dakota-config-gone"]},
+            )
+            out = tmp / "pruned.json"
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                main(["--pin", str(pin_path), "prune", "--snapshot", str(snapshot_path),
+                      "--out", str(out)])
+            written = json.loads(pin_path.read_text())
+            removed = json.loads(out.read_text())
+            after = load_pin(pin_path)
+            self.assertEqual(contract_problems(after, read_snapshot(snapshot_path)), [])
+
+        self.assertEqual(removed, {
+            "overrides": {"bluefin/wallpaper-month.bst": self.STALE},
+            "aliases": {"gnome-build-meta.bst:gone.bst": ["gone-rpm"]},
+            "config_subpackages": {"bluefin/gone.bst": ["dakota-config-gone"]},
+        })
+        self.assertEqual(written["overrides"], {"bluefin/kept.bst": self.KEPT})
+        self.assertEqual(written["aliases"], {"bluefin/kept.bst": ["kept-rpm"]})
+        self.assertEqual(written["config_subpackages"],
+                         {"bluefin/kept.bst": ["dakota-config-kept"]})
+        # Nothing else is touched, and the file keeps its key order.
+        self.assertEqual(list(written), list(pin_document()))
+        original = pin_document()
+        for section in ("source", "elements", "drift_reviews", "config_packages", "schema"):
+            self.assertEqual(written[section], original[section])
+        self.assertEqual(len(stdout.getvalue().splitlines()), 3)
+        self.assertIn("bluefin/wallpaper-month.bst", stdout.getvalue())
+
+    def test_nothing_to_remove_is_byte_identical(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            pin_path, snapshot_path = self.write(
+                tmp,
+                overrides={"bluefin/kept.bst": self.KEPT},
+                aliases={"bluefin/kept.bst": ["kept-rpm"]},
+                config_subpackages={"bluefin/kept.bst": ["dakota-config-kept"]},
+            )
+            before = pin_path.read_bytes()
+            self.assertEqual(prune(pin_path, snapshot_path),
+                             {"overrides": {}, "aliases": {}, "config_subpackages": {}})
+            self.assertEqual(pin_path.read_bytes(), before)
+
+
 def report(counts: dict, drift: list[dict], stale: int = 0) -> dict:
     return {"counts": counts, "drift": drift, "stale_mappings": [{}] * stale,
             "import_queue": {"fedora-importable": [{}] * 3, "new-spec": [{}]}}
@@ -299,6 +396,31 @@ class PrBodyTest(unittest.TestCase):
                                  ["overrides x.bst: not an element of the snapshot"])
         self.assertIn("`just dakota-audit` fails on this pin", failing)
         self.assertIn("- overrides x.bst: not an element of the snapshot", failing)
+
+    def test_lists_removed_reviewer_decisions(self) -> None:
+        before = report({"factory": 1}, [])
+        after = report({"factory": 1}, [])
+        repin = {"source": {**SOURCE, "revision": NEW_SHA, "publish_run": 2,
+                            "image_digest": NEW_DIGEST}}
+        pruned = {"overrides": {"bluefin/wallpaper-month.bst":
+                                {"disposition": "not-applicable", "reason": "dropped"}},
+                  "aliases": {"gnome-build-meta.bst:gone.bst": ["gone-rpm"]},
+                  "config_subpackages": {}}
+        body = render_pr_body(before, after, SOURCE, repin, [], pruned=pruned)
+        self.assertIn("## Reviewer decisions removed", body)
+        self.assertLess(body.index("## Reviewer decisions removed"), body.index("## Contract"))
+        self.assertIn("| overrides | `bluefin/wallpaper-month.bst` | "
+                      '`{"disposition": "not-applicable", "reason": "dropped"}` |', body)
+        self.assertIn("| aliases | `gnome-build-meta.bst:gone.bst` | `[\"gone-rpm\"]` |",
+                      body)
+        self.assertIn("docs/skills/config-packages.md", body)
+        # Nothing removed: the body is exactly what it was before this section.
+        self.assertEqual(render_pr_body(before, after, SOURCE, repin, []),
+                         render_pr_body(before, after, SOURCE, repin, [],
+                                        pruned={"overrides": {}, "aliases": {},
+                                                "config_subpackages": {}}))
+        self.assertNotIn("## Reviewer decisions removed",
+                         render_pr_body(before, after, SOURCE, repin, []))
 
 
 class CheckoutTest(unittest.TestCase):
@@ -375,6 +497,15 @@ class WorkflowTest(unittest.TestCase):
 
     def test_only_trusted_main(self) -> None:
         self.assertIn("github.ref == 'refs/heads/main'", self.workflow["jobs"]["repin"]["if"])
+
+    def test_prunes_stale_decisions_before_the_body(self) -> None:
+        script = "\n".join(s.get("run", "") for s in self.steps)
+        audit = script.index("--import-sbom")
+        prune_at = script.index("dakota_repin.py prune --out work/pruned.json")
+        body = script.index("dakota_repin.py pr-body")
+        self.assertLess(audit, prune_at)
+        self.assertLess(prune_at, body)
+        self.assertIn("--pruned work/pruned.json", script)
 
     def test_the_job_that_fetches_third_party_content_holds_no_secret(self) -> None:
         # repin `git apply`s Dakota's patches from GitLab/GitHub checkouts; a
