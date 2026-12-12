@@ -126,6 +126,7 @@ jobs:
       queue: ${{ steps.paths.outputs.queue }}
       tag: ${{ steps.name.outputs.tag }}
       salt: ${{ steps.name.outputs.salt }}
+      recipe_salt: ${{ steps.name.outputs.recipe_salt }}
       set: ${{ steps.name.outputs.set }}
       set_plus: ${{ steps.name.outputs.set_plus }}
       lane_set: ${{ steps.name.outputs.lane_set }}
@@ -195,6 +196,7 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
+          RUN: ${{ steps.paths.outputs.run }}
           FORCE: ${{ inputs.compile == true && github.run_id || '' }}
           LANE_PACKAGES: ${{ inputs.lane_packages }}
         run: |
@@ -206,9 +208,18 @@ jobs:
           fi
           test "$tag" != latest
           salt="$(python3 tools/canary.py salt)${FORCE:+-$FORCE}"
+          recipe_salt=$salt
+          if [[ "$REF_NAME" == canary/pr-* ]]; then
+            # A maintainer's fork copy is a dispatch, not a fork event.
+            # Isolate its recipes even when no pipeline path changed.
+            recipe_salt="$salt-$tag"
+          elif [ "$RUN" = false ]; then
+            recipe_salt=''
+          fi
           {
             echo "tag=$tag"
             echo "salt=$salt"
+            echo "recipe_salt=$recipe_salt"
             echo "set=$CANARY_SET"
             echo "set_plus=$(jq -c '. + ["python-typing-inspection"]' <<<"$CANARY_SET")"
             echo "lane_set=$(jq -c . <<<"${LANE_PACKAGES:-$CANARY_SET}")"
@@ -296,28 +307,34 @@ jobs:
           echo "cosign signature verified"
           gh attestation verify "oci://${IMAGE%:*}@${DIGEST}" --repo "$REPOSITORY"
 
-  pass2:
+  # Each static rebuild call expands every stage at startup. A seventh
+  # exceeds GitHub's object size limit (#1271). Share one call between the
+  # parallel cache probes: verify-cache reads both named jobs and their
+  # separate lock artifacts, never the matrix's last workflow outputs.
+  cache-passes:
+    name: ${{ matrix.pass }}
     needs: [changes, pass1]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pass: pass2
+            packages: ${{ needs.changes.outputs.set }}
+            artifact_prefix: p2-
+            perturb: ''
+          - pass: pass3
+            packages: ${{ needs.changes.outputs.set_plus }}
+            artifact_prefix: p3-
+            perturb: '["python-typing-inspection"]'
     uses: ./.github/workflows/rebuild-rpms.yml
     with:
       full: true
-      packages: ${{ needs.changes.outputs.set }}
+      packages: ${{ matrix.packages }}
       no_factory: true
       skip_publish: true
-      artifact_prefix: p2-
+      artifact_prefix: ${{ matrix.artifact_prefix }}
       cache_salt: ${{ needs.changes.outputs.salt }}
-
-  pass3:
-    needs: [changes, pass1]
-    uses: ./.github/workflows/rebuild-rpms.yml
-    with:
-      full: true
-      packages: ${{ needs.changes.outputs.set_plus }}
-      no_factory: true
-      skip_publish: true
-      artifact_prefix: p3-
-      cache_salt: ${{ needs.changes.outputs.salt }}
-      perturb: '["python-typing-inspection"]'
+      perturb: ${{ matrix.perturb }}
 
   # A deliberately failing package: vulkan-loader's build job fails before
   # it produces anything. Incremental publish must still publish the rest to
@@ -479,7 +496,7 @@ jobs:
           python3 tools/canary.py verify-built jobs.json --pass pass6 --set "$SET" >> "$GITHUB_STEP_SUMMARY"
 
   verify-cache:
-    needs: [changes, pass1, pass2, pass3]
+    needs: [changes, pass1, cache-passes]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -518,8 +535,8 @@ jobs:
   # only on the proof of a maintainer-run Canary (canary-fork-pr.yml, which
   # copies such a fork too), and that run builds them here.
   #
-  # A recipe-only pull request builds on production cache keys, so main
-  # restores those builds after merge. One that also changes the pipeline
+  # Only a same-repository recipe-only pull request builds on production
+  # cache keys, so main restores those builds after merge. A pipeline change
   # builds on the canary salt instead: the key does not cover the build path
   # (tools/package_cache_key.py), so its unreviewed build code must not seed
   # entries main would reuse.
@@ -567,7 +584,7 @@ jobs:
       factory_tag: latest
       skip_publish: true
       artifact_prefix: gate-
-      cache_salt: ${{ needs.changes.outputs.run == 'true' && needs.changes.outputs.salt || '' }}
+      cache_salt: ${{ needs.changes.outputs.recipe_salt }}
 
   verify-recipes:
     needs: [changes, recipes, recipe-build]
@@ -607,7 +624,7 @@ jobs:
 
   canary:
     name: Canary
-    needs: [changes, pass1, verify-publish, pass2, pass3, verify-cache, pass4, verify-failure, pass5, verify-incremental, verify-hermetic, pass6, verify-lane, recipes, recipe-build, verify-recipes]
+    needs: [changes, pass1, verify-publish, cache-passes, verify-cache, pass4, verify-failure, pass5, verify-incremental, verify-hermetic, pass6, verify-lane, recipes, recipe-build, verify-recipes]
     if: always()
     runs-on: ubuntu-24.04
     permissions:
