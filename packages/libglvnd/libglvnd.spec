@@ -12,8 +12,8 @@
 %endif
 
 Name:           libglvnd
-Version:        1.7.1
-Release:        1%{?dist}
+Version:        1.7.0
+Release:        10%{?dist}
 # Provide an upgrade path from the negativo17.org pkgs which have Epoch 1
 Epoch:          1
 Summary:        The GL Vendor-Neutral Dispatch library
@@ -273,9 +273,6 @@ xwfb-run -c %{compositor} -- make check V=1 || \
 
 
 %changelog
-* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1:1.7.1-1
-- Update to 1.7.1
-
 * Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.7.0-10
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 
