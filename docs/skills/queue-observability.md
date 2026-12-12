@@ -52,6 +52,10 @@ Semantics worth pinning (they are unit-tested in `tests/test_queue_wait.py`):
 - A run that never started a job (cancelled before start, or whose jobs could
   not be read) is a **measurement gap** reported as `wait_seconds: null`, never
   a zero wait. `runs_observed` counts it; `runs_measured` does not.
+- A partial rerun can return jobs from an earlier attempt. Ignore jobs that
+  started before the current attempt when measuring the run; if none remain,
+  the run is a gap. A job whose creation time is later than its start is also
+  a gap, not evidence of a fast queue.
 - Percentiles use linear interpolation (numpy `linear`), so p50/p90 mean the
   same as any dashboard.
 
