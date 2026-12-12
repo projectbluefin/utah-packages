@@ -6,7 +6,7 @@
 %bcond opencv 0
 
 Name:           frei0r-plugins
-Version:        3.8.1
+Version:        3.9.0
 Release:        %autorelease
 Summary:        Frei0r - a minimalist plugin API for video effects
 

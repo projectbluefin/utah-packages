@@ -5,7 +5,7 @@
 
 Summary:    H.265/HEVC encoder
 Name:       x265
-Version:    4.3
+Version:    4.4
 Release:    1%{?dist}
 URL:        http://x265.org/
 # source/Lib/TLibCommon - BSD
@@ -154,6 +154,9 @@ done
 %{_libdir}/pkgconfig/x265.pc
 
 %changelog
+* Sat Dec 12 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 4.4-1
+- Update to 4.4
+
 * Fri Jul 31 2026 Leigh Scott <leigh123linux@gmail.com> - 4.3-1
 - Update to 4.3
 - Switch source to github URL

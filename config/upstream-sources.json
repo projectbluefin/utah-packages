@@ -271,9 +271,9 @@
     },
     {
       "name": "antiword",
-      "version": "0.37",
-      "url": "https://github.com/grobian/antiword/archive/3f371a2fd2e8b7ba3c0793381e1a1df0d561f961/antiword-0.37.tar.gz",
-      "filename": "antiword-0.37.tar.gz",
+      "version": "0.38.1",
+      "url": "https://github.com/grobian/antiword/archive/3f371a2fd2e8b7ba3c0793381e1a1df0d561f961/antiword-0.38.1.tar.gz",
+      "filename": "antiword-0.38.1.tar.gz",
       "sha512": "83be070c3f34c77d5643eb85c5d14651780cd49c5b4c8aeb358b1b0c691215c56b4d2a6960245b18939ff985d0f5f46b395bac0ec5a2a05ddb81b27ff17038ec"
     },
     {
@@ -555,10 +555,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.6",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.6/chairlift_26.12.6_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.6-x86_64.tar.gz",
-      "sha512": "c4f9575c3dfa8828bfa03c498aa1ad086672eb68268847797d76ef194fef5314043f34ae736bc5204e0c860ca520759e5b45f38ee5bbf2f2a1a2589d5c71599e"
+      "version": "26.12.7",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.7/chairlift_26.12.7_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.7-x86_64.tar.gz",
+      "sha512": "8a606954cc75eaf054da76410926224bc58f041dde2ec5ff94c4ada341379740f66e6799e138800f7741178b554d75dd5782ab6e8bba6c983843257fb757941a"
     },
     {
       "name": "chromaprint",
@@ -1104,13 +1104,11 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
-      ]
+      "version": "2.7.20",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.20/flex-2.7.20.tar.gz",
+      "filename": "flex-2.7.20.tar.gz",
+      "sha512": "12a8ca83c7fbd173dd67e16405d648ff7d978a91987b4d5e38a67395280f040147ac1bc26202bf1ee651e29ef3a6dab4c6dab82fd3ba85957d191c9d15ce7578",
+      "fallback_urls": []
     },
     {
       "name": "flite",
@@ -1180,10 +1178,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.8.1",
-      "url": "https://github.com/dyne/frei0r/archive/v3.8.1/frei0r-plugins-3.8.1.tar.gz",
-      "filename": "frei0r-plugins-3.8.1.tar.gz",
-      "sha512": "3385965df7523f2b134e6630a8a6e9726e3c6781cf196010d31d65e3ac300fd26b5b874ac6c12cbeca78c2752098158edee460580a8c7fcd9a8279c036641d36"
+      "version": "3.9.0",
+      "url": "https://github.com/dyne/frei0r/archive/v3.9.0/frei0r-plugins-3.9.0.tar.gz",
+      "filename": "frei0r-plugins-3.9.0.tar.gz",
+      "sha512": "d714667bcd57038e5c61bedba56b4b4da9aa227bf5e30b77f169c866563f6ba72d83e0983277896e5a1853cfda6f73829efbb69020548d1b931bf86db53827c2"
     },
     {
       "name": "fribidi",
@@ -1991,10 +1989,10 @@
     },
     {
       "name": "gst-editing-services",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-editing-services/gst-editing-services-1.28.9.tar.xz",
-      "filename": "gst-editing-services-1.28.9.tar.xz",
-      "sha512": "f51d64a3f3976c66958e9e6cd0b181d9351624d0c17857a1ab817552ce500a837102ee820d2d8901f0e57b97d09fd93b54c2fabdf5e1cb344c7387e551569ec8",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-editing-services/gst-editing-services-1.28.10.tar.xz",
+      "filename": "gst-editing-services-1.28.10.tar.xz",
+      "sha512": "e28b5a723fb522e083b9921d7a3ff54f81c153870681ff9dc453ea1cc0c18c8c460ddee2185da0ddde30321312f3c9d9e3932f4d08dc56c7b37035814f646c5b",
       "feed": "https://release-monitoring.org/project/230920"
     },
     {
@@ -2022,13 +2020,13 @@
     },
     {
       "name": "gstreamer1",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz",
-      "filename": "gstreamer-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.10.tar.xz",
+      "filename": "gstreamer-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/1263",
-      "sha512": "64bb8511f46b0c937f138fa7c432784c78d543fe648311c1acf367634af8cdfa5d6592a6b41c93197e78a64f858c15af0b61b03727802a2b52b87a928cef5aed",
+      "sha512": "e281b9d27e65894a68a74935c6fbc6ba35ffccfea8b69bddc72d08cd9624eb495f5acbc7a7a5810f12d996798fac5d18ab5780710df40f6c34c5f189ff94ed92",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1/gstreamer-1.28.9.tar.xz/sha512/64bb8511f46b0c937f138fa7c432784c78d543fe648311c1acf367634af8cdfa5d6592a6b41c93197e78a64f858c15af0b61b03727802a2b52b87a928cef5aed/gstreamer-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1/gstreamer-1.28.10.tar.xz/sha512/e281b9d27e65894a68a74935c6fbc6ba35ffccfea8b69bddc72d08cd9624eb495f5acbc7a7a5810f12d996798fac5d18ab5780710df40f6c34c5f189ff94ed92/gstreamer-1.28.10.tar.xz"
       ]
     },
     {
@@ -2040,38 +2038,38 @@
     },
     {
       "name": "gstreamer1-plugins-bad-free",
-      "version": "1.28.6",
-      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.6.tar.xz",
-      "filename": "gst-plugins-bad-1.28.6.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.10.tar.xz",
+      "filename": "gst-plugins-bad-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/21849",
-      "sha512": "233c88e50af78204f1a707eba67350df1140d4293ae1bfe7a6f64ee9ce423968c4d9a515aed397cc88f302f69c86e11f3d6a7d43c406dbd30e34febc934b83d8",
+      "sha512": "65781e95f54e2e4e5989166d8484fbc1f415f63306fbfc4a73fabbbb909a04376da6cc94e16ac976d9cb6ee16eb593fa22e00eba70acb3d316dcf96d113d1644",
       "stage": 4,
       "buildroot_icu77": true,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-bad-free/gst-plugins-bad-1.28.6.tar.xz/sha512/233c88e50af78204f1a707eba67350df1140d4293ae1bfe7a6f64ee9ce423968c4d9a515aed397cc88f302f69c86e11f3d6a7d43c406dbd30e34febc934b83d8/gst-plugins-bad-1.28.6.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-bad-free/gst-plugins-bad-1.28.10.tar.xz/sha512/65781e95f54e2e4e5989166d8484fbc1f415f63306fbfc4a73fabbbb909a04376da6cc94e16ac976d9cb6ee16eb593fa22e00eba70acb3d316dcf96d113d1644/gst-plugins-bad-1.28.10.tar.xz"
       ]
     },
     {
       "name": "gstreamer1-plugins-base",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz",
-      "filename": "gst-plugins-base-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.10.tar.xz",
+      "filename": "gst-plugins-base-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/21850",
-      "sha512": "b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a",
+      "sha512": "55c6bd3bba5d0e49f48386b9ed2b875d13443bd98cc94e812e7685bdba97609477b6782a7bf21b278a61f3ca6dca31a21643cac684e58839427c4e6651edacf1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-base/gst-plugins-base-1.28.9.tar.xz/sha512/b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a/gst-plugins-base-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-base/gst-plugins-base-1.28.10.tar.xz/sha512/55c6bd3bba5d0e49f48386b9ed2b875d13443bd98cc94e812e7685bdba97609477b6782a7bf21b278a61f3ca6dca31a21643cac684e58839427c4e6651edacf1/gst-plugins-base-1.28.10.tar.xz"
       ]
     },
     {
       "name": "gstreamer1-plugins-good",
       "stage": 3,
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.9.tar.xz",
-      "filename": "gst-plugins-good-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.10.tar.xz",
+      "filename": "gst-plugins-good-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/21852",
-      "sha512": "b15a759fd03d526d17fcfee3ae3f4fa487b7d1cee21745bd280cb8f7307e8335c39d473740f002d2542481d2db05c181fa1658c4b7cee34ad715ef4f7f02383e",
+      "sha512": "ef83022affea46c2dc28707c7123f1673d17908a3db760b6705944fd4a89b03f8135d74462d9623940968cc7c461b1ca8ef6981eab7139c3284d061b24790fab",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-good/gst-plugins-good-1.28.9.tar.xz/sha512/b15a759fd03d526d17fcfee3ae3f4fa487b7d1cee21745bd280cb8f7307e8335c39d473740f002d2542481d2db05c181fa1658c4b7cee34ad715ef4f7f02383e/gst-plugins-good-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-good/gst-plugins-good-1.28.10.tar.xz/sha512/ef83022affea46c2dc28707c7123f1673d17908a3db760b6705944fd4a89b03f8135d74462d9623940968cc7c461b1ca8ef6981eab7139c3284d061b24790fab/gst-plugins-good-1.28.10.tar.xz"
       ]
     },
     {
@@ -2811,10 +2809,10 @@
     },
     {
       "name": "langtable",
-      "version": "0.0.71",
-      "url": "https://github.com/mike-fabian/langtable/releases/download/0.0.71/langtable-0.0.71.tar.gz",
-      "filename": "langtable-0.0.71.tar.gz",
-      "sha512": "882ff885deedc1ca495494842a96494848348cc46db999612c364fd3d6dc88d59d066ed7111fb5d93462be97ac71139e649d7b2ee4f478a4e4f34b733b75774a"
+      "version": "0.0.72",
+      "url": "https://github.com/mike-fabian/langtable/releases/download/0.0.72/langtable-0.0.72.tar.gz",
+      "filename": "langtable-0.0.72.tar.gz",
+      "sha512": "0f083694c072fdb17f1d8c8fd56bc427af2492574991a1935ba3523c9aa5e551eef5b94a1145068798499d97ce60058458b5f0c79f695d3ea9e67d21fe753302"
     },
     {
       "name": "lcms",
@@ -3573,14 +3571,12 @@
     {
       "name": "libglvnd",
       "stage": 6,
-      "version": "1.7.0",
-      "url": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
-      "filename": "libglvnd-1.7.0.tar.gz",
+      "version": "1.7.1",
+      "url": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.1/libglvnd-1.7.1.tar.gz",
+      "filename": "libglvnd-1.7.1.tar.gz",
       "feed": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
-      "sha512": "8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libglvnd/libglvnd-1.7.0.tar.gz/sha512/8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747/libglvnd-1.7.0.tar.gz"
-      ]
+      "sha512": "cb072187934adc02a0ba0fb1be4cab94d82ec4e07e61018976b8bfc26a4d14cc87a434c5ebc7be1bc164e1bc0e778e6e70176189faab0de5fee521adca616b87",
+      "fallback_urls": []
     },
     {
       "name": "libgphoto2",
@@ -5949,13 +5945,13 @@
     },
     {
       "name": "python-argcomplete",
-      "version": "3.6.3",
-      "url": "https://files.pythonhosted.org/packages/source/a/argcomplete/argcomplete-3.6.3.tar.gz",
-      "filename": "argcomplete-3.6.3.tar.gz",
+      "version": "3.9.1",
+      "url": "https://files.pythonhosted.org/packages/source/a/argcomplete/argcomplete-3.9.1.tar.gz",
+      "filename": "argcomplete-3.9.1.tar.gz",
       "feed": "https://release-monitoring.org/project/3773",
-      "sha512": "d07756a8439fd8f30ea2823bbbe35b102c6822af907eed5d43649a378a703d8c20394127a842c9d6ce0af50d333518450d15c29fc3471e178c681ad95fa43a0a",
+      "sha512": "263d91cbe34cdeb16f7fae0809f9cf18b9f6b0a41a7a419c5c2a91505cc85fdd39dd273bacf867c92fcd7c69a9d1b343c3c1578ba1799f64b93f23fa43fffda3",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-argcomplete/argcomplete-3.6.3.tar.gz/sha512/d07756a8439fd8f30ea2823bbbe35b102c6822af907eed5d43649a378a703d8c20394127a842c9d6ce0af50d333518450d15c29fc3471e178c681ad95fa43a0a/argcomplete-3.6.3.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/python-argcomplete/argcomplete-3.9.1.tar.gz/sha512/263d91cbe34cdeb16f7fae0809f9cf18b9f6b0a41a7a419c5c2a91505cc85fdd39dd273bacf867c92fcd7c69a9d1b343c3c1578ba1799f64b93f23fa43fffda3/argcomplete-3.9.1.tar.gz"
       ]
     },
     {
@@ -6663,13 +6659,13 @@
     {
       "name": "sdl2-compat",
       "stage": 4,
-      "version": "2.32.74",
-      "url": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.74/sdl2-compat-2.32.74.tar.gz",
-      "filename": "sdl2-compat-2.32.74.tar.gz",
+      "version": "2.32.76",
+      "url": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.76/sdl2-compat-2.32.76.tar.gz",
+      "filename": "sdl2-compat-2.32.76.tar.gz",
       "feed": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.70/sdl2-compat-2.32.70.tar.gz",
-      "sha512": "af38165d719916b50e093f2847cb13f36d6d02c44e9d8a8fff8f64264f917940238e763f0d61b7fc6ce249cfc3650dcd5561d59d45824e4b36b8a0442ad4a802",
+      "sha512": "8e2e8f61fdaa4bfae783c77e9a4d5d64b1f94336d8d3b5192fcd50eb94f214fa84635a16da44aca0016b88a261c2959c4efdd7ab1c501e8b50143be36e1a7592",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/sdl2-compat/sdl2-compat-2.32.74.tar.gz/sha512/af38165d719916b50e093f2847cb13f36d6d02c44e9d8a8fff8f64264f917940238e763f0d61b7fc6ce249cfc3650dcd5561d59d45824e4b36b8a0442ad4a802/sdl2-compat-2.32.74.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/sdl2-compat/sdl2-compat-2.32.76.tar.gz/sha512/8e2e8f61fdaa4bfae783c77e9a4d5d64b1f94336d8d3b5192fcd50eb94f214fa84635a16da44aca0016b88a261c2959c4efdd7ab1c501e8b50143be36e1a7592/sdl2-compat-2.32.76.tar.gz"
       ]
     },
     {
@@ -7114,11 +7110,11 @@
     },
     {
       "name": "tailscale",
-      "version": "1.106.4",
-      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz",
-      "filename": "tailscale_1.106.4_amd64.tgz",
+      "version": "1.106.5",
+      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.5_amd64.tgz",
+      "filename": "tailscale_1.106.5_amd64.tgz",
       "feed": "https://release-monitoring.org/project/141585",
-      "sha512": "88dbc5a2252d6534d4d7e37874395296162cfa5263d7cedcda16bca0405094084849466ebdcba3f9ae73364b9022f9c7c2f2a1741841cec1f480a61c7da2e399"
+      "sha512": "a3777cbe783f1a1fb1af992675ddfe0f2deada7c3fef153a81e3169d896cad7b2ab3b96f4a36a09e5e39b2a38f47a9a1fe701fd7e943a8716caf72db37070338"
     },
     {
       "name": "tcpdump",
@@ -7709,11 +7705,11 @@
     {
       "name": "wireplumber",
       "stage": 4,
-      "version": "0.5.20",
-      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.20/wireplumber-0.5.20.tar.bz2",
-      "filename": "wireplumber-0.5.20.tar.bz2",
+      "version": "0.5.21",
+      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.21/wireplumber-0.5.21.tar.bz2",
+      "filename": "wireplumber-0.5.21.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.14/wireplumber-0.5.14.tar.bz2",
-      "sha512": "694285fddd06172c9c9f069fcc4f183da9e0a847eaabf03c6781fe12bd9c56310b6ee827d92dacf56a32728a61c0432e5105f3191ee9eedcf7f0e386f790882f",
+      "sha512": "323c4dbd47fdd511278ce2d766cba902fe1de615a1e150a1affb1ebf74870751db3192f230aa753f06d5f2fe7c271f48a7fe75506de965b9e49177591de244c6",
       "fallback_urls": []
     },
     {
@@ -7771,10 +7767,10 @@
     },
     {
       "name": "x265",
-      "version": "4.3",
-      "url": "https://github.com/Multicorewareinc/x265/archive/4.3/x265-4.3.tar.gz",
-      "filename": "x265-4.3.tar.gz",
-      "sha512": "270d0db180ecebfc5c2f1fe6451be66042fab69273d073428f4af00420fa0f8b792ecdc71ec1a15ee2860e3b6a325c56295143f117e94fa3616f0ccecb2ded75"
+      "version": "4.4",
+      "url": "https://github.com/Multicorewareinc/x265/archive/4.4/x265-4.4.tar.gz",
+      "filename": "x265-4.4.tar.gz",
+      "sha512": "59e95fbadcd7c665d6c677f25c4392af15f28b33398a881eb0570a737cea0c850ca4964c77aef2042db4f88376982c9ee1757d600514b04f2a6187ca39fa30ce"
     },
     {
       "name": "xavs2",
