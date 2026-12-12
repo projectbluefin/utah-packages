@@ -268,7 +268,8 @@ class ApplyTest(unittest.TestCase):
 
 
 def report(counts: dict, drift: list[dict], stale: int = 0) -> dict:
-    return {"counts": counts, "drift": drift, "stale_mappings": [{}] * stale,
+    return {"counts": counts, "drift": drift, "stale_mappings": [{"element": f"e{i}.bst", "recorded": "hummingbird",
+                                "now": "factory"} for i in range(stale)],
             "import_queue": {"fedora-importable": [{}] * 3, "new-spec": [{}]}}
 
 
@@ -284,6 +285,8 @@ class PrBodyTest(unittest.TestCase):
         body = render_pr_body(before, after, SOURCE, repin, [])
         self.assertIn("| factory | 468 | 469 | +1 |", body)
         self.assertIn("Stale mappings: 94 -> 0.", body)
+        self.assertIn("- `e0.bst`: hummingbird -> factory", body)
+        self.assertIn("more in the report", body)
         self.assertIn("| needs_review | 0 | 45 |", body)
         self.assertIn("5 more in the report", body)
         self.assertIn(f"/compare/{OLD_SHA}...{NEW_SHA}", body)
