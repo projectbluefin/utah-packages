@@ -30,7 +30,13 @@ to Fedora, or to the build environment.
   `build.log` every minute in the Actions log, so a timed-out job can show
   whether it was compiling or running tests even when no artifact is uploaded.
   Use those samples before choosing a runner or test-policy change; they do not
-  prove a particular test caused the timeout.
+  prove a particular test caused the timeout. Run 49051545638 (#1487) split
+  grpc's time: about 4h40m compiling (`[N/14814]` lines), then more than 75
+  minutes of serial `%check` that reached only `time_jump_test`. The fix was
+  to run the test executables in parallel (`xargs -P %{_smp_build_ncpus}`, as
+  upstream's `run_tests.py` does), not to skip any: every test still runs and
+  any failure still fails the build. A recipe whose compile alone nears six
+  hours needs a larger runner, which is a spend decision for a human.
 - The job is `preflight`. It is `continue-on-error` and its output is a
   worklist, not a gate; a package it flags as unsatisfied may simply be built
   by a later wave.
