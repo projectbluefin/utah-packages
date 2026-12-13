@@ -261,7 +261,7 @@
       "parity_note": null,
       "recipe": "packages/gstreamer1-plugins-bad-free",
       "stage": 4,
-      "version": "1.28.10",
+      "version": "1.28.6",
       "nevra": null,
       "recipe_provenance": "https://src.fedoraproject.org/rpms/gstreamer1-plugins-bad-free.git"
     },
@@ -276,7 +276,7 @@
       "parity_note": null,
       "recipe": "packages/gstreamer1-plugins-bad-free",
       "stage": 4,
-      "version": "1.28.10",
+      "version": "1.28.6",
       "nevra": null,
       "recipe_provenance": "https://src.fedoraproject.org/rpms/gstreamer1-plugins-bad-free.git"
     },
@@ -475,7 +475,7 @@
       "parity_note": null,
       "recipe": "packages/gstreamer1-plugins-bad-free",
       "stage": 4,
-      "version": "1.28.10",
+      "version": "1.28.6",
       "nevra": null,
       "recipe_provenance": "https://src.fedoraproject.org/rpms/gstreamer1-plugins-bad-free.git"
     },
