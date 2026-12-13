@@ -105,8 +105,14 @@ jobs:
             --dakota-dir work/src/dakota --gbm-dir work/src/gnome-build-meta \
             --fdsdk-dir work/src/freedesktop-sdk \
             --fdsdk-extra-dir work/src/freedesktop-sdk-extra
+          # Reviewer decisions naming an element Dakota dropped are removed
+          # here, so the audit below does not fail on this pull request. The
+          # removed entries are listed in the body for a reviewer to re-add a
+          # renamed element under its new name.
+          python3 tools/dakota_repin.py prune --out work/pruned.json
           python3 tools/dakota_repin.py pr-body --before work/before.json \
             --after reports/audit-dakota.json --repin work/repin.json \
+            --pruned work/pruned.json \
             --old-pin work/old-pin.json > work/pr-body.md
           cat work/pr-body.md >> "$GITHUB_STEP_SUMMARY"
           rm -rf work/dakota-oci
