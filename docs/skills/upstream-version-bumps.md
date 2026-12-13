@@ -239,6 +239,14 @@ the reference when Fedora has one. Seen so far:
   bumper downloads the new lookaside candidate and retains it only if its
   SHA-512 matches; otherwise it drops the Fedora fallback. Unchanged pins
   keep their existing fallbacks. Other mirrors have their versions substituted.
+- A URL that pins a commit and names the version only in its file name
+  (`github.com/<o>/<r>/archive/<commit>/<name>-<version>.tar.gz`) does not
+  move when the version is substituted: GitHub serves the commit whatever the
+  file is called. antiword went out as 0.38.1 while it still built the v0.37
+  commit (#1490). The bumper now refuses a new version whose download has the
+  locked SHA-512 and reports the package as skipped. Bump such a package by
+  hand: move the spec's commit macro and the lock URL to the release tag's
+  commit and re-hash.
 
 Verify a fix with `rebuild-rpms.yml` dispatched on the `fix/recipe-<name>`
 ref with `packages=["<name>"]`; a non-main ref publishes only a
