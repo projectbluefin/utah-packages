@@ -6400,21 +6400,30 @@
       "version": "6.12.0",
       "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtlanguageserver-everywhere-src-6.12.0.tar.xz",
       "filename": "qtlanguageserver-everywhere-src-6.12.0.tar.xz",
-      "sha512": "b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333"
+      "sha512": "b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtlanguageserver/qtlanguageserver-everywhere-src-6.12.0.tar.xz/sha512/b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333/qtlanguageserver-everywhere-src-6.12.0.tar.xz"
+      ]
     },
     {
       "name": "qt6-qtshadertools",
       "version": "6.12.0",
       "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtshadertools-everywhere-src-6.12.0.tar.xz",
       "filename": "qtshadertools-everywhere-src-6.12.0.tar.xz",
-      "sha512": "2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856"
+      "sha512": "2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtshadertools/qtshadertools-everywhere-src-6.12.0.tar.xz/sha512/2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856/qtshadertools-everywhere-src-6.12.0.tar.xz"
+      ]
     },
     {
       "name": "qt6-qttools",
       "version": "6.12.0",
       "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz",
       "filename": "qttools-everywhere-src-6.12.0.tar.xz",
-      "sha512": "0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646"
+      "sha512": "0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttools/qttools-everywhere-src-6.12.0.tar.xz/sha512/0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646/qttools-everywhere-src-6.12.0.tar.xz"
+      ]
     },
     {
       "name": "qt6-qttranslations",
@@ -7695,7 +7704,10 @@
       "version": "16.0.2",
       "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
       "filename": "weston-16.0.2.tar.xz",
-      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e"
+      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
+      ]
     },
     {
       "name": "wget2",

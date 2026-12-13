@@ -764,16 +764,24 @@ source lock and validate model loading as well as the Python binding import.
 recognizer or generated model. Do not add a runtime recipe just because a
 BuildRequires is absent from Hummingbird (the build root also uses Fedora).
 
-Qt 6 submodule specs (`qt6-qtdeclarative`, `qt6-qttranslations`,
-`qt6-qtwayland`) define `%global majmin %(echo %{version} | cut -d. -f1-2)` and
+Qt 6 submodule specs (`qt6-qtdeclarative`, `qt6-qtlanguageserver`,
+`qt6-qtshadertools`, `qt6-qttools`, `qt6-qttranslations`, `qt6-qtwayland`)
+define `%global majmin %(echo %{version} | cut -d. -f1-2)` and
 expand `%{majmin}` inside `Source0`,
 which `bootstrap_upstream_sources.py` reports as `needs explicit mapping`
 without `rpmspec`; write the resolved `https://download.qt.io/official_releases/qt/...`
 entry and Fedora lookaside `fallback_urls` directly in
 `config/upstream-sources.json`. Pass `--ref <commit>` to
 `tools/import_rawhide.py` for the `rawhide` ancestor matching the intended
-Qt family. The imported recipes use 6.11.2; do not infer the buildroot's
+Qt family. The imported recipes use 6.12.0; do not infer the buildroot's
 selected version from that source pin or an old Hummingbird snapshot.
+
+In the new `qt6-qtlanguageserver` and `qt6-qtshadertools` specs, pin
+`qt6-rpm-macros`, `qt6-qtbase-devel`, and `qt6-qtbase-private-devel` at
+`= %{version}`. `qt6-qttools` must pin those same providers plus
+`qt6-qtbase-static`, `qt6-qtdeclarative-static`, and `qt6-qtdeclarative` at
+that exact version; a `>=` pin can select a newer QtBase minor than the other
+modules use.
 
 Qt private libraries use `Qt_6.<minor>_PRIVATE_API` symbol versions. Hummingbird
 can retain several QtBase versions with incompatible private symbols. The

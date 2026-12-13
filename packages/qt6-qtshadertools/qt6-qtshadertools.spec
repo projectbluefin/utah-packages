@@ -32,8 +32,10 @@ Patch0: qtshadertools-unbundle-glslang.patch
 BuildRequires: gcc-c++
 BuildRequires: cmake
 BuildRequires: ninja-build
-BuildRequires: qt6-qtbase-devel >= %{version}
-BuildRequires: qt6-qtbase-private-devel
+# Keep the private Qt ABI coherent across this factory's matched Qt version.
+BuildRequires: qt6-rpm-macros = %{version}
+BuildRequires: qt6-qtbase-devel = %{version}
+BuildRequires: qt6-qtbase-private-devel = %{version}
 %{?_qt6:Requires: %{_qt6}%{?_isa} = %{_qt6_version}}
 BuildRequires: glslang-devel
 BuildRequires: spirv-tools-devel

@@ -29,8 +29,10 @@ Source0: https://download.qt.io/official_releases/qt/%{majmin}/%{version}/submod
 BuildRequires: cmake
 BuildRequires: gcc-c++
 BuildRequires: ninja-build
-BuildRequires: qt6-qtbase-devel >= %{version}
-BuildRequires: qt6-qtbase-private-devel
+# Keep the private Qt ABI coherent across this factory's matched Qt version.
+BuildRequires: qt6-rpm-macros = %{version}
+BuildRequires: qt6-qtbase-devel = %{version}
+BuildRequires: qt6-qtbase-private-devel = %{version}
 %{?_qt6:Requires: %{_qt6}%{?_isa} = %{_qt6_version}}
 
 %description

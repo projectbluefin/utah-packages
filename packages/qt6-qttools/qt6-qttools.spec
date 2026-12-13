@@ -42,11 +42,13 @@ BuildRequires: ninja-build
 BuildRequires: desktop-file-utils
 BuildRequires: /usr/bin/file
 BuildRequires: libappstream-glib
-BuildRequires: qt6-rpm-macros >= %{version}
-BuildRequires: qt6-qtbase-private-devel
-BuildRequires: qt6-qtbase-static >= %{version}
-BuildRequires: qt6-qtdeclarative-static >= %{version}
-BuildRequires: qt6-qtdeclarative >= %{version}
+# Keep the private Qt ABI coherent across this factory's matched Qt version.
+BuildRequires: qt6-rpm-macros = %{version}
+BuildRequires: qt6-qtbase-devel = %{version}
+BuildRequires: qt6-qtbase-private-devel = %{version}
+BuildRequires: qt6-qtbase-static = %{version}
+BuildRequires: qt6-qtdeclarative-static = %{version}
+BuildRequires: qt6-qtdeclarative = %{version}
 %{?_qt6:Requires: %{_qt6}%{?_isa} = %{_qt6_version}}
 BuildRequires: clang-devel llvm-devel
 BuildRequires: libzstd-devel

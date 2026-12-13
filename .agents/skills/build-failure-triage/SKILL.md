@@ -241,7 +241,11 @@ Weston declared for packages whose `%check` needs a display; provide a Weston
 recipe compatible with Hummingbird's `libdisplay-info` and `pixman` instead of
 removing the test dependency. For Qt, if `HUMMINGBIRD_WINS` excludes Fedora's
 `qt6-qtbase`, keep that protection and align the local Qt modules and their
-helper packages to the Hummingbird Qt version.
+helper packages to the Hummingbird Qt version. Pin each helper's
+`qt6-rpm-macros`, `qt6-qtbase-devel`, and `qt6-qtbase-private-devel`
+BuildRequires at `= %{version}`; `qt6-qttools` must also exact-pin its QtBase
+static and Qt Declarative dependencies. A `>=` requirement can select a newer
+QtBase minor and make the matching module family unsatisfiable or ABI-incompatible.
 
 ### Unreadable downloads before repository verification
 
