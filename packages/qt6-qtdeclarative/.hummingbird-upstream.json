@@ -2,7 +2,7 @@
   "package": "qt6-qtdeclarative",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/qt6-qtdeclarative.git",
-  "commit": "05d82bbddd43586d414b848733f91e2577344b97",
-  "tree": "58744e244058dab0a0d90db801276a0aff729004",
-  "imported_at": "2026-10-26T05:45:53.763897+00:00"
+  "commit": "13f3424209f5ee96ef87298258de2eb7d84f3501",
+  "tree": "4203fe4db88525f3632995b67e95617f201831e6",
+  "imported_at": "2026-12-13T15:04:42.067046+00:00"
 }

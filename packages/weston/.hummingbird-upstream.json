@@ -1,0 +1,8 @@
+{
+  "package": "weston",
+  "branch": "rawhide",
+  "remote": "https://src.fedoraproject.org/rpms/weston.git",
+  "commit": "f63435cec4222291050ab0a8a026fb533f2d793a",
+  "tree": "3f0655be25b075b72a2dc21cf768204da49d1210",
+  "imported_at": "2026-12-13T14:58:31.073196+00:00"
+}
