@@ -36,10 +36,6 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "flex": {
-      "version": "2.7.18",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/48497877881"
-    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -71,10 +67,6 @@
     "gssproxy": {
       "version": "0.9.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40172661348"
-    },
-    "gstreamer1-plugins-bad-free": {
-      "version": "1.28.9",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "hidapi": {
       "version": "0.16.0",
@@ -179,10 +171,6 @@
     "pyscard": {
       "version": "2.3.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
-    },
-    "python-argcomplete": {
-      "version": "3.8.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45032947442"
     },
     "python-dns": {
       "version": "2.9.2",
