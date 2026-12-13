@@ -16,6 +16,11 @@ refresh-dakota.yml runs this. The workflow is plumbing (``gh``, ``skopeo``,
         newest one, never moving the pin to an older run.
     dakota_repin.py apply work/repin.json
         Write the proposed ``source`` into config/dakota.json, nothing else.
+    dakota_repin.py prune --out work/pruned.json
+        Drop every reviewer decision (``overrides``, ``aliases``,
+        ``config_subpackages``) naming an element the rebuilt snapshot no
+        longer has, and write the removed entries with their old values to
+        ``--out`` for the pull request body.
     dakota_repin.py checkout --into work/src
         Fetch Dakota, gnome-build-meta, freedesktop-sdk and
         freedesktop-sdk-extra at the commits config/dakota.json pins, for
@@ -66,6 +71,10 @@ BRANCH = "testing"
 SBOM_ARTIFACT = "sbom-dakota"
 DIGEST_ARTIFACT = "digest-default"
 JUNCTIONS = ("gnome-build-meta.bst", "freedesktop-sdk.bst")
+# The sections of config/dakota.json that hold a reviewer decision; every key
+# must name a snapshot element. `elements` and `drift_reviews` are written by
+# the audit, not by a reviewer, and are never pruned.
+REVIEWER_SECTIONS = ("overrides", "aliases", "config_subpackages")
 # How many recent successful runs to look through for one whose artifacts
 # have not expired yet.
 RUN_WINDOW = 20
@@ -244,6 +253,29 @@ def apply(pin_path: Path, source: dict) -> None:
     load_pin(pin_path)
 
 
+def prune(pin_path: Path, snapshot_path: Path) -> dict[str, dict]:
+    """Drop reviewer decisions naming elements the snapshot no longer has.
+
+    Returns the removed entries, old values intact, keyed by section in
+    ``config/dakota.json`` order. ``elements``, ``drift_reviews``,
+    ``config_packages`` and ``source`` are left exactly as they were; the
+    caller reports each removal so a rename can be re-added under its new name.
+    """
+    pin = json.loads(pin_path.read_text())
+    elements = {record.element for record in read_snapshot(snapshot_path)}
+    removed: dict[str, dict] = {}
+    for section in REVIEWER_SECTIONS:
+        entries = pin.get(section) or {}
+        kept = {element: value for element, value in entries.items() if element in elements}
+        removed[section] = {element: value for element, value in entries.items()
+                            if element not in elements}
+        if len(kept) != len(entries):
+            pin[section] = kept
+    pin_path.write_text(json.dumps(pin, indent=2) + "\n")
+    load_pin(pin_path)
+    return removed
+
+
 def _git(*args: str) -> None:
     subprocess.run(["git", *args], check=True)
 
@@ -300,7 +332,8 @@ def _intent_totals(report: dict) -> dict[str, int]:
 
 
 def render_pr_body(before: dict, after: dict, old_source: dict, repin: dict,
-                   problems: list[str]) -> str:
+                   problems: list[str], pruned: dict[str, dict] | None = None) -> str:
+    pruned = pruned or {}
     new = repin["source"]
     url = new.get("url", f"https://github.com/{DAKOTA_REPO}")
     lines = [
@@ -370,6 +403,23 @@ def render_pr_body(before: dict, after: dict, old_source: dict, repin: dict,
             lines.append(f"| {classification} | {old_intent.get(classification, 0)} | "
                          f"{new_intent.get(classification, 0)} |")
 
+    if any(pruned.get(section) for section in REVIEWER_SECTIONS):
+        lines += [
+            "",
+            "## Reviewer decisions removed",
+            "",
+            "These entries in `config/dakota.json` named elements the new snapshot "
+            "no longer has. If an element was renamed, add its entry back under the "
+            "new name. The job does not edit `docs/skills/config-packages.md`; "
+            "remove a removed override's row there.",
+            "",
+            "| section | element | old value |",
+            "| --- | --- | --- |",
+        ]
+        for section in REVIEWER_SECTIONS:
+            for element, value in (pruned.get(section) or {}).items():
+                lines.append(f"| {section} | `{element}` | `{json.dumps(value)}` |")
+
     lines += ["", "## Contract", ""]
     if problems:
         lines.append("`just dakota-audit` fails on this pin until these are fixed on this "
@@ -401,6 +451,11 @@ def main(argv=None) -> int:
     p_resolve.add_argument("--out", type=Path, required=True)
     p_apply = sub.add_parser("apply")
     p_apply.add_argument("repin", type=Path)
+    p_prune = sub.add_parser("prune")
+    p_prune.add_argument("--out", type=Path, required=True,
+                         help="the removed entries, for pr-body --pruned")
+    p_prune.add_argument("--snapshot", type=Path,
+                         default=ROOT / "config" / "dakota-elements.tsv")
     p_checkout = sub.add_parser("checkout")
     p_checkout.add_argument("--into", type=Path, required=True)
     p_body = sub.add_parser("pr-body")
@@ -412,6 +467,8 @@ def main(argv=None) -> int:
     p_body.add_argument("--old-pin", type=Path, required=True,
                         help="config/dakota.json before the re-pin")
     p_body.add_argument("--snapshot", type=Path, default=ROOT / "config" / "dakota-elements.tsv")
+    p_body.add_argument("--pruned", type=Path,
+                        help="entries removed by the prune subcommand")
     args = parser.parse_args(argv)
 
     if args.command == "resolve":
@@ -422,6 +479,14 @@ def main(argv=None) -> int:
         state = "moves" if result["changed"] else "is unchanged at"
         print(f"pin {state} {result['source']['revision']} "
               f"(run {result['run']}, {result['source']['image_digest']})")
+        return 0
+    if args.command == "prune":
+        removed = prune(args.pin, args.snapshot)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(removed, indent=2) + "\n")
+        for section in REVIEWER_SECTIONS:
+            for element, value in removed[section].items():
+                print(f"removed {section} {element}: {json.dumps(value)}")
         return 0
     if args.command == "checkout":
         dirs = checkout_projects(load_pin(args.pin)["source"], args.into)
@@ -435,9 +500,10 @@ def main(argv=None) -> int:
     repin = json.loads(args.repin.read_text())
     pin = load_pin(args.pin)
     problems = contract_problems(pin, read_snapshot(args.snapshot))
+    pruned = json.loads(args.pruned.read_text()) if args.pruned else None
     sys.stdout.write(render_pr_body(
         json.loads(args.before.read_text()), json.loads(args.after.read_text()),
-        json.loads(args.old_pin.read_text())["source"], repin, problems))
+        json.loads(args.old_pin.read_text())["source"], repin, problems, pruned=pruned))
     return 0
 
 
