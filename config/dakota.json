@@ -5,13 +5,13 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
-    "publish_run": 47915558074,
-    "sbom": "projectbluefin/dakota publish.yml run 47915558074, artifact sbom-dakota",
+    "revision": "6fa94a3d92def77aed4399b71bed0a1d50131c0c",
+    "publish_run": 49019960028,
+    "sbom": "projectbluefin/dakota publish.yml run 49019960028, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:5ff420cfd97c398f03665087e90dd6b66d9e6d271a31c1668c8dac1a7699456c",
+    "image_digest": "sha256:516261d51029307b611dd084404b63b6edc969f091dc4ea724e36350d67325a1",
     "junctions": {
-      "gnome-build-meta.bst": "gnome-51 51.1-69-gec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
+      "gnome-build-meta.bst": "gnome-51 51.2-2-g8e34f984977d9dc8843b407649ea6dcc8b881c3c",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
     }
   },
@@ -382,10 +382,6 @@
       "issue": "#1229",
       "reason": "uutils over the GNU coreutils names: uutils-coreutils-replace replaces coreutils-single; env from gnu-env",
       "rpm": "uutils-coreutils"
-    },
-    "bluefin/wallpaper-month.bst": {
-      "disposition": "not-applicable",
-      "reason": "pairs with Dakota's edit of common's gschema override; Utah ships common unedited"
     },
     "bluefin/zswap-config.bst": {
       "disposition": "structural",
@@ -867,6 +863,13 @@
       "hummingbird": true,
       "evidence": "rawhide source; dist-git rpms/efibootmgr exists"
     },
+    "bluefin/evolution-ews.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "evolution-ews",
+      "fedora": "evolution-ews",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/evolution-ews exists"
+    },
     "bluefin/fastfetch.bst": {
       "disposition": "factory",
       "rpm": "fastfetch",
@@ -1057,6 +1060,13 @@
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/leveldb exists"
     },
+    "bluefin/libmspack.bst": {
+      "disposition": "factory",
+      "rpm": "libmspack",
+      "fedora": "libmspack",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/libmspack exists"
+    },
     "bluefin/librime.bst": {
       "disposition": "factory",
       "rpm": "librime",
@@ -1183,6 +1193,13 @@
       "fedora": "opencc",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/opencc exists"
+    },
+    "bluefin/p11-kit-server-units.bst": {
+      "disposition": "hummingbird",
+      "rpm": "p11-kit",
+      "fedora": "p11-kit",
+      "hummingbird": true,
+      "evidence": "rawhide source; dist-git rpms/p11-kit exists"
     },
     "bluefin/pam-u2f.bst": {
       "disposition": "factory",
@@ -1525,13 +1542,6 @@
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/vte291 exists"
     },
-    "bluefin/wallpaper-month.bst": {
-      "disposition": "not-applicable",
-      "rpm": null,
-      "fedora": null,
-      "hummingbird": false,
-      "evidence": null
-    },
     "bluefin/wallpapers.bst": {
       "disposition": "new-spec",
       "rpm": null,
@@ -1546,6 +1556,13 @@
       "hummingbird": false,
       "evidence": null,
       "subpackage": "dakota-config-wireplumber-pcsp"
+    },
+    "bluefin/xdg-native-messaging-proxy.bst": {
+      "disposition": "fedora-importable",
+      "rpm": "xdg-native-messaging-proxy",
+      "fedora": "xdg-native-messaging-proxy",
+      "hummingbird": false,
+      "evidence": "rawhide source; dist-git rpms/xdg-native-messaging-proxy exists"
     },
     "bluefin/xdg-terminal-exec.bst": {
       "disposition": "factory",
