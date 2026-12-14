@@ -438,3 +438,58 @@ and that difference decides the build container and the fate of roughly 1,445
 lines of Packit configuration and tooling. It is
 [#43](https://github.com/projectbluefin/utah-packages/issues/43), and nothing
 here acts on it.
+
+## Konflux trial record (2026-12-12/13)
+
+Evidence record only; it decides nothing. The trial ran as a sidecar on a
+self-hosted Konflux (karnataka k3s) against a fork, publishing only to the
+cluster-local registry. The architecture above is unchanged: execution is
+pure GitHub Actions, and no external cluster is a dependency. Amending that
+statement is part of the decision that is still open — see
+[#1481](https://github.com/projectbluefin/utah-packages/issues/1481), with
+the task tracked in
+[#1479](https://github.com/projectbluefin/utah-packages/issues/1479) and
+the three-package onboarding in
+[#1480](https://github.com/projectbluefin/utah-packages/issues/1480).
+
+- **2026-12-12:** 355/400 packages succeeded (88.8%), 45 failed, deduped by
+  package as the latest non-cancelled PipelineRun across several cohorts
+  (639 PipelineRuns total). The first cohort only triggered 166/400
+  packages because Pipelines-as-Code read only the first ~512KB of the
+  single 1.3MB `.tekton` file; splitting into four files fixed that.
+  Failures grouped by primary failing step: 15× build exit 30
+  lock-resolve (stage ≥3 packages whose in-set BuildRequires were not
+  visible without a factory/prior repo), 24× exit 255 Unknown
+  (fetch/build/clone killed steps on BestEffort pods at concurrency 16),
+  4× build exit 1, 1× fetch-source exit 1, 1× clone with no step exit.
+  Concurrency was raised 3 → 8 → 16 during the run.
+- **2026-12-13:** a single 400-package cohort at concurrency 16 drained
+  296 succeeded / 104 failed (26.0% failed), last completion 21:52 UTC.
+  The comparison with 2026-12-12 is not strictly like-for-like (single
+  cohort vs deduped latest-per-package across retriggers). Wall time was
+  13h49m, and it is not a clean build-time measure: it includes an initial
+  stall on a missing `konflux-scratch` StorageClass (~08:03–08:45 UTC) and
+  a Pipelines-as-Code v0.55.0 queue stall (frozen ~13:39 UTC until a
+  state-annotation fix restored 1-for-1 promotion ~15:25 UTC). Failures
+  grouped by primary failing step: 77× build exit 1, 7× build
+  TaskRunTimeout, 4× clone TaskRunTimeout, 6× exit 255 (5 clone, 1 build),
+  1× build exit 30 lock-resolve, 3× build exit 137 OOMKilled, 1×
+  fetch-source exit 1, 1× push TaskRunTimeout, 4× no step detail (pods
+  pruned).
+- **Cache:** `CACHE_HIT=false` was recorded across the 2026-12-13 cohort —
+  no package took the content-hash skip — and that tally lists cache-hit
+  verification as still outstanding, so the GHCR cache shared with the
+  GitHub lane is unproven in the trial, not measured. The cache contract
+  itself is unchanged; see
+  [`docs/skills/package-build-cache.md`](skills/package-build-cache.md).
+- **Not recorded in either run:** Tekton Chains cosign signature/provenance
+  verification, and a Utah test-image install log for any package built by
+  the trial. Both remain acceptance items on
+  [#1479](https://github.com/projectbluefin/utah-packages/issues/1479) and
+  [#1480](https://github.com/projectbluefin/utah-packages/issues/1480).
+
+The continue/stop call — faster, more resilient, or more efficient than
+the GitHub runners, or keep the pipeline files ready for Red Hat's Konflux
+— is still open for hanthor/James on
+[#1481](https://github.com/projectbluefin/utah-packages/issues/1481). This
+section records the evidence gathered; it does not make that call.
