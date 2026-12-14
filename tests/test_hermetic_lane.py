@@ -146,10 +146,16 @@ class HermeticLaneTests(unittest.TestCase):
 
         script = SCRIPT.read_text()
         # The online retry wrapper must never enclose the offline build.
+        # Tool installation is a network step too: it must go through the
+        # same backoff + infra-failure classification (#1208), not a bare
+        # dnf whose output is thrown away.
         self.assertEqual(re.findall(r"^ *online .+$", script, re.M), [
+            '  online "install tools" true dnf -y -q install mock createrepo_c rpm-build python3 iproute',
             '  online "lock resolve" clean_lock resolve_lock',
             '  online "lock fetch" true fetch_remote',
         ])
+        install_tools = script[script.index("install_tools() {"):script.index("render_config() {")]
+        self.assertNotIn(">/dev/null", install_tools.split("install -D")[0])
 
     def test_online_retries_then_gives_up_with_the_last_status(self) -> None:
         import subprocess

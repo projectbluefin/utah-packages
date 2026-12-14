@@ -94,7 +94,10 @@ online() {
 }
 
 install_tools() {
-  dnf -y -q install mock createrepo_c rpm-build python3 iproute >/dev/null
+  # A dead mirror or 503 here is the same transient outage the lock steps
+  # retry through online() (#1208); unretried and with output discarded it
+  # killed the job unclassified. Keep the output so infra_failed() can see it.
+  online "install tools" true dnf -y -q install mock createrepo_c rpm-build python3 iproute
   # The keys the mock config verifies Fedora and Hummingbird with
   # (tools/mock_config.py KEYS_DIR); mock copies them into its chroots.
   install -D -m 0644 -t /etc/pki/mock /repos/keys/RPM-GPG-KEY-*
