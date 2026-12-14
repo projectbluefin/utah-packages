@@ -27,6 +27,7 @@ from tools.upstream_bump import (
     release_cycle,
     gnome_module,
     is_gnome_prerelease,
+    is_numbered_prerelease,
     is_prerelease,
     major,
     newest_stable,
@@ -112,6 +113,14 @@ class VersionSpellingTests(unittest.TestCase):
         # marker. The app scheme never uses a numeric beta.
         for version in ("2.62.0", "2.62.1", "1.90.0", "1.58.2", "4.23.3", "51.0.1", "51.0"):
             self.assertFalse(is_gnome_prerelease(version), version)
+
+    def test_an_opted_in_numbered_prerelease_micro_is_a_prerelease(self) -> None:
+        # Weston 16.0.92 is an rc with no marker; finals sit below the floor.
+        self.assertTrue(is_numbered_prerelease("16.0.92", 90))
+        self.assertTrue(is_numbered_prerelease("16.0.90", 90))
+        self.assertFalse(is_numbered_prerelease("16.0.89", 90))
+        self.assertFalse(is_numbered_prerelease("16.0.2", 90))
+        self.assertTrue(is_numbered_prerelease("16.0.92-rc1", 90))
 
     def test_a_numeric_gnome_prerelease_round_trips_unchanged(self) -> None:
         for version in ("2.61.90", "1.89.90", "1.61.91"):
@@ -1744,6 +1753,43 @@ class ForgeProposalTests(unittest.TestCase):
     def test_prereleases_are_never_proposed(self):
         p = self.propose(["v2.3.0-rc1", "v2.2.1"])
         self.assertIsNone(p["latest"])
+
+    def test_a_numbered_prerelease_is_not_proposed_when_the_lock_opts_in(self):
+        # Weston #1503: 16.0.92 is the rc of 16.0, spelled with no marker.
+        # The lock carries "prerelease_micro": 90, so the rc is excluded and
+        # nothing newer than the locked 16.0.2 remains to propose.
+        entry = dict(self.ENTRY, version="16.0.2", prerelease_micro=90)
+        opener = fake_opener(
+            {
+                "https://api.github.com/repos/rockowitz/ddcutil/releases?per_page=100":
+                    json.dumps([{"tag_name": "v16.0.92"}, {"tag_name": "v16.0.2"}]).encode(),
+                "https://api.github.com/repos/rockowitz/ddcutil/tags?per_page=100":
+                    json.dumps([{"name": t} for t in ("v16.0.92", "v16.0.2")]).encode(),
+            }
+        )
+        p = forge_proposal("weston", entry, self.FEED, opener=opener)
+        self.assertIsNone(p["latest"])
+
+    def test_a_final_still_wins_over_a_numbered_prerelease_when_opted_in(self):
+        entry = dict(self.ENTRY, version="16.0.2", prerelease_micro=90)
+        opener = fake_opener(
+            {
+                "https://api.github.com/repos/rockowitz/ddcutil/releases?per_page=100":
+                    json.dumps([{"tag_name": "v16.1.0"}, {"tag_name": "v16.0.92"},
+                                {"tag_name": "v16.0.2"}]).encode(),
+                "https://api.github.com/repos/rockowitz/ddcutil/tags?per_page=100":
+                    json.dumps([{"name": t} for t in ("v16.1.0", "v16.0.92", "v16.0.2")]).encode(),
+            }
+        )
+        p = forge_proposal("weston", entry, self.FEED, opener=opener)
+        self.assertEqual((p["kind"], p["latest"]), ("update", "16.1.0"))
+
+    def test_a_large_micro_stays_proposable_without_the_opt_in(self):
+        # The floor is per-lock on purpose: libdrm 2.4.134 is a stable with a
+        # large micro, and a lock without "prerelease_micro" must not start
+        # treating its stables as release candidates.
+        p = self.propose(["v2.4.134", "v2.2.1"])
+        self.assertEqual((p["kind"], p["latest"]), ("update", "2.4.134"))
 
     def test_nothing_newer_proposes_nothing(self):
         p = self.propose(["v2.2.1", "v2.1.0"])
