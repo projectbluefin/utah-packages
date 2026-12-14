@@ -272,9 +272,9 @@
     {
       "name": "antiword",
       "version": "0.38.1",
-      "url": "https://github.com/grobian/antiword/archive/3f371a2fd2e8b7ba3c0793381e1a1df0d561f961/antiword-0.38.1.tar.gz",
+      "url": "https://github.com/grobian/antiword/archive/c23caaab305a081332ee1115e9dff437b313cfbc/antiword-0.38.1.tar.gz",
       "filename": "antiword-0.38.1.tar.gz",
-      "sha512": "83be070c3f34c77d5643eb85c5d14651780cd49c5b4c8aeb358b1b0c691215c56b4d2a6960245b18939ff985d0f5f46b395bac0ec5a2a05ddb81b27ff17038ec"
+      "sha512": "6a3910857b97ce94b883480e537e90bae445555313ec78ba55dfe5f74b081207714a070988f031d93c178a9eb51ed564043721896d490535036cbc8002a4a7bb"
     },
     {
       "name": "appstream",
@@ -6387,32 +6387,62 @@
     },
     {
       "name": "qt6-qtdeclarative",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtdeclarative-everywhere-src-6.11.2.tar.xz",
-      "filename": "qtdeclarative-everywhere-src-6.11.2.tar.xz",
-      "sha512": "012eeaeb9c492d31a71d463a8abe13ebc5ae0661677977c738082f95576befe123df80cf45bd2733ef7a5ed897693234a3a6c5e7060be01757424dca397e0056",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtdeclarative-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtdeclarative-everywhere-src-6.12.0.tar.xz",
+      "sha512": "7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtdeclarative/qtdeclarative-everywhere-src-6.11.2.tar.xz/sha512/012eeaeb9c492d31a71d463a8abe13ebc5ae0661677977c738082f95576befe123df80cf45bd2733ef7a5ed897693234a3a6c5e7060be01757424dca397e0056/qtdeclarative-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtdeclarative/qtdeclarative-everywhere-src-6.12.0.tar.xz/sha512/7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1/qtdeclarative-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qtlanguageserver",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtlanguageserver-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtlanguageserver-everywhere-src-6.12.0.tar.xz",
+      "sha512": "b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtlanguageserver/qtlanguageserver-everywhere-src-6.12.0.tar.xz/sha512/b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333/qtlanguageserver-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qtshadertools",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "sha512": "2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtshadertools/qtshadertools-everywhere-src-6.12.0.tar.xz/sha512/2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856/qtshadertools-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qttools",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz",
+      "filename": "qttools-everywhere-src-6.12.0.tar.xz",
+      "sha512": "0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttools/qttools-everywhere-src-6.12.0.tar.xz/sha512/0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646/qttools-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
       "name": "qt6-qttranslations",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qttranslations-everywhere-src-6.11.2.tar.xz",
-      "filename": "qttranslations-everywhere-src-6.11.2.tar.xz",
-      "sha512": "827b257708d83013b3dac75ca4275b7fbf48465addb96bac139ddb0ab518de83ca5a6aa7ebc24a38970b214bfbf0a99056d5ac4e9f3720876e11db6b7046eb67",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttranslations-everywhere-src-6.12.0.tar.xz",
+      "filename": "qttranslations-everywhere-src-6.12.0.tar.xz",
+      "sha512": "98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttranslations/qttranslations-everywhere-src-6.11.2.tar.xz/sha512/827b257708d83013b3dac75ca4275b7fbf48465addb96bac139ddb0ab518de83ca5a6aa7ebc24a38970b214bfbf0a99056d5ac4e9f3720876e11db6b7046eb67/qttranslations-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttranslations/qttranslations-everywhere-src-6.12.0.tar.xz/sha512/98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9/qttranslations-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
       "name": "qt6-qtwayland",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtwayland-everywhere-src-6.11.2.tar.xz",
-      "filename": "qtwayland-everywhere-src-6.11.2.tar.xz",
-      "sha512": "1bf50e38615010877e21f664b941d5227827cc4086631de885f7aff1e8c73fef9fcbbd7453b3132284134875458e748358fcdf3c823862f511178f63e6bc9918",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtwayland-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtwayland-everywhere-src-6.12.0.tar.xz",
+      "sha512": "ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtwayland/qtwayland-everywhere-src-6.11.2.tar.xz/sha512/1bf50e38615010877e21f664b941d5227827cc4086631de885f7aff1e8c73fef9fcbbd7453b3132284134875458e748358fcdf3c823862f511178f63e6bc9918/qtwayland-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtwayland/qtwayland-everywhere-src-6.12.0.tar.xz/sha512/ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473/qtwayland-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
@@ -7667,6 +7697,16 @@
       "stage": 2,
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/webrtc-audio-processing/webrtc-audio-processing-2.1.tar.xz/sha512/534af17db1082e900ebd964042679685f26e8452c2e08c6f29660d0484bd5b079c804104600e972281d1ddcbca7762c63cc58b561b175b73447d069dd00f1a61/webrtc-audio-processing-2.1.tar.xz"
+      ]
+    },
+    {
+      "name": "weston",
+      "version": "16.0.2",
+      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
+      "filename": "weston-16.0.2.tar.xz",
+      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
       ]
     },
     {

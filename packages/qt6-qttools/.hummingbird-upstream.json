@@ -1,0 +1,8 @@
+{
+  "package": "qt6-qttools",
+  "branch": "rawhide",
+  "remote": "https://src.fedoraproject.org/rpms/qt6-qttools.git",
+  "commit": "551d4f45c891e689a514943cc1876d243fcd6eb7",
+  "tree": "08a2cf405fba6365a9a8457a400b862b99fcff9f",
+  "imported_at": "2026-12-13T14:58:31.083160+00:00"
+}
