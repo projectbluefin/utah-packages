@@ -700,40 +700,79 @@ class BuildStageShapeTests(unittest.TestCase):
         build = self.jobs["build"]
         self.assertEqual(build.get("needs"), "plan")
         self.assertIn("needs.plan.outputs.packages != '[]'", build.get("if", ""))
-        self.assertIn("needs.plan.outputs.packages", build["strategy"]["matrix"]["package"])
+        # `package` stays the matrix dimension; `include` adds the runner
+        # (issue #1207 step 5 plumbing). The job name is pinned because
+        # canary.py parses `build (<package>)` job names.
+        self.assertEqual(
+            build["strategy"]["matrix"],
+            {
+                "package": "${{ fromJSON(needs.plan.outputs.packages) }}",
+                "include": "${{ fromJSON(needs.plan.outputs.runners) }}",
+            },
+        )
+        self.assertEqual(build["name"], "build (${{ matrix.package }})")
+        self.assertEqual(build["runs-on"], "${{ matrix.runner }}")
         self.assertNotIn("continue-on-error", build)
         for step in build["steps"]:
             self.assertNotIn("Fail this package on purpose for the canary", step.get("name", ""))
 
     def test_filter_drops_injected_packages(self) -> None:
+        # Run the workflow's own plan step, not a copy of its jq: it emits
+        # the filtered package names plus a runner include per package,
+        # defaulting runner to today's ubuntu-24.04 for every package that
+        # declares no override in the inventory.
+        import os
         import subprocess
+        import tempfile
 
-        filter_cmd = (
-            'jq -c --argjson drop "${INJECT:-[]}" '
-            "'map(select(. as $p | $drop | index($p) | not))' <<<\"$PACKAGES\""
+        script = next(
+            s["run"] for s in self.jobs["plan"]["steps"] if s.get("id") == "filter"
         )
 
-        def run_filter(packages: str, inject: str) -> list[str]:
-            res = subprocess.run(
-                ["bash", "-euo", "pipefail", "-c", filter_cmd],
-                env={"PACKAGES": packages, "INJECT": inject},
-                capture_output=True,
-                text=True,
-                check=True,
+        def run_filter(packages: str, inject: str) -> tuple[list, list]:
+            with tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "github-output"
+                output.write_text("")
+                env = {
+                    **os.environ,
+                    "PACKAGES": packages,
+                    "INJECT": inject,
+                    "GITHUB_OUTPUT": str(output),
+                }
+                res = subprocess.run(
+                    ["bash", "-c", script],
+                    cwd=ROOT,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+                lines = output.read_text().splitlines()
+                packages_line = next(l for l in lines if l.startswith("packages="))
+                runners_line = next(l for l in lines if l.startswith("runners="))
+                return (
+                    json.loads(packages_line[len("packages="):]),
+                    json.loads(runners_line[len("runners="):]),
+                )
+
+        def named(*names: str) -> tuple[list, list]:
+            return (
+                list(names),
+                [{"package": n, "runner": "ubuntu-24.04"} for n in names],
             )
-            return json.loads(res.stdout)
 
         self.assertEqual(
             run_filter('["libical", "vulkan-headers", "vulkan-loader"]', ""),
-            ["libical", "vulkan-headers", "vulkan-loader"],
+            named("libical", "vulkan-headers", "vulkan-loader"),
         )
         self.assertEqual(
             run_filter('["libical", "vulkan-headers", "vulkan-loader"]', '["vulkan-loader"]'),
-            ["libical", "vulkan-headers"],
+            named("libical", "vulkan-headers"),
         )
         self.assertEqual(
             run_filter('["vulkan-loader"]', '["vulkan-loader"]'),
-            [],
+            ([], []),
         )
 
 

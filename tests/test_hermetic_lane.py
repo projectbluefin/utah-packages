@@ -70,6 +70,117 @@ class LaneChoiceTests(unittest.TestCase):
                 load_source_locks(config)
 
 
+class RunnerOverrideTests(unittest.TestCase):
+    """Per-package runner override plumbing (issue #1207 step 5, option A).
+
+    The field exists so a long-pole package *can* be placed on a larger
+    runner, but no package sets it: the spend and the exact label are still
+    the maintainer's to confirm. Unset must mean exactly today's runner.
+    """
+
+    def _plan_filter_run(self) -> str:
+        workflow = yaml.safe_load(BUILD_STAGE.read_text())
+        step = next(s for s in workflow["jobs"]["plan"]["steps"] if s.get("id") == "filter")
+        return step["run"]
+
+    def test_build_job_runs_on_the_matrix_runner(self) -> None:
+        workflow = yaml.safe_load(BUILD_STAGE.read_text())
+        build = workflow["jobs"]["build"]
+        self.assertEqual(build["runs-on"], "${{ matrix.runner }}")
+        # `package` stays the matrix dimension (so `matrix.package` and the
+        # job display name are unchanged); `include` only adds `runner` to
+        # each package's combination. tools/canary.py parses build job
+        # names, so the display name is pinned explicitly either way.
+        self.assertEqual(
+            build["strategy"]["matrix"],
+            {
+                "package": "${{ fromJSON(needs.plan.outputs.packages) }}",
+                "include": "${{ fromJSON(needs.plan.outputs.runners) }}",
+            },
+        )
+        self.assertEqual(build["name"], "build (${{ matrix.package }})")
+        # The plan job itself stays on today's runner; only build jobs move.
+        self.assertEqual(workflow["jobs"]["plan"]["runs-on"], "ubuntu-24.04")
+
+    def test_plan_checks_out_and_reads_the_validated_inventory(self) -> None:
+        workflow = yaml.safe_load(BUILD_STAGE.read_text())
+        uses = [s.get("uses", "") for s in workflow["jobs"]["plan"]["steps"]]
+        self.assertTrue(any(u.startswith("actions/checkout@") for u in uses))
+        # The lock file is parsed through source_locks, never directly
+        # (repeated-mistakes rule 20).
+        self.assertIn("source_locks", self._plan_filter_run())
+
+    def test_no_package_assigns_a_runner_yet(self) -> None:
+        from tools.package_inventory import source_locks
+
+        for name, entry in source_locks(ROOT).items():
+            self.assertNotIn("runner", entry, name)
+            self.assertNotIn("runner_reason", entry, name)
+
+    def test_plan_emits_runner_per_package_with_todays_default(self) -> None:
+        import json
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+
+        script = self._plan_filter_run()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            for module in ("package_inventory.py", "packit_workflow.py"):
+                shutil.copy(ROOT / "tools" / module, root / "tools" / module)
+            (root / "config").mkdir()
+            (root / "config" / "upstream-sources.json").write_text(json.dumps({"packages": [
+                {"name": "demo-long", "runner": "example-larger-runner",
+                 "runner_reason": "measured long pole"},
+                {"name": "demo-plain"},
+            ]}))
+
+            def run_plan(packages: str, inject: str) -> tuple[list, list]:
+                output = root / "github-output"
+                output.write_text("")
+                env = {
+                    **os.environ,
+                    "PACKAGES": packages,
+                    "INJECT": inject,
+                    "GITHUB_OUTPUT": str(output),
+                }
+                result = subprocess.run(
+                    ["bash", "-c", script], cwd=root, env=env,
+                    capture_output=True, text=True, check=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                lines = output.read_text().splitlines()
+                packages_line = next(l for l in lines if l.startswith("packages="))
+                runners_line = next(l for l in lines if l.startswith("runners="))
+                return (
+                    json.loads(packages_line[len("packages="):]),
+                    json.loads(runners_line[len("runners="):]),
+                )
+
+            # Unset means today's label; a declared override passes through.
+            self.assertEqual(
+                run_plan('["demo-long", "demo-plain"]', ""),
+                (
+                    ["demo-long", "demo-plain"],
+                    [
+                        {"package": "demo-long", "runner": "example-larger-runner"},
+                        {"package": "demo-plain", "runner": "ubuntu-24.04"},
+                    ],
+                ),
+            )
+            # Canary-injected failures are still dropped before the matrix.
+            self.assertEqual(
+                run_plan('["demo-long", "demo-plain"]', '["demo-long"]'),
+                (
+                    ["demo-plain"],
+                    [{"package": "demo-plain", "runner": "ubuntu-24.04"}],
+                ),
+            )
+            self.assertEqual(run_plan('["demo-long"]', '["demo-long"]'), ([], []))
+
+
 class HermeticLaneTests(unittest.TestCase):
     LOCK = "Lock the build root from its BuildRequires (hermetic)"
     KEY = "Key the package cache from the lock (hermetic)"

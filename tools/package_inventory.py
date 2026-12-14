@@ -35,6 +35,14 @@ KNOWN_STAGES = frozenset(range(11))
 # Per-package overrides of the run's build lane (build-stage.yml backend).
 BUILD_LANES = frozenset({"container"})
 
+# Shape of a per-package `runner` override (build-stage.yml build job
+# `runs-on`). Deliberately not an allowlist: no larger-runner label is
+# confirmed yet (issue #1207 step 5 waits on the maintainer confirming the
+# spend and the exact label), so this refuses only values GitHub could never
+# read as a runner label -- whitespace, shell or expression characters,
+# separators -- and invents no label of its own.
+RUNNER_LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+
 # The git forges a lock's explicit `feed` may name. Both expose an ordered tag
 # list, which is the only feed a bump needs; releases are preferred over tags
 # where a project publishes them, because a tag is not a release.
@@ -176,6 +184,18 @@ def load_source_locks(config: Path) -> dict[str, dict]:
             reason = entry.get("build_lane_reason")
             if not isinstance(reason, str) or not reason.strip():
                 raise ValueError(f"{name}: build_lane needs a build_lane_reason")
+        # A per-package runner override places the package on a (paid,
+        # larger) runner instead of the default ubuntu-24.04, so it may
+        # only be set with the reason that earns it, like build_lane above.
+        # Unset everywhere today; assigning one waits on the maintainer
+        # confirming the spend and the exact label (issue #1207 step 5).
+        runner = entry.get("runner")
+        if runner is not None:
+            if not isinstance(runner, str) or RUNNER_LABEL.fullmatch(runner) is None:
+                raise ValueError(f"invalid runner for {name}: {runner!r}")
+            reason = entry.get("runner_reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise ValueError(f"{name}: runner needs a runner_reason")
         # An explicit release feed must name a feed this factory can poll;
         # anything else is a silent hole in the bump coverage, not a feed.
         feed = entry.get("feed")

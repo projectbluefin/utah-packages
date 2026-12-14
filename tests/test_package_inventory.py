@@ -102,6 +102,53 @@ class SourceLocksTests(unittest.TestCase):
         )
         self.assertIsNone(parse_explicit_feed("https://release-monitoring.org/projects/?name=x"))
 
+    def test_runner_without_reason_is_a_contract_violation(self):
+        # A per-package runner override spends paid larger-runner minutes, so
+        # it may only be set with the reason that earns it (issue #1207 step
+        # 5). The label here is a synthetic shape fixture, not a real runner.
+        config = self._write_config([{"name": "demo", "runner": "example-larger-runner"}])
+        with self.assertRaisesRegex(ValueError, "runner needs a runner_reason"):
+            load_source_locks(config)
+        config = self._write_config(
+            [{"name": "demo", "runner": "example-larger-runner", "runner_reason": "  "}]
+        )
+        with self.assertRaisesRegex(ValueError, "runner needs a runner_reason"):
+            load_source_locks(config)
+
+    def test_runner_with_reason_is_accepted(self):
+        entry = {
+            "name": "demo",
+            "runner": "example-larger-runner",
+            "runner_reason": "measured long pole on the critical path",
+        }
+        config = self._write_config([entry])
+        assert load_source_locks(config)["demo"]["runner"] == "example-larger-runner"
+
+    def test_garbage_runner_label_is_a_contract_violation(self):
+        # The check is shape-only: it rejects anything GitHub could never
+        # read as a `runs-on` label, without inventing an allowlist of
+        # larger-runner labels nobody has confirmed yet.
+        for runner in (
+            "",
+            " ",
+            "ubuntu 24.04",
+            "ubuntu-24.04; rm -rf",
+            "${{ matrix.x }}",
+            "a/b",
+            "a:b",
+            "-leading-dash",
+            ".leading-dot",
+            16,
+            ["example-larger-runner"],
+            "x" * 129,
+        ):
+            with self.subTest(runner=runner):
+                config = self._write_config(
+                    [{"name": "demo", "runner": runner, "runner_reason": "measured long pole"}]
+                )
+                with self.assertRaisesRegex(ValueError, "invalid runner"):
+                    load_source_locks(config)
+
     def test_unparseable_feed_is_a_contract_violation(self):
         entry = {
             "name": "demo",

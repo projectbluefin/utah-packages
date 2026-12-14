@@ -137,7 +137,15 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       packages: ${{ steps.filter.outputs.packages }}
+      runners: ${{ steps.filter.outputs.runners }}
     steps:
+      # Checked out so the filter can read per-package runner overrides
+      # through the validated inventory (tools/package_inventory.py), the
+      # same checkout the build jobs below start from. No package declares
+      # an override yet (issue #1207 step 5: assigning one spends paid
+      # larger-runner minutes and waits on the maintainer confirming the
+      # spend and the exact label), so this changes no runner today.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Drop canary-injected failures from the build matrix
         id: filter
         env:
@@ -146,22 +154,35 @@ jobs:
         run: |
           set -euo pipefail
           : "${PACKAGES:?missing package matrix}"
+          # Declared runner overrides only, keyed by package. Empty today.
+          overrides=$(python3 -c 'import json,sys; sys.path.insert(0,"."); from pathlib import Path; from tools.package_inventory import source_locks; print(json.dumps({name: entry["runner"] for name, entry in source_locks(Path(".")).items() if entry.get("runner")}))')
           packages=$(jq -c --argjson drop "${INJECT:-[]}" \
             'map(select(. as $p | $drop | index($p) | not))' <<<"$PACKAGES")
+          # One include object per surviving package, carrying the runner
+          # the build job runs on: the declared override, or ubuntu-24.04
+          # -- today's label -- when the package declares none.
+          runners=$(jq -c --argjson overrides "$overrides" \
+            'map({package: ., runner: ($overrides[.] // "ubuntu-24.04")})' <<<"$packages")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
           for name in $(jq -r '.[]' <<<"${INJECT:-[]}"); do
             echo "::notice title=canary::$name is not built on purpose (inject_failure); it will be reported as failed"
           done
           echo "building: $packages"
 
+  # The name is pinned, not left to the matrix default: with an `include`
+  # adding `runner`, the generated name would gain the runner value, and
+  # tools/canary.py parses `build (<package>)` job names to read results.
   build:
+    name: build (${{ matrix.package }})
     needs: plan
     if: ${{ needs.plan.outputs.packages != '[]' }}
     strategy:
       fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.plan.outputs.packages) }}
-    runs-on: ubuntu-24.04
+        include: ${{ fromJSON(needs.plan.outputs.runners) }}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The lane this package builds on: the run's backend, unless the

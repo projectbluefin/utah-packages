@@ -82,6 +82,25 @@ Semantics worth pinning (they are unit-tested in `tests/test_queue_wait.py`):
   is the measurement that would prove it works; the policy change stays a
   maintainer decision.
 
+## Per-package runner overrides: plumbing only (#1207 step 5)
+
+`build-stage.yml` can place a package on a non-default runner: a `runner`
+label plus a required `runner_reason` in `config/upstream-sources.json`
+(shape-validated in `tools/package_inventory.py` like `build_lane`; no
+allowlist, because no larger-runner label has been confirmed), carried by
+the plan job's matrix `include` into the build job's `runs-on`. The canary
+reaches it through `rebuild-rpms.yml`; SRPM-only and import workflows are
+unaffected, because they do not build binary packages.
+
+**No package sets `runner`.** Assigning one spends paid larger-runner
+minutes, so it waits on the maintainer confirming the spend and the exact
+label (asked of @hanthor on #1207, 2026-12-13; option A preferred by
+Danathar, option C — accept the long rebuilds — still open). Unset means
+`ubuntu-24.04`, exactly as before. Do not assign a package, or name a
+label, without that confirmation. The build job's display name is pinned
+to `build (<package>)` because `tools/canary.py` parses build job names;
+a matrix `include` would otherwise rename jobs to include the runner.
+
 ## Unattended landing with strict freshness
 
 Arm GitHub's **native auto-merge** on a PR to land it unattended: Hive, a
