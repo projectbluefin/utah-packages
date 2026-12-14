@@ -1,0 +1,8 @@
+{
+  "package": "qt6-qtlanguageserver",
+  "branch": "rawhide",
+  "remote": "https://src.fedoraproject.org/rpms/qt6-qtlanguageserver.git",
+  "commit": "a49f923d23d962bc3294b2149c1e7c6391092509",
+  "tree": "6c7adaedcc73df6609363ce9cd11e28ac2712c2e",
+  "imported_at": "2026-12-13T14:58:31.040835+00:00"
+}

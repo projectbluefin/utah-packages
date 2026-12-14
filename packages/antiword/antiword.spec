@@ -1,15 +1,13 @@
 Summary:    MS Word to ASCII/Postscript converter
 Name:       antiword
 Version:    0.38.1
-Release:    1%{?dist}
-# Original host is gone. This release import has identical source files;
-# the maintained mirror adds only LICENSE and README.md.
-%global source_commit 3f371a2fd2e8b7ba3c0793381e1a1df0d561f961
+Release:    2%{?dist}
+# Original host is gone; the maintained mirror tags the v0.38.1 release here.
+%global source_commit c23caaab305a081332ee1115e9dff437b313cfbc
 Source0:    https://github.com/grobian/antiword/archive/%{source_commit}/%{name}-%{version}.tar.gz
 Source1:    antiword.sh
 URL:        http://www.winfield.demon.nl/
 Patch0:     antiword-0.32-fix-flags.patch
-Patch1:     http://seclists.org/oss-sec/2014/q4/att-870/antiword-bGetPPS-Prevent-buffer-overflow-of-atPPSlist-_szName.diff
 Patch2:     50_antiword-manpage-hyphen-to-minus.patch
 Patch3:     docx.patch
 Patch4:     remove-cjb.net-references.patch
@@ -26,7 +24,6 @@ tries to keep the layout of the document intact.
 %prep
 %setup -q -n %{name}-%{source_commit}
 %patch -P0 -p0
-%patch -P1 -p1
 %patch -P2 -p1
 %patch -P3 -p1
 %patch -P4 -p1
@@ -59,6 +56,10 @@ iconv -f iso-8859-1 -t utf-8 Docs/Netscape > Docs/Netscape.utf8
 %{_datadir}/%{name}
 
 %changelog
+* Sun Dec 13 2026 Utah Packages <packages@projectbluefin.io> - 0.38.1-2
+- Build the real v0.38.1 tag; 0.38.1-1 still built the v0.37 commit
+- Drop the CVE-2014-8123 patch, merged upstream in v0.38.1
+
 * Sun Dec 13 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.38.1-1
 - Update to 0.38.1
 

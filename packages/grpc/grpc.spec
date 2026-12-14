@@ -1234,22 +1234,43 @@ EOF
 # so this only makes the tests behave like a well-behaved gRPC application.
 trap '' PIPE
 
+%if %{without gdb}
+# Utah: run the core test executables in parallel, one per build CPU, instead
+# of one after another. Every test still runs and any failure still fails the
+# build; only the wall-clock time changes. On the 4-vCPU GitHub-hosted runner
+# compiling the ~14,800 build steps (core_tests is needed for grpc_cli) takes
+# about 4h40m, and the serial suite then ran for more than 75 minutes and was
+# only at time_jump_test (about 430 of 500 executables) when the job hit the
+# six-hour job limit (run 49051545638, utah-packages#1487; also #1416). Upstream
+# runs these executables in parallel against one shared port server too
+# (tools/run_tests/run_tests.py), so the port server is started once here.
+# Each test's output is buffered to a log and printed whole when it finishes,
+# so parallel output does not interleave.
+%{__python3} tools/run_tests/start_port_server.py
+find %{_vpath_builddir} -type f -perm /0111 -name '*_test' | sort |
+  xargs -r -n 1 -P %{_smp_build_ncpus} sh -c '
+    testexe="$1"
+    name="$(basename "${testexe}")"
+    echo "==== $(date -u --iso-8601=ns): ${name} started ===="
+    # There is a history of some tests failing by hanging. We use timeout so
+    # that a test that does hang breaks the build in a vaguely reasonable
+    # amount of time. Some tests really can be slow, so the timeout is long!
+    status=0
+    timeout -k 61m -v 60m \
+        %{?with_valgrind:valgrind --trace-children=yes --leak-check=full --track-origins=yes} \
+        "${testexe}" >"${testexe}.log" 2>&1 || status=$?
+    echo "==== $(date -u --iso-8601=ns): ${name} finished, exit ${status} ===="
+    cat "${testexe}.log"
+    # xargs exits non-zero, failing %%check, when any test fails.
+    [ "${status}" -eq 0 ] || exit 1
+  ' sh
+%else
 find %{_vpath_builddir} -type f -perm /0111 -name '*_test' | sort |
   while read -r testexe
   do
     echo "==== $(date -u --iso-8601=ns): $(basename "${testexe}") ===="
     %{__python3} tools/run_tests/start_port_server.py
 
-%if %{without gdb}
-    # There is a history of some tests failing by hanging. We use “timeout” so
-    # that a test that does hang breaks the build in a vagurely reasonable
-    # amount of time. Some tests really can be slow, so the timeout is long!
-    timeout -k 61m -v 60m \
-%if %{with valgrind}
-        valgrind --trace-children=yes --leak-check=full --track-origins=yes \
-%endif
-        "${testexe}"
-%else
     # Script gdb to run the test file and record any backtrace. Note that this
     # reports an error when tests fail, because there is no stack on which to
     # report a backtrace after the test exits successfully, and that this keeps
@@ -1267,8 +1288,8 @@ set logging off
 quit
 EOF
     gdb -q -x "${testexe}-script.gdb" --batch </dev/null || :
-%endif
   done
+%endif
 
 # Stop the port server
 curl "http://localhost:${PORT_SERVER_PORT}/quitquitquit" || :
