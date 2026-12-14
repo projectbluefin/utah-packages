@@ -1,3 +1,7 @@
+# Utah: The pinned build root lacks libaml and neatvnc; leave this optional
+# backend off until both libraries are available.
+%bcond vnc 0
+
 %global apiver 16
 
 Name:           weston
@@ -15,10 +19,14 @@ BuildRequires:  glib2-devel
 BuildRequires:  glslang
 BuildRequires:  libjpeg-turbo-devel
 BuildRequires:  lua-devel
+%if %{with vnc}
 BuildRequires:  pam-devel
+%endif
 # ninja-build is a dependency from meson
 BuildRequires:  meson
+%if %{with vnc}
 BuildRequires:  (pkgconfig(aml1) >= 1.0.0 with pkgconfig(aml1) < 2.0.0)
+%endif
 BuildRequires:  pkgconfig(cairo) >= 1.10.0
 BuildRequires:  pkgconfig(cairo-xcb)
 BuildRequires:  pkgconfig(colord) >= 0.1.27
@@ -46,7 +54,9 @@ BuildRequires:  pkgconfig(libva-drm) >= 0.34.0
 BuildRequires:  pkgconfig(libwebp)
 BuildRequires:  pkgconfig(libxml-2.0) >= 2.6
 BuildRequires:  pkgconfig(mtdev) >= 1.1.0
+%if %{with vnc}
 BuildRequires:  (pkgconfig(neatvnc) >= 1.0.0 with pkgconfig(neatvnc) < 2.0.0)
+%endif
 BuildRequires:  pkgconfig(pangocairo)
 BuildRequires:  pkgconfig(pixman-1) >= 0.25.2
 BuildRequires:  pkgconfig(vulkan)
@@ -80,7 +90,9 @@ environment for non-desktop uses such as automotive, embedded, in-flight,
 industrial, kiosks, set-top boxes and TVs.
 
 %files
+%if %{with vnc}
 %config(noreplace) %{_sysconfdir}/pam.d/weston-remote-access
+%endif
 %license COPYING
 %doc README.md
 %{_bindir}/weston
@@ -129,7 +141,9 @@ Obsoletes:      %{name}-libs < 15.0.1-2
 Obsoletes:      %{name}-libs-plugin-pipewire < 16.0.0-1
 Obsoletes:      %{name}-libs-plugin-remoting < 16.0.0-1
 Recommends:     %{name}-libs-backend-rdp%{?_isa} = %{version}-%{release}
+%if %{with vnc}
 Recommends:     %{name}-libs-backend-vnc%{?_isa} = %{version}-%{release}
+%endif
 
 %description    libs
 This package contains Weston compositor libraries.
@@ -165,6 +179,7 @@ This package contains the Weston RDP backend.
 
 %dnl --------------------------------------------------------------------
 
+%if %{with vnc}
 %package        libs-backend-vnc
 Summary:        Weston VNC backend
 Conflicts:      %{name}-libs < 15.0.1-2
@@ -177,6 +192,7 @@ This package contains the Weston VNC backend.
 %files          libs-backend-vnc
 %license COPYING
 %{_libdir}/libweston-%{apiver}/vnc-backend.so
+%endif
 
 %dnl --------------------------------------------------------------------
 
@@ -247,7 +263,11 @@ Common headers for weston
 %autosetup -p1
 
 %build
-%meson
+%if %{with vnc}
+%meson -Dbackend-vnc=true
+%else
+%meson -Dbackend-vnc=false
+%endif
 %meson_build
 
 %install
