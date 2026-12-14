@@ -741,8 +741,10 @@ Left stuck, with the reason:
     (`#/samba-....tar.xz` in `Source0`). The tar inside is identical.
   - Each needs a decision to re-lock new bytes, and samba also needs a
     recipe change.
-- **No upstream equivalent:** xevd and xeve lock Fedora-generated `-free`
-  tarballs (`*_gen_free_tarball.sh`).
+- **No upstream equivalent:** xeve locks a Fedora-generated `-free` tarball
+  (`*_gen_free_tarball.sh`). xevd had the same shape and now has a generator
+  in `tools/generated_sources.py` instead; a bump adds the new tag archive's
+  SHA-512 to `XEVD_INPUT_SHA512`, regenerates, and re-pins.
 - **libao 1.2.2 exists only as a git tag.** The tag archive has no
   `configure`, only `autogen.sh` and `configure.ac`. The recipe edits
   `configure` in `%prep` and runs `%configure` directly, so moving it needs

@@ -7987,10 +7987,13 @@
     {
       "name": "xevd",
       "version": "0.7.0",
-      "url": "https://src.fedoraproject.org/repo/pkgs/rpms/xevd/xevd-free-0.7.0.tar.gz/sha512/3ddd2c752dc8743ef0df2ca30fa6f2d01ea8fe58fe3c531a16676eb508e59656e786f8424cc7f91137759ce27091b237af25a434fa0e0380e67cc0f1c0d7620e/xevd-free-0.7.0.tar.gz",
       "filename": "xevd-free-0.7.0.tar.gz",
-      "feed": "https://release-monitoring.org/project/378023",
-      "sha512": "3ddd2c752dc8743ef0df2ca30fa6f2d01ea8fe58fe3c531a16676eb508e59656e786f8424cc7f91137759ce27091b237af25a434fa0e0380e67cc0f1c0d7620e"
+      "sha512": "bd15e5685de6e999d710a8c33c68be8db32063fa85c5d0515b41d44c9ce9b18f7dd046b2eb053d3b11465ddb8ed75b9801fb444838639b687e418283c4d50ae3",
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://github.com/mpeg5/xevd/archive/v0.7.0/xevd-0.7.0.tar.gz (sha512-pinned)",
+        "method": "remove src_main (Main profile, per xevd_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xevd-free-0.7.0.tar.gz"
+      }
     },
     {
       "name": "xeve",

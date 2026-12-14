@@ -978,3 +978,78 @@ def _fpaste_generate(package_dir: Path, out_dir: Path) -> Path:
     target = out_dir / f"fpaste-{version}.tar.gz"
     target.write_bytes(_fpaste_transform(payload, version))
     return target
+
+
+# --- xevd ----------------------------------------------------------------------
+
+XEVD_UPSTREAM_URL = "https://github.com/mpeg5/xevd/archive/v{version}/xevd-{version}.tar.gz"
+
+XEVD_INPUT_SHA512 = {
+    "0.7.0": "99922905bd114b57e50d960494192e9d56f825b1b91e9dfc36b0772bf2a6eec441fc9b0731e884031f9c2f999b5fbce4096d1b2434a117d930994b9944549fac",
+}
+
+
+def _xevd_transform(archive: bytes, version: str) -> bytes:
+    """Repack the upstream tag archive without src_main, as Fedora's recipe does.
+
+    packages/xevd/xevd_gen_free_tarball.sh downloads the mpeg5/xevd tag
+    archive, removes src_main (the Main profile decoder, which the
+    Baseline-only recipe does not ship) and recompresses the remainder as
+    xevd-free-<version>.tar.gz. Fedora's lookaside copy is that tarball made
+    by hand, so its bytes cannot be reproduced; this makes the same tree
+    deterministically. Members keep the archive's own modes and mtimes, are
+    sorted by name with ownership zeroed and pax headers dropped, and are
+    compressed with `gzip -n -9` so no name or timestamp enters the header.
+    """
+    doomed = f"xevd-{version}/src_main"
+    tar_buf = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as source:
+        members = sorted(source.getmembers(), key=lambda m: m.name.rstrip("/"))
+        with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.PAX_FORMAT) as result:
+            for member in members:
+                name = member.name.rstrip("/")
+                if name == doomed or name.startswith(doomed + "/"):
+                    continue
+                member.uid = member.gid = 0
+                member.uname = member.gname = ""
+                member.pax_headers = {}
+                result.addfile(member, source.extractfile(member) if member.isreg() else None)
+    tar_bytes = tar_buf.getvalue()
+    proc = subprocess.Popen(
+        ["gzip", "-n", "-9"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    out, _ = proc.communicate(tar_bytes)
+    if proc.returncode != 0:
+        raise RuntimeError("gzip failed")
+    return out
+
+
+def _xevd_metadata(package_dir: Path) -> dict:
+    version = spec_version(package_dir, "xevd.spec")
+    return {
+        "name": "xevd",
+        "version": version,
+        "filename": f"xevd-free-{version}.tar.gz",
+        "generate": {
+            "script": SCRIPT_PATH,
+            "input": f"{XEVD_UPSTREAM_URL.format(version=version)} (sha512-pinned)",
+            "method": f"remove src_main (Main profile, per xevd_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xevd-free-{version}.tar.gz",
+        },
+    }
+
+
+def _xevd_generate(package_dir: Path, out_dir: Path) -> Path:
+    version = spec_version(package_dir, "xevd.spec")
+    pin = XEVD_INPUT_SHA512.get(version)
+    if pin is None:
+        raise RuntimeError(f"no pinned input SHA-512 for xevd {version}")
+    url = XEVD_UPSTREAM_URL.format(version=version)
+    payload = _fetch(url)
+    actual = hashlib.sha512(payload).hexdigest()
+    if actual != pin:
+        raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
+    target = out_dir / f"xevd-free-{version}.tar.gz"
+    target.write_bytes(_xevd_transform(payload, version))
+    return target

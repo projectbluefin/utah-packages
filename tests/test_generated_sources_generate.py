@@ -40,6 +40,7 @@ from tests.test_generated_sources import (
     build_kernel_archive,
     build_openal_soft_archive,
     build_sevenzip_archive,
+    build_xevd_archive,
     read_archive,
 )
 
@@ -343,6 +344,28 @@ class FreerdpGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.Tes
 
     def transform(self, payload: bytes, version: str) -> bytes:
         return generated_sources_archives._freerdp_transform(payload, version)
+
+
+class XevdGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
+    PACKAGE = "xevd"
+    SPEC = "xevd.spec"
+    VERSION = "0.7.0"
+    UNPINNED_MESSAGE = "no pinned input SHA-512 for xevd 99.0.0"
+
+    def build_payload(self) -> bytes:
+        return build_xevd_archive(self.VERSION)
+
+    def url(self) -> str:
+        return f"https://github.com/mpeg5/xevd/archive/v{self.VERSION}/xevd-{self.VERSION}.tar.gz"
+
+    def pins(self) -> dict:
+        return generated_sources_archives.XEVD_INPUT_SHA512
+
+    def target_name(self) -> str:
+        return f"xevd-free-{self.VERSION}.tar.gz"
+
+    def transform(self, payload: bytes, version: str) -> bytes:
+        return generated_sources_archives._xevd_transform(payload, version)
 
 
 class JpegxlGenerateTests(PackageDirMixin, unittest.TestCase):

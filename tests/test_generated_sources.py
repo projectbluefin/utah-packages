@@ -608,6 +608,84 @@ class FpasteTransformTests(unittest.TestCase):
         self.assertIn("0.5.0.0", generated_sources.FPASTE_INPUT_SHA512)
 
 
+def build_xevd_archive(version: str) -> bytes:
+    """A synthetic upstream xevd GitHub archive carrying src_main."""
+    top = f"xevd-{version}"
+    members = {
+        f"{top}/CMakeLists.txt": b"kept",
+        f"{top}/COPYING": b"kept",
+        f"{top}/src_base/xevd.c": b"kept",
+        f"{top}/src_main/CMakeLists.txt": b"main profile",
+        f"{top}/src_main/xevd_main.c": b"main profile",
+        f"{top}/app/src_main/kept.txt": b"kept: only the top-level src_main goes",
+        f"{top}/src_mainx/kept.c": b"kept: name differs",
+    }
+    directories = {top, f"{top}/src_base", f"{top}/src_main", f"{top}/app",
+                   f"{top}/app/src_main", f"{top}/src_mainx"}
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, mtime=0) as gz:
+        with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT,
+                          pax_headers={"comment": "0123456789abcdef"}) as tar:
+            for name in sorted(directories, reverse=True):
+                info = tarfile.TarInfo(name)
+                info.type = tarfile.DIRTYPE
+                info.mtime, info.uid, info.gid, info.uname, info.gname = 1723405207, 1000, 1000, "gh", "gh"
+                tar.addfile(info)
+            for name in sorted(members, reverse=True):
+                info = tarfile.TarInfo(name)
+                info.size = len(members[name])
+                info.mtime, info.uid, info.gid, info.uname, info.gname = 1723405207, 1000, 1000, "gh", "gh"
+                tar.addfile(info, io.BytesIO(members[name]))
+    return buffer.getvalue()
+
+
+class XevdTransformTests(unittest.TestCase):
+    VERSION = "0.7.0"
+
+    def members(self, payload: bytes) -> list[tarfile.TarInfo]:
+        with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tar:
+            return tar.getmembers()
+
+    def test_removes_exactly_the_top_level_src_main(self):
+        result = generated_sources._xevd_transform(build_xevd_archive(self.VERSION), self.VERSION)
+        names = {member.name for member in self.members(result)}
+        self.assertNotIn("xevd-0.7.0/src_main", names)
+        self.assertNotIn("xevd-0.7.0/src_main/xevd_main.c", names)
+        self.assertNotIn("xevd-0.7.0/src_main/CMakeLists.txt", names)
+        self.assertIn("xevd-0.7.0/CMakeLists.txt", names)
+        self.assertIn("xevd-0.7.0/COPYING", names)
+        self.assertIn("xevd-0.7.0/src_base/xevd.c", names)
+        self.assertIn("xevd-0.7.0/app/src_main/kept.txt", names)
+        self.assertIn("xevd-0.7.0/src_mainx/kept.c", names)
+
+    def test_transform_is_byte_reproducible_sorted_and_ownerless(self):
+        archive = build_xevd_archive(self.VERSION)
+        first = generated_sources._xevd_transform(archive, self.VERSION)
+        self.assertEqual(first, generated_sources._xevd_transform(archive, self.VERSION))
+        self.assertEqual(first[4:8], b"\0\0\0\0")  # gzip MTIME
+        members = self.members(first)
+        self.assertEqual([m.name for m in members], sorted(m.name for m in members))
+        for member in members:
+            self.assertEqual((member.uid, member.gid, member.uname, member.gname), (0, 0, "", ""))
+            self.assertEqual(member.mtime, 1723405207)
+            self.assertNotIn("comment", member.pax_headers)
+
+    def test_metadata_names_the_recipe_source_and_pinned_input(self):
+        metadata = generated_sources.metadata_for("xevd", ROOT / "packages" / "xevd")
+        self.assertEqual(metadata["filename"], "xevd-free-0.7.0.tar.gz")
+        self.assertIn("github.com/mpeg5/xevd/archive/v0.7.0/xevd-0.7.0.tar.gz", metadata["generate"]["input"])
+        self.assertIn("0.7.0", generated_sources.XEVD_INPUT_SHA512)
+        self.assertEqual(len(generated_sources.XEVD_INPUT_SHA512["0.7.0"]), 128)
+
+    def test_the_lock_entry_matches_the_metadata_and_sources_pin(self):
+        lock = json.loads((ROOT / "config" / "upstream-sources.json").read_text())
+        entry = next(p for p in lock["packages"] if p["name"] == "xevd")
+        metadata = generated_sources.metadata_for("xevd", ROOT / "packages" / "xevd")
+        self.assertEqual({key: entry[key] for key in metadata}, metadata)
+        self.assertIn(f"SHA512 ({entry['filename']}) = {entry['sha512']}",
+                      (ROOT / "packages" / "xevd" / "sources").read_text())
+
+
 def build_freerdp_archive(version: str) -> bytes:
     """A synthetic upstream FreeRDP .tar.gz carrying unicode_builtin.c."""
     top = f"FreeRDP-{version}"

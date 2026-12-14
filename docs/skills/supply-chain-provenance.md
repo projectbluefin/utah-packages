@@ -404,10 +404,12 @@ SHA-512, so the digest is unchanged and the Fedora lookaside now lives in
   exist), and the release list is empty.
 - `spandsp` — the locked `0.0.6-clean.tar.gz` is not published by
   `jart/spandsp` or `freeswitch/spandsp`, both of which only carry v3.x.
-- `xevd` and `xeve` — the locked `-free` tarballs are generated from
-  `github.com/mpeg5/{xevd,xeve}` archives (the recipe's gen script strips
-  `src_main` and repacks), so no single download serves the locked bytes; they
-  need a generator, not a URL re-point.
+- `xeve` — the locked `-free` tarball is generated from the
+  `github.com/mpeg5/xeve` archive (the recipe's gen script strips `src_main`
+  and repacks), so no single download serves the locked bytes; it needs a
+  generator, not a URL re-point. `xevd` took that route: its generator in
+  `tools/generated_sources.py` repacks the tag archive without `src_main`,
+  and its tree matches Fedora's `-free` tarball file for file.
 - `kde-filesystem` and `kf5` lock single files (`teamnames`, `macros.kf5`)
   that exist only in Fedora dist-git, with no upstream release. Both are
   already pinned to a fixed dist-git commit (`raw/<commit>/f/...`), not

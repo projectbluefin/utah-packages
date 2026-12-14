@@ -25,6 +25,9 @@ that no upstream publishes verbatim:
   prefix the recipe's `%autosetup` expects. The recipe's Source0 host
   (pagure.io) was sunset in 2026 and the project publishes no release
   tarball; Fedora's lookaside copy is a hand-made tarball of the same tree
+- xevd: the upstream mpeg5/xevd tag archive with the Main-profile
+  `src_main/` tree removed (packages/xevd/xevd_gen_free_tarball.sh), as
+  xevd-free-<version>.tar.gz for the Baseline-only recipe
 - jpegxl: the upstream libjxl release with the three git submodules the
   recipe builds and tests from (sjpeg, skcms without its ICC profiles,
   testdata) filled in at the commits the release tag pins. The release
@@ -137,6 +140,8 @@ from tools.generated_sources_archives import (
     JPEGXL_INPUTS,
     JPEGXL_UPSTREAM_URL,
     SEVENZIP_UPSTREAM_URL,
+    XEVD_INPUT_SHA512,
+    XEVD_UPSTREAM_URL,
     _fpaste_generate,
     _fpaste_metadata,
     _fpaste_transform,
@@ -176,6 +181,9 @@ from tools.generated_sources_archives import (
     _sevenzip_metadata,
     _sevenzip_transform,
     _vendored_crate_members,
+    _xevd_generate,
+    _xevd_metadata,
+    _xevd_transform,
     _xz_compress_stream,
     cargo_lock_packages,
 )
@@ -270,6 +278,7 @@ METADATA = {
     "tealdeer": _tealdeer_metadata,
     "oo7": _oo7_metadata,
     "bluefin-cli": _bluefin_cli_metadata,
+    "xevd": _xevd_metadata,
 }
 
 GENERATORS = {
@@ -294,6 +303,7 @@ GENERATORS = {
     "tealdeer": _tealdeer_generate,
     "oo7": _oo7_generate,
     "bluefin-cli": _bluefin_cli_generate,
+    "xevd": _xevd_generate,
 }
 
 
