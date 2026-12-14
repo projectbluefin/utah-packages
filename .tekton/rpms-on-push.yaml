@@ -1,0 +1,281 @@
+# Konflux trial: push builds, one PipelineRun per package.
+# Mirrors Hummingbird .tekton/rpms-on-push.yaml.
+---
+# Generated-style per-package PipelineRun (Hummingbird renders these from
+# konflux-templates + ci/package-overrides.yaml via `make generate`;
+# hand-rendered for the 3-package trial -- see ALIGNMENT.md).
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: plymouth-on-push
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/plymouth/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/cancel-in-progress: "false"
+    pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
+  labels:
+    appstudio.openshift.io/application: utah-packages-main
+    appstudio.openshift.io/component: plymouth-main
+spec:
+  params:
+    - name: git-url
+      value: "{{ repo_url }}"
+    - name: revision
+      value: "{{ revision }}"
+    - name: output-image
+      value: "{{ registry }}/default-tenant/plymouth--main"
+  pipelineSpec:
+    params:
+      - name: git-url
+      - name: revision
+      - name: output-image
+    workspaces:
+      - name: source
+    results:
+      - name: IMAGE_URL
+        value: $(tasks.build-rpm.results.IMAGE_URL)
+      - name: IMAGE_DIGEST
+        value: $(tasks.build-rpm.results.IMAGE_DIGEST)
+      - name: CHAINS-GIT_URL
+        value: $(tasks.build-rpm.results.CHAINS-GIT_URL)
+      - name: CHAINS-GIT_COMMIT
+        value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
+    tasks:
+      - name: clone
+        workspaces:
+          - name: output
+            workspace: source
+        params:
+          - name: url
+            value: $(params.git-url)
+          - name: revision
+            value: $(params.revision)
+        taskSpec:
+          params:
+            - name: url
+            - name: revision
+          workspaces:
+            - name: output
+          steps:
+            - name: clone
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261207-d613f2b4a018@sha256:5147fe3f523475c849df0be2ddeef51f29730e4a1a7f0aeaf2578fa15ea4e7dc
+              script: |
+                #!/bin/bash
+                set -euo pipefail
+                dnf -y -q install git >/dev/null
+                git clone "$(params.url)" /tmp/src
+                cd /tmp/src && git checkout "$(params.revision)"
+                cp -a /tmp/src/. "$(workspaces.output.path)/"
+      - name: build-rpm
+        runAfter: [clone]
+        workspaces:
+          - name: source
+            workspace: source
+        params:
+          - name: PACKAGE
+            value: plymouth
+          - name: OUTPUT_IMAGE
+            value: $(params.output-image)
+          - name: IMAGE_TAG
+            value: $(params.revision)
+          - name: GIT_URL
+            value: $(params.git-url)
+          - name: GIT_COMMIT
+            value: $(params.revision)
+        taskRef:
+          name: build-rpm-package
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
+---
+# Generated-style per-package PipelineRun (Hummingbird renders these from
+# konflux-templates + ci/package-overrides.yaml via `make generate`;
+# hand-rendered for the 3-package trial -- see ALIGNMENT.md).
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: tuned-on-push
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/tuned/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/cancel-in-progress: "false"
+    pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
+  labels:
+    appstudio.openshift.io/application: utah-packages-main
+    appstudio.openshift.io/component: tuned-main
+spec:
+  params:
+    - name: git-url
+      value: "{{ repo_url }}"
+    - name: revision
+      value: "{{ revision }}"
+    - name: output-image
+      value: "{{ registry }}/default-tenant/tuned--main"
+  pipelineSpec:
+    params:
+      - name: git-url
+      - name: revision
+      - name: output-image
+    workspaces:
+      - name: source
+    results:
+      - name: IMAGE_URL
+        value: $(tasks.build-rpm.results.IMAGE_URL)
+      - name: IMAGE_DIGEST
+        value: $(tasks.build-rpm.results.IMAGE_DIGEST)
+      - name: CHAINS-GIT_URL
+        value: $(tasks.build-rpm.results.CHAINS-GIT_URL)
+      - name: CHAINS-GIT_COMMIT
+        value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
+    tasks:
+      - name: clone
+        workspaces:
+          - name: output
+            workspace: source
+        params:
+          - name: url
+            value: $(params.git-url)
+          - name: revision
+            value: $(params.revision)
+        taskSpec:
+          params:
+            - name: url
+            - name: revision
+          workspaces:
+            - name: output
+          steps:
+            - name: clone
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261207-d613f2b4a018@sha256:5147fe3f523475c849df0be2ddeef51f29730e4a1a7f0aeaf2578fa15ea4e7dc
+              script: |
+                #!/bin/bash
+                set -euo pipefail
+                dnf -y -q install git >/dev/null
+                git clone "$(params.url)" /tmp/src
+                cd /tmp/src && git checkout "$(params.revision)"
+                cp -a /tmp/src/. "$(workspaces.output.path)/"
+      - name: build-rpm
+        runAfter: [clone]
+        workspaces:
+          - name: source
+            workspace: source
+        params:
+          - name: PACKAGE
+            value: tuned
+          - name: OUTPUT_IMAGE
+            value: $(params.output-image)
+          - name: IMAGE_TAG
+            value: $(params.revision)
+          - name: GIT_URL
+            value: $(params.git-url)
+          - name: GIT_COMMIT
+            value: $(params.revision)
+        taskRef:
+          name: build-rpm-package
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
+---
+# Generated-style per-package PipelineRun (Hummingbird renders these from
+# konflux-templates + ci/package-overrides.yaml via `make generate`;
+# hand-rendered for the 3-package trial -- see ALIGNMENT.md).
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  name: adwaita-fonts-on-push
+  annotations:
+    pipelinesascode.tekton.dev/on-event: "[push]"
+    pipelinesascode.tekton.dev/on-target-branch: "[main]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/adwaita-fonts/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/cancel-in-progress: "false"
+    pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
+  labels:
+    appstudio.openshift.io/application: utah-packages-main
+    appstudio.openshift.io/component: adwaita-fonts-main
+spec:
+  params:
+    - name: git-url
+      value: "{{ repo_url }}"
+    - name: revision
+      value: "{{ revision }}"
+    - name: output-image
+      value: "{{ registry }}/default-tenant/adwaita-fonts--main"
+  pipelineSpec:
+    params:
+      - name: git-url
+      - name: revision
+      - name: output-image
+    workspaces:
+      - name: source
+    results:
+      - name: IMAGE_URL
+        value: $(tasks.build-rpm.results.IMAGE_URL)
+      - name: IMAGE_DIGEST
+        value: $(tasks.build-rpm.results.IMAGE_DIGEST)
+      - name: CHAINS-GIT_URL
+        value: $(tasks.build-rpm.results.CHAINS-GIT_URL)
+      - name: CHAINS-GIT_COMMIT
+        value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
+    tasks:
+      - name: clone
+        workspaces:
+          - name: output
+            workspace: source
+        params:
+          - name: url
+            value: $(params.git-url)
+          - name: revision
+            value: $(params.revision)
+        taskSpec:
+          params:
+            - name: url
+            - name: revision
+          workspaces:
+            - name: output
+          steps:
+            - name: clone
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261207-d613f2b4a018@sha256:5147fe3f523475c849df0be2ddeef51f29730e4a1a7f0aeaf2578fa15ea4e7dc
+              script: |
+                #!/bin/bash
+                set -euo pipefail
+                dnf -y -q install git >/dev/null
+                git clone "$(params.url)" /tmp/src
+                cd /tmp/src && git checkout "$(params.revision)"
+                cp -a /tmp/src/. "$(workspaces.output.path)/"
+      - name: build-rpm
+        runAfter: [clone]
+        workspaces:
+          - name: source
+            workspace: source
+        params:
+          - name: PACKAGE
+            value: adwaita-fonts
+          - name: OUTPUT_IMAGE
+            value: $(params.output-image)
+          - name: IMAGE_TAG
+            value: $(params.revision)
+          - name: GIT_URL
+            value: $(params.git-url)
+          - name: GIT_COMMIT
+            value: $(params.revision)
+        taskRef:
+          name: build-rpm-package
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 20Gi
