@@ -683,12 +683,24 @@ def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
     The old version must appear in the URL or this raises rather than writing
     a half-substituted entry: a project whose URL does not carry its version
     cannot be bumped by substitution, and guessing would corrupt the lock.
+
+    A new version must also bring new bytes. A URL that pins a commit and
+    names the version only in its download file name
+    (github.com/o/r/archive/<commit>/name-0.37.tar.gz) still serves the
+    pinned commit after the swap, so the bump would relabel the old source
+    as the new release. antiword was published as 0.38.1 that way while it
+    still built 0.37 (#1490); this raises instead, and main() skips it.
     """
     current = entry["version"]
     if not carries_version(entry.get("url", ""), current):
         raise ValueError(
             f"{entry['name']}: version {current} does not appear in its url, "
             "so it cannot be bumped by substitution"
+        )
+    if release != current and entry.get("sha512", "").lower() == digest.lower():
+        raise ValueError(
+            f"{entry['name']}: {release} downloads the same bytes as {current}; "
+            "its url pins a source that substitution does not move"
         )
     updated = dict(entry)
     for field in ("url", "filename", "sha256_url", "signature_url"):

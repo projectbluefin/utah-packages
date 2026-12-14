@@ -1,0 +1,8 @@
+{
+  "package": "qt6-qtshadertools",
+  "branch": "rawhide",
+  "remote": "https://src.fedoraproject.org/rpms/qt6-qtshadertools.git",
+  "commit": "9819eabd0ab6ace71107b1540ac7436bde566ca2",
+  "tree": "eaa0ba1a2b40d378cdf12d7a941cf50369438dea",
+  "imported_at": "2026-12-13T14:58:31.040831+00:00"
+}
