@@ -66,10 +66,10 @@
     },
     {
       "name": "NetworkManager-ssh",
-      "version": "1.4.5",
-      "url": "https://github.com/danfruehauf/NetworkManager-ssh/archive/1.4.5.tar.gz",
-      "filename": "NetworkManager-ssh-1.4.5.tar.gz",
-      "sha512": "5c75f2cfa714e3a5b87a8755c39bd279bb1e7556f4743affca90c0c655dce7e7852f2cfc1233ff8c48a0da1f500b59873794269ab088818df24ee58d527b861f"
+      "version": "1.4.6",
+      "url": "https://github.com/danfruehauf/NetworkManager-ssh/archive/1.4.6.tar.gz",
+      "filename": "NetworkManager-ssh-1.4.6.tar.gz",
+      "sha512": "5216f7ad633595682c406543b57b91aeea4e798e81556436a53d8deab6238b879b4118de04a4ffda8d92db73e4631798c5b40e3dbad9517012250b879f8274d7"
     },
     {
       "name": "OpenCL-ICD-Loader",
@@ -616,14 +616,12 @@
     },
     {
       "name": "codec2",
-      "version": "1.2.0",
-      "url": "https://github.com/drowe67/codec2/archive/1.2.0/codec2-1.2.0.tar.gz",
-      "filename": "codec2-1.2.0.tar.gz",
+      "version": "1.3.0",
+      "url": "https://github.com/drowe67/codec2/archive/1.3.0/codec2-1.3.0.tar.gz",
+      "filename": "codec2-1.3.0.tar.gz",
       "feed": "https://github.com/drowe67/codec2/archive/1.2.0/codec2-1.2.0.tar.gz",
-      "sha512": "a44e6eb3ec60b81e4dfefaa733c4f8a40c5e2e90454e964b14fbce896edd0877e32d917ce878a619d7e7e544c670231d7d0c9cd35659be6989fd18d474443489",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/codec2/codec2-1.2.0.tar.gz/sha512/a44e6eb3ec60b81e4dfefaa733c4f8a40c5e2e90454e964b14fbce896edd0877e32d917ce878a619d7e7e544c670231d7d0c9cd35659be6989fd18d474443489/codec2-1.2.0.tar.gz"
-      ]
+      "sha512": "d95e8275491ffa7ba0b9b28565ecc90578d6412c21396ec60dc24bcb987e71aac53c95f59ee6e91ce084d90c04d8e941401bc54777c0e730a46bcc4e42ac5867",
+      "fallback_urls": []
     },
     {
       "name": "color-filesystem",
@@ -1109,13 +1107,11 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
-      ]
+      "version": "2.7.21",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.21/flex-2.7.21.tar.gz",
+      "filename": "flex-2.7.21.tar.gz",
+      "sha512": "bfb75debd4423bcf50aa9188d454913243ac705c8d1372ac1f6b26acfacd963ffc03a06e4c42703354e35a04e8c414c881446c643650c6cdeae588aa0d16b0f8",
+      "fallback_urls": []
     },
     {
       "name": "flite",
@@ -1185,10 +1181,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.9.0",
-      "url": "https://github.com/dyne/frei0r/archive/v3.9.0/frei0r-plugins-3.9.0.tar.gz",
-      "filename": "frei0r-plugins-3.9.0.tar.gz",
-      "sha512": "d714667bcd57038e5c61bedba56b4b4da9aa227bf5e30b77f169c866563f6ba72d83e0983277896e5a1853cfda6f73829efbb69020548d1b931bf86db53827c2"
+      "version": "3.9.1",
+      "url": "https://github.com/dyne/frei0r/archive/v3.9.1/frei0r-plugins-3.9.1.tar.gz",
+      "filename": "frei0r-plugins-3.9.1.tar.gz",
+      "sha512": "4974dac82e7408524e3bc31b4741b3aacef3a1be6c246f21d2a5cdf6caebd377bc8df6d79d4ef2a282de93df01250cf9795c1a79fc0fe6deb66755f6096c6399"
     },
     {
       "name": "fribidi",
@@ -1240,13 +1236,13 @@
     },
     {
       "name": "fzf",
-      "version": "0.75.0",
-      "url": "https://github.com/junegunn/fzf/archive/v0.75.0/fzf-0.75.0.tar.gz",
-      "filename": "fzf-0.75.0.tar.gz",
+      "version": "0.76.0",
+      "url": "https://github.com/junegunn/fzf/archive/v0.76.0/fzf-0.76.0.tar.gz",
+      "filename": "fzf-0.76.0.tar.gz",
       "feed": "https://github.com/junegunn/fzf/archive/v0.74.3/fzf-0.74.3.tar.gz",
-      "sha512": "f7bae3b7dfe67addd7aca810f5bb5fab3c67962904c1193b26f125e84fe6a710fde5d8569c39c898be7e0c36e65ac56682ab341d1e04058cd250cdc550264081",
+      "sha512": "bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.75.0.tar.gz/sha512/f7bae3b7dfe67addd7aca810f5bb5fab3c67962904c1193b26f125e84fe6a710fde5d8569c39c898be7e0c36e65ac56682ab341d1e04058cd250cdc550264081/fzf-0.75.0.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.76.0.tar.gz/sha512/bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8/fzf-0.76.0.tar.gz"
       ]
     },
     {
@@ -1912,10 +1908,10 @@
     },
     {
       "name": "grpc",
-      "version": "1.75.1",
-      "url": "https://github.com/grpc/grpc/archive/v1.75.1/grpc-1.75.1.tar.gz",
-      "filename": "grpc-1.75.1.tar.gz",
-      "sha512": "ffc3fde817f60e151cb2d2c0980485faf15270c12f2ec5f1228ef595d019ddf3c5e977f974cb8d5911010e0083652edddade1e999155a2fa2e72c3fd3a1aefb2"
+      "version": "1.86.1",
+      "url": "https://github.com/grpc/grpc/archive/v1.86.1/grpc-1.86.1.tar.gz",
+      "filename": "grpc-1.86.1.tar.gz",
+      "sha512": "529b29f42060bc82df9eaf3631b41be0f563d311cd8da7ec96bd57a6ca67bfa8db46217fc3beca949a92243ca80c5e5f825f0c26c8920699b7969473ffc2ff51"
     },
     {
       "name": "grub2",
@@ -2151,10 +2147,10 @@
     },
     {
       "name": "gtksourceview5",
-      "version": "5.22.0",
-      "url": "https://download.gnome.org/sources/gtksourceview/5.22/gtksourceview-5.22.0.tar.xz",
-      "filename": "gtksourceview-5.22.0.tar.xz",
-      "sha512": "e5e2401a891f6174eb06b5b2fe9bb2db08afaeb3aea99c2c3f27787ee47f2afdde1ef06350034993a9281bc1f2a38e9a6f18801077c746f652bbd11d8415b24d"
+      "version": "5.22.1",
+      "url": "https://download.gnome.org/sources/gtksourceview/5.22/gtksourceview-5.22.1.tar.xz",
+      "filename": "gtksourceview-5.22.1.tar.xz",
+      "sha512": "92cd8da7fbdc29ee72acc4adbd4c547ad84c3e65e8db8ae8fe9edbca6652425be4dfffb4127c02b4c5a132966a1784e20180484388511f116cb1475c5b194087"
     },
     {
       "name": "gum",
@@ -3745,11 +3741,11 @@
     },
     {
       "name": "libinput",
-      "version": "1.32.901",
-      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.901/libinput-1.32.901.tar.bz2",
-      "filename": "libinput-1.32.901.tar.bz2",
+      "version": "1.33.0",
+      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.0/libinput-1.33.0.tar.bz2",
+      "filename": "libinput-1.33.0.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.bz2",
-      "sha512": "c3d342997c92018d237fc8f3c53f9865c721bb4fd0e83fce020eee3fef469c0dd6fe0a0fce8d9306188e1f814034c13987e5b9f5c7defa31ccf5135faf265ae2",
+      "sha512": "21ae79ec0a696d2f00da8e6bc2ce1154d8440868f4e937b7a0b05261c14a03ce5bab1d7b87c4d1ff18b92a37f39e7fc17fc65db37e5c707e4132d5eb24ac2326",
       "fallback_urls": []
     },
     {
@@ -4374,14 +4370,14 @@
     },
     {
       "name": "libsoup3",
-      "version": "3.8.1",
-      "url": "https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.1.tar.xz",
-      "filename": "libsoup-3.8.1.tar.xz",
+      "version": "3.8.2",
+      "url": "https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.tar.xz",
+      "filename": "libsoup-3.8.2.tar.xz",
       "feed": "https://download.gnome.org/sources/libsoup/3.7/libsoup-3.7.2.tar.xz",
-      "sha512": "a52736ba2c42fd1202613edfe67998676dbd066079dd852de5fb61b87e48c5f31a7a6beb9bb0dc122e8ab08f25ad7b3ce1e944cc20d115a7144b0daf39545cb2",
+      "sha512": "34c23058bb66c7ed88152bdd38d65553c7b066b03bbb080bb746f691fb1b38daad6fdf6e16cc3d7ca18dcd7f115a5fb146f0a0b56bdca306a35e1f9cec6dfe1d",
       "buildroot_icu77": true,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libsoup3/libsoup-3.8.1.tar.xz/sha512/a52736ba2c42fd1202613edfe67998676dbd066079dd852de5fb61b87e48c5f31a7a6beb9bb0dc122e8ab08f25ad7b3ce1e944cc20d115a7144b0daf39545cb2/libsoup-3.8.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libsoup3/libsoup-3.8.2.tar.xz/sha512/34c23058bb66c7ed88152bdd38d65553c7b066b03bbb080bb746f691fb1b38daad6fdf6e16cc3d7ca18dcd7f115a5fb146f0a0b56bdca306a35e1f9cec6dfe1d/libsoup-3.8.2.tar.xz"
       ]
     },
     {
@@ -7154,11 +7150,11 @@
     },
     {
       "name": "tailscale",
-      "version": "1.106.5",
-      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.5_amd64.tgz",
-      "filename": "tailscale_1.106.5_amd64.tgz",
+      "version": "1.106.6",
+      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz",
+      "filename": "tailscale_1.106.6_amd64.tgz",
       "feed": "https://release-monitoring.org/project/141585",
-      "sha512": "a3777cbe783f1a1fb1af992675ddfe0f2deada7c3fef153a81e3169d896cad7b2ab3b96f4a36a09e5e39b2a38f47a9a1fe701fd7e943a8716caf72db37070338"
+      "sha512": "0abb39ce77ec52fec1d447fb6b3f148193523ea1507cdb5bdc04aef342d1882ff65994fe6fcbd1c83c1b771a6dd7bc2420e5b1caa39b8887ecd0e43094d94c29"
     },
     {
       "name": "tcpdump",
@@ -7402,13 +7398,13 @@
     },
     {
       "name": "upower",
-      "version": "1.91.3",
-      "url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2",
-      "filename": "upower-v1.91.3.tar.bz2",
+      "version": "1.91.6",
+      "url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.6/upower-v1.91.6.tar.bz2",
+      "filename": "upower-v1.91.6.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2",
-      "sha512": "f880dcdf170c3b6c31c83edcdccfc60a93879224678dbe6aa1907e61b4690863ad5dc38421c0f98b5e3cff9993a15dbc9f07b2cf6fd4eccf576939ddd2b57802",
+      "sha512": "1bda4a425ed75b7c38b2555b0e892463a8206dca4845cb49227550f5fae08d0346f9bb7a6c427d88a21a2ce9c80a229bd26e480d0fb31a6c6bc0bc87ce3ba3bd",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/upower/upower-v1.91.3.tar.bz2/sha512/f880dcdf170c3b6c31c83edcdccfc60a93879224678dbe6aa1907e61b4690863ad5dc38421c0f98b5e3cff9993a15dbc9f07b2cf6fd4eccf576939ddd2b57802/upower-v1.91.3.tar.bz2"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/upower/upower-v1.91.6.tar.bz2/sha512/1bda4a425ed75b7c38b2555b0e892463a8206dca4845cb49227550f5fae08d0346f9bb7a6c427d88a21a2ce9c80a229bd26e480d0fb31a6c6bc0bc87ce3ba3bd/upower-v1.91.6.tar.bz2"
       ]
     },
     {
@@ -7701,13 +7697,11 @@
     },
     {
       "name": "weston",
-      "version": "16.0.2",
-      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
-      "filename": "weston-16.0.2.tar.xz",
-      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
-      ]
+      "version": "16.0.92",
+      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.92/downloads/weston-16.0.92.tar.xz",
+      "filename": "weston-16.0.92.tar.xz",
+      "sha512": "c32effeaab7d288669b76861fff5417d43a77b08fad7c27dcc3ba9763a1371723a12eed94363b8d1e3a19cb939bf2aa35c7004395cf10f245e8ab43760a07e4b",
+      "fallback_urls": []
     },
     {
       "name": "wget2",

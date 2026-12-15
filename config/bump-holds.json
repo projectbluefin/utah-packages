@@ -36,10 +36,6 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "flex": {
-      "version": "2.7.20",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
-    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -63,10 +59,6 @@
     "gnome-remote-desktop": {
       "version": "51.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
-    },
-    "grpc": {
-      "version": "1.86.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "gssproxy": {
       "version": "0.9.3",
@@ -259,10 +251,6 @@
     "udisks2": {
       "version": "2.12.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
-    },
-    "upower": {
-      "version": "1.91.5",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40848781435"
     },
     "uutils-coreutils": {
       "version": "0.13.0",

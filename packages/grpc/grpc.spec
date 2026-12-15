@@ -115,7 +115,7 @@
 # documentation. Instead, we have just dropped all documentation.
 
 Name:           grpc
-Version:        1.75.1
+Version:        1.86.1
 Release:        %autorelease
 Summary:        High performance, open source universal RPC framework
 
