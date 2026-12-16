@@ -5,7 +5,7 @@
 %global apiver 16
 
 Name:           weston
-Version:        16.0.2
+Version:        16.0.93
 Release:        %autorelease
 Summary:        A lightweight and functional Wayland compositor
 

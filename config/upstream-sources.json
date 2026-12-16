@@ -6190,13 +6190,11 @@
     },
     {
       "name": "python-pam",
-      "version": "2.1.1",
-      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.1/python-pam-2.1.1.tar.gz",
-      "filename": "python-pam-2.1.1.tar.gz",
-      "sha512": "ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-pam/python-pam-2.1.1.tar.gz/sha512/ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c/python-pam-2.1.1.tar.gz"
-      ]
+      "version": "2.1.2",
+      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.2/python-pam-2.1.2.tar.gz",
+      "filename": "python-pam-2.1.2.tar.gz",
+      "sha512": "40a0ca2ecb1488fc86a32f1ce94576f0f27cff8cfd52dea80b93fa099ac0c2d1a7c2aa99fbc2a968195e1e49b55bb2fa1d72248b285eefcc072c82469f8b9b02",
+      "fallback_urls": []
     },
     {
       "name": "python-pexpect",
@@ -7375,14 +7373,12 @@
     },
     {
       "name": "udisks2",
-      "version": "2.11.2",
-      "url": "https://github.com/storaged-project/udisks/releases/download/udisks-2.11.2/udisks-2.11.2.tar.bz2",
-      "filename": "udisks-2.11.2.tar.bz2",
+      "version": "2.12.1",
+      "url": "https://github.com/storaged-project/udisks/releases/download/udisks-2.12.1/udisks-2.12.1.tar.bz2",
+      "filename": "udisks-2.12.1.tar.bz2",
       "feed": "https://github.com/storaged-project/udisks/releases/download/udisks-2.11.2/udisks-2.11.2.tar.bz2",
-      "sha512": "3996ac935cb330eb7f286f25a716da52ca374b14cc7b4f2e60a7e4b0b0745559607fa8c6d1e96e777b44eb8e07eb16e1ad6bc00b3051adea14e865df3efa2662",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/udisks2/udisks-2.11.2.tar.bz2/sha512/3996ac935cb330eb7f286f25a716da52ca374b14cc7b4f2e60a7e4b0b0745559607fa8c6d1e96e777b44eb8e07eb16e1ad6bc00b3051adea14e865df3efa2662/udisks-2.11.2.tar.bz2"
-      ]
+      "sha512": "afe013134c891d67af57e45e08842caf3dfe8aedd7da5b7a9850dd22b6aa059a5a7323b9fc7c4cd34462ed80642a6c7748b904692eb993dada39c979b87f2428",
+      "fallback_urls": []
     },
     {
       "name": "umotd",
@@ -7699,13 +7695,11 @@
     },
     {
       "name": "weston",
-      "version": "16.0.2",
-      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
-      "filename": "weston-16.0.2.tar.xz",
-      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
-      ]
+      "version": "16.0.93",
+      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.93/downloads/weston-16.0.93.tar.xz",
+      "filename": "weston-16.0.93.tar.xz",
+      "sha512": "16f4629608791c1aed27d3fc5da323bf681e49b32e3f0f0669d6a28a728e4a529c5e82b6c8649c4d893796a51de8d1bd13707c3337c9ddcc2ac1d4b0cdd808d8",
+      "fallback_urls": []
     },
     {
       "name": "wget2",
@@ -7907,13 +7901,11 @@
     },
     {
       "name": "xdg-desktop-portal",
-      "version": "1.22.1",
-      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz",
-      "filename": "xdg-desktop-portal-1.22.1.tar.xz",
-      "sha512": "c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/xdg-desktop-portal/xdg-desktop-portal-1.22.1.tar.xz/sha512/c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8/xdg-desktop-portal-1.22.1.tar.xz"
-      ]
+      "version": "1.22.2",
+      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.2/xdg-desktop-portal-1.22.2.tar.xz",
+      "filename": "xdg-desktop-portal-1.22.2.tar.xz",
+      "sha512": "810aa4ef1b4bca089e48694e363cb8e4037b07a51e96068aca61f8c856bea9eb6a02ea47174799ef14f096c016432f9d8e8f0d5cddc5fb65dd89092d2ea727a7",
+      "fallback_urls": []
     },
     {
       "name": "xdg-desktop-portal-gnome",
