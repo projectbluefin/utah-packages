@@ -7373,12 +7373,14 @@
     },
     {
       "name": "udisks2",
-      "version": "2.12.1",
-      "url": "https://github.com/storaged-project/udisks/releases/download/udisks-2.12.1/udisks-2.12.1.tar.bz2",
-      "filename": "udisks-2.12.1.tar.bz2",
+      "version": "2.11.2",
+      "url": "https://github.com/storaged-project/udisks/releases/download/udisks-2.11.2/udisks-2.11.2.tar.bz2",
+      "filename": "udisks-2.11.2.tar.bz2",
       "feed": "https://github.com/storaged-project/udisks/releases/download/udisks-2.11.2/udisks-2.11.2.tar.bz2",
-      "sha512": "afe013134c891d67af57e45e08842caf3dfe8aedd7da5b7a9850dd22b6aa059a5a7323b9fc7c4cd34462ed80642a6c7748b904692eb993dada39c979b87f2428",
-      "fallback_urls": []
+      "sha512": "3996ac935cb330eb7f286f25a716da52ca374b14cc7b4f2e60a7e4b0b0745559607fa8c6d1e96e777b44eb8e07eb16e1ad6bc00b3051adea14e865df3efa2662",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/udisks2/udisks-2.11.2.tar.bz2/sha512/3996ac935cb330eb7f286f25a716da52ca374b14cc7b4f2e60a7e4b0b0745559607fa8c6d1e96e777b44eb8e07eb16e1ad6bc00b3051adea14e865df3efa2662/udisks-2.11.2.tar.bz2"
+      ]
     },
     {
       "name": "umotd",
@@ -7695,11 +7697,13 @@
     },
     {
       "name": "weston",
-      "version": "16.0.93",
-      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.93/downloads/weston-16.0.93.tar.xz",
-      "filename": "weston-16.0.93.tar.xz",
-      "sha512": "16f4629608791c1aed27d3fc5da323bf681e49b32e3f0f0669d6a28a728e4a529c5e82b6c8649c4d893796a51de8d1bd13707c3337c9ddcc2ac1d4b0cdd808d8",
-      "fallback_urls": []
+      "version": "16.0.2",
+      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
+      "filename": "weston-16.0.2.tar.xz",
+      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
+      ]
     },
     {
       "name": "wget2",

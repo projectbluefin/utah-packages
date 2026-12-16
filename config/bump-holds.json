@@ -256,6 +256,10 @@
       "version": "2.29.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
     },
+    "udisks2": {
+      "version": "2.12.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49748466193"
+    },
     "uutils-coreutils": {
       "version": "0.13.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
@@ -263,6 +267,10 @@
     "vvdec": {
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "weston": {
+      "version": "16.0.93",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49748466193"
     },
     "wildmidi": {
       "version": "0.5.1",
