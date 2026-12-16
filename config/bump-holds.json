@@ -37,8 +37,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.20",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
+      "version": "2.7.21",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49495298547"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -65,8 +65,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
     },
     "grpc": {
-      "version": "1.86.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+      "version": "1.86.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49495298547"
     },
     "gssproxy": {
       "version": "0.9.3",
@@ -260,10 +260,6 @@
       "version": "2.12.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
     },
-    "upower": {
-      "version": "1.91.5",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40848781435"
-    },
     "uutils-coreutils": {
       "version": "0.13.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
@@ -271,6 +267,10 @@
     "vvdec": {
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "weston": {
+      "version": "16.0.92",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49495298547"
     },
     "wildmidi": {
       "version": "0.5.1",
