@@ -6190,13 +6190,11 @@
     },
     {
       "name": "python-pam",
-      "version": "2.1.1",
-      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.1/python-pam-2.1.1.tar.gz",
-      "filename": "python-pam-2.1.1.tar.gz",
-      "sha512": "ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-pam/python-pam-2.1.1.tar.gz/sha512/ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c/python-pam-2.1.1.tar.gz"
-      ]
+      "version": "2.1.2",
+      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.2/python-pam-2.1.2.tar.gz",
+      "filename": "python-pam-2.1.2.tar.gz",
+      "sha512": "40a0ca2ecb1488fc86a32f1ce94576f0f27cff8cfd52dea80b93fa099ac0c2d1a7c2aa99fbc2a968195e1e49b55bb2fa1d72248b285eefcc072c82469f8b9b02",
+      "fallback_urls": []
     },
     {
       "name": "python-pexpect",
@@ -7907,13 +7905,11 @@
     },
     {
       "name": "xdg-desktop-portal",
-      "version": "1.22.1",
-      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz",
-      "filename": "xdg-desktop-portal-1.22.1.tar.xz",
-      "sha512": "c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/xdg-desktop-portal/xdg-desktop-portal-1.22.1.tar.xz/sha512/c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8/xdg-desktop-portal-1.22.1.tar.xz"
-      ]
+      "version": "1.22.2",
+      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.2/xdg-desktop-portal-1.22.2.tar.xz",
+      "filename": "xdg-desktop-portal-1.22.2.tar.xz",
+      "sha512": "810aa4ef1b4bca089e48694e363cb8e4037b07a51e96068aca61f8c856bea9eb6a02ea47174799ef14f096c016432f9d8e8f0d5cddc5fb65dd89092d2ea727a7",
+      "fallback_urls": []
     },
     {
       "name": "xdg-desktop-portal-gnome",
