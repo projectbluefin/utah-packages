@@ -1131,6 +1131,23 @@ class CarryHoldsTests(unittest.TestCase):
         self.assertEqual(carried, ["gtk4"])
         self.assertEqual(merged, {"gtk4": {"version": "4.20.1", "run": "r3"}})
 
+    def test_skips_a_hold_on_the_version_main_already_ships(self) -> None:
+        # A hold names a version to keep out. When main's lock already sits on
+        # that version, carrying the hold would only block a version that is
+        # live, so it stays off main. That holds both for a package whose lock
+        # is unchanged since the merge base and for one added on main since.
+        branch_holds = {
+            "gtk4": {"version": "4.20.0", "run": "r1"},
+            "mesa": {"version": "25.3.0", "run": "r2"},
+            "pango": {"version": "1.57.1", "run": "r3"},
+        }
+        main_locks = dict(self.locks)
+        main_locks["mesa"] = {"name": "mesa", "version": "25.3.0"}
+        main_locks["pango"] = {"name": "pango", "version": "1.57.0"}
+        merged, carried = merge_holds({}, {}, branch_holds, self.locks, main_locks)
+        self.assertEqual(carried, ["pango"])
+        self.assertEqual(merged, {"pango": {"version": "1.57.1", "run": "r3"}})
+
     def test_cli_carry_holds_writes_only_when_changed_and_fails_closed_on_malformed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
