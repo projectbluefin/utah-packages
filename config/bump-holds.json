@@ -37,8 +37,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.21",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49495298547"
+      "version": "2.7.22",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50000857904"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -203,6 +203,10 @@
     "python-jmespath": {
       "version": "1.1.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
+    },
+    "python-linux-procfs": {
+      "version": "0.7.5",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50000857904"
     },
     "python-msgpack": {
       "version": "1.2.3",
