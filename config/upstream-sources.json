@@ -1107,11 +1107,13 @@
     },
     {
       "name": "flex",
-      "version": "2.7.22",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.22/flex-2.7.22.tar.gz",
-      "filename": "flex-2.7.22.tar.gz",
-      "sha512": "1e9f592fa84fa688cd19eb1a874bb871dba15b24a7f171cd17333843fdb60ea390a2acb72341f86419cc67b617edcb6abe493ba31af64a47be6a725fc9a2ea20",
-      "fallback_urls": []
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+      ]
     },
     {
       "name": "flite",
@@ -6149,11 +6151,11 @@
     },
     {
       "name": "python-linux-procfs",
-      "version": "0.7.5",
-      "url": "https://cdn.kernel.org/pub/software/libs/python/python-linux-procfs/python-linux-procfs-0.7.5.tar.xz",
-      "filename": "python-linux-procfs-0.7.5.tar.xz",
+      "version": "0.7.4",
+      "url": "https://cdn.kernel.org/pub/software/libs/python/python-linux-procfs/python-linux-procfs-0.7.4.tar.xz",
+      "filename": "python-linux-procfs-0.7.4.tar.xz",
       "feed": "https://release-monitoring.org/project/384771",
-      "sha512": "8e966348c0fe76904df8d5e9f048c7e5d3240bbf5697d177fca250c919c8dc9f0585f67194cf91de5b38a5973dc88542141c52599770eff4ea84548124c8fd05"
+      "sha512": "99254aec2f205617391ed4d8833d8f20a1eaa6ef33042acbe4e19815976dca9cc3b41e00077fd4a51d15d8a0c83ea6934aa5fbd7bb1d9470c01b1811b0a54ea1"
     },
     {
       "name": "python-llfuse",
