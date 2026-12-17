@@ -178,10 +178,11 @@ jobs:
 
       # A relock writes to its own branch (bump/upstream-sources-relock-<pkg>),
       # never bump/upstream-sources, so it must not carry unrelated holds from
-      # the open daily bump PR.
+      # the open daily bump PR. Remove only those carried changes: --apply may
+      # have just retired a hold for the package being relocked.
       - name: Drop carried holds on a relock branch
         if: steps.bump.outputs.relock == 'true' && steps.carry.outputs.carried == 'true'
-        run: git checkout HEAD -- config/bump-holds.json
+        run: python3 tools/bump_gate.py drop-carried-holds --main HEAD
 
       # reports/multimedia-closure.json records each codec recipe's locked
       # version, so a bump that moves one leaves the committed report stale

@@ -45,6 +45,10 @@ are tested rather than restated in shell:
         scheduled bump run does not lose unmerged gate holds when the previous
         bump PR did not merge.
 
+    bump_gate.py drop-carried-holds --main REV
+        remove only holds carried from the open daily bump PR, restoring an
+        updated hold to its main value but keeping deletions made by --apply.
+
     bump_gate.py seen --sha SHA --failed JSON < comment-bodies
         exit 0 when a comment with this exact verdict was already posted.
         Reads the pull request's comment bodies as raw text on stdin.
@@ -499,6 +503,38 @@ def carry_holds(base: str, main_ref: str, branch: str) -> list[str]:
     return carried
 
 
+def without_carried_holds(
+    main_holds: dict[str, dict], current_holds: dict[str, dict]
+) -> tuple[dict[str, dict], list[str]]:
+    """Remove holds carried from the daily PR while retaining --apply changes.
+
+    A carried addition is absent from main and is removed. A carried update is
+    restored to main's value. A hold missing from current_holds stays deleted:
+    --apply may have retired it for a newly locked version.
+    """
+    cleaned = dict(current_holds)
+    dropped: list[str] = []
+    for name, hold in current_holds.items():
+        if main_holds.get(name) == hold:
+            continue
+        dropped.append(name)
+        if name in main_holds:
+            cleaned[name] = main_holds[name]
+        else:
+            del cleaned[name]
+    return cleaned, sorted(dropped)
+
+
+def drop_carried_holds(main_ref: str) -> list[str]:
+    """Drop carried hold changes from the working tree relative to main."""
+    main_holds = parse_holds(_show(main_ref, HOLDS))
+    current_holds = load_holds(ROOT)
+    cleaned, dropped = without_carried_holds(main_holds, current_holds)
+    if dropped:
+        (ROOT / HOLDS).write_text(dump_holds(cleaned))
+    return dropped
+
+
 def _cli_plan(args: argparse.Namespace) -> int:
     paths = _git("diff", "--name-only", args.base, args.head).splitlines()
     bad = disallowed(paths)
@@ -589,6 +625,17 @@ def _cli_carry_holds(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cli_drop_carried_holds(args: argparse.Namespace) -> int:
+    try:
+        dropped = drop_carried_holds(args.main)
+    except (OSError, ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    if dropped:
+        print(", ".join(dropped))
+    return 0
+
+
 def _cli_requeue(args: argparse.Namespace) -> int:
     try:
         documents = [json.loads(path.read_text()) for path in (args.prs, args.pull, args.runs)]
@@ -629,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
     carry_cmd.add_argument("--base", required=True)
     carry_cmd.add_argument("--main", required=True)
     carry_cmd.add_argument("--branch", required=True)
+    drop_cmd = commands.add_parser("drop-carried-holds")
+    drop_cmd.add_argument("--main", required=True)
     seen_cmd = commands.add_parser("seen")
     seen_cmd.add_argument("--sha", required=True)
     seen_cmd.add_argument("--failed", required=True)
@@ -647,6 +696,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cli_trim(args)
     if args.command == "carry-holds":
         return _cli_carry_holds(args)
+    if args.command == "drop-carried-holds":
+        return _cli_drop_carried_holds(args)
     if args.command == "requeue":
         return _cli_requeue(args)
     return 0 if already_posted(sys.stdin.read(), args.sha, json.loads(args.failed)) else 1
