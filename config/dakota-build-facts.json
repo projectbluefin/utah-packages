@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "eab2eacb9db5c309e773ab73f5a2679c54b40393",
+ "dakota_revision": "6bd98d0354f0b4860d8bb7d49257ba98e6c3b272",
  "refs": {
-  "dakota": "eab2eacb9db5c309e773ab73f5a2679c54b40393",
+  "dakota": "6bd98d0354f0b4860d8bb7d49257ba98e6c3b272",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
