@@ -30,7 +30,7 @@ jobs:
       # repo file, whose gpgkey path that container never mounted -- before it
       # could ask the question. The repository it queries is Hummingbird's, so
       # Hummingbird's image is the natural client. Renovate moves the digest.
-      REPOQUERY_IMAGE: registry.access.redhat.com/hi/core-runtime:latest-builder@sha256:97700f0bf8e27e3a77a50186be42f5a36b75f0c078972c81cd59524a85c97f02
+      REPOQUERY_IMAGE: registry.access.redhat.com/hi/core-runtime:latest-builder@sha256:417303627fc801af7e3f00a02a17e71aa76ef77a1fff43c4178552b17caaf442
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Pull Hummingbird image and inspect installed RPMs
