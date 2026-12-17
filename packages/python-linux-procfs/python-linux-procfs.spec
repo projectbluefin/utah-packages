@@ -4,8 +4,8 @@
 %endif
 
 Name: python-linux-procfs
-Version: 0.7.4
-Release: 5%{?dist}
+Version: 0.7.5
+Release: 1%{?dist}
 License: GPL-2.0-only
 Summary: Linux /proc abstraction classes
 Source: https://cdn.kernel.org/pub/software/libs/python/%{name}/%{name}-%{version}.tar.xz
@@ -51,6 +51,9 @@ Summary: %summary
 %license COPYING
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.7.5-1
+- Update to 0.7.5
+
 * Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 0.7.4-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

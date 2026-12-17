@@ -560,10 +560,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.7",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.7/chairlift_26.12.7_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.7-x86_64.tar.gz",
-      "sha512": "8a606954cc75eaf054da76410926224bc58f041dde2ec5ff94c4ada341379740f66e6799e138800f7741178b554d75dd5782ab6e8bba6c983843257fb757941a"
+      "version": "26.12.9",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.9-x86_64.tar.gz",
+      "sha512": "4c6aa133085946dfac31b0da22b4a49e4ec98dee6bf5d46f0706f8415e969e25d5b6052fe2a0edf80704567bd6e63acb384054dcc11d7f374fccd771bbc41bab"
     },
     {
       "name": "chromaprint",
@@ -1107,13 +1107,11 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
-      ]
+      "version": "2.7.22",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.22/flex-2.7.22.tar.gz",
+      "filename": "flex-2.7.22.tar.gz",
+      "sha512": "1e9f592fa84fa688cd19eb1a874bb871dba15b24a7f171cd17333843fdb60ea390a2acb72341f86419cc67b617edcb6abe493ba31af64a47be6a725fc9a2ea20",
+      "fallback_urls": []
     },
     {
       "name": "flite",
@@ -3743,11 +3741,11 @@
     },
     {
       "name": "libinput",
-      "version": "1.33.0",
-      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.0/libinput-1.33.0.tar.bz2",
-      "filename": "libinput-1.33.0.tar.bz2",
+      "version": "1.33.1",
+      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.1/libinput-1.33.1.tar.bz2",
+      "filename": "libinput-1.33.1.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.bz2",
-      "sha512": "21ae79ec0a696d2f00da8e6bc2ce1154d8440868f4e937b7a0b05261c14a03ce5bab1d7b87c4d1ff18b92a37f39e7fc17fc65db37e5c707e4132d5eb24ac2326",
+      "sha512": "4858f4c28f41f25e69bb616357d3a0aee9755b7a8faf689038d6d9e30eb38e6d959332ccf4c6ff94eadeb729a4bfe9106728169fe4c3994435c38e92fb3617f3",
       "fallback_urls": []
     },
     {
@@ -4108,14 +4106,12 @@
     },
     {
       "name": "libpciaccess",
-      "version": "0.19",
-      "url": "https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.19.tar.xz",
-      "filename": "libpciaccess-0.19.tar.xz",
+      "version": "0.19.1",
+      "url": "https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.19.1.tar.xz",
+      "filename": "libpciaccess-0.19.1.tar.xz",
       "feed": "https://release-monitoring.org/project/1703",
-      "sha512": "a20ea0ef3d650e2cdc18423ea4770780ce273c35115eece85dbbb59e5f2e24bdbaf88e53b1648f2c5d4fa34b015a3fe8318721bf5655a86a835db323e6ecd4f7",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libpciaccess/libpciaccess-0.19.tar.xz/sha512/a20ea0ef3d650e2cdc18423ea4770780ce273c35115eece85dbbb59e5f2e24bdbaf88e53b1648f2c5d4fa34b015a3fe8318721bf5655a86a835db323e6ecd4f7/libpciaccess-0.19.tar.xz"
-      ]
+      "sha512": "24d86b191327a2d4c6dd3b7eceb80e5bbc92da0eaa269285089049c15d6ca7039308303f2a0f8e64262ad6c3950dc147cf887f9f29584c8625997369b225c8e8",
+      "fallback_urls": []
     },
     {
       "name": "libpfm",
@@ -6153,11 +6149,11 @@
     },
     {
       "name": "python-linux-procfs",
-      "version": "0.7.4",
-      "url": "https://cdn.kernel.org/pub/software/libs/python/python-linux-procfs/python-linux-procfs-0.7.4.tar.xz",
-      "filename": "python-linux-procfs-0.7.4.tar.xz",
+      "version": "0.7.5",
+      "url": "https://cdn.kernel.org/pub/software/libs/python/python-linux-procfs/python-linux-procfs-0.7.5.tar.xz",
+      "filename": "python-linux-procfs-0.7.5.tar.xz",
       "feed": "https://release-monitoring.org/project/384771",
-      "sha512": "99254aec2f205617391ed4d8833d8f20a1eaa6ef33042acbe4e19815976dca9cc3b41e00077fd4a51d15d8a0c83ea6934aa5fbd7bb1d9470c01b1811b0a54ea1"
+      "sha512": "8e966348c0fe76904df8d5e9f048c7e5d3240bbf5697d177fca250c919c8dc9f0585f67194cf91de5b38a5973dc88542141c52599770eff4ea84548124c8fd05"
     },
     {
       "name": "python-llfuse",
@@ -6826,13 +6822,11 @@
     },
     {
       "name": "sos",
-      "version": "4.12.1",
-      "url": "https://github.com/sosreport/sos/archive/4.12.1.tar.gz",
-      "filename": "4.12.1.tar.gz",
-      "sha512": "74dc6e3d4f53db0f2e910ce419b7a06754d0bc30b3d0cf724e960c43583e2c965039f3a7d603c89be1d8b7592bbb83835128d855c59f14e58e618253c87c6401",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/sos/4.12.1.tar.gz/sha512/74dc6e3d4f53db0f2e910ce419b7a06754d0bc30b3d0cf724e960c43583e2c965039f3a7d603c89be1d8b7592bbb83835128d855c59f14e58e618253c87c6401/4.12.1.tar.gz"
-      ]
+      "version": "4.12.2",
+      "url": "https://github.com/sosreport/sos/archive/4.12.2.tar.gz",
+      "filename": "4.12.2.tar.gz",
+      "sha512": "5046e7a1f5c17dbc779448cc28dfd8f10cc34ec3dda145232c5c598b8e06c0e3c7b1aa498c12395d62cb6343c4b551b279c97976312e9d8ead7c3dd27312fba3",
+      "fallback_urls": []
     },
     {
       "name": "sound-theme-freedesktop",
