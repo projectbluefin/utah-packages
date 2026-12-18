@@ -2539,13 +2539,11 @@
     },
     {
       "name": "intel-gmmlib",
-      "version": "22.10.2",
-      "url": "https://github.com/intel/gmmlib/archive/intel-gmmlib-22.10.2.tar.gz",
-      "filename": "intel-gmmlib-22.10.2.tar.gz",
-      "sha512": "577bb4b8ebe8d6e6dcf17b51bade741c0d523b462dfc188384e06d97f74419a27d3480c21f11f605801cb8b14c2d0d20c9d88e71e7da9af48a95590022081da5",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/intel-gmmlib/intel-gmmlib-22.10.2.tar.gz/sha512/577bb4b8ebe8d6e6dcf17b51bade741c0d523b462dfc188384e06d97f74419a27d3480c21f11f605801cb8b14c2d0d20c9d88e71e7da9af48a95590022081da5/intel-gmmlib-22.10.2.tar.gz"
-      ]
+      "version": "22.11.0",
+      "url": "https://github.com/intel/gmmlib/archive/intel-gmmlib-22.11.0.tar.gz",
+      "filename": "intel-gmmlib-22.11.0.tar.gz",
+      "sha512": "b20a18d5fa97d8dac34d920e2be0630479616753809add02bb3109f81dbba913e0750d0b64e022c98f923456cb4999f8defa7ce2a3c3c98277e12524fb2002ce",
+      "fallback_urls": []
     },
     {
       "name": "intel-lpmd",
@@ -3899,11 +3897,11 @@
     },
     {
       "name": "libmediainfo",
-      "version": "26.10",
-      "url": "https://mediaarea.net/download/source/libmediainfo/26.10/libmediainfo_26.10.tar.xz",
-      "filename": "libmediainfo_26.10.tar.xz",
+      "version": "26.12",
+      "url": "https://mediaarea.net/download/source/libmediainfo/26.12/libmediainfo_26.12.tar.xz",
+      "filename": "libmediainfo_26.12.tar.xz",
       "feed": "https://release-monitoring.org/project/16249",
-      "sha512": "5b155195d92c098c05ea7e9bd5af884350186367297535a3d533a6657bb7a1f0a307d585a10e92caaca0a0d16815c90525b9bb9de9bfc373d44f89cad7ee8c6a"
+      "sha512": "2410ca2c158a3c92c3dbfb4a8b706f2ecd8c94d524b66c9fba514621d2a8d99e08b1e2872c8caab64aebe08eaeafd0e132f44c3d0b17bb88e264bdfe5e0df5de"
     },
     {
       "name": "libmicrohttpd",
@@ -4407,14 +4405,14 @@
     },
     {
       "name": "libtalloc",
-      "version": "2.5.0",
-      "url": "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
-      "filename": "talloc-2.5.0.tar.gz",
+      "version": "2.6.0",
+      "url": "https://www.samba.org/ftp/talloc/talloc-2.6.0.tar.gz",
+      "filename": "talloc-2.6.0.tar.gz",
       "feed": "https://release-monitoring.org/project/1733",
-      "sha512": "4503e753ddc3bc4c4279a8a1c6a3c623a228bc1991b35f4d25658602dd9688fc6297d0d535ffd193dcb04a83ce9ac8dc35a8accd35fac329b139f59ceba6891f",
+      "sha512": "b2cab89809203f2ba789c40fac82c2ce162087b34349874abc2cd5e1c0677e4013c952a011043bf142257a885a7005027ce3dae40f521832a6e7a9cfac8b7975",
       "stage": 0,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libtalloc/talloc-2.5.0.tar.gz/sha512/4503e753ddc3bc4c4279a8a1c6a3c623a228bc1991b35f4d25658602dd9688fc6297d0d535ffd193dcb04a83ce9ac8dc35a8accd35fac329b139f59ceba6891f/talloc-2.5.0.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libtalloc/talloc-2.6.0.tar.gz/sha512/b2cab89809203f2ba789c40fac82c2ce162087b34349874abc2cd5e1c0677e4013c952a011043bf142257a885a7005027ce3dae40f521832a6e7a9cfac8b7975/talloc-2.6.0.tar.gz"
       ]
     },
     {
@@ -4749,11 +4747,11 @@
     },
     {
       "name": "libzen",
-      "version": "0.4.41",
-      "url": "https://mediaarea.net/download/source/libzen/0.4.41/libzen_0.4.41.tar.bz2",
-      "filename": "libzen_0.4.41.tar.bz2",
+      "version": "0.4.42",
+      "url": "https://mediaarea.net/download/source/libzen/0.4.42/libzen_0.4.42.tar.bz2",
+      "filename": "libzen_0.4.42.tar.bz2",
       "feed": "https://release-monitoring.org/project/1810",
-      "sha512": "a65bd9753a4d5676eaaf1c6d3e8d6fbd460b0dfee8a5a80708b3924ad1aa2ecfe0059b6d2c6f6e490a6367727f049cafd5d86fca584e11063cb1ca376e07e529"
+      "sha512": "747b4e67db8cfdc0200c6e80dd18f0791bf9566794b68ac30171c6b44058edb1339c219e0cdde0e7a4960c70328c44acba809356a298e674617a80d0623e897d"
     },
     {
       "name": "lilv",
@@ -5103,10 +5101,10 @@
     },
     {
       "name": "mtr",
-      "version": "0.96",
-      "url": "https://github.com/traviscross/mtr/archive/v0.96/mtr-0.96.tar.gz",
-      "filename": "mtr-0.96.tar.gz",
-      "sha512": "893c5f4623ba437bca309633ce1911c900e33a51252fce5f68ea8e74885302f744198e5616ba0155b4e09fb34eedba7e41ac4507403dc9d657e295ccf66c7d31"
+      "version": "0.97",
+      "url": "https://github.com/traviscross/mtr/archive/v0.97/mtr-0.97.tar.gz",
+      "filename": "mtr-0.97.tar.gz",
+      "sha512": "e1f049c7a5fc1f904c104d2c86102ef88871f85226e533bf3816983bcc0527254e83dd22a4d14bcca9fa7c5c61d3f060625ee8117053fe2116c9c7b9268c7057"
     },
     {
       "name": "mutter",
@@ -5240,13 +5238,13 @@
     },
     {
       "name": "ntfs-3g",
-      "version": "2026.9.28",
-      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.9.28.tgz",
-      "filename": "ntfs-3g_ntfsprogs-2026.9.28.tgz",
+      "version": "2026.12.17",
+      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.12.17.tgz",
+      "filename": "ntfs-3g_ntfsprogs-2026.12.17.tgz",
       "feed": "https://release-monitoring.org/project/2504",
-      "sha512": "9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f",
+      "sha512": "be6151638dc600dab55884dab3e39fa9ecf13e8eeda461798109a9c57ed42d1dbd9e9a2bcc9913e3cd9dfd0439d9654d7d52745ef5a228d614fddd6c21d86961",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.9.28.tgz/sha512/9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f/ntfs-3g_ntfsprogs-2026.9.28.tgz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.12.17.tgz/sha512/be6151638dc600dab55884dab3e39fa9ecf13e8eeda461798109a9c57ed42d1dbd9e9a2bcc9913e3cd9dfd0439d9654d7d52745ef5a228d614fddd6c21d86961/ntfs-3g_ntfsprogs-2026.12.17.tgz"
       ],
       "stage": 1
     },
