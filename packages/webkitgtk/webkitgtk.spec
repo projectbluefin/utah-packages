@@ -13,6 +13,15 @@
 # Clang is preferred: https://skia.org/docs/user/build/#supported-and-preferred-compilers
 %global toolchain clang
 
+# WebKitGTK compiles are memory-hungry: Fedora sizes the ninja jobs at about
+# 3 GB each with its limit_build macro. That macro reads /proc/meminfo, which
+# inside a container reports the host's memory rather than the pod or cgroup
+# limit, so on Konflux's 32 Gi build pod it allowed more parallel jobs than
+# fit and the build step was OOMKilled (exit 137, #1552). Cap the parallelism
+# at 4 jobs, the same count the GitHub-hosted runner already builds with, so
+# both the compile and link phases fit in 32 Gi with headroom.
+%global _smp_build_ncpus 4
+
 # We run out of memory if building with LTO enabled on i686.
 %ifarch %{ix86}
 %global _lto_cflags %{nil}
