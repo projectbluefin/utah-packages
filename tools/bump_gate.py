@@ -22,16 +22,16 @@ are tested rather than restated in shell:
 
     bump_gate.py decide --bumped JSON --build-list JSON --failed JSON
                         --result RESULT --sha SHA --run-url URL --comment FILE
-                        --failed-output FILE --hold-output FILE [--holds-only]
-                        [--branch BRANCH]
+                        --failed-output FILE --hold-output FILE [--providers JSON]
+                        [--holds-only] [--branch BRANCH]
         exit 0 only when the build job succeeded, every bumped package was
         selected, and none failed (or, with --holds-only, when nothing was
         bumped and nothing was built). Otherwise exit 1 and write the pull
         request comment naming why, with a marker so a repeat of the same
         verdict on the same commit is not posted twice. --hold-output gets
         the bumped packages to hold, non-empty only on bump/upstream-sources
-        and only when the failure is nothing but some bumped packages failing
-        to build (see holdable).
+        and only when every failure is a bumped package or a direct consumer
+        attributable to at least one bumped provider (see holdable).
 
     bump_gate.py trim --head SHA --base REV --hold JSON --run-url URL
         in a checkout of SHA, take the held packages' lock entries and
@@ -188,6 +188,22 @@ def _names(raw: str) -> list[str] | None:
     return value
 
 
+def _provider_map(raw: str) -> dict[str, set[str]] | None:
+    """Consumer -> bumped providers from the graph used to select builds."""
+    try:
+        value = json.loads(raw or "null")
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(value, dict) or any(
+        not isinstance(consumer, str)
+        or not isinstance(providers, list)
+        or not all(isinstance(provider, str) for provider in providers)
+        for consumer, providers in value.items()
+    ):
+        return None
+    return {consumer: set(providers) for consumer, providers in value.items()}
+
+
 def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
             infra_failed_raw: str = "[]") -> Verdict:
     """Require a successful run that selected every bump and had no failures."""
@@ -241,18 +257,21 @@ def holds_only_verdict(bumped_raw: str, result: str) -> Verdict:
 
 
 def holdable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
-             infra_failed_raw: str = "[]", branch: str = HOLD_BRANCH) -> list[str]:
+             infra_failed_raw: str = "[]", branch: str = HOLD_BRANCH,
+             providers: dict[str, set[str]] | None = None) -> list[str]:
     """The bumped packages to hold so the rest can merge, or [] to hold none.
 
     Only on bump/upstream-sources (Rawhide recipe re-imports do not read
     config/bump-holds.json, so a failed Rawhide build leaves its PR open with
     a comment), and only when the failure is fully accounted for: the build
     ran to a verdict (success or failure, not cancelled or skipped), reported
-    every output, selected every bumped package, and every failure is a bumped
-    package. A package that failed on the network never got a build, so its
-    version proved nothing: if any did, hold nothing and let the next daily
-    bump retry (#1179). Anything else stays the old fail-closed verdict, with
-    no trimming, for a human.
+    every output, selected every bumped package, and every failure can be
+    attributed to a bumped package. A failed direct consumer is attributed
+    only through the BuildRequires graph used to select it; an unknown or
+    unrelated failure keeps the whole verdict open for a human. A package
+    that failed on the network never got a build, so its version proved
+    nothing: if any did, hold nothing and let the next daily bump retry
+    (#1179).
     """
     if branch != HOLD_BRANCH:
         return []
@@ -264,9 +283,16 @@ def holdable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
         return []
     if result not in ("success", "failure"):
         return []
-    if set(wanted) - set(build_list) or not failed or set(failed) - set(wanted):
+    if (set(wanted) - set(build_list) or set(failed) - set(build_list)
+            or not failed):
         return []
-    return sorted(set(failed))
+    blamed = set(failed) & set(wanted)
+    for consumer in set(failed) - set(wanted):
+        culprits = (providers or {}).get(consumer, set()) & set(wanted)
+        if not culprits:
+            return []
+        blamed.update(culprits)
+    return sorted(blamed)
 
 
 def marker(sha: str, failed: list[str]) -> str:
@@ -551,7 +577,8 @@ def _cli_decide(args: argparse.Namespace) -> int:
         result = verdict(args.bumped, args.build_list, args.failed, args.result,
                          args.infra_failed)
         held = holdable(args.bumped, args.build_list, args.failed, args.result,
-                        args.infra_failed, branch=args.branch)
+                        args.infra_failed, branch=args.branch,
+                        providers=_provider_map(args.providers))
     if result.ok:
         print("only holds changed; nothing to build" if args.holds_only
               else f"every bumped package built: {args.bumped}")
@@ -613,6 +640,7 @@ def main(argv: list[str] | None = None) -> int:
     decide_cmd.add_argument("--build-list", default="")
     decide_cmd.add_argument("--failed", default="")
     decide_cmd.add_argument("--infra-failed", default="[]")
+    decide_cmd.add_argument("--providers", default="{}")
     decide_cmd.add_argument("--result", default="")
     decide_cmd.add_argument("--sha", required=True)
     decide_cmd.add_argument("--run-url", required=True)

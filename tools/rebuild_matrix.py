@@ -186,6 +186,18 @@ def include_direct_buildrequires_consumers(
     return restrict(config, sorted(selected))
 
 
+def direct_provider_map(
+    packages: list[str], edges: dict[str, set[str]]
+) -> dict[str, list[str]]:
+    """Map each direct consumer to the selected packages it BuildRequires."""
+    selected = set(packages)
+    return {
+        consumer: sorted(providers & selected)
+        for consumer, providers in sorted(edges.items())
+        if providers & selected
+    }
+
+
 def load_state(labels_file: str) -> dict | None:
     if not labels_file or not Path(labels_file).is_file():
         return None
@@ -359,6 +371,10 @@ def main() -> int:
 
     outputs = stage_outputs(build, solved)
     outputs["cacheable"] = json.dumps(cacheable(build, changed - root_only, set(stale)))
+    outputs["consumer_providers"] = json.dumps(
+        direct_provider_map(only, edges or {}) if include_direct and only else {},
+        separators=(",", ":"),
+    )
     outputs["prune_sources"] = json.dumps(
         prunable_sources(published, hummingbird_owned)
     )

@@ -356,6 +356,23 @@ class DirectBuildrequiresScopeTest(unittest.TestCase):
             ["gmmlib", "intel-media-driver-free"],
         )
 
+    def test_provider_map_only_names_selected_packages_used_by_direct_consumers(self):
+        edges = {
+            "gmmlib": set(),
+            "zlib": set(),
+            "intel-media-driver-free": {"gmmlib"},
+            "dual-consumer": {"gmmlib", "zlib"},
+            "desktop-player": {"intel-media-driver-free"},
+        }
+
+        self.assertEqual(
+            rebuild_matrix.direct_provider_map(["gmmlib", "zlib"], edges),
+            {
+                "dual-consumer": ["gmmlib", "zlib"],
+                "intel-media-driver-free": ["gmmlib"],
+            },
+        )
+
     def test_required_graph_rejects_missing_recipe_rows(self):
         with tempfile.TemporaryDirectory() as directory:
             rows = Path(directory) / "rows"
@@ -551,6 +568,10 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         selected = json.loads(outputs["build_list"])
         self.assertEqual(set(selected), {"intel-gmmlib", "intel-media-driver-free"})
+        self.assertEqual(
+            json.loads(outputs["consumer_providers"]),
+            {"intel-media-driver-free": ["intel-gmmlib"]},
+        )
 
     def test_unreadable_hummingbird_repo_is_survivable(self):
         published = primary(("mozc", "2.0", "1.hum42.bfin"))

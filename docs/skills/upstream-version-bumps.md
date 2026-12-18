@@ -458,8 +458,9 @@ Constraints that shaped it, so they are not rediscovered:
   Org secrets `MERGERAPTOR_APP_ID` and `MERGERAPTOR_PRIVATE_KEY` and an App
   installation with the requested permissions are prerequisites.
 - The build is `rebuild-rpms.yml` called as a job (`workflow_call`), not a
-  dispatched run to find and poll: its `build_list` and `failed` outputs
-  are job outputs, and no single job has to outlive a factory run.
+  dispatched run to find and poll: its `build_list`, `failed` and
+  `consumer_providers` outputs are job outputs, and no single job has to
+  outlive a factory run.
   It runs with `packages` = the bumped recipes,
   `include_direct_buildrequires_dependents: true`, `factory_tag: latest`,
   `skip_publish: true` and `artifact_prefix: gate-`. The build matrix adds
@@ -467,9 +468,14 @@ Constraints that shaped it, so they are not rediscovered:
   graph, so a version-coupled library and its immediate consumers build
   against the same proposed release before auto-merge. If any recipe is
   missing from or fails to parse in that graph, the gate stops instead of
-  claiming consumers were checked. A consumer failure blocks auto-merge but
-  is not held as a failed version bump. Packages outside that one-edge set
-  remain out of the gate; the post-merge run still catches downstream runtime
+  claiming consumers were checked. The same graph maps a failed direct
+  consumer back to every bumped provider it BuildRequires, so the gate can
+  hold those provider bumps and re-gate the rest. If any failure has no such
+  mapping, the gate holds nothing and leaves the pull request open for a
+  person. It does not compare a consumer against a baseline build on main, so
+  a consumer already failing there may still hold its bumped provider; the
+  other daily bumps can proceed. Packages outside that one-edge set remain
+  out of the gate; the post-merge run still catches downstream runtime
   breakage and opens the usual tracking issue.
 - Fail closed: no named packages, a build that was skipped or cancelled, a
   missing output, a bumped package that was not selected, or any failure
@@ -499,10 +505,12 @@ Constraints that shaped it, so they are not rediscovered:
   landing. A newer bump's gate cancels an older one through the concurrency
   group; a later branch push cannot reuse a successful build verdict.
 - Partial failure holds instead of blocking — on `bump/upstream-sources`
-  only. When the only problem is that some bumped packages failed (the build
-  reached a verdict, both outputs are present, every bumped package was
-  selected, every failure is a bumped package), `bump_gate.py holdable` names
-  them and the gate's `Hold the failed packages and gate the rest` step runs
+  only. When the only problem is that bumped packages or their direct
+  consumers failed (the build reached a verdict, its outputs are present,
+  every bumped package was selected, each failed consumer maps to at least
+  one bumped provider, and no failure is unrelated), `bump_gate.py holdable`
+  names the failed bumped packages and implicated providers. The gate's
+  `Hold the failed packages and gate the rest` step runs
   `bump_gate.py trim`: their lock entries and `packages/<name>/` go back to
   the merge base exactly, and `config/bump-holds.json` records
   `{"holds": {"<name>": {"version", "run"}}}`. It commits that on top

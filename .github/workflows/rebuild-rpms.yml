@@ -147,6 +147,9 @@ on:
       build_list:
         description: JSON names prepare selected
         value: ${{ jobs.prepare.outputs.build_list }}
+      consumer_providers:
+        description: JSON map from direct consumers to selected providers
+        value: ${{ jobs.prepare.outputs.consumer_providers }}
       ref:
         description: The published tag
         value: ${{ jobs.publish.outputs.ref }}
@@ -254,6 +257,7 @@ jobs:
       stage13: ${{ steps.matrix.outputs.stage13 }}
       stage13_chunks: ${{ steps.matrix.outputs.stage13_chunks }}
       build_list: ${{ steps.matrix.outputs.build_list }}
+      consumer_providers: ${{ steps.matrix.outputs.consumer_providers }}
       stage_map: ${{ steps.matrix.outputs.stage_map }}
       cacheable: ${{ steps.matrix.outputs.cacheable }}
       prune_sources: ${{ steps.matrix.outputs.prune_sources }}
