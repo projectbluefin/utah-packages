@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "6bd98d0354f0b4860d8bb7d49257ba98e6c3b272",
-    "publish_run": 49837536669,
-    "sbom": "projectbluefin/dakota publish.yml run 49837536669, artifact sbom-dakota",
+    "revision": "b37ca35a847bd503289cfcd3a53de49649e14e21",
+    "publish_run": 50097972382,
+    "sbom": "projectbluefin/dakota publish.yml run 50097972382, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:c540c5f94fb846ab762e945445fb0f74d6fc09f22e154f76becb36dcdd22a9ae",
+    "image_digest": "sha256:6308f4f47acac8c15e6da5d97c389d5631e459298b9595f2f49792f3c1561b85",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.2-2-g8e34f984977d9dc8843b407649ea6dcc8b881c3c",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
@@ -4887,7 +4887,7 @@
       "disposition": "not-applicable",
       "rpm": "perl-XML-Parser",
       "fedora": "perl-XML-Parser",
-      "hummingbird": false,
+      "hummingbird": true,
       "evidence": "rawhide source perl-XML-Parser (case-folded from perl-xml-parser); dist-git rpms/perl-XML-Parser exists"
     },
     "freedesktop-sdk.bst:components/perl-yaml-tiny.bst": {
