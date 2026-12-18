@@ -81,5 +81,10 @@ Every filed issue carries:
 ```sh
 python3 tools/konflux_issue_filer.py --snapshot /path/to/snapshot.json
 python3 tools/konflux_issue_filer.py --snapshot /path/to/snapshot.json --live-state
+python3 -m unittest tests/test_konflux_issue_filer.py -v
 python3 -m pytest tests/test_konflux_issue_filer.py -q
 ```
+
+Tests in `tests/` must stay stdlib-only (`unittest`, no `pytest` import) because
+`rebuild-rpms.yml` (`Canary (read-only)` `prepare` jobs) runs
+`python3 -m unittest discover -s tests -v` without installing `pytest`.
