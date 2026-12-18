@@ -8,7 +8,7 @@ bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
 bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:0d3ecfc53f6d860e7d82edfeb6233295022f934376379812408c5a979ae65b38	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
-bluefin/chairlift.bst	chairlift	yes	tar	26.12.7	https://github.com/projectbluefin/chairlift/releases/download/v26.12.7/chairlift_26.12.7_linux_amd64.tar.gz	0	5	0	0	1
+bluefin/chairlift.bst	chairlift	yes	tar	26.12.9	https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz	0	5	0	0	1
 bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	2	295	4	18	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
@@ -74,7 +74,7 @@ bluefin/secure-boot-tools.bst	secure-boot-tools	no	local			0	0	0	0	0
 bluefin/secure-boot.bst	secure-boot	no				0	0	0	0	0
 bluefin/shell-extensions/app-indicators.bst	app-indicators	yes	git_repo	52da5222a17f7a862e8a47d2bc523f29abf59964	https://github.com/ubuntu/gnome-shell-extension-appindicator.git	0	51	0	0	0
 bluefin/shell-extensions/bazaar-companion.bst	bazaar-companion	yes	git_repo	0d3af1137b1b2407499c72d1e7aecc528eebccf5	https://github.com/bazaar-org/bazaar-companion.git	0	5	0	0	0
-bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	66c7e7a282f6cbee7b3d36004a7aca91d8ce35af	https://github.com/aunetx/blur-my-shell.git	0	187	0	0	0
+bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	e4ab0c0ae49c5cbf9b2e60984fb59c4bf4b88451	https://github.com/aunetx/blur-my-shell.git	0	201	0	0	0
 bluefin/shell-extensions/caffeine.bst	caffeine	yes	git_repo	0c35fdf997d2ffaa34f90b2cae7695b9014bc59c	https://github.com/eonpatapon/gnome-shell-extension-caffeine.git	0	42	0	0	0
 bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	35	0	0	0
 bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo	4f3543407fa7a866cb933a114342832a17da6f91	https://github.com/micheleg/dash-to-dock.git	0	70	0	0	0
