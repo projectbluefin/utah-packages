@@ -2,8 +2,9 @@
 """Decide whether the daily upstream bump may merge itself.
 
 .github/workflows/bump-upstream-gate.yml builds the packages a bump pull
-request changed, through rebuild-rpms.yml itself, and merges the pull request
-only when every one of them built. This file holds the decisions, so they
+request changed and their direct BuildRequires consumers, through
+rebuild-rpms.yml itself, and merges only when all bumped packages build and
+no selected consumer fails. This file holds the decisions, so they
 are tested rather than restated in shell:
 
     bump_gate.py plan --base REV --head REV
@@ -189,7 +190,7 @@ def _names(raw: str) -> list[str] | None:
 
 def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
             infra_failed_raw: str = "[]") -> Verdict:
-    """Merge only when every bumped package was built by a successful run."""
+    """Require a successful run that selected every bump and had no failures."""
     wanted = _names(bumped_raw)
     build_list = _names(build_list_raw)
     failed = _names(failed_raw)

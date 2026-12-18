@@ -1,8 +1,8 @@
 name: Bump gate
 
-# Merges the daily upstream bump when, and only when, the packages it bumps
-# really build. bump-upstream-sources.yml dispatches this after it opens or
-# updates its pull request; nobody has to.
+# Merges the daily upstream bump only when the bumped packages and their direct
+# BuildRequires consumers build. bump-upstream-sources.yml dispatches this
+# after it opens or updates its pull request; nobody has to.
 #
 # Why a dispatch and a reusable call, and not pull_request, workflow_run or
 # polling. The bump pull request is opened with GITHUB_TOKEN, and GitHub
@@ -14,11 +14,12 @@ name: Bump gate
 #     selected build_list and the failed list -- are plain job outputs. No
 #     second run to find, correlate by SHA and poll, and no 6-hour job limit:
 #     each wave is its own job, as in any factory run.
-#   - it builds only the bumped recipes (packages), against the published
-#     latest (factory_tag), and publishes nothing (skip_publish). It cannot
-#     move latest, a branch tag, or anything Utah reads. A successful build
-#     does push its package-cache entry, keyed by its inputs, which is what
-#     lets the post-merge run on main restore it instead of compiling again.
+#   - it builds the bumped recipes and their direct BuildRequires consumers,
+#     against the published latest (factory_tag), and publishes nothing
+#     (skip_publish). It cannot move latest, a branch tag, or anything Utah
+#     reads. A successful build does push package-cache entries, keyed by
+#     their inputs, which lets the post-merge run on main restore them instead
+#     of compiling again.
 #   - the required check on main is `Canary`, and GitHub matches it by name
 #     on the head commit. A GITHUB_TOKEN pull request never gets one, so this
 #     dispatches canary.yml on the branch with the pull request number; the
@@ -146,6 +147,7 @@ jobs:
     uses: ./.github/workflows/rebuild-rpms.yml
     with:
       packages: ${{ needs.plan.outputs.packages }}
+      include_direct_buildrequires_dependents: true
       factory_tag: latest
       skip_publish: true
       artifact_prefix: gate-
@@ -164,7 +166,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - name: Every bumped package built
+      - name: Every bumped package and direct consumer built
         id: verdict
         env:
           BUMPED: ${{ needs.plan.outputs.packages }}

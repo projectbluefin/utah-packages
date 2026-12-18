@@ -426,8 +426,9 @@ same run.
 
 The daily pull request on `bump/upstream-sources` merges itself
 through `.github/workflows/bump-upstream-gate.yml`, and only when every
-bumped recipe builds. Decisions live in `tools/bump_gate.py` and are covered
-by `tests/test_bump_gate.py`; the workflow only acts on them.
+bumped recipe builds and none of its direct BuildRequires consumers fail.
+Decisions live in `tools/bump_gate.py` and are covered by
+`tests/test_bump_gate.py`; the workflow only acts on them.
 
 Constraints that shaped it, so they are not rediscovered:
 
@@ -459,13 +460,17 @@ Constraints that shaped it, so they are not rediscovered:
 - The build is `rebuild-rpms.yml` called as a job (`workflow_call`), not a
   dispatched run to find and poll: its `build_list` and `failed` outputs
   are job outputs, and no single job has to outlive a factory run.
-  It runs with `packages` = the bumped recipes, `factory_tag: latest`,
-  `skip_publish: true` and `artifact_prefix: gate-`, so it builds against
-  what main would and publishes no tag at all. Restricting to the bumped set
-  keeps a package already failing on main from blocking an unrelated bump;
-  the cost is that reverse dependencies are first built by the post-merge
-  run on main, where a failure keeps the previous build and opens the usual
-  tracking issue.
+  It runs with `packages` = the bumped recipes,
+  `include_direct_buildrequires_dependents: true`, `factory_tag: latest`,
+  `skip_publish: true` and `artifact_prefix: gate-`. The build matrix adds
+  each bumped recipe's direct consumers from the complete `BuildRequires`
+  graph, so a version-coupled library and its immediate consumers build
+  against the same proposed release before auto-merge. If any recipe is
+  missing from or fails to parse in that graph, the gate stops instead of
+  claiming consumers were checked. A consumer failure blocks auto-merge but
+  is not held as a failed version bump. Packages outside that one-edge set
+  remain out of the gate; the post-merge run still catches downstream runtime
+  breakage and opens the usual tracking issue.
 - Fail closed: no named packages, a build that was skipped or cancelled, a
   missing output, a bumped package that was not selected, or any failure
   blocks the merge. The diff from main may touch only

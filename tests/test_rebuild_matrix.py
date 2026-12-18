@@ -330,6 +330,71 @@ class FetchPublishedTest(unittest.TestCase):
             self.assertEqual(rebuild_matrix.fetch_published(""), {})
 
 
+class DirectBuildrequiresScopeTest(unittest.TestCase):
+    def test_only_immediate_consumers_are_added(self):
+        config = {
+            "packages": [
+                {"name": "gmmlib"},
+                {"name": "intel-media-driver-free"},
+                {"name": "desktop-player"},
+            ]
+        }
+        # edges map consumer -> providers. The reverse map must add the
+        # media driver, but not a package that depends on the media driver.
+        edges = {
+            "gmmlib": set(),
+            "intel-media-driver-free": {"gmmlib"},
+            "desktop-player": {"intel-media-driver-free"},
+        }
+
+        scoped = rebuild_matrix.include_direct_buildrequires_consumers(
+            config, ["gmmlib"], edges
+        )
+
+        self.assertEqual(
+            [entry["name"] for entry in scoped["packages"]],
+            ["gmmlib", "intel-media-driver-free"],
+        )
+
+    def test_required_graph_rejects_missing_recipe_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = Path(directory) / "rows"
+            row = rows / "gmmlib"
+            row.mkdir(parents=True)
+            (row / "br").write_text("")
+            (row / "names").write_text("gmmlib\n")
+            (row / "provides").write_text("pkgconfig(igdgmm)\n")
+            (row / "rc").write_text("0\n0\n0\n")
+            (row / "err").write_text("")
+
+            with self.assertRaisesRegex(ValueError, "missing recipe rows: intel-media-driver-free"):
+                rebuild_matrix.load_graph(
+                    str(rows),
+                    b"",
+                    require_complete=True,
+                    expected={"gmmlib", "intel-media-driver-free"},
+                )
+
+    def test_required_graph_rejects_unparsed_recipe_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rows = Path(directory) / "rows"
+            row = rows / "broken"
+            row.mkdir(parents=True)
+            (row / "br").write_text("")
+            (row / "names").write_text("")
+            (row / "provides").write_text("")
+            (row / "rc").write_text("1\n1\n1\n")
+            (row / "err").write_text("error: unknown macro\n")
+
+            with self.assertRaisesRegex(ValueError, "unparsed recipes: broken"):
+                rebuild_matrix.load_graph(
+                    str(rows),
+                    b"",
+                    require_complete=True,
+                    expected={"broken"},
+                )
+
+
 class MainTest(unittest.TestCase):
     """main(): the env it reads, the warnings it prints, the outputs it writes."""
 
@@ -434,6 +499,58 @@ class MainTest(unittest.TestCase):
         self.assertIn("gnome-shell: not published", out)
         self.assertIn('"mozc"', outputs["trusted"])
         self.assertEqual(json.loads(outputs["build_list"]), ["gnome-shell"])
+
+    def test_direct_buildrequires_consumer_is_built_with_a_restricted_package(self):
+        packages = [
+            {"name": "intel-gmmlib", "version": "22.11.0", "stage": 0},
+            {"name": "intel-media-driver-free", "version": "26.3.5", "stage": 1},
+            {"name": "desktop-player", "version": "1.0", "stage": 2},
+        ]
+        rows = self.root / "rows"
+        rows.mkdir()
+        extracted = {
+            "intel-gmmlib": ("", "intel-gmmlib\n", "pkgconfig(igdgmm)\n"),
+            "intel-media-driver-free": (
+                "pkgconfig(igdgmm)\n",
+                "intel-media-driver-free\n",
+                "",
+            ),
+            "desktop-player": (
+                "intel-media-driver-free\n",
+                "desktop-player\n",
+                "",
+            ),
+        }
+        for name, (buildrequires, names, provides) in extracted.items():
+            row = rows / name
+            row.mkdir()
+            (row / "br").write_text(buildrequires)
+            (row / "names").write_text(names)
+            (row / "provides").write_text(provides)
+            (row / "rc").write_text("0\n0\n0\n")
+            (row / "err").write_text("")
+
+        published = primary(
+            ("intel-gmmlib", "22.11.0", "1.hum42.bfin"),
+            ("intel-media-driver-free", "26.3.5", "1.hum42.bfin"),
+            ("desktop-player", "1.0", "1.hum42.bfin"),
+        )
+        code, _, outputs = self.run_main(
+            packages,
+            env={
+                "ONLY_PACKAGES": '["intel-gmmlib"]',
+                "INCLUDE_DIRECT_BUILDREQUIRES_DEPENDENTS": "1",
+                "GRAPH_ROWS": str(rows),
+                "BASE_SHA": SHA,
+                "FACTORY_REPO": "file:///repo/",
+            },
+            fetch=[published, f"{METADATA_OPEN}</metadata>".encode()],
+            changed={"intel-gmmlib"},
+        )
+
+        self.assertEqual(code, 0)
+        selected = json.loads(outputs["build_list"])
+        self.assertEqual(set(selected), {"intel-gmmlib", "intel-media-driver-free"})
 
     def test_unreadable_hummingbird_repo_is_survivable(self):
         published = primary(("mozc", "2.0", "1.hum42.bfin"))

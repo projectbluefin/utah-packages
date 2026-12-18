@@ -145,6 +145,17 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(any("other packages" in reason for reason in result.reasons))
 
+    def test_a_direct_consumer_failure_blocks_without_holding_the_bump(self) -> None:
+        bumped = '["intel-gmmlib"]'
+        build_list = '["intel-gmmlib","intel-media-driver-free"]'
+        failed = '["intel-media-driver-free"]'
+
+        result = verdict(bumped, build_list, failed, "failure")
+
+        self.assertFalse(result.ok)
+        self.assertTrue(any("other packages" in reason for reason in result.reasons))
+        self.assertEqual(holdable(bumped, build_list, failed, "failure"), [])
+
 
 class HoldableTests(unittest.TestCase):
     """Which failures may be held so the rest of the bump merges.
@@ -594,11 +605,12 @@ class GateWorkflowTests(unittest.TestCase):
         self.assertTrue(self.workflow["concurrency"]["cancel-in-progress"])
         self.assertIn("github.ref", self.workflow["concurrency"]["group"])
 
-    def test_the_build_is_the_factory_restricted_to_the_bump_and_publishes_nothing(self) -> None:
+    def test_the_build_includes_direct_consumers_and_publishes_nothing(self) -> None:
         build = self.jobs["build"]
         self.assertEqual(build["uses"], "./.github/workflows/rebuild-rpms.yml")
         self.assertIs(build["with"]["skip_publish"], True)
         self.assertEqual(build["with"]["factory_tag"], "latest")
+        self.assertIs(build["with"]["include_direct_buildrequires_dependents"], True)
         self.assertNotIn("publish_tag", build["with"])
         self.assertEqual(build["with"]["packages"], "${{ needs.plan.outputs.packages }}")
 
@@ -618,7 +630,10 @@ class GateWorkflowTests(unittest.TestCase):
 
     def test_a_partial_failure_holds_and_regates_without_merging(self) -> None:
         steps = self.jobs["merge"]["steps"]
-        verdict_step = next(s for s in steps if s.get("name") == "Every bumped package built")
+        verdict_step = next(
+            s for s in steps
+            if s.get("name") == "Every bumped package and direct consumer built"
+        )
         self.assertEqual(verdict_step["env"]["BRANCH"], "${{ github.ref_name }}")
         self.assertIn('--branch "$BRANCH"', verdict_step["run"])
         hold = next(s for s in steps if s.get("name") == "Hold the failed packages and gate the rest")
@@ -639,7 +654,7 @@ class GateWorkflowTests(unittest.TestCase):
     def test_a_holds_only_change_builds_nothing(self) -> None:
         self.assertIn("needs.plan.outputs.holds_only != 'true'", self.jobs["build"]["if"])
         verdict_step = next(s for s in self.jobs["merge"]["steps"]
-                            if s.get("name") == "Every bumped package built")
+                            if s.get("name") == "Every bumped package and direct consumer built")
         self.assertIn("--holds-only", verdict_step["run"])
 
     def test_the_required_canary_is_dispatched_for_the_pull_request(self) -> None:

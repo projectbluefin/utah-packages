@@ -25,13 +25,19 @@ on:
           - mock
       packages:
         description: >
-          JSON array: build only these recipes (plus nothing else), and
-          publish them as usual. For getting a fix out without waiting for
-          an unrelated slow package the incremental plan would also select;
-          the next ordinary run picks up whatever this one left out.
+          JSON array restricting the build to these recipes. The optional
+          include_direct_buildrequires_dependents input also adds their
+          immediate consumers; otherwise the list is exact. Publish as usual.
         required: false
         default: ''
         type: string
+      include_direct_buildrequires_dependents:
+        description: >-
+          Include each selected package's direct BuildRequires consumers.
+          The run fails if any recipe is missing from the build graph.
+        required: false
+        default: false
+        type: boolean
   # A merge that changes a recipe or config builds it, plus everything that
   # BuildRequires it, and publishes -- the way Fedora and Hummingbird build a
   # package when it changes. Pipeline-only changes are proven by the canary
@@ -65,10 +71,19 @@ on:
         default: hermetic
         type: string
       packages:
-        description: JSON array restricting the inventory to these recipes
+        description: >-
+          JSON array restricting the inventory to these recipes. The optional
+          direct BuildRequires consumer input adds immediate consumers.
         required: false
         default: ''
         type: string
+      include_direct_buildrequires_dependents:
+        description: >-
+          Include each selected package's direct BuildRequires consumers.
+          The run fails if any recipe is missing from the build graph.
+        required: false
+        default: false
+        type: boolean
       publish_tag:
         description: >
           Tag to seed from and publish to instead of latest or the branch tag.
@@ -461,6 +476,7 @@ jobs:
           # push makes unreachable, and git diff then kills prepare.
           BASE_SHA: ${{ github.event_name == 'push' && github.event.before || '' }}
           ONLY_PACKAGES: ${{ inputs.packages }}
+          INCLUDE_DIRECT_BUILDREQUIRES_DEPENDENTS: ${{ inputs.include_direct_buildrequires_dependents == true && '1' || '' }}
           FACTORY_URL: ${{ steps.factory.outputs.url }}
         run: |
           # The action reports the path as the build container sees it under
