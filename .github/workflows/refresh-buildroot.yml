@@ -41,7 +41,7 @@ jobs:
     # default branch would skip every weekly run; schedules always run on the
     # default branch, so github.ref covers it.
     if: github.repository_owner == 'projectbluefin' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       UPSTREAM: quay.io/fedora/fedora:44
       MIRROR: ghcr.io/projectbluefin/utah-buildroot

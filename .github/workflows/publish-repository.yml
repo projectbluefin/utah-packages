@@ -106,7 +106,7 @@ jobs:
     # unit-test failure in prepare surfaced a second time as a download error
     # here (runs 372 and 379). prepare has to have succeeded.
     if: ${{ inputs.build_list != '[]' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # A build that does not outrank Fedora or Hummingbird is kept out of the
     # repository -- dnf would install the other one anyway -- and reported as
     # a failed package. It no longer fails the job: under incremental publish
@@ -281,7 +281,7 @@ jobs:
     concurrency:
       group: utah-packages-publish-${{ github.ref }}
       cancel-in-progress: false
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       ref: ${{ steps.oci.outputs.ref }}
       digest: ${{ steps.oci.outputs.digest }}
