@@ -81,17 +81,29 @@ LABEL_SPECS: tuple[tuple[str, str, str], ...] = (
     (NEEDS_HUMAN_LABEL, "fbca04", "Requires human triage or decision"),
 )
 
-_INFRA_KEYWORDS = (
-    "diskpressure",
-    "evict",
-    "unknown",
-    "node-pressure",
-    "killed",
+_OOM_RE = re.compile(
+    r"(?<![a-z0-9])(?:oom(?:[\s_-]?killed)?|out[\s_-]of[\s_-]memory)(?![a-z0-9])"
 )
-_EXIT_255_RE = re.compile(r"(?:exit\s*255|\b255\b)")
-_EXIT_30_RE = re.compile(r"(?:exit\s*30|\bexit30\b)")
-_EXIT_1_RE = re.compile(r"(?:\bexit\s*1\b|\bexit1\b)")
+_INFRA_RE = re.compile(
+    r"(?<![a-z0-9])(?:disk[\s_-]?pressure|evict(?:ed|ion)?|unknown|node[\s_-]?pressure|killed)(?![a-z0-9])"
+)
+_EXIT_255_RE = re.compile(
+    r"(?:\b(?:exit(?:ed)?(?:\s+with)?(?:\s+(?:code|status))?|code|status)\s*255\b|\bexit255\b)"
+)
+_LOCK_RE = re.compile(r"(?<![a-z0-9])lock(?:ed|s|file)?(?![a-z0-9])")
+_EXIT_30_RE = re.compile(
+    r"(?:\bexit(?:ed)?(?:\s+with)?(?:\s+(?:code|status))?\s*30\b|\bexit30\b)"
+)
+_FETCH_RE = re.compile(
+    r"(?<![a-z0-9])(?:(?:pre)?fetch(?:ed|ing)?|clon(?:e[ds]?|ing))(?![a-z0-9])"
+)
+_PUSH_RE = re.compile(r"(?<![a-z0-9])push(?:ed|ing)?(?![a-z0-9])")
+_BUILD_RE = re.compile(r"(?<![a-z0-9])(?:rpm|re)?build(?:ing|er)?(?![a-z0-9])")
+_EXIT_1_RE = re.compile(
+    r"(?:\bexit(?:ed)?(?:\s+with)?(?:\s+(?:code|status))?\s*1\b|\bexit1\b)"
+)
 _REPEAT_MARKER_RE = re.compile(r"<!--\s*konflux-repeat:\s*(\d+)\s*-->")
+_RESOLVED_MARKER_RE = re.compile(r"<!--\s*konflux-resolved:\s*\S+\s*-->")
 _BACKTICK_RUN_RE = re.compile(r"`+")
 
 
@@ -118,17 +130,17 @@ def resolved_marker(run_name: str) -> str:
 def classify(cause: str | None) -> str:
     """Classify a Konflux failure cause into a filing bucket."""
     c = (cause or "").lower()
-    if "oom" in c:
+    if _OOM_RE.search(c):
         return "oom"
-    if any(k in c for k in _INFRA_KEYWORDS) or _EXIT_255_RE.search(c):
+    if _INFRA_RE.search(c) or _EXIT_255_RE.search(c):
         return "infra"
-    if _EXIT_30_RE.search(c) or "lock" in c:
+    if _EXIT_30_RE.search(c) or _LOCK_RE.search(c):
         return "lock"
-    if "fetch" in c or "clone" in c:
+    if _FETCH_RE.search(c):
         return "fetch"
-    if "push" in c:
+    if _PUSH_RE.search(c):
         return "push"
-    if "build" in c or _EXIT_1_RE.search(c):
+    if _BUILD_RE.search(c) or _EXIT_1_RE.search(c):
         return "build"
     return "other"
 
@@ -304,6 +316,25 @@ def issue_has_run(issue: dict[str, Any], run_name: str) -> bool:
     return False
 
 
+def issue_was_auto_closed(issue: dict[str, Any]) -> bool:
+    """Return True only when the issue's latest close came from filer auto-close.
+
+    Requires ``stateReason`` not to be ``NOT_PLANNED`` and at least one
+    ``<!-- konflux-resolved: <run> -->`` comment with no subsequent
+    ``<!-- konflux-repeat: N -->`` reopen comment after it.
+    """
+    if str(issue.get("stateReason") or "").upper() == "NOT_PLANNED":
+        return False
+    last_resolved_idx = -1
+    last_repeat_idx = -1
+    for idx, body in enumerate(_issue_comment_bodies(issue)):
+        if _RESOLVED_MARKER_RE.search(body):
+            last_resolved_idx = idx
+        if _REPEAT_MARKER_RE.search(body):
+            last_repeat_idx = idx
+    return last_resolved_idx >= 0 and last_resolved_idx > last_repeat_idx
+
+
 def latest_per_component(snap: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Return the latest PipelineRun per component (by ``started_at``)."""
     latest: dict[str, dict[str, Any]] = {}
@@ -425,6 +456,7 @@ def reopen_comment(
     *,
     repeat_count: int,
     escalated: bool,
+    approval_withheld: bool = False,
     repo_root: Path | None = None,
     snapshot_generated_at: str | None = None,
 ) -> str:
@@ -444,6 +476,11 @@ def reopen_comment(
         escalation_line = (
             f"\nEscalating to `{NEEDS_HUMAN_LABEL}` and removing `{APPROVED_DIRECTION_LABEL}` "
             f"(repeat #{repeat_count} >= {REPEAT_ESCALATION_THRESHOLD}); human triage required.\n"
+        )
+    elif approval_withheld:
+        escalation_line = (
+            f"\nRouting to `{NEEDS_HUMAN_LABEL}` without re-adding `{APPROVED_DIRECTION_LABEL}` "
+            "because the closed issue did not retain `approved-direction`.\n"
         )
 
     snap_note = f" (snapshot {snapshot_generated_at})" if (has_real_log and snapshot_generated_at) else ""
@@ -583,9 +620,33 @@ def plan(
                 )
                 continue
 
+            if not issue_was_auto_closed(newest_closed):
+                skip_reason = (
+                    "closed-not-planned"
+                    if str(newest_closed.get("stateReason") or "").upper() == "NOT_PLANNED"
+                    else "closed-without-resolved-marker"
+                )
+                skipped.append(
+                    {
+                        "package": pkg,
+                        "class": cls,
+                        "issue_number": newest_closed["number"],
+                        "reason": skip_reason,
+                    }
+                )
+                continue
+
+            existing_labels = _issue_label_names(newest_closed)
             repeat_count = count_prior_repeats(closed_matches) + 1
             escalated = repeat_count >= REPEAT_ESCALATION_THRESHOLD
             labels = labels_for_failure(cls, repeat_count=repeat_count)
+            approval_withheld = False
+            if APPROVED_DIRECTION_LABEL in labels and (
+                NEEDS_HUMAN_LABEL in existing_labels
+                or APPROVED_DIRECTION_LABEL not in existing_labels
+            ):
+                labels = [KONFLUX_LABEL, BUILD_FAILURE_LABEL, NEEDS_HUMAN_LABEL]
+                approval_withheld = True
             claimable = APPROVED_DIRECTION_LABEL in labels and NEEDS_HUMAN_LABEL not in labels
 
             if admitted_count >= cap:
@@ -595,10 +656,9 @@ def plan(
                 skipped.append({"package": pkg, "class": cls, "reason": "max-claimed"})
                 continue
 
-            existing_labels = _issue_label_names(newest_closed)
             remove_labels = (
                 [APPROVED_DIRECTION_LABEL]
-                if escalated and APPROVED_DIRECTION_LABEL in existing_labels
+                if (escalated or approval_withheld) and APPROVED_DIRECTION_LABEL in existing_labels
                 else []
             )
             to_reopen.append(
@@ -610,6 +670,7 @@ def plan(
                     "issue_number": newest_closed["number"],
                     "repeat_count": repeat_count,
                     "escalated": escalated,
+                    "approval_withheld": approval_withheld,
                     "labels": labels,
                     "remove_labels": remove_labels,
                     "run": run,
@@ -684,7 +745,7 @@ def fetch_konflux_issues(repo: str, *, limit: int = 500) -> list[dict[str, Any]]
         "--limit",
         str(limit),
         "--json",
-        "number,state,title,body,labels,comments",
+        "number,state,stateReason,title,body,labels,comments",
     )
     return json.loads(out)
 
@@ -764,6 +825,7 @@ def apply(
                 item,
                 repeat_count=item["repeat_count"],
                 escalated=item["escalated"],
+                approval_withheld=item.get("approval_withheld", False),
                 repo_root=repo_root,
                 snapshot_generated_at=generated_at,
             ),
@@ -854,6 +916,7 @@ def format_dry_run(
                 item,
                 repeat_count=item["repeat_count"],
                 escalated=item["escalated"],
+                approval_withheld=item.get("approval_withheld", False),
                 repo_root=repo_root,
                 snapshot_generated_at=snapshot_generated_at,
             )
@@ -880,7 +943,9 @@ def format_dry_run(
     lines.append(f"\nWould auto-close for succeeded: {close_summary}")
     if planned["unchanged"]:
         lines.append(f"Unchanged (already recorded): {planned['unchanged']}")
-    lines.append(f"Skipped (infra/transient/over-cap/max-claimed): {planned['skipped']}")
+    lines.append(
+        f"Skipped (infra/transient/over-cap/max-claimed/manual-close): {planned['skipped']}"
+    )
     return "\n".join(lines)
 
 
@@ -1006,6 +1071,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         item,
                         repeat_count=item["repeat_count"],
                         escalated=item["escalated"],
+                        approval_withheld=item.get("approval_withheld", False),
                         repo_root=repo_root,
                         snapshot_generated_at=generated_at,
                     ),

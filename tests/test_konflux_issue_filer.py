@@ -57,6 +57,7 @@ def make_issue(
     cls: str,
     *,
     state: str = "OPEN",
+    state_reason: str = "",
     labels: list[str] | None = None,
     run_name: str = "old-run",
     comments: list[str] | None = None,
@@ -72,6 +73,7 @@ def make_issue(
     return {
         "number": number,
         "state": state,
+        "stateReason": state_reason,
         "title": f"Konflux build failure: {pkg} ({cls})",
         "body": body,
         "labels": [{"name": label} for label in (labels or [])],
@@ -83,18 +85,32 @@ class KonfluxIssueFilerTests(unittest.TestCase):
     def test_classify_all_buckets(self) -> None:
         self.assertEqual(filer.classify("build failed exit 1"), "build")
         self.assertEqual(filer.classify("build exit1"), "build")
+        self.assertEqual(filer.classify("exit code 1"), "build")
         self.assertEqual(filer.classify("lock resolve exit 30"), "lock")
         self.assertEqual(filer.classify("lock exit30"), "lock")
+        self.assertEqual(filer.classify("exit code 30"), "lock")
+        self.assertEqual(filer.classify("exited with code 30"), "lock")
+        self.assertEqual(filer.classify("exit status 30"), "lock")
         self.assertEqual(filer.classify("OOMKilled"), "oom")
+        self.assertEqual(filer.classify("out of memory"), "oom")
         self.assertEqual(filer.classify("evicted DiskPressure"), "infra")
         self.assertEqual(filer.classify("exit 255 unknown"), "infra")
         self.assertEqual(filer.classify("build exit 255"), "infra")
+        self.assertEqual(filer.classify("build exited with code 255"), "infra")
         self.assertEqual(filer.classify("node-pressure killed"), "infra")
         self.assertEqual(filer.classify("fetch-source exit 1"), "fetch")
+        self.assertEqual(filer.classify("prefetch-dependencies failed"), "fetch")
         self.assertEqual(filer.classify("git clone failed"), "fetch")
         self.assertEqual(filer.classify("push exit 1"), "push")
         self.assertEqual(filer.classify("exit 125 unexpected"), "other")
+        self.assertEqual(filer.classify("exit 300 unexpected"), "other")
         self.assertEqual(filer.classify(None), "other")
+
+    def test_classify_avoids_substring_false_positives(self) -> None:
+        self.assertEqual(filer.classify("task build-container was blocked"), "build")
+        self.assertEqual(filer.classify("step clock skew"), "other")
+        self.assertEqual(filer.classify("bloom filter build failed"), "build")
+        self.assertEqual(filer.classify("fastfetch build failed"), "build")
 
     def test_labels_for_failure_never_self_grants_on_ambiguous_or_second_repeat(self) -> None:
         self.assertEqual(
@@ -338,24 +354,31 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                 labels=["konflux", "build-failure", "approved-direction", "hive/claimed-by-human"],
                 run_name="containerd-run-1",
             ),
-            # Closed issue with 0 prior repeats -> 1st repeat reopens with approved-direction.
+            # Auto-closed issue with 0 prior repeats -> 1st repeat reopens with approved-direction.
             make_issue(
                 1560,
                 "first-repeat",
                 "build",
                 state="CLOSED",
+                state_reason="COMPLETED",
                 labels=["konflux", "build-failure", "approved-direction"],
                 run_name="first-repeat-run-1",
+                comments=[filer.resolved_marker("first-repeat-green-1")],
             ),
-            # Closed issue with 1 prior repeat marker -> 2nd repeat escalates to needs-human & removes approved-direction.
+            # Auto-closed issue with 1 prior repeat marker -> 2nd repeat escalates to needs-human & removes approved-direction.
             make_issue(
                 1561,
                 "second-repeat",
                 "build",
                 state="CLOSED",
+                state_reason="COMPLETED",
                 labels=["konflux", "build-failure", "approved-direction"],
                 run_name="second-repeat-run-1",
-                comments=[f"{filer.repeat_marker(1)}\n{filer.run_marker('second-repeat-run-2')}\nfailed"],
+                comments=[
+                    filer.resolved_marker("second-repeat-green-1"),
+                    f"{filer.repeat_marker(1)}\n{filer.run_marker('second-repeat-run-2')}\nfailed",
+                    filer.resolved_marker("second-repeat-green-2"),
+                ],
             ),
             # Closed issue whose run matches the snapshot -> unchanged (do not fight manual close).
             make_issue(
@@ -418,8 +441,26 @@ class KonfluxIssueFilerTests(unittest.TestCase):
 
     def test_reopen_respects_cap_and_max_claimed(self) -> None:
         existing = [
-            make_issue(10, "a", "build", state="CLOSED", labels=["konflux", "build-failure"], run_name="a-1"),
-            make_issue(11, "b", "build", state="CLOSED", labels=["konflux", "build-failure"], run_name="b-1"),
+            make_issue(
+                10,
+                "a",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="a-1",
+                comments=[filer.resolved_marker("a-green-1")],
+            ),
+            make_issue(
+                11,
+                "b",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="b-1",
+                comments=[filer.resolved_marker("b-green-1")],
+            ),
         ]
         snap = {
             "pipelineruns": [
@@ -441,6 +482,128 @@ class KonfluxIssueFilerTests(unittest.TestCase):
             [{"package": "b", "class": "build", "reason": "max-claimed"}],
         )
 
+    def test_reopen_respects_manual_close_not_planned_and_stripped_approval(self) -> None:
+        existing = [
+            # Closed by a maintainer without filer auto-close marker -> do not reopen.
+            make_issue(
+                400,
+                "human-closed",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="hc-1",
+                comments=["Closing manually after discussion."],
+            ),
+            # Closed as NOT_PLANNED even if an older resolved marker exists -> do not reopen.
+            make_issue(
+                401,
+                "wontfix-pkg",
+                "build",
+                state="CLOSED",
+                state_reason="NOT_PLANNED",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="wf-1",
+                comments=[filer.resolved_marker("wf-green-1")],
+            ),
+            # Auto-closed once, reopened on repeat #1, then closed manually without a new resolved marker -> do not reopen.
+            make_issue(
+                402,
+                "closed-after-repeat",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="car-1",
+                comments=[
+                    filer.resolved_marker("car-green-1"),
+                    f"{filer.repeat_marker(1)}\n{filer.run_marker('car-2')}",
+                    "Maintainer closed this manually.",
+                ],
+            ),
+            # Auto-closed after maintainer stripped approved-direction -> reopen as needs-human, never re-grant approved-direction.
+            make_issue(
+                403,
+                "stripped-approval",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure"],
+                run_name="sa-1",
+                comments=[filer.resolved_marker("sa-green-1")],
+            ),
+            # Auto-closed with needs-human added alongside approved-direction -> reopen as needs-human and strip approved-direction.
+            make_issue(
+                404,
+                "human-held",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                labels=["konflux", "build-failure", "approved-direction", "needs-human"],
+                run_name="hh-1",
+                comments=[filer.resolved_marker("hh-green-1")],
+            ),
+        ]
+        snap = {
+            "pipelineruns": [
+                make_run("human-closed", "Failed", "build exit1", name="hc-2"),
+                make_run("wontfix-pkg", "Failed", "build exit1", name="wf-2"),
+                make_run("closed-after-repeat", "Failed", "build exit1", name="car-3"),
+                make_run("stripped-approval", "Failed", "build exit1", name="sa-2"),
+                make_run("human-held", "Failed", "build exit1", name="hh-2"),
+            ]
+        }
+        planned = filer.plan(snap, cap=10, max_claimed=5, existing_issues=existing)
+
+        self.assertEqual(planned["to_create"], [])
+        self.assertEqual(
+            planned["skipped"],
+            [
+                {
+                    "package": "closed-after-repeat",
+                    "class": "build",
+                    "issue_number": 402,
+                    "reason": "closed-without-resolved-marker",
+                },
+                {
+                    "package": "human-closed",
+                    "class": "build",
+                    "issue_number": 400,
+                    "reason": "closed-without-resolved-marker",
+                },
+                {
+                    "package": "wontfix-pkg",
+                    "class": "build",
+                    "issue_number": 401,
+                    "reason": "closed-not-planned",
+                },
+            ],
+        )
+
+        reopens = {r["package"]: r for r in planned["to_reopen"]}
+        self.assertEqual(set(reopens), {"stripped-approval", "human-held"})
+        self.assertEqual(
+            reopens["stripped-approval"]["labels"],
+            ["konflux", "build-failure", "needs-human"],
+        )
+        self.assertTrue(reopens["stripped-approval"]["approval_withheld"])
+        self.assertFalse(reopens["stripped-approval"]["escalated"])
+        self.assertEqual(reopens["stripped-approval"]["remove_labels"], [])
+        comment = filer.reopen_comment(
+            reopens["stripped-approval"],
+            repeat_count=reopens["stripped-approval"]["repeat_count"],
+            escalated=reopens["stripped-approval"]["escalated"],
+            approval_withheld=reopens["stripped-approval"]["approval_withheld"],
+        )
+        self.assertIn("without re-adding `approved-direction`", comment)
+
+        self.assertEqual(
+            reopens["human-held"]["labels"],
+            ["konflux", "build-failure", "needs-human"],
+        )
+        self.assertTrue(reopens["human-held"]["approval_withheld"])
+        self.assertEqual(reopens["human-held"]["remove_labels"], ["approved-direction"])
+
     def test_apply_executes_gh_commands_for_create_reopen_escalate_comment_close(self) -> None:
         existing = [
             make_issue(
@@ -456,9 +619,14 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                 "reopen-esc",
                 "build",
                 state="CLOSED",
+                state_reason="COMPLETED",
                 labels=["konflux", "build-failure", "approved-direction"],
                 run_name="esc-1",
-                comments=[f"{filer.repeat_marker(1)}\n{filer.run_marker('esc-2')}"],
+                comments=[
+                    filer.resolved_marker("esc-green-1"),
+                    f"{filer.repeat_marker(1)}\n{filer.run_marker('esc-2')}",
+                    filer.resolved_marker("esc-green-2"),
+                ],
             ),
             make_issue(
                 202,
@@ -658,9 +826,14 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                 "reopen-pkg",
                 "build",
                 state="CLOSED",
+                state_reason="COMPLETED",
                 labels=["konflux", "build-failure", "approved-direction"],
                 run_name="reopen-1",
-                comments=[f"{filer.repeat_marker(1)}\n{filer.run_marker('reopen-1b')}"],
+                comments=[
+                    filer.resolved_marker("reopen-green-1"),
+                    f"{filer.repeat_marker(1)}\n{filer.run_marker('reopen-1b')}",
+                    filer.resolved_marker("reopen-green-2"),
+                ],
             ),
             make_issue(
                 302,
