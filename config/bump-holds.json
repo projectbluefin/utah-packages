@@ -36,6 +36,10 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "flex": {
+      "version": "2.7.23",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50250614892"
+    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -79,6 +83,10 @@
     "hunspell": {
       "version": "1.7.6",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
+    },
+    "igt-gpu-tools": {
+      "version": "2.7",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50250614892"
     },
     "imath": {
       "version": "3.2.3",
