@@ -1,0 +1,47 @@
+From: Utah Package Factory <packages@projectbluefin.io>
+Subject: [PATCH] pkg/shim: handle cgroup-aware GOMAXPROCS in TestRuntimeWithNonEmptyMaxEnvProcs
+
+Since Go 1.25 (containermaxprocs=1 by default), runtime.GOMAXPROCS(0) is
+initialized from the container's cgroup CPU quota rather than
+runtime.NumCPU(). Inside a CPU-limited container (such as a Kubernetes
+or Konflux build pod whose limits.cpu is smaller than the host core
+count), runtime.GOMAXPROCS(0) != runtime.NumCPU(), causing
+TestRuntimeWithNonEmptyMaxEnvProcs to fail even though setRuntime()
+correctly left GOMAXPROCS unchanged.
+
+Verify that setRuntime() preserves the pre-call GOMAXPROCS value when
+the GOMAXPROCS environment variable is non-empty, nudging an initial
+value of 2 to 3 so a regression that forces GOMAXPROCS(2) is still
+caught.
+---
+ pkg/shim/shim_test.go | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/pkg/shim/shim_test.go b/pkg/shim/shim_test.go
+index 6077adb..edd4bf8 100644
+--- a/pkg/shim/shim_test.go
++++ b/pkg/shim/shim_test.go
+@@ -36,11 +36,20 @@ func TestRuntimeWithEmptyMaxEnvProcs(t *testing.T) {
+ }
+ 
+ func TestRuntimeWithNonEmptyMaxEnvProcs(t *testing.T) {
++	oldGoMaxProcs := runtime.GOMAXPROCS(0)
++	defer runtime.GOMAXPROCS(oldGoMaxProcs)
++
++	expected := oldGoMaxProcs
++	if expected == 2 {
++		expected = 3
++		runtime.GOMAXPROCS(expected)
++	}
++
+ 	t.Setenv("GOMAXPROCS", "not_empty")
+ 	setRuntime()
+-	var oldGoMaxProcs2 = runtime.GOMAXPROCS(0)
+-	if oldGoMaxProcs2 != runtime.NumCPU() {
+-		t.Fatal("the max number CPU should be equal to available CPUs")
++	var currentGoMaxProcs = runtime.GOMAXPROCS(0)
++	if currentGoMaxProcs != expected {
++		t.Fatalf("the max number CPU should remain %d, got %d", expected, currentGoMaxProcs)
+ 	}
+ }
+ 
