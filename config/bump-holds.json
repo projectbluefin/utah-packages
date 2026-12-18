@@ -36,10 +36,6 @@
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "flex": {
-      "version": "2.7.22",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50000857904"
-    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -83,10 +79,6 @@
     "hunspell": {
       "version": "1.7.6",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
-    },
-    "igt-gpu-tools": {
-      "version": "2.6",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "imath": {
       "version": "3.2.3",
@@ -163,10 +155,6 @@
     "mozjs140": {
       "version": "140.17.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
-    },
-    "ntfs-3g": {
-      "version": "2026.11.30",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46602989487"
     },
     "nvme-cli": {
       "version": "3.3",
