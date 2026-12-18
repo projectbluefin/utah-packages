@@ -70,13 +70,16 @@ Every filed issue carries:
 - **Repeat-after-fix lifecycle:** A new failure matching a closed issue reopens
   it with `<!-- konflux-repeat: N -->` **only** when the latest close came from
   the filer's own auto-close (`<!-- konflux-resolved: <run> -->` present after
-  any prior `<!-- konflux-repeat: N -->`, and `stateReason != NOT_PLANNED`).
-  Issues closed manually by a maintainer (or closed as not planned) are skipped
-  and never reopened. Repeat #1 keeps `approved-direction` for `build` only when
-  the closed issue still carries `approved-direction` (and not `needs-human`);
-  if a maintainer stripped `approved-direction`, reopening routes to
-  `needs-human` instead of re-granting it. Repeat #2 or higher always escalates
-  to `needs-human` and removes `approved-direction`.
+  any prior `<!-- konflux-repeat: N -->`, `stateReason != NOT_PLANNED`, and the
+  resolved-marker comment's `createdAt` matches `closedAt` within the
+  `gh issue close --comment` window). Issues closed manually by a maintainer
+  (including a manual reopen + manual close after an earlier auto-close, or
+  closing as not planned) are skipped and never reopened. Repeat #1 keeps
+  `approved-direction` for `build` only when the closed issue still carries
+  `approved-direction` (and not `needs-human`); if a maintainer stripped
+  `approved-direction`, reopening routes to `needs-human` instead of
+  re-granting it. Repeat #2 or higher always escalates to `needs-human` and
+  removes `approved-direction`.
 - **Auto-close and no-flap:** Latest run per component (by `started_at`) wins.
   `Succeeded` closes all open failure issues for that component with
   `<!-- konflux-resolved: <run> -->`; `Running`/`Pending` runs do nothing.

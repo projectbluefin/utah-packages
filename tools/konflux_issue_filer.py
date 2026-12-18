@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Sequence
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +63,8 @@ AMBIGUOUS_CLASSES = frozenset({"lock", "oom"})
 CAP_DEFAULT = 10
 MAX_CLAIMED_DEFAULT = 3
 REPEAT_ESCALATION_THRESHOLD = 2
+AUTO_CLOSE_MAX_SKEW_SECONDS = 30
+AUTO_CLOSE_NEGATIVE_SKEW_SECONDS = 5
 MAX_LOG_EXCERPT_CHARS = 3000
 MAX_COMMENT_EXCERPT_CHARS = 2000
 
@@ -98,7 +101,7 @@ _FETCH_RE = re.compile(
     r"(?<![a-z0-9])(?:(?:pre)?fetch(?:ed|ing)?|clon(?:e[ds]?|ing))(?![a-z0-9])"
 )
 _PUSH_RE = re.compile(r"(?<![a-z0-9])push(?:ed|ing)?(?![a-z0-9])")
-_BUILD_RE = re.compile(r"(?<![a-z0-9])(?:rpm|re)?build(?:ing|er)?(?![a-z0-9])")
+_BUILD_RE = re.compile(r"(?<![a-z0-9])(?:rpm|re)?build(?:s|ing|er|ah)?(?![a-z0-9])")
 _EXIT_1_RE = re.compile(
     r"(?:\bexit(?:ed)?(?:\s+with)?(?:\s+(?:code|status))?\s*1\b|\bexit1\b)"
 )
@@ -229,14 +232,40 @@ def _issue_label_names(issue: dict[str, Any]) -> set[str]:
     return names
 
 
-def _issue_comment_bodies(issue: dict[str, Any]) -> list[str]:
-    bodies: list[str] = []
+def _parse_iso_timestamp(value: Any) -> datetime | None:
+    """Parse an ISO-8601 UTC/offset timestamp string, or return None if invalid."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _issue_comments(issue: dict[str, Any]) -> list[tuple[str, str | None]]:
+    """Return ``(body, createdAt)`` pairs for each comment on ``issue``."""
+    items: list[tuple[str, str | None]] = []
     for comment in issue.get("comments") or []:
         if isinstance(comment, str):
-            bodies.append(comment)
+            items.append((comment, None))
         elif isinstance(comment, dict) and comment.get("body") is not None:
-            bodies.append(str(comment["body"]))
-    return bodies
+            created = comment.get("createdAt")
+            items.append(
+                (str(comment["body"]), str(created) if created is not None else None)
+            )
+    return items
+
+
+def _issue_comment_bodies(issue: dict[str, Any]) -> list[str]:
+    return [body for body, _ in _issue_comments(issue)]
 
 
 def is_claimed_issue(issue: dict[str, Any]) -> bool:
@@ -319,20 +348,34 @@ def issue_has_run(issue: dict[str, Any], run_name: str) -> bool:
 def issue_was_auto_closed(issue: dict[str, Any]) -> bool:
     """Return True only when the issue's latest close came from filer auto-close.
 
-    Requires ``stateReason`` not to be ``NOT_PLANNED`` and at least one
+    Requires ``stateReason`` not to be ``NOT_PLANNED``, a trailing
     ``<!-- konflux-resolved: <run> -->`` comment with no subsequent
-    ``<!-- konflux-repeat: N -->`` reopen comment after it.
+    ``<!-- konflux-repeat: N -->`` reopen comment after it, and that comment's
+    ``createdAt`` timestamp to match the issue's ``closedAt`` timestamp within
+    the ``gh issue close --comment`` window (so a manual reopen and manual
+    close after an earlier auto-close does not still count as auto-closed).
     """
     if str(issue.get("stateReason") or "").upper() == "NOT_PLANNED":
         return False
+    closed_at = _parse_iso_timestamp(issue.get("closedAt"))
+    if closed_at is None:
+        return False
     last_resolved_idx = -1
+    last_resolved_created_at: str | None = None
     last_repeat_idx = -1
-    for idx, body in enumerate(_issue_comment_bodies(issue)):
+    for idx, (body, created_at) in enumerate(_issue_comments(issue)):
         if _RESOLVED_MARKER_RE.search(body):
             last_resolved_idx = idx
+            last_resolved_created_at = created_at
         if _REPEAT_MARKER_RE.search(body):
             last_repeat_idx = idx
-    return last_resolved_idx >= 0 and last_resolved_idx > last_repeat_idx
+    if last_resolved_idx < 0 or last_resolved_idx <= last_repeat_idx:
+        return False
+    resolved_at = _parse_iso_timestamp(last_resolved_created_at)
+    if resolved_at is None:
+        return False
+    delta = (closed_at - resolved_at).total_seconds()
+    return -AUTO_CLOSE_NEGATIVE_SKEW_SECONDS <= delta <= AUTO_CLOSE_MAX_SKEW_SECONDS
 
 
 def latest_per_component(snap: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -745,7 +788,7 @@ def fetch_konflux_issues(repo: str, *, limit: int = 500) -> list[dict[str, Any]]
         "--limit",
         str(limit),
         "--json",
-        "number,state,stateReason,title,body,labels,comments",
+        "number,state,stateReason,closedAt,title,body,labels,comments",
     )
     return json.loads(out)
 

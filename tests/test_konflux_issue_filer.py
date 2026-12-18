@@ -58,9 +58,10 @@ def make_issue(
     *,
     state: str = "OPEN",
     state_reason: str = "",
+    closed_at: str | None = None,
     labels: list[str] | None = None,
     run_name: str = "old-run",
-    comments: list[str] | None = None,
+    comments: list[str | dict] | None = None,
     legacy_run_line: bool = False,
 ) -> dict:
     if legacy_run_line:
@@ -70,14 +71,26 @@ def make_issue(
         )
     else:
         body = f"{filer.marker(pkg, cls)}\n{filer.run_marker(run_name)}\nbody"
+    effective_closed_at = (
+        closed_at
+        if closed_at is not None
+        else ("2026-12-18T18:30:01Z" if state.upper() == "CLOSED" else None)
+    )
+    rendered_comments = [
+        item
+        if isinstance(item, dict)
+        else {"body": item, "createdAt": "2026-12-18T18:30:00Z"}
+        for item in (comments or [])
+    ]
     return {
         "number": number,
         "state": state,
         "stateReason": state_reason,
+        "closedAt": effective_closed_at,
         "title": f"Konflux build failure: {pkg} ({cls})",
         "body": body,
         "labels": [{"name": label} for label in (labels or [])],
-        "comments": [{"body": body_text} for body_text in (comments or [])],
+        "comments": rendered_comments,
     }
 
 
@@ -86,6 +99,9 @@ class KonfluxIssueFilerTests(unittest.TestCase):
         self.assertEqual(filer.classify("build failed exit 1"), "build")
         self.assertEqual(filer.classify("build exit1"), "build")
         self.assertEqual(filer.classify("exit code 1"), "build")
+        self.assertEqual(filer.classify("buildah failed"), "build")
+        self.assertEqual(filer.classify("buildah-remote-oci-ta failed"), "build")
+        self.assertEqual(filer.classify("builds failed"), "build")
         self.assertEqual(filer.classify("lock resolve exit 30"), "lock")
         self.assertEqual(filer.classify("lock exit30"), "lock")
         self.assertEqual(filer.classify("exit code 30"), "lock")
@@ -102,6 +118,7 @@ class KonfluxIssueFilerTests(unittest.TestCase):
         self.assertEqual(filer.classify("prefetch-dependencies failed"), "fetch")
         self.assertEqual(filer.classify("git clone failed"), "fetch")
         self.assertEqual(filer.classify("push exit 1"), "push")
+        self.assertEqual(filer.classify("buildah push failed"), "push")
         self.assertEqual(filer.classify("exit 125 unexpected"), "other")
         self.assertEqual(filer.classify("exit 300 unexpected"), "other")
         self.assertEqual(filer.classify(None), "other")
@@ -521,6 +538,23 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                     "Maintainer closed this manually.",
                 ],
             ),
+            # Auto-closed once, manually reopened (no repeat marker), then manually closed later -> do not reopen.
+            make_issue(
+                405,
+                "manual-reopen-close",
+                "build",
+                state="CLOSED",
+                state_reason="COMPLETED",
+                closed_at="2026-12-18T19:00:00Z",
+                labels=["konflux", "build-failure", "approved-direction"],
+                run_name="mrc-1",
+                comments=[
+                    {
+                        "body": filer.resolved_marker("mrc-green-1"),
+                        "createdAt": "2026-12-18T18:00:00Z",
+                    }
+                ],
+            ),
             # Auto-closed after maintainer stripped approved-direction -> reopen as needs-human, never re-grant approved-direction.
             make_issue(
                 403,
@@ -549,6 +583,7 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                 make_run("human-closed", "Failed", "build exit1", name="hc-2"),
                 make_run("wontfix-pkg", "Failed", "build exit1", name="wf-2"),
                 make_run("closed-after-repeat", "Failed", "build exit1", name="car-3"),
+                make_run("manual-reopen-close", "Failed", "build exit1", name="mrc-2"),
                 make_run("stripped-approval", "Failed", "build exit1", name="sa-2"),
                 make_run("human-held", "Failed", "build exit1", name="hh-2"),
             ]
@@ -569,6 +604,12 @@ class KonfluxIssueFilerTests(unittest.TestCase):
                     "package": "human-closed",
                     "class": "build",
                     "issue_number": 400,
+                    "reason": "closed-without-resolved-marker",
+                },
+                {
+                    "package": "manual-reopen-close",
+                    "class": "build",
+                    "issue_number": 405,
                     "reason": "closed-without-resolved-marker",
                 },
                 {
@@ -667,6 +708,13 @@ class KonfluxIssueFilerTests(unittest.TestCase):
         self.assertEqual(result["escalated"], [201])
         self.assertEqual(result["updated"], [200])
         self.assertEqual(result["closed"], [202])
+
+        # Issue list fetches stateReason and closedAt for auto-close verification.
+        list_calls = [c for c in calls if c[:2] == ("issue", "list")]
+        self.assertEqual(len(list_calls), 1)
+        json_fields = list_calls[0][list_calls[0].index("--json") + 1].split(",")
+        self.assertIn("stateReason", json_fields)
+        self.assertIn("closedAt", json_fields)
 
         # Missing labels (approved-direction, needs-human) were created.
         created_labels = [c[2] for c in calls if c[:2] == ("label", "create")]
@@ -950,6 +998,77 @@ class KonfluxIssueFilerTests(unittest.TestCase):
         )
         self.assertTrue(
             filer.issue_has_run({"body": "", "comments": [filer.run_marker("r-1")]}, "r-1")
+        )
+        # issue_was_auto_closed timestamp checks fail closed on missing/invalid/stale timestamps.
+        self.assertFalse(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": None,
+                    "comments": [
+                        {"body": filer.resolved_marker("g-1"), "createdAt": "2026-12-18T18:30:00Z"}
+                    ],
+                }
+            )
+        )
+        self.assertFalse(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": "not-a-timestamp",
+                    "comments": [
+                        {"body": filer.resolved_marker("g-1"), "createdAt": "2026-12-18T18:30:00Z"}
+                    ],
+                }
+            )
+        )
+        self.assertFalse(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": "2026-12-18T18:30:01Z",
+                    "comments": [{"body": filer.resolved_marker("g-1")}],
+                }
+            )
+        )
+        self.assertFalse(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": "2026-12-18T18:31:00Z",
+                    "comments": [
+                        {"body": filer.resolved_marker("g-1"), "createdAt": "2026-12-18T18:30:00Z"}
+                    ],
+                }
+            )
+        )
+        self.assertFalse(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": "2026-12-18T18:30:00Z",
+                    "comments": [
+                        {"body": filer.resolved_marker("g-1"), "createdAt": "2026-12-18T18:31:00Z"}
+                    ],
+                }
+            )
+        )
+        self.assertTrue(
+            filer.issue_was_auto_closed(
+                {
+                    "state": "CLOSED",
+                    "stateReason": "COMPLETED",
+                    "closedAt": "2026-12-18T18:30:00Z",
+                    "comments": [
+                        {"body": filer.resolved_marker("g-1"), "createdAt": "2026-12-18T18:30:01Z"}
+                    ],
+                }
+            )
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
