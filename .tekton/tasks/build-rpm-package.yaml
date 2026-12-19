@@ -12,7 +12,10 @@
 # Privilege note: the build step is privileged (mock chroot + podman
 # bootstrap inside the step), same as `docker run --privileged` in
 # .github/workflows/build-stage.yml today. Scope: this task, tenant
-# namespace only. This is the host-isolation review point on karnataka.
+# namespace only. Push-to-main PipelineRuns only: pull-request runs use
+# .tekton/tasks/build-rpm-package-pr.yaml, which is unprivileged and has
+# no registry secret or cache access. This is the host-isolation review
+# point on karnataka.
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
@@ -61,6 +64,11 @@ spec:
       default: "1"
     - name: CACHE_SALT
       default: ""
+    - name: CACHE_PUBLISH
+      description: >-
+        1 to publish cache misses to CACHE_REGISTRY. Push-to-main
+        PipelineRuns only; pull-request runs must never set this.
+      default: "0"
   workspaces:
     - name: source
       description: PaC checkout of the fork
@@ -238,7 +246,7 @@ spec:
         printf '%s' "$(cat ../cache-hit 2>/dev/null || echo false)" > "$(results.CACHE_HIT.path)"
         # Publish to local cache on miss (zot in-cluster, no auth);
         # best-effort only, never fails build. Internal only.
-        if [ "$(cat ../cache-hit 2>/dev/null)" != "true" ] && [ -s ../cache-key ]; then
+        if [ "$(params.CACHE_PUBLISH)" = "1" ] && [ "$(cat ../cache-hit 2>/dev/null)" != "true" ] && [ -s ../cache-key ]; then
           KEY="$(cat ../cache-key)"
           mkdir -p /tmp/cache-push/rpms && cp *.rpm /tmp/cache-push/rpms/
           PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
