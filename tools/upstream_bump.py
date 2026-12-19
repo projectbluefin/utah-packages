@@ -153,6 +153,22 @@ def is_prerelease(version: str) -> bool:
     return bool(PRERELEASE.search(version))
 
 
+def is_numeric_micro_prerelease(version: str) -> bool:
+    """True for a three-part numeric version whose micro is 90 or more.
+
+    GNOME's library scheme and Weston spell betas and rcs this way:
+    at-spi2-core 2.61.90, gjs 1.89.90, weston 16.0.93. Forge projects such as
+    libdrm 2.4.134 and libfprint 1.94.100 ship stables with large micros, so
+    each caller decides which packages use this convention.
+    """
+    parts = tarball_version(version).split(".")
+    return (
+        len(parts) == 3
+        and all(part.isdigit() for part in parts)
+        and int(parts[2]) >= 90
+    )
+
+
 def is_gnome_prerelease(version: str) -> bool:
     """is_prerelease(), plus the library scheme's numeric betas and rcs.
 
@@ -165,13 +181,25 @@ def is_gnome_prerelease(version: str) -> bool:
     """
     if is_prerelease(version):
         return True
-    parts = tarball_version(version).split(".")
     return (
-        len(parts) == 3
-        and all(part.isdigit() for part in parts)
-        and int(parts[0]) < 40
-        and int(parts[2]) >= 90
+        is_numeric_micro_prerelease(version)
+        and int(tarball_version(version).split(".")[0]) < 40
     )
+
+
+# Forge projects that use a numeric .9x micro for development snapshots: the
+# GitLab releases feed for weston lists 16.0.91, 16.0.92 and 16.0.93 alongside
+# stable 16.0.2, and each snapshot was proposed, failed the bump gate and left
+# another exact-version hold. A forge-wide micro >= 90 rule would hide stable
+# libdrm 2.4.134 and libfprint 1.94.100, so the convention is per package.
+NUMERIC_PRERELEASE_PACKAGES = frozenset({"weston"})
+
+
+def is_prerelease_for(name: str, version: str) -> bool:
+    """is_prerelease(), plus the numeric snapshot conventions of known projects."""
+    if is_prerelease(version):
+        return True
+    return name in NUMERIC_PRERELEASE_PACKAGES and is_numeric_micro_prerelease(version)
 
 
 def version_key(version: str) -> tuple[int, ...]:
@@ -1008,15 +1036,19 @@ def forge_proposal(name: str, entry: dict, feed: dict, opener=urllib.request.url
         return {"name": name, "error": f"{label}: {error}"}
 
     current = entry["version"]
-    newest = newest_stable(available)
+
+    def prerelease(version: str) -> bool:
+        return is_prerelease_for(name, version)
+
+    newest = newest_stable(available, prerelease=prerelease)
     if newest is None or not newer(newest, current):
         return {"name": name, "module": label, "current": current, "latest": None}
 
     same_major = [
         v for v in available
-        if not is_prerelease(v) and major(v) == major(current)
+        if not prerelease(v) and major(v) == major(current)
     ]
-    within = newest_stable(same_major)
+    within = newest_stable(same_major, prerelease=prerelease)
     if within is not None and newer(within, current):
         return {
             "kind": "update",

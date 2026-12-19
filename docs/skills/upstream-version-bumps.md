@@ -167,6 +167,14 @@ the reference when Fedora has one. Seen so far:
   their major, and proposed 2.13 and 1.1.1 as "updates". `2.0b3`-style
   betas with a bare `b` read as post-releases; give such a lock a hold or
   a feed if it ever matters.
+- A forge project can spell development snapshots with a numeric `.9x` micro
+  and no marker, so `is_prerelease()` sees them as stable: Weston publishes
+  `16.0.91`, `16.0.92` and `16.0.93` on its GitLab releases feed. A
+  forge-wide `micro >= 90` rule would misread stable libdrm 2.4.134 and
+  libfprint 1.94.100, so the convention is listed per package in
+  `NUMERIC_PRERELEASE_PACKAGES` (`is_prerelease_for()`). When a forge package
+  repeats "proposed, failed the gate, held at that exact version", check its
+  version numbering and add it there with a test instead of piling up holds.
 - A carried patch that stops applying was usually merged upstream. Check
   with `patch -p1 -R --dry-run` against the new tarball: a clean reverse apply
   means drop it, along with anything the spec marks as needed only for it
