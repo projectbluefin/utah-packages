@@ -29,16 +29,16 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "fastfetch": {
-      "version": "2.72.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
+      "version": "2.73.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "ffmpegthumbnailer": {
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.23",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50250614892"
+      "version": "2.7.24",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -140,6 +140,10 @@
       "version": "0.8.9.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "libnvme": {
+      "version": "1.17",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
+    },
     "librime": {
       "version": "1.18.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45777815860"
@@ -181,8 +185,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
     },
     "python-argcomplete": {
-      "version": "3.9.1",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
+      "version": "3.9.3",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "python-dns": {
       "version": "2.9.2",
