@@ -1,0 +1,246 @@
+# Konflux dual-run RPM task (Phase 1, #1481): Hummingbird-shaped,
+# utah-packages-native. Internal registry only: artifacts and the
+# content-hash cache stay in-cluster; GitHub CI remains the
+# authoritative publisher until the Phase 2 gate passes.
+#
+# Hummingbird builds RPMs with ci/build_rpms.sh (mock, hermetic) inside a
+# Konflux container. utah-packages already has the same mechanism as
+# tools/hermetic_build.sh + tools/mock_config.py (Fedora 44 +
+# public-hummingbird by priority), so this task calls those instead of
+# porting build_rpms.sh. See .tekton/README.md.
+#
+# Privilege note: the build step is privileged (mock chroot + podman
+# bootstrap inside the step), same as `docker run --privileged` in
+# .github/workflows/build-stage.yml today. Scope: this task, tenant
+# namespace only. This is the host-isolation review point on karnataka.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: build-rpm-package
+spec:
+  description: >-
+    Fetch+verify upstream source, hermetic mock build, push RPMs as an
+    OCI artifact. Emits IMAGE_URL/IMAGE_DIGEST for Integration Service
+    snapshots and Tekton Chains signing.
+  params:
+    - name: PACKAGE
+      description: Source package name (packages/<PACKAGE>/)
+    - name: OUTPUT_IMAGE
+      description: OCI repository to push to, without tag
+    - name: IMAGE_TAG
+      description: Tag for the artifact (git revision)
+      default: latest
+    - name: GIT_URL
+      description: Source repository URL (Chains provenance)
+      default: ""
+    - name: GIT_COMMIT
+      description: Source commit (Chains provenance)
+      default: ""
+    - name: FLAKY_CHECK
+      description: "1 to retry flaky %check (build-stage.yml parity)"
+      default: ""
+    - name: CPU_REQUEST
+      default: "2"
+    - name: MEMORY_REQUEST
+      default: 8Gi
+    - name: CPU_LIMIT
+      default: "4"
+    - name: MEMORY_LIMIT
+      default: 24Gi
+    - name: CACHE_ENABLED
+      description: "1 to consult content-hash RPM cache (NOOP-SKIP)"
+      default: "1"
+    - name: CACHE_REGISTRY
+      description: >-
+        Cache repository, no tag. Default is the local zot registry
+        on karnataka (in-cluster, no auth). Dual-run is internal-only:
+        no GHCR cache fallback is consulted or published to.
+      default: zot.default-tenant.svc.cluster.local:5000/utah-packages-cache
+    - name: CACHE_PLAIN_HTTP
+      description: "1 if CACHE_REGISTRY serves plain HTTP (local zot)"
+      default: "1"
+    - name: CACHE_SALT
+      default: ""
+  workspaces:
+    - name: source
+      description: PaC checkout of the fork
+    - name: cache
+      description: Shared build cache (mock/containers), optional
+      optional: true
+  results:
+    - name: IMAGE_URL
+    - name: IMAGE_DIGEST
+    - name: CHAINS-GIT_URL
+    - name: CHAINS-GIT_COMMIT
+    - name: CACHE_HIT
+  volumes:
+    - name: registry-auth
+      secret:
+        secretName: internal-registry-client-auth
+        items:
+          - key: .dockerconfigjson
+            path: config.json
+  steps:
+    # Step image pin mirrors config/buildroot-image. The build itself
+    # reads the pin from the checkout; refresh these pins (here and in
+    # .tekton/rpms-*.yaml) when refresh-buildroot.yml moves it.
+    - name: fetch-source
+      computeResources:
+        requests: {cpu: "1", memory: 2Gi}
+        limits: {cpu: "2", memory: 4Gi}
+      image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PACKAGE
+          value: $(params.PACKAGE)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        # Direct-upstream fetch + SHA-512/signature verification, fail
+        # closed -- same gate as build-stage.yml, Hummingbird's Gorget
+        # equivalent. A recipe without a source lock cannot build.
+        command -v python3 >/dev/null || dnf install -y python3
+        mkdir -p work/sources work/reports work/result work/prior
+        for attempt in 1 2 3; do
+          python3 tools/source_pipeline.py "$PACKAGE" \
+            --output work/sources --report-dir work/reports && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "fetch-source attempt $attempt failed; retrying" >&2; sleep 15
+        done
+    - name: build
+      # Limits sized for the heaviest packages (webkitgtk/protobuf):
+      # PaC rejects $(params.*) in computeResources quantities, so the
+      # CPU_LIMIT/MEMORY_LIMIT params cannot be wired here; requests
+      # stay small so scheduling concurrency is unchanged.
+      computeResources:
+        requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 10Gi}
+        limits: {cpu: "8", memory: 32Gi, ephemeral-storage: 30Gi}
+      image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+      env:
+        - name: PACKAGE
+          value: $(params.PACKAGE)
+        - name: FLAKY_CHECK
+          value: $(params.FLAKY_CHECK)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        # Same env/mount contract as build-stage.yml's hermetic lane.
+        # FACTORY_REPO: factory tree extracted once by prep job into
+        # cache workspace subPath factory/ (digest-pinned, read-only
+        # use); mount via symlink so hermetic_build.sh sees
+        # file:///work/factory exactly like GitHub CI.
+        command -v python3 >/dev/null || dnf install -y python3
+        DIST_BUMP="$(python3 tools/dist_bump.py "$PACKAGE")"
+        BOOTSTRAP_IMAGE="$(tr -d '[:space:]' < config/buildroot-image)"
+        BUILDROOT_ICU77="$(python3 -c 'import json,sys;name=sys.argv[1];pkgs=json.loads(open("config/upstream-sources.json").read()).get("packages",[]);entry=next((p for p in pkgs if p.get("name")==name),{});print("true" if entry.get("buildroot_icu77",False) else "false")' "$PACKAGE")"
+        export DIST_BUMP BOOTSTRAP_IMAGE BUILDROOT_ICU77 FLAKY_CHECK
+        mkdir -p work/containers work/mock
+        ln -sfn "$PWD/work" /work
+        ln -sfn "$PWD/packages" /packages
+        ln -sfn "$PWD/config" /repos
+        ln -sfn "$PWD/tools" /tools
+        # Shared cache PVC: containers storage is shared across runs
+        # (bootstrap image pulled once); work/cache is per-package
+        # because hermetic_build.sh writes root/humtag/disttag there
+        # and disttag carries the per-package DIST_BUMP -- sharing it
+        # across concurrent builds races. rm first: ln -sfn into an
+        # existing directory nests the link instead of replacing it.
+        if [ -f "$(workspaces.cache.path)/factory/repodata/repomd.xml" ]; then rm -rf work/factory; ln -sfn "$(workspaces.cache.path)/factory" work/factory; export FACTORY_REPO="file:///work/factory"; echo "FACTORY_REPO=$FACTORY_REPO ($(find work/factory -name '*.rpm' | wc -l) rpms)"; else echo "WARNING: no factory tree in cache workspace; in-set BuildRequires will fail lock" >&2; fi
+        if [ -d "$(workspaces.cache.path)" ]; then mkdir -p "$(workspaces.cache.path)/containers" "$(workspaces.cache.path)/pkg-cache/$PACKAGE"; rm -rf work/containers work/cache; ln -sfn "$(workspaces.cache.path)/containers" work/containers; ln -sfn "$(workspaces.cache.path)/pkg-cache/$PACKAGE" work/cache; fi
+        ln -sfn "$PWD/work/containers" /var/lib/containers
+        ln -sfn "$PWD/work/mock" /var/lib/mock
+        # lock: mock resolves BuildRequires -> buildroot_lock.json
+        bash /tools/hermetic_build.sh lock
+        # Content-hash cache check (NOOP-SKIP.md): same key as GitHub
+        # hermetic lane. Exclusions mirror build-stage.yml: flaky_check
+        # packages never hit; CACHE_ENABLED=0 disables.
+        echo false > work/cache-hit
+        if [ "$(params.CACHE_ENABLED)" = "1" ] && [ -z "$FLAKY_CHECK" ]; then
+          BUILDROOT_DIGEST="$(printf '%s' "$BOOTSTRAP_IMAGE" | sed -n 's/.*@//p')"
+          KEY="$(python3 tools/package_cache_key.py "$PACKAGE" --buildroot-digest "$BUILDROOT_DIGEST" --disttag "$(cat work/cache/disttag)" --resolved-root work/cache/root --salt "hermetic$(params.CACHE_SALT)" || true)"
+          echo "$KEY" > work/cache-key
+          if [ -n "$KEY" ]; then
+            dnf -y -q install oras >/dev/null 2>&1 || true
+            mkdir -p /tmp/cache-pull && cd /tmp/cache-pull
+            # Local cache only (zot in-cluster, no auth).
+            PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
+            echo "cache check: $(params.CACHE_REGISTRY):$KEY"
+            if oras pull $PLAIN "$(params.CACHE_REGISTRY):$KEY"; then
+              for layer in *.tar *.tar.gz; do [ -f "$layer" ] && tar -xf "$layer" 2>/dev/null || true; done
+              if ls rpms/*.rpm >/dev/null 2>&1; then cp rpms/*.rpm "$OLDPWD/work/result/"; echo true > "$OLDPWD/work/cache-hit"; echo "cache hit: $KEY"; fi
+            else echo "cache miss: $KEY"; fi
+            cd "$OLDPWD"
+          fi
+        fi
+        if [ "$(cat work/cache-hit)" = "true" ]; then ls -la /work/result; exit 0; fi
+        # build: offline mock build from exactly that lock
+        bash /tools/hermetic_build.sh build
+        ls -la /work/result
+        # Disk pressure: drop this run's mock chroots before push;
+        # result + lock already out. Never rm work/containers/storage:
+        # work/containers is a symlink into the shared cache workspace,
+        # so wiping it deletes podman storage under every concurrent
+        # build (2026-12-13 cohort: 76 lock-clean builds then died
+        # exit 1 in bootstrap with no result log).
+        rm -rf work/mock/* 2>/dev/null || true
+    - name: push
+      computeResources:
+        requests: {cpu: "1", memory: 2Gi}
+        limits: {cpu: "2", memory: 4Gi}
+      image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PACKAGE
+          value: $(params.PACKAGE)
+        - name: OUTPUT_IMAGE
+          value: $(params.OUTPUT_IMAGE)
+        - name: IMAGE_TAG
+          value: $(params.IMAGE_TAG)
+        - name: GIT_URL
+          value: $(params.GIT_URL)
+        - name: GIT_COMMIT
+          value: $(params.GIT_COMMIT)
+      volumeMounts:
+        - name: registry-auth
+          mountPath: /root/.docker
+          readOnly: true
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        # Simplification vs Hummingbird's Trusted-Artifacts OCI
+        # image: one oras artifact holding RPMs + lock + logs.
+        dnf -y -q install oras >/dev/null
+        cd work
+        cp hermetic/lock/buildroot_lock.json result/ 2>/dev/null || true
+        cd result
+        ls *.rpm
+        # Internal registry is self-signed TLS in-cluster; --insecure
+        # is dual-run-only and must not survive a move to a real
+        # registry / GHCR promotion (Phase 2).
+        args=()
+        for f in *.rpm; do args+=("$f:application/x-rpm"); done
+        [ -f buildroot_lock.json ] && args+=("buildroot_lock.json:application/json")
+        oras push --insecure \
+          --artifact-type application/vnd.utah.rpm-bundle.v1 \
+          --annotation "org.opencontainers.image.title=$PACKAGE" \
+          --annotation "org.opencontainers.image.revision=$GIT_COMMIT" \
+          "$OUTPUT_IMAGE:$IMAGE_TAG" \
+          "${args[@]}" \
+          | tee /tmp/oras-push.log
+        DIGEST="$(grep -oE 'sha256:[0-9a-f]{64}' /tmp/oras-push.log | head -1)"
+        printf '%s' "$OUTPUT_IMAGE:$IMAGE_TAG" > "$(results.IMAGE_URL.path)"
+        printf '%s' "$DIGEST" > "$(results.IMAGE_DIGEST.path)"
+        printf '%s' "$GIT_URL" > "$(results.CHAINS-GIT_URL.path)"
+        printf '%s' "$GIT_COMMIT" > "$(results.CHAINS-GIT_COMMIT.path)"
+        printf '%s' "$(cat ../cache-hit 2>/dev/null || echo false)" > "$(results.CACHE_HIT.path)"
+        # Publish to local cache on miss (zot in-cluster, no auth);
+        # best-effort only, never fails build. Internal only.
+        if [ "$(cat ../cache-hit 2>/dev/null)" != "true" ] && [ -s ../cache-key ]; then
+          KEY="$(cat ../cache-key)"
+          mkdir -p /tmp/cache-push/rpms && cp *.rpm /tmp/cache-push/rpms/
+          PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
+          (cd /tmp/cache-push && oras push $PLAIN --disable-path-validation "$(params.CACHE_REGISTRY):$KEY" rpms:application/vnd.utah.rpm-cache.v1 >/dev/null 2>&1 && echo "cache published (local): $KEY") || echo "local cache publish skipped/failed (non-fatal)"
+        fi
