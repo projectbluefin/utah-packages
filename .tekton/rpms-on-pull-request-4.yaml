@@ -57,7 +57,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -135,7 +135,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -213,7 +213,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -291,7 +291,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -369,7 +369,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -447,7 +447,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -525,7 +525,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -603,7 +603,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -681,7 +681,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -759,7 +759,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -837,7 +837,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -915,7 +915,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -993,7 +993,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1071,7 +1071,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1149,7 +1149,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1227,7 +1227,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1305,7 +1305,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1383,7 +1383,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1461,7 +1461,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1539,7 +1539,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1617,7 +1617,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1695,7 +1695,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1773,7 +1773,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1851,7 +1851,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1929,7 +1929,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2007,7 +2007,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2085,7 +2085,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2163,7 +2163,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2241,7 +2241,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2319,7 +2319,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2397,7 +2397,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2475,7 +2475,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2553,7 +2553,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2631,7 +2631,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2709,7 +2709,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2787,7 +2787,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2865,7 +2865,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2943,7 +2943,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3021,7 +3021,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3099,7 +3099,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3177,7 +3177,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3255,7 +3255,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3333,7 +3333,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3411,7 +3411,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3489,7 +3489,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3567,7 +3567,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3645,7 +3645,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3723,7 +3723,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3801,7 +3801,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3879,7 +3879,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3957,7 +3957,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4035,7 +4035,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4113,7 +4113,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4191,7 +4191,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4269,7 +4269,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4347,7 +4347,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4425,7 +4425,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4503,7 +4503,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4581,7 +4581,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4659,7 +4659,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4737,7 +4737,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4815,7 +4815,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4893,7 +4893,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4971,7 +4971,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5049,7 +5049,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5127,7 +5127,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5205,7 +5205,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5283,7 +5283,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5361,7 +5361,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5439,7 +5439,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5517,7 +5517,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5595,7 +5595,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5673,7 +5673,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5751,7 +5751,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5829,7 +5829,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5907,7 +5907,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5985,7 +5985,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6063,7 +6063,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6141,7 +6141,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6219,7 +6219,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6297,7 +6297,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6375,7 +6375,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6453,7 +6453,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6531,7 +6531,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6609,7 +6609,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6687,7 +6687,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6765,7 +6765,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6843,7 +6843,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6921,7 +6921,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6999,7 +6999,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7077,7 +7077,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7155,7 +7155,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7233,7 +7233,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7311,7 +7311,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7389,7 +7389,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7467,7 +7467,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7545,7 +7545,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7623,7 +7623,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7701,7 +7701,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7779,7 +7779,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261212-f3310432831d@sha256:562470837f46e38a5737b2cf75066ac56d8206b0db7f0aea0f624b1d74199378
+              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
               script: |
                 #!/bin/bash
                 set -euo pipefail

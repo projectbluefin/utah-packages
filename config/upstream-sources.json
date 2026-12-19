@@ -560,10 +560,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.9",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.9-x86_64.tar.gz",
-      "sha512": "4c6aa133085946dfac31b0da22b4a49e4ec98dee6bf5d46f0706f8415e969e25d5b6052fe2a0edf80704567bd6e63acb384054dcc11d7f374fccd771bbc41bab"
+      "version": "26.12.10",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.10/chairlift_26.12.10_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.10-x86_64.tar.gz",
+      "sha512": "56267c9f8351c3ab704a7c114be9830ee84917553565f5dcea5067348da3eca8fb016a753ab71c898fbe72f1d8b8ec3e4167ceface45e6f6ad5a8e9d093d8aaa"
     },
     {
       "name": "chromaprint",
