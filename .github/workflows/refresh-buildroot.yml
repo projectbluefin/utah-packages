@@ -103,6 +103,10 @@ jobs:
         with:
           # App-authenticated writes trigger real PR CI, including Canary.
           token: ${{ steps.app-token.outputs.token }}
+          # Credit the commit to the bot that opens the pull request, not to
+          # whoever started the run; the hive otherwise reads it as a
+          # person's work on the bot's branch and will not ask for a refresh.
+          author: 'mergeraptor[bot] <267480593+mergeraptor[bot]@users.noreply.github.com>'
           add-paths: |
             config/buildroot-image
             config/buildroot-lock.json
