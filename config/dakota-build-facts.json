@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "b37ca35a847bd503289cfcd3a53de49649e14e21",
+ "dakota_revision": "cc7e7966dacd97a6761d00dee3c84d6f8a75e0c4",
  "refs": {
-  "dakota": "b37ca35a847bd503289cfcd3a53de49649e14e21",
+  "dakota": "cc7e7966dacd97a6761d00dee3c84d6f8a75e0c4",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
@@ -86,11 +86,6 @@
   "bluefin/common.bst": {
    "kind": "manual",
    "patches": [
-    {
-     "path": "patches/common/0002-ghostty-dual-theme.patch",
-     "subject": "",
-     "hunks": "6840ada1a1615810"
-    },
     {
      "path": "patches/common/0004-policy-drop-redhat-gpg-entries.patch",
      "subject": "",
@@ -181,14 +176,7 @@
    "kind": "autotools"
   },
   "bluefin/incus-deps/cowsql.bst": {
-   "kind": "autotools",
-   "patches": [
-    {
-     "path": "patches/cowsql/0001-server-fix-memchr-const-qualifiers.patch",
-     "subject": "server: keep buf cursor non-const for memchr under C23",
-     "hunks": "fb44859fb0d5abb5"
-    }
-   ]
+   "kind": "autotools"
   },
   "bluefin/incus-deps/libuv.bst": {
    "kind": "cmake",
@@ -822,13 +810,6 @@
     }
    ]
   },
-  "freedesktop-sdk.bst:components/apparmor-profiles.bst": {
-   "kind": "filter",
-   "build": {
-    "element": "freedesktop-sdk.bst:components/_private/apparmor-base.bst",
-    "kind": "autotools"
-   }
-  },
   "freedesktop-sdk.bst:components/apparmor.bst": {
    "kind": "filter",
    "build": {
@@ -1004,21 +985,6 @@
    "kind": "meson",
    "options": {
     "meson-local": "-Dtests=false"
-   }
-  },
-  "freedesktop-sdk.bst:components/buildbox.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DBUILD_TESTING=OFF -DCASD=ON -DCASD_BUILD_BENCHMARK=OFF -DOCI=OFF -DCAS_HTTP=ON -DRUN_USERCHROOT=OFF -DRUN_OCI=OFF -DCASD_WRAP=OFF -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
-   }
-  },
-  "freedesktop-sdk.bst:components/buildstream2.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/c-ares.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DCARES_SYMBOL_HIDING=ON -DCARES_BUILD_TOOLS=OFF"
    }
   },
   "freedesktop-sdk.bst:components/ca-certificates.bst": {
@@ -1470,12 +1436,6 @@
     "conf-local": "ac_cv_func_posix_spawn_file_actions_addchdir=yes"
    }
   },
-  "freedesktop-sdk.bst:components/gflags.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DLIB_INSTALL_DIR:STRING=\"%{lib}\""
-   }
-  },
   "freedesktop-sdk.bst:components/ghostscript.bst": {
    "kind": "autotools",
    "options": {
@@ -1610,29 +1570,6 @@
   },
   "freedesktop-sdk.bst:components/groff.bst": {
    "kind": "autotools"
-  },
-  "freedesktop-sdk.bst:components/grpc.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DBUILD_SHARED_LIBS=ON -DgRPC_SSL_PROVIDER=package -DgRPC_PROTOBUF_PROVIDER=package -DgRPC_ZLIB_PROVIDER=package -DgRPC_GFLAGS_PROVIDER=package -DgRPC_CARES_PROVIDER=package -DgRPC_ABSL_PROVIDER=package -DgRPC_INSTALL_LIBDIR=\"%{lib}\""
-   },
-   "patches": [
-    {
-     "path": "patches/grpc/absl.patch",
-     "subject": "",
-     "hunks": "f0cc6e2f31b0ef5f"
-    },
-    {
-     "path": "patches/grpc/unpin_cython.patch",
-     "subject": "Unpin Cython",
-     "hunks": "f05daaecbb10ca2d"
-    },
-    {
-     "path": "patches/grpc/unvendor_absl.patch",
-     "subject": "",
-     "hunks": "ce2af10557a1965f"
-    }
-   ]
   },
   "freedesktop-sdk.bst:components/gstreamer-libav.bst": {
    "kind": "meson",
@@ -2794,13 +2731,7 @@
   "freedesktop-sdk.bst:components/pycairo.bst": {
    "kind": "meson"
   },
-  "freedesktop-sdk.bst:components/python3-arpy.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-attrs.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-blessings.bst": {
    "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-certifi.bst": {
@@ -2819,37 +2750,11 @@
   "freedesktop-sdk.bst:components/python3-charset-normalizer.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-click.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-dbus.bst": {
    "kind": "meson",
    "options": {
     "meson-local": "-Dtests=false"
    }
-  },
-  "freedesktop-sdk.bst:components/python3-dulwich.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-grpcio.bst": {
-   "kind": "pyproject",
-   "patches": [
-    {
-     "path": "patches/grpc/absl.patch",
-     "subject": "",
-     "hunks": "f0cc6e2f31b0ef5f"
-    },
-    {
-     "path": "patches/grpc/unpin_cython.patch",
-     "subject": "Unpin Cython",
-     "hunks": "f05daaecbb10ca2d"
-    },
-    {
-     "path": "patches/grpc/unvendor_absl.patch",
-     "subject": "",
-     "hunks": "ce2af10557a1965f"
-    }
-   ]
   },
   "freedesktop-sdk.bst:components/python3-idna.bst": {
    "kind": "pyproject"
@@ -2882,20 +2787,7 @@
   "freedesktop-sdk.bst:components/python3-pil.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-pluginbase.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-ply.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-protobuf.bst": {
-   "kind": "pyproject",
-   "conditional_variables": true
-  },
-  "freedesktop-sdk.bst:components/python3-psutil.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-pyroaring.bst": {
    "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-pyyaml.bst": {
@@ -2904,24 +2796,12 @@
   "freedesktop-sdk.bst:components/python3-requests.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-ruamel-yaml-clib.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-ruamel-yaml.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-setuptools.bst": {
    "kind": "filter",
    "build": {
     "element": "freedesktop-sdk.bst:components/_private/python3-setuptools.bst",
     "kind": "pyproject"
    }
-  },
-  "freedesktop-sdk.bst:components/python3-typing-extensions.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-ujson.bst": {
-   "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-urllib3.bst": {
    "kind": "pyproject",
@@ -3116,9 +2996,6 @@
   },
   "freedesktop-sdk.bst:components/tex-gyre-fonts.bst": {
    "kind": "manual"
-  },
-  "freedesktop-sdk.bst:components/tomlplusplus.bst": {
-   "kind": "meson"
   },
   "freedesktop-sdk.bst:components/tpm2-tss.bst": {
    "kind": "autotools",
@@ -4458,19 +4335,6 @@
   },
   "gnome-build-meta.bst:gnomeos-deps/preset-all.bst": {
    "kind": "import"
-  },
-  "gnome-build-meta.bst:gnomeos-deps/snapd.bst": {
-   "kind": "autotools",
-   "options": {
-    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --enable-nvidia-biarch --with-snap-mount-dir=\"/snap\" --without-unit-tests"
-   },
-   "patches": [
-    {
-     "path": "patches/snapd/gnomeos-nvidia-gl-default.patch",
-     "subject": "",
-     "hunks": "db3d06d72d6ab2e9"
-    }
-   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/switcheroo-control.bst": {
    "kind": "meson",
