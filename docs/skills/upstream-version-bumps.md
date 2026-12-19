@@ -554,7 +554,12 @@ Constraints that shaped it, so they are not rediscovered:
   versions and `create-pull-request` keeps them on the branch until a gate
   run merges them. Relock dispatches (`bump/upstream-sources-relock-<pkg>`)
   drop carried holds so they do not mix unrelated daily holds into a
-  single-package relock pull request.
+  single-package relock pull request. Drop only entries carried from the daily
+  branch: restoring the whole file from `HEAD` after `--apply` can undo a hold
+  retirement for the relocked package. Restore a carried update to its main
+  value, remove a carried addition, and leave a hold retired by `--apply`
+  absent. `CarryHoldsBehaviorTests` invokes `jq` through its `gh` stub, so the
+  class skips when `jq` is unavailable.
 - Any other failed verdict leaves the pull request open with one comment per
   verdict per commit (marker `<!-- bump-gate: sha=... failed=[...] -->`).
   Other non-merge outcomes leave no comment: a refused diff or a failed or
