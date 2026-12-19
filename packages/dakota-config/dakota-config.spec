@@ -17,13 +17,13 @@
 # Source0 in config/upstream-sources.json and sources, rebuild, and diff every
 # element below against the new tree. An element whose files changed name or
 # count fails the build (bst-heredoc.awk, or rpmbuild's unpackaged-file check).
-%global commit bf271777da1808627f775f1d8816db2a89a931ea
+%global commit 4e72c01c2fa12198221a2f5e501c7e6545efec84
 %global shortcommit %(printf '%s\\n' %{commit} | cut -c1-7)
-%global gitdate 20261113
+%global gitdate 20261207
 
 Name:           dakota-config
 Version:        0^%{gitdate}git%{shortcommit}
-Release:        2%{?dist}
+Release:        1%{?dist}
 Summary:        Project Bluefin Dakota configuration elements
 
 License:        MIT
@@ -34,6 +34,7 @@ Source1:        bst-heredoc.awk
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
 
+Requires:       %{name}-boot-splash-kargs = %{version}-%{release}
 Requires:       %{name}-composefs-loop-udisks-ignore = %{version}-%{release}
 Requires:       %{name}-custom-command-menu-dconf = %{version}-%{release}
 Requires:       %{name}-firstboot-date = %{version}-%{release}
@@ -53,6 +54,15 @@ Requires:       %{name}-wireplumber-pcsp = %{version}-%{release}
 Every configuration element of Project Bluefin Dakota that Utah adopts, from
 projectbluefin/dakota at a pinned commit. This metapackage pulls in all of
 them.
+
+%package boot-splash-kargs
+Summary:        Boot with the Plymouth splash by default (Dakota bluefin/boot-splash-kargs.bst)
+
+%description boot-splash-kargs
+A bootc kernel-arguments drop-in that adds rhgb and quiet: rhgb asks Plymouth
+for its splash (the Bluefin watermark and the graphical disk passphrase
+prompt), and quiet keeps kernel messages off the screen. bootc applies it on
+install, switch and upgrade.
 
 %package composefs-loop-udisks-ignore
 Summary:        Hide the composefs metadata loop device from UDisks (Dakota bluefin/composefs-loop-udisks-ignore.bst)
@@ -156,13 +166,14 @@ A distro dconf keyfile pointing avatar-directories at Bluefin's avatar
 directory, so GNOME Settings and GNOME Initial Setup list it.
 
 %package uupd
-Summary:        Dakota units, configuration and polkit rule for uupd (Dakota bluefin/uupd.bst)
+Summary:        Dakota services and polkit rule for uupd (Dakota bluefin/uupd.bst)
 Requires:       polkit
 
 %description uupd
-The uupd service, timer and manual-run service, its configuration, and the
-polkit rule that lets users start it, as Dakota writes them. The uupd binary
-itself is a release download in Dakota and is not part of this package.
+The uupd service and manual-run service, and the polkit rule that lets users
+start them, as Dakota writes them. uupd.timer and /etc/uupd/config.json come
+from Common, as in Dakota, and are not part of this package. The uupd binary
+itself is a release download in Dakota and is not part of this package either.
 
 %package wireplumber-pcsp
 Summary:        Hide the PC speaker from desktop audio (Dakota bluefin/wireplumber-pcsp.bst)
@@ -180,6 +191,8 @@ loaded for console beeps.
 # Print the heredoc an element writes for a target file name.
 bst_heredoc() { awk -v want="$2" -f %{SOURCE1} "elements/$1"; }
 
+# bluefin/boot-splash-kargs.bst
+bst_heredoc bluefin/boot-splash-kargs.bst 10-boot-splash.toml > 10-boot-splash.toml
 # bluefin/kexec-disable.bst
 bst_heredoc bluefin/kexec-disable.bst 60-kexec-disable.conf > 60-kexec-disable.conf
 # bluefin/network.bst. Its other file, /etc/hosts, is owned by Fedora's
@@ -193,11 +206,15 @@ bst_heredoc bluefin/tailscale.bst 80-tailscale.preset > 80-tailscale.preset
 # bluefin/sudo-linuxbrew-path.bst
 bst_heredoc bluefin/sudo-linuxbrew-path.bst linuxbrew > linuxbrew
 # bluefin/uupd.bst
-for file in uupd.service uupd.timer uupd-manual.service config.json uupd.rules; do
+for file in uupd.service uupd-manual.service uupd.rules; do
   bst_heredoc bluefin/uupd.bst $file > $file
 done
 
 %install
+# bluefin/boot-splash-kargs.bst
+install -Dpm 0644 10-boot-splash.toml \
+  %{buildroot}%{_prefix}/lib/bootc/kargs.d/10-boot-splash.toml
+
 # bluefin/composefs-loop-udisks-ignore.bst
 install -Dpm 0644 files/udev/90-hide-composefs-loop.rules \
   %{buildroot}%{_udevrulesdir}/90-hide-composefs-loop.rules
@@ -241,11 +258,11 @@ install -Dpm 0644 files/sysusers/bluefin-udev-groups.conf \
 install -Dpm 0644 files/user-avatars/07-dakota-avatar-directories \
   %{buildroot}%{_sysconfdir}/dconf/db/distro.d/07-dakota-avatar-directories
 
-# bluefin/uupd.bst, without the uupd binary. Dakota writes the polkit rule to
-# /etc/polkit-1/rules.d; Fedora packages ship theirs in
-# /usr/share/polkit-1/rules.d. It keeps Dakota's path.
-install -Dpm 0644 -t %{buildroot}%{_unitdir} uupd.service uupd.timer uupd-manual.service
-install -Dpm 0644 config.json %{buildroot}%{_sysconfdir}/uupd/config.json
+# bluefin/uupd.bst, without the uupd binary. Dakota takes uupd.timer and
+# /etc/uupd/config.json from bluefin/common.bst, so they are not shipped here.
+# Dakota writes the polkit rule to /etc/polkit-1/rules.d; Fedora packages ship
+# theirs in /usr/share/polkit-1/rules.d. It keeps Dakota's path.
+install -Dpm 0644 -t %{buildroot}%{_unitdir} uupd.service uupd-manual.service
 install -Dpm 0644 uupd.rules %{buildroot}%{_sysconfdir}/polkit-1/rules.d/uupd.rules
 
 # bluefin/wireplumber-pcsp.bst
@@ -254,9 +271,9 @@ install -Dpm 0644 files/wireplumber/51-disable-pcsp.conf \
 
 %check
 # A BuildStream variable left in an extracted file would ship literally.
-if grep -l '%%{' 60-kexec-disable.conf bluefin-network.conf ntsync.conf \
+if grep -l '%%{' 10-boot-splash.toml 60-kexec-disable.conf bluefin-network.conf ntsync.conf \
   80-rpcbind.preset 80-tailscale.preset linuxbrew \
-  uupd.service uupd.timer uupd-manual.service config.json uupd.rules; then
+  uupd.service uupd-manual.service uupd.rules; then
   exit 1
 fi
 
@@ -266,17 +283,23 @@ dconf update &>/dev/null || :
 %posttrans user-avatars
 dconf update &>/dev/null || :
 
+# uupd.timer belongs to Common: these scriptlets must not preset, stop or
+# disable it.
 %post uupd
-%systemd_post uupd.timer
+%systemd_post uupd.service uupd-manual.service
 
 %preun uupd
-%systemd_preun uupd.timer uupd.service uupd-manual.service
+%systemd_preun uupd.service uupd-manual.service
 
 %postun uupd
-%systemd_postun uupd.timer uupd.service uupd-manual.service
+%systemd_postun uupd.service uupd-manual.service
 
 %files
 %license LICENSE
+
+%files boot-splash-kargs
+%license LICENSE
+%{_prefix}/lib/bootc/kargs.d/10-boot-splash.toml
 
 %files composefs-loop-udisks-ignore
 %license LICENSE
@@ -342,9 +365,6 @@ dconf update &>/dev/null || :
 %license LICENSE
 %{_unitdir}/uupd-manual.service
 %{_unitdir}/uupd.service
-%{_unitdir}/uupd.timer
-%dir %{_sysconfdir}/uupd
-%config(noreplace) %{_sysconfdir}/uupd/config.json
 %config(noreplace) %{_sysconfdir}/polkit-1/rules.d/uupd.rules
 
 %files wireplumber-pcsp
@@ -352,6 +372,13 @@ dconf update &>/dev/null || :
 %{_datadir}/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf
 
 %changelog
+* Tue Dec 08 2026 Utah Packages <packages@projectbluefin.io> - 0^20261207git4e72c01-1
+- Add the boot-splash-kargs subpackage (Dakota bluefin/boot-splash-kargs.bst),
+  which the Dakota element map already named
+- Move to projectbluefin/dakota@4e72c01, which has the element
+- Drop uupd.timer and /etc/uupd/config.json from the uupd subpackage: Dakota's
+  bluefin/uupd.bst no longer writes them (they come from bluefin/common.bst)
+
 * Mon Dec 07 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-2
 - Drop the flatpak-apps subpackage: Dakota removed bluefin/flatpak-apps.bst
   (projectbluefin/dakota@7d66374) and Utah no longer installs it
