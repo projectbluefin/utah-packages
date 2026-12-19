@@ -999,11 +999,13 @@
     },
     {
       "name": "fastfetch",
-      "version": "2.73.0",
-      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.73.0/fastfetch-2.73.0.tar.gz",
-      "filename": "fastfetch-2.73.0.tar.gz",
-      "sha512": "9a132dab0a514905bdbb4323b08d08c769ca340605fc4c9c62312a24fd9515718a73cd27e2304afc306fde6c3f420b99185031d4d48d1f1c846ef0b8b6256c1c",
-      "fallback_urls": []
+      "version": "2.70.0",
+      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.70.0/fastfetch-2.70.0.tar.gz",
+      "filename": "fastfetch-2.70.0.tar.gz",
+      "sha512": "72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/fastfetch/fastfetch-2.70.0.tar.gz/sha512/72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571/fastfetch-2.70.0.tar.gz"
+      ]
     },
     {
       "name": "fcitx5-gtk",
@@ -1105,11 +1107,13 @@
     },
     {
       "name": "flex",
-      "version": "2.7.24",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.24/flex-2.7.24.tar.gz",
-      "filename": "flex-2.7.24.tar.gz",
-      "sha512": "6a567857ce75c09232afc89e35d41c3b21fb2b0c88612cc7b6907a604820c24776ecbf1ab4381128ed46f4d640f1ef1a2209fbe362b204ddf6b3a512008ed5e6",
-      "fallback_urls": []
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+      ]
     },
     {
       "name": "flite",
@@ -4013,12 +4017,14 @@
     },
     {
       "name": "libnvme",
-      "version": "1.17",
-      "url": "https://github.com/linux-nvme/libnvme/archive/v1.17/libnvme-1.17.tar.gz",
-      "filename": "libnvme-1.17.tar.gz",
+      "version": "1.16.2",
+      "url": "https://github.com/linux-nvme/libnvme/archive/v1.16.2/libnvme-1.16.2.tar.gz",
+      "filename": "libnvme-1.16.2.tar.gz",
       "feed": "https://github.com/linux-nvme/libnvme/archive/v1.16.2/libnvme-1.16.2.tar.gz",
-      "sha512": "0ce62925eef595068d64c7c8ab54ea6d5e617656563fd7cee1344b86ed0d4eda9d87168dfa01bb1659bb3c496c34925f18badf52b461a0962e3d903dc349d4df",
-      "fallback_urls": []
+      "sha512": "e3a4b6d4906e7dc5f894042adc6490bc7e71bf096d39f216c8c742bc5c527a701a87cb3ee8eea305fa557d1b312513c3394f7d6030000e320a2d668c53215fb5",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libnvme/libnvme-1.16.2.tar.gz/sha512/e3a4b6d4906e7dc5f894042adc6490bc7e71bf096d39f216c8c742bc5c527a701a87cb3ee8eea305fa557d1b312513c3394f7d6030000e320a2d668c53215fb5/libnvme-1.16.2.tar.gz"
+      ]
     },
     {
       "name": "libogg",
@@ -5942,13 +5948,13 @@
     },
     {
       "name": "python-argcomplete",
-      "version": "3.9.3",
-      "url": "https://files.pythonhosted.org/packages/source/a/argcomplete/argcomplete-3.9.3.tar.gz",
-      "filename": "argcomplete-3.9.3.tar.gz",
+      "version": "3.6.3",
+      "url": "https://files.pythonhosted.org/packages/source/a/argcomplete/argcomplete-3.6.3.tar.gz",
+      "filename": "argcomplete-3.6.3.tar.gz",
       "feed": "https://release-monitoring.org/project/3773",
-      "sha512": "042f8c67f076afebd471d3670437c20f04fa591dfb6e8a533a7a303376808962432ffe150cd99c0b960baebf02bc86906e93dfd8b8f2e859765b517a9af441ac",
+      "sha512": "d07756a8439fd8f30ea2823bbbe35b102c6822af907eed5d43649a378a703d8c20394127a842c9d6ce0af50d333518450d15c29fc3471e178c681ad95fa43a0a",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-argcomplete/argcomplete-3.9.3.tar.gz/sha512/042f8c67f076afebd471d3670437c20f04fa591dfb6e8a533a7a303376808962432ffe150cd99c0b960baebf02bc86906e93dfd8b8f2e859765b517a9af441ac/argcomplete-3.9.3.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/python-argcomplete/argcomplete-3.6.3.tar.gz/sha512/d07756a8439fd8f30ea2823bbbe35b102c6822af907eed5d43649a378a703d8c20394127a842c9d6ce0af50d333518450d15c29fc3471e178c681ad95fa43a0a/argcomplete-3.6.3.tar.gz"
       ]
     },
     {
