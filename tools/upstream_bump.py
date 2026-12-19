@@ -174,6 +174,27 @@ def is_gnome_prerelease(version: str) -> bool:
     )
 
 
+def is_numbered_prerelease(version: str, micro_floor: int) -> bool:
+    """is_prerelease(), plus an opt-in numeric-prerelease micro floor.
+
+    Weston (#1503) spells its alpha, beta and rc releases as a micro of 90
+    or more on the current minor -- 16.0.92 is the rc of 16.0 -- with no
+    marker for is_prerelease() to see, the same shape the GNOME library
+    scheme uses. Unlike is_gnome_prerelease() this rule is not applied to a
+    whole feed: a lock opts in with "prerelease_micro": 90 in
+    config/upstream-sources.json, because forge projects such as libdrm
+    2.4.134 ship stables with large micros (see is_gnome_prerelease()).
+    """
+    if is_prerelease(version):
+        return True
+    parts = tarball_version(version).split(".")
+    return (
+        len(parts) == 3
+        and all(part.isdigit() for part in parts)
+        and int(parts[2]) >= micro_floor
+    )
+
+
 def version_key(version: str) -> tuple[int, ...]:
     """Sort key for a stable GNOME version.
 
@@ -998,7 +1019,9 @@ def forge_proposal(name: str, entry: dict, feed: dict, opener=urllib.request.url
     Prereleases are never proposed, and a forge whose API cannot be read is
     reported and skipped so one unreachable project does not stop the rest.
     An Anitya feed takes the same rule; only where the versions come from
-    differs.
+    differs. A lock carrying "prerelease_micro" (weston, #1503) also treats
+    a numeric micro at or above that floor as a prerelease, via
+    is_numbered_prerelease(); locks without it keep the marker-only rule.
     """
     label = forge_label(feed)
     fetch = anitya_versions if feed["forge"] == "anitya" else forge_versions
@@ -1008,15 +1031,21 @@ def forge_proposal(name: str, entry: dict, feed: dict, opener=urllib.request.url
         return {"name": name, "error": f"{label}: {error}"}
 
     current = entry["version"]
-    newest = newest_stable(available)
+    micro_floor = entry.get("prerelease_micro")
+    if type(micro_floor) is int:
+        def is_excluded(version: str) -> bool:
+            return is_numbered_prerelease(version, micro_floor)
+    else:
+        is_excluded = is_prerelease
+    newest = newest_stable(available, prerelease=is_excluded)
     if newest is None or not newer(newest, current):
         return {"name": name, "module": label, "current": current, "latest": None}
 
     same_major = [
         v for v in available
-        if not is_prerelease(v) and major(v) == major(current)
+        if not is_excluded(v) and major(v) == major(current)
     ]
-    within = newest_stable(same_major)
+    within = newest_stable(same_major, prerelease=is_excluded)
     if within is not None and newer(within, current):
         return {
             "kind": "update",

@@ -167,6 +167,14 @@ the reference when Fedora has one. Seen so far:
   their major, and proposed 2.13 and 1.1.1 as "updates". `2.0b3`-style
   betas with a bare `b` read as post-releases; give such a lock a hold or
   a feed if it ever matters.
+- Some forge projects spell alpha/beta/rc as a large micro with no marker:
+  weston's `16.0.92` is a release candidate, and `is_prerelease()` cannot
+  see it (#1503). Give such a lock an integer `"prerelease_micro": 90` in
+  `config/upstream-sources.json`. `forge_proposal()` then excludes any
+  three-component numeric version whose micro is at or above that floor
+  (`is_numbered_prerelease()`). Do not widen the rule to all forge locks:
+  libdrm 2.4.134 and libfprint 1.94.100 are stables with large micros. A
+  hold blocks only one exact version, so it is not a substitute.
 - A carried patch that stops applying was usually merged upstream. Check
   with `patch -p1 -R --dry-run` against the new tarball: a clean reverse apply
   means drop it, along with anything the spec marks as needed only for it
