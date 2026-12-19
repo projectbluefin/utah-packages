@@ -145,6 +145,21 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(any("other packages" in reason for reason in result.reasons))
 
+    def test_a_direct_consumer_failure_is_attributed_to_its_bumped_provider(self) -> None:
+        bumped = '["intel-gmmlib"]'
+        build_list = '["intel-gmmlib","intel-media-driver-free"]'
+        failed = '["intel-media-driver-free"]'
+        providers = {"intel-media-driver-free": {"intel-gmmlib"}}
+
+        result = verdict(bumped, build_list, failed, "failure")
+
+        self.assertFalse(result.ok)
+        self.assertTrue(any("other packages" in reason for reason in result.reasons))
+        self.assertEqual(
+            holdable(bumped, build_list, failed, "failure", providers=providers),
+            ["intel-gmmlib"],
+        )
+
 
 class HoldableTests(unittest.TestCase):
     """Which failures may be held so the rest of the bump merges.
@@ -183,6 +198,25 @@ class HoldableTests(unittest.TestCase):
     def test_a_failure_outside_the_bump_holds_nothing(self) -> None:
         self.assertEqual(
             holdable('["glib2","gtk4"]', '["glib2","gtk4","pango"]', '["gtk4","pango"]', "failure"), []
+        )
+
+    def test_a_failed_consumer_holds_every_bumped_provider_it_requires(self) -> None:
+        self.assertEqual(
+            holdable(
+                '["glib2","gtk4"]', '["glib2","gtk4","app"]', '["app"]', "failure",
+                providers={"app": {"glib2", "gtk4"}},
+            ),
+            ["glib2", "gtk4"],
+        )
+
+    def test_an_unattributable_failure_keeps_the_whole_run_open(self) -> None:
+        self.assertEqual(
+            holdable(
+                '["glib2","gtk4"]', '["glib2","gtk4","app","pango"]',
+                '["app","pango"]', "failure",
+                providers={"app": {"glib2"}},
+            ),
+            [],
         )
 
     def test_a_failure_on_the_network_holds_nothing(self) -> None:
@@ -460,6 +494,16 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(json.loads((self.tmp / "f.json").read_text()), ["glib2"])
         self.assertEqual(json.loads((self.tmp / "h.json").read_text()), ["glib2"])
 
+    def test_decide_uses_the_consumer_provider_map_for_holds(self) -> None:
+        code, _ = self.decide(
+            "--bumped", '["intel-gmmlib"]',
+            "--build-list", '["intel-gmmlib","intel-media-driver-free"]',
+            "--failed", '["intel-media-driver-free"]', "--result", "failure",
+            "--providers", '{"intel-media-driver-free":["intel-gmmlib"]}',
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), ["intel-gmmlib"])
+
     def test_decide_holds_nothing_for_a_verdict_it_cannot_account_for(self) -> None:
         code, _ = self.decide("--bumped", '["glib2"]', "--build-list", '["glib2"]',
                               "--failed", '["glib2"]', "--result", "cancelled")
@@ -594,13 +638,36 @@ class GateWorkflowTests(unittest.TestCase):
         self.assertTrue(self.workflow["concurrency"]["cancel-in-progress"])
         self.assertIn("github.ref", self.workflow["concurrency"]["group"])
 
-    def test_the_build_is_the_factory_restricted_to_the_bump_and_publishes_nothing(self) -> None:
+    def test_the_build_includes_direct_consumers_and_publishes_nothing(self) -> None:
         build = self.jobs["build"]
         self.assertEqual(build["uses"], "./.github/workflows/rebuild-rpms.yml")
         self.assertIs(build["with"]["skip_publish"], True)
         self.assertEqual(build["with"]["factory_tag"], "latest")
+        self.assertIs(build["with"]["include_direct_buildrequires_dependents"], True)
         self.assertNotIn("publish_tag", build["with"])
         self.assertEqual(build["with"]["packages"], "${{ needs.plan.outputs.packages }}")
+
+    def test_the_gate_passes_the_build_graph_provider_map_to_holdable(self) -> None:
+        verdict_step = next(
+            step for step in self.jobs["merge"]["steps"]
+            if step.get("name") == "Every bumped package and direct consumer built"
+        )
+        self.assertEqual(
+            verdict_step["env"]["PROVIDERS"],
+            "${{ needs.build.outputs.consumer_providers }}",
+        )
+        self.assertIn('--providers "$PROVIDERS"', verdict_step["run"])
+
+        rebuild = yaml.safe_load((WORKFLOWS / "rebuild-rpms.yml").read_text())
+        call_outputs = on(rebuild)["workflow_call"]["outputs"]
+        self.assertEqual(
+            call_outputs["consumer_providers"]["value"],
+            "${{ jobs.prepare.outputs.consumer_providers }}",
+        )
+        self.assertEqual(
+            rebuild["jobs"]["prepare"]["outputs"]["consumer_providers"],
+            "${{ steps.matrix.outputs.consumer_providers }}",
+        )
 
     def test_a_failed_verdict_never_reaches_the_merge(self) -> None:
         steps = self.jobs["merge"]["steps"]
@@ -618,7 +685,10 @@ class GateWorkflowTests(unittest.TestCase):
 
     def test_a_partial_failure_holds_and_regates_without_merging(self) -> None:
         steps = self.jobs["merge"]["steps"]
-        verdict_step = next(s for s in steps if s.get("name") == "Every bumped package built")
+        verdict_step = next(
+            s for s in steps
+            if s.get("name") == "Every bumped package and direct consumer built"
+        )
         self.assertEqual(verdict_step["env"]["BRANCH"], "${{ github.ref_name }}")
         self.assertIn('--branch "$BRANCH"', verdict_step["run"])
         hold = next(s for s in steps if s.get("name") == "Hold the failed packages and gate the rest")
@@ -639,7 +709,7 @@ class GateWorkflowTests(unittest.TestCase):
     def test_a_holds_only_change_builds_nothing(self) -> None:
         self.assertIn("needs.plan.outputs.holds_only != 'true'", self.jobs["build"]["if"])
         verdict_step = next(s for s in self.jobs["merge"]["steps"]
-                            if s.get("name") == "Every bumped package built")
+                            if s.get("name") == "Every bumped package and direct consumer built")
         self.assertIn("--holds-only", verdict_step["run"])
 
     def test_the_required_canary_is_dispatched_for_the_pull_request(self) -> None:
