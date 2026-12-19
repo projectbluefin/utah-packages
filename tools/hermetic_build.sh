@@ -354,6 +354,25 @@ PY
   echo "hermetic repository: $(find "$H/repo" -maxdepth 1 -name "*.rpm" | wc -l) RPMs"
 }
 
+# Failed pods and their /work volumes are gone before anyone can inspect
+# them (Konflux prunes the pod, leaving only "build exit 1" on the
+# PipelineRun). Put the tail of every mock log in the step output itself,
+# bounded, on failure only. The container lane does the same for %check
+# evidence in tools/build_container.sh.
+dump_failure_logs() {
+  echo "===== build failure context: package=${PACKAGE:-unknown} ====="
+  df -h /work 2>/dev/null || true
+  ls -la /work/result /work/hermetic/lock \
+    "/work/reports/check/${PACKAGE:-}" 2>/dev/null || true
+  local f
+  for f in /work/result/*.log /work/hermetic/lock/*.log \
+      "/work/reports/check/${PACKAGE:-}"/attempt-1/*.log; do
+    [ -f "$f" ] || continue
+    echo "===== $f (last 150 lines) ====="
+    tail -n 150 "$f" 2>/dev/null || true
+  done
+}
+
 build() {
   install_tools
   materialize
@@ -414,6 +433,7 @@ build() {
     mkdir -p "/work/reports/check/$PACKAGE"
     cp /work/result/*.log "/work/reports/check/$PACKAGE/" 2>/dev/null || true
     chmod -R a+rX /work/reports/check || true
+    dump_failure_logs
     exit "$status"
   fi
   # Only this package's binaries may leave the job: %build runs as the mock

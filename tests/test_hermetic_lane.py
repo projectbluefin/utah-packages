@@ -359,6 +359,44 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
             # is the verifier's job, and the retry drops it.
             self.assertEqual(path.read_bytes(), bytes(corrupt))
 
+    def test_a_failed_offline_build_prints_bounded_mock_logs_to_the_step(self) -> None:
+        # Failed pods are pruned before their logs can be read, so the failure
+        # path must put the mock log tails in the job/step output (#1540).
+        import subprocess
+        import tempfile
+
+        script = SCRIPT.read_text()
+        self.assertIn("dump_failure_logs() {", script)
+        failure = script[script.index('if [ "$status" -ne 0 ]; then\n    mkdir -p "/work/reports/check/$PACKAGE"'):]
+        self.assertLess(failure.index("dump_failure_logs"), failure.index('exit "$status"'))
+
+        start = script.index("dump_failure_logs() {")
+        helper = script[start:script.index("\n}\n", start) + 3]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "result").mkdir()
+            (root / "hermetic" / "lock").mkdir(parents=True)
+            attempt = root / "reports" / "check" / "probe" / "attempt-1"
+            attempt.mkdir(parents=True)
+            (root / "result" / "build.log").write_text(
+                "".join(f"build line {i}\n" for i in range(200)) + "FAILURE-MARKER\n"
+            )
+            (root / "hermetic" / "lock" / "root.log").write_text("LOCK-FAILURE\n")
+            (attempt / "build.log").write_text("FIRST-ATTEMPT-FAILURE\n")
+            helper = helper.replace("/work", str(root))
+            run = subprocess.run(
+                ["bash", "-c", f"set -euo pipefail\nPACKAGE=probe\n{helper}\ndump_failure_logs"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            self.assertIn("build failure context: package=probe", run.stdout)
+            self.assertIn("FAILURE-MARKER", run.stdout)
+            self.assertIn("LOCK-FAILURE", run.stdout)
+            self.assertIn("FIRST-ATTEMPT-FAILURE", run.stdout)
+            self.assertIn("build line 199", run.stdout)
+            self.assertNotIn("build line 0\n", run.stdout)
+            self.assertIn("last 150 lines", run.stdout)
+
     def test_mock_config_carries_a_ready_bootstrap_image_only_when_asked(self) -> None:
         plain = render()
         self.assertNotIn("bootstrap_image", plain)
