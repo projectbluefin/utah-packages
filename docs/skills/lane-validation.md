@@ -5,10 +5,10 @@ description: Validate wave recipes with dispatched Canary lane runs — lane_pac
 
 # Validating recipe waves with lane runs
 
-A Canary run without package selection builds only the default canary set
-(`libical`, `vulkan-headers`, `vulkan-loader`). A green run that did not name
-your recipes proves nothing about them — this mistake has been made and
-merged on, so treat every unattributed green with suspicion.
+Without package selection, the lane builds the default canary set
+(`libical`, `vulkan-headers`, `vulkan-loader`). The separate `recipe-build`
+gate builds changed recipes against `latest`. Check which jobs named your
+recipes before citing a green run as evidence.
 
 ## Dispatching a lane
 
@@ -36,6 +36,14 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
   required-check display needs admin interpretation at merge time.
 
 ## Reading a lane result
+
+`startup_failure` with `Maximum object size exceeded` in `build-stage.yml`
+can mean too many static calls to `rebuild-rpms.yml`: each expands every
+stage, and a seventh call broke Canary before any job started (#1271).
+`actionlint` does not check this limit. Keep the two parallel cache passes
+in one matrix with distinct names and artifact prefixes. Verify both via
+job results and locks, not the last matrix output. Confirm startup and the
+changed recipe's actual build on GitHub.
 
 - Per-package `rebuild` jobs are the verdict. `plan` succeeding while `build`
   fails usually means dependency resolution (`builddep` conflicts, missing
@@ -91,9 +99,11 @@ merge decisions cite upstream runs.
 
 ## Fork pull requests and the required Canary (#369)
 
-Most pull requests never need this: a pull request that only adds recipes and new
-inventory entries passes `Canary` at once, with nothing built, for forks and
-in-repository branches alike. `config/upstream-sources.json`,
+A fork that changes a recipe needs maintainer-run proof even if the pipeline
+passes are not required. The fork's own run only names changed recipes;
+the `canary/pr-<N>` copy builds them with a separate cache salt. Only
+same-repository recipe-only changes use production cache keys.
+`config/upstream-sources.json`,
 `config/factory-build-backlog.toml` and `config/fedora-primary-sources.txt` are
 recipe inventory, not pipeline, and count only when a change reaches an entry
 that already existed, names a canary package, or leaves them unreadable
@@ -126,8 +136,8 @@ stale `main`, to identify the triggering path.
 
 Changing an existing source-lock entry, including only its primary URL or
 fallback URLs with an unchanged digest, needs this proof even when it changes
-no workflow or build tool. Adding only new non-canary entries does not:
-`pipeline_relevant` applies the inventory exceptions described above. If
+no workflow or build tool. Adding only new non-canary entries does not
+trigger the pipeline passes, but the recipe gate still applies. If
 configuration validation passed, the build jobs were skipped, and Canary's
 `Decide` step reports missing maintainer-run proof, classify the failure as a
 review prerequisite, not a failed package build. Keep the source registration,
@@ -141,9 +151,9 @@ rerun the fork job without proof: neither supplies the missing build evidence,
 and any new head other than a clean merge of a `main` that changed no pipeline
 path invalidates proof for the previous commit (see "A proven head survives
 merges of `main`" below). Finish necessary changes first, then give the
-maintainer the final full head SHA for review and dispatch. The default Canary
-set still does not build the imported recipe; that recipe needs its own scoped
-build and runtime acceptance evidence.
+maintainer the final full head SHA for review and dispatch. Check
+`verify-recipes` for the imported recipe's build; runtime acceptance still
+needs its own evidence.
 
 The witness tests must not freeze the list of workflows allowed to call the
 reusable builder, but every caller must still pass the never-`latest` check:

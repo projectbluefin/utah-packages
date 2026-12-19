@@ -647,15 +647,32 @@ class WorkflowShapeTests(unittest.TestCase):
             {name for name in self.jobs if name != "canary"},
         )
 
-    def test_only_pass1_and_pass4_publish_and_passes_2_and_3_follow_pass1(self) -> None:
+    def test_canary_stays_within_the_rebuild_expansion_budget(self) -> None:
+        # A seventh call expands every build stage again and GitHub rejects
+        # the workflow before even the required check starts (#1271).
+        calls = [j for j in self.jobs.values() if j.get("uses") == "./.github/workflows/rebuild-rpms.yml"]
+        self.assertLessEqual(len(calls), 6)
+
+    def test_both_cache_passes_follow_pass1_and_keep_their_verifier_inputs(self) -> None:
         self.assertNotIn("skip_publish", self.jobs["pass1"]["with"])
         self.assertNotIn("skip_publish", self.jobs["pass4"]["with"])
-        for name in ("pass2", "pass3"):
-            self.assertTrue(self.jobs[name]["with"]["skip_publish"])
-            self.assertIn("pass1", self.jobs[name]["needs"])
-        self.assertEqual(
-            self.jobs["pass3"]["with"]["perturb"], '["python-typing-inspection"]'
-        )
+        build = self.jobs["cache-passes"]
+        self.assertIn("pass1", build["needs"])
+        self.assertIn("cache-passes", self.jobs["verify-cache"]["needs"])
+        self.assertTrue(build["with"]["skip_publish"])
+        self.assertTrue(build["with"]["full"])
+        self.assertTrue(build["with"]["no_factory"])
+        # verify-cache identifies each build by its displayed name and
+        # each lock by its artifact prefix, not by matrix completion order.
+        self.assertEqual(build["name"], "${{ matrix.pass }}")
+        for key in ("packages", "perturb", "artifact_prefix"):
+            self.assertEqual(build["with"][key], "${{ matrix." + key + " }}")
+        self.assertCountEqual(build["strategy"]["matrix"]["include"], [
+            {"pass": "pass2", "packages": "${{ needs.changes.outputs.set }}",
+             "artifact_prefix": "p2-", "perturb": ""},
+            {"pass": "pass3", "packages": "${{ needs.changes.outputs.set_plus }}",
+             "artifact_prefix": "p3-", "perturb": '["python-typing-inspection"]'},
+        ])
 
     def test_pass4_fails_one_package_on_purpose_and_is_judged_separately(self) -> None:
         pass4 = self.jobs["pass4"]["with"]
@@ -680,11 +697,89 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertIn("vulkan-headers", spec)
 
     def test_every_pass_shares_one_salt_and_its_own_artifact_prefix(self) -> None:
-        passes = [n for n, j in self.jobs.items() if j.get("uses")]
-        prefixes = {self.jobs[n]["with"]["artifact_prefix"] for n in passes}
-        self.assertEqual(len(prefixes), len(passes))
+        # recipe-build has its own cache policy, but shares the artifact store.
+        passes = [n for n, j in self.jobs.items() if j.get("uses") and n != "recipe-build"]
+        prefixes = [
+            row["artifact_prefix"]
+            for job in self.jobs.values() if job.get("uses")
+            for row in job.get("strategy", {}).get("matrix", {}).get("include", [job["with"]])
+        ]
+        self.assertEqual(len(set(prefixes)), len(prefixes))
         salts = {self.jobs[n]["with"]["cache_salt"] for n in passes}
         self.assertEqual(salts, {"${{ needs.changes.outputs.salt }}"})
+
+    def test_changed_recipes_build_unpublished_and_gate_the_check(self) -> None:
+        build = self.jobs["recipe-build"]
+        self.assertEqual(build["with"]["factory_tag"], "latest")
+        self.assertTrue(build["with"]["skip_publish"])
+        self.assertNotIn("publish_tag", build["with"])
+        self.assertEqual(build["with"]["cache_salt"], "${{ needs.changes.outputs.recipe_salt }}")
+        self.assertEqual(self.jobs["changes"]["outputs"]["recipe_salt"], "${{ steps.name.outputs.recipe_salt }}")
+        self.assertIn("changes", build["needs"])
+        verify = self.jobs["verify-recipes"]
+        self.assertIn("always()", verify["if"])
+        self.assertIn("bump_gate.py decide", verify["steps"][-1]["run"])
+        gate = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")["run"]
+        # Judged before the "no pipeline path changed" early pass.
+        self.assertLess(gate.index('"$RECIPES" != success'), gate.index('if [ "$RUN" != true ]'))
+
+    def test_only_same_repository_recipe_changes_use_production_keys(self) -> None:
+        step = next(s for s in self.jobs["changes"]["steps"] if s.get("id") == "name")
+        for ref, pr, pipeline, production in (
+            ("77/merge", "77", "false", True),
+            ("77/merge", "77", "true", False),
+            ("canary/pr-77", "", "true", False),  # normal maintainer dispatch
+            ("canary/pr-77", "", "false", False),  # even if no pipeline path changed
+        ):
+            with self.subTest(ref=ref, pipeline=pipeline), tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp) / "outputs"
+                subprocess.run(
+                    ["bash", "-c", step["run"]], cwd=ROOT, check=True, capture_output=True,
+                    env={"PATH": os.environ["PATH"], "GITHUB_OUTPUT": str(output),
+                         "CANARY_SET": self.workflow["env"]["CANARY_SET"], "PR": pr,
+                         "REF_NAME": ref, "RUN": pipeline, "FORCE": "", "LANE_PACKAGES": ""},
+                )
+                values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+                self.assertIn("recipe_salt", values)
+                self.assertEqual(values["recipe_salt"] == "", production)
+
+    def test_a_failed_cache_pass_still_blocks_canary(self) -> None:
+        decide = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")
+        for result, expected in (("success", 0), ("failure", 1), ("skipped", 1)):
+            with self.subTest(result=result):
+                done = subprocess.run(
+                    ["bash", "-c", decide["run"]], capture_output=True,
+                    env={"PATH": os.environ["PATH"], "EVENT": "pull_request", "RUN": "true",
+                         "FORK": "false", "RECIPES": "success",
+                         "RESULTS": json.dumps({"cache-passes": {"result": result}})},
+                )
+                self.assertEqual(done.returncode, expected, done.stderr)
+
+    def test_fork_recipe_changes_need_a_maintainer_built_canary(self) -> None:
+        # A fork cannot push the package cache, so its own run cannot build the
+        # recipes it changes. It must still name them, and then pass only on the
+        # maintainer-run Canary's proof, as a pipeline change does (#1270).
+        recipes = self.jobs["recipes"]
+        self.assertNotIn("fork", recipes["if"])
+        self.assertEqual(recipes["permissions"], {"contents": "read"})
+        self.assertIn("needs.changes.outputs.fork != 'true'", self.jobs["recipe-build"]["if"])
+        decide = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")
+        self.assertEqual(decide["env"]["PLAN"], "${{ needs.recipes.result }}")
+        self.assertEqual(decide["env"]["PACKAGES"], "${{ needs.recipes.outputs.packages }}")
+        gate = decide["run"]
+        # A fork whose recipes could not be named fails; one that changes any
+        # falls through to the proof check instead of the early pass.
+        self.assertIn('"$PLAN" != success', gate)
+        self.assertLess(gate.index("recipes_moved=true"), gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'))
+        self.assertLess(gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'), gate.index("fork_canary.py proof"))
+
+    def test_the_fork_button_copies_recipe_changes(self) -> None:
+        # canary-fork-pr.yml skips a fork whose files cannot affect the canary
+        # set; a recipe change still needs the maintainer-run build.
+        button = yaml.safe_load((CANARY.parent / "canary-fork-pr.yml").read_text())
+        check = next(s for j in button["jobs"].values() for s in j["steps"] if s.get("id") == "check")["run"]
+        self.assertIn("grep -qE '^(packages/|config/upstream-sources\\.json$)' files.txt", check)
+        self.assertLess(check.index("grep -qE"), check.index("action=skip"))
 
 
 class BuildStageShapeTests(unittest.TestCase):
