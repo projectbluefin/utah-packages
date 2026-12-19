@@ -29,8 +29,7 @@ def test_gomaxprocs_patch_is_declared_and_applied_by_goprep():
 
 def test_utah_comment_escapes_rpm_macros():
     # RPM expands macros inside comments; an unescaped %check injects script text.
-    utah_lines = [line for line in SPEC.splitlines() if line.startswith("#") and "Utah:" in line or "%%check" in line]
-    assert any("Utah:" in line for line in utah_lines)
-    for line in SPEC.splitlines():
-        if line.startswith("#") and "1539" in line:
-            assert "%check" not in line.replace("%%check", "")
+    comments = [line for line in SPEC.splitlines() if line.startswith("#")]
+    assert any("Utah:" in line for line in comments)
+    for line in comments:
+        assert re.search(r"(?<!%)%check", line) is None, line
