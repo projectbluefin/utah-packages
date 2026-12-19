@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Only discard a missing-signature image when it is a Canary seed."""
+"""Only discard a missing-signature image when the caller allows it."""
 
 import os
 from pathlib import Path
@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 VERIFIER = ROOT / "tools" / "verify_factory_seed.sh"
 
 
-def run_verifier(publish_tag: str, output: str, status: int) -> subprocess.CompletedProcess[str]:
+def run_verifier(
+    publish_tag: str, output: str, status: int, recover_any_unsigned: str = "",
+) -> subprocess.CompletedProcess[str]:
     with tempfile.TemporaryDirectory() as directory:
         bin_dir = Path(directory) / "bin"
         bin_dir.mkdir()
@@ -29,14 +31,17 @@ def run_verifier(publish_tag: str, output: str, status: int) -> subprocess.Compl
             COSIGN_OUTPUT=output,
             COSIGN_STATUS=str(status),
         )
+        argv = [
+            "bash",
+            str(VERIFIER),
+            "ghcr.io/projectbluefin/utah-packages@sha256:abc123",
+            publish_tag,
+            "^https://github.com/projectbluefin/utah-packages/.*$",
+        ]
+        if recover_any_unsigned:
+            argv.append(recover_any_unsigned)
         return subprocess.run(
-            [
-                "bash",
-                str(VERIFIER),
-                "ghcr.io/projectbluefin/utah-packages@sha256:abc123",
-                publish_tag,
-                "^https://github.com/projectbluefin/utah-packages/.*$",
-            ],
+            argv,
             env=env,
             capture_output=True,
             text=True,
@@ -71,6 +76,20 @@ class VerifyFactorySeedTests(unittest.TestCase):
         result = run_verifier("canary-pr1473", "Error: invalid signature for signer\n", 1)
         self.assertEqual(result.returncode, 1)
         self.assertNotIn("discarding", result.stderr)
+
+    def test_missing_signature_on_branch_tag_with_opt_in_requests_discard(self) -> None:
+        result = run_verifier("chore-dakota-repin", "Error: no signatures found\n", 10, "any")
+        self.assertEqual(result.returncode, 20)
+        self.assertIn("Error: no signatures found", result.stderr)
+
+    def test_opt_in_keeps_other_verification_failures_fatal(self) -> None:
+        result = run_verifier("chore-dakota-repin", "Error: invalid signature for signer\n", 1, "any")
+        self.assertEqual(result.returncode, 1)
+
+    def test_opt_in_passes_a_verified_seed(self) -> None:
+        result = run_verifier("latest", "Verified OK\n", 0, "any")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verified OK", result.stdout)
 
     def test_valid_canary_seed_passes(self) -> None:
         result = run_verifier("canary-pr1473", "Verified OK\n", 0)
