@@ -20,7 +20,16 @@ invariants a change must not break silently.
   push-to-main output goes only to the internal registry; the content-hash
   cache is the in-cluster zot registry only. Adding a GHCR (or any public)
   publish/cache path to `.tekton/` is the Phase 2 cutover, not a
-  drive-by change, and needs the Phase 2 gate evidence on #1481.
+  drive-by change. The maintainers decided on 2026-12-19 to make Konflux
+  the publisher with no dual-run waiting period, so the cutover waits only
+  on its technical prerequisites, chiefly keyless signing. Do not re-add a
+  waiting-period gate, and do not publish unsigned artifacts to GHCR. The
+  decision and its evidence are in
+  [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
+- **Touching `.tekton/**` rebuilds the whole cohort** on that PR and again
+  on its push to `main`. Keep documentation about Konflux in `docs/`, not
+  in `.tekton/README.md`, unless the change needs to touch `.tekton/`
+  anyway.
 - **Pull-request runs are isolated from everything shared (#1565).** A PR
   PipelineRun uses `.tekton/tasks/build-rpm-package-pr.yaml`: no privileged
   step, no registry secret, no registry push, no shared cache PVC, and no
