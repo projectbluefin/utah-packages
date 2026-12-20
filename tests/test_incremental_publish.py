@@ -497,19 +497,28 @@ class SeedImageVerificationTests(unittest.TestCase):
 
     def test_seed_step_verifies_cosign_signature(self):
         script = self._step_script("Verify and seed repository")
-        self.assertIn("cosign verify", script)
-        self.assertIn("--certificate-oidc-issuer", script)
-        self.assertIn("--certificate-identity", script)
+        self.assertIn(
+            'bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp"',
+            script,
+        )
+        verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
+        self.assertIn("cosign verify", verifier)
+        self.assertIn("--certificate-oidc-issuer", verifier)
+        self.assertIn("--certificate-identity-regexp", verifier)
 
     def test_the_signer_is_one_of_exactly_two_workflow_files(self):
         import re
         import subprocess
 
         script = self._step_script("Verify and seed repository")
-        line = next(l for l in script.splitlines() if "--certificate-identity-regexp" in l)
-        expression = line.split("--certificate-identity-regexp", 1)[1].strip()
+        line = next(l for l in script.splitlines() if l.strip().startswith("identity_regexp="))
+        assignment = line.strip()
         pattern = subprocess.run(
-            ["bash", "-c", f"printf '%s' {expression}"],
+            [
+                "bash", "-c",
+                "REPOSITORY=projectbluefin/utah-packages; current_ref=refs/heads/main; "
+                f"{assignment}; printf '%s' \"$identity_regexp\"",
+            ],
             env={"REPOSITORY": "projectbluefin/utah-packages", "current_ref": "refs/heads/main",
                  "PATH": "/usr/bin:/bin"},
             capture_output=True, text=True, check=True,
@@ -529,7 +538,7 @@ class SeedImageVerificationTests(unittest.TestCase):
         script = self._step_script("Verify and seed repository")
         verify_line = next(
             line for line in script.splitlines()
-            if line.strip().startswith("cosign verify")
+            if "tools/verify_factory_seed.sh" in line
         )
         # Must verify the resolved ref@digest variable, never a bare
         # "image:tag" -- the tag can move again after the check.
@@ -539,10 +548,19 @@ class SeedImageVerificationTests(unittest.TestCase):
     def test_cosign_verify_precedes_container_copy(self):
         script = self._step_script("Verify and seed repository")
         self.assertLess(
-            script.index("cosign verify"),
+            script.index("tools/verify_factory_seed.sh"),
             script.index("podman cp"),
             "the image must be verified before anything is copied out of it",
         )
+
+    def test_only_unsigned_canary_seeds_are_discarded(self):
+        script = self._step_script("Verify and seed repository")
+        self.assertIn('if [ "$verify_status" -eq 20 ]; then', script)
+        self.assertIn("current=", script)
+        self.assertIn('elif [ "$verify_status" -ne 0 ]; then', script)
+        verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
+        self.assertIn('[[ "$publish_tag" =~ ^canary-[[:alnum:]._-]+$ ]]', verifier)
+        self.assertIn("grep -Fq 'Error: no signatures found'", verifier)
 
     def test_cosign_is_installed_before_the_seed_step(self):
         names = [str(step.get("name", "")) for step in self.steps]

@@ -29,16 +29,16 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "fastfetch": {
-      "version": "2.72.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
+      "version": "2.73.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "ffmpegthumbnailer": {
       "version": "2.4.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "flex": {
-      "version": "2.7.18",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/48497877881"
+      "version": "2.7.24",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "fribidi": {
       "version": "1.0.18",
@@ -65,16 +65,16 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45569315364"
     },
     "grpc": {
-      "version": "1.86.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+      "version": "1.86.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49495298547"
     },
     "gssproxy": {
       "version": "0.9.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40172661348"
     },
     "gstreamer1-plugins-bad-free": {
-      "version": "1.28.9",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+      "version": "1.28.10",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
     },
     "hidapi": {
       "version": "0.16.0",
@@ -85,8 +85,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
     },
     "igt-gpu-tools": {
-      "version": "2.6",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+      "version": "2.7",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50250614892"
     },
     "imath": {
       "version": "3.2.3",
@@ -112,6 +112,10 @@
       "version": "2.4.4",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45959567388"
     },
+    "libglvnd": {
+      "version": "1.7.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
+    },
     "libimobiledevice-glue": {
       "version": "1.3.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40843653428"
@@ -135,6 +139,10 @@
     "libmodplug": {
       "version": "0.8.9.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+    },
+    "libnvme": {
+      "version": "1.17",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "librime": {
       "version": "1.18.0",
@@ -160,10 +168,6 @@
       "version": "140.17.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "ntfs-3g": {
-      "version": "2026.11.30",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46602989487"
-    },
     "nvme-cli": {
       "version": "3.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45777815860"
@@ -181,8 +185,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
     },
     "python-argcomplete": {
-      "version": "3.8.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/45032947442"
+      "version": "3.9.3",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50459433705"
     },
     "python-dns": {
       "version": "2.9.2",
@@ -199,6 +203,10 @@
     "python-jmespath": {
       "version": "1.1.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40833963568"
+    },
+    "python-linux-procfs": {
+      "version": "0.7.5",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50000857904"
     },
     "python-msgpack": {
       "version": "1.2.3",
@@ -253,12 +261,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
     },
     "udisks2": {
-      "version": "2.12.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43384286878"
-    },
-    "upower": {
-      "version": "1.91.5",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/40848781435"
+      "version": "2.12.1",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49748466193"
     },
     "uutils-coreutils": {
       "version": "0.13.0",
@@ -268,6 +272,10 @@
       "version": "3.3.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
+    "weston": {
+      "version": "16.0.93",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49748466193"
+    },
     "wildmidi": {
       "version": "0.5.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/47494960051"
@@ -275,6 +283,10 @@
     "woff2": {
       "version": "1.0.3",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
+    },
+    "x265": {
+      "version": "4.4",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/49083524343"
     },
     "xdg-terminal-exec": {
       "version": "0.14.4",

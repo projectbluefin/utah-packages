@@ -39,6 +39,12 @@ are tested rather than restated in shell:
         strict subset of the bump plus the holds, for the caller to commit,
         push on top of SHA, and gate again.
 
+    bump_gate.py carry-holds --base REV --main REV --branch REV
+        merge holds added or updated on an open bump PR branch (relative to
+        the merge base) into the working tree's config/bump-holds.json, so a
+        scheduled bump run does not lose unmerged gate holds when the previous
+        bump PR did not merge.
+
     bump_gate.py seen --sha SHA --failed JSON < comment-bodies
         exit 0 when a comment with this exact verdict was already posted.
         Reads the pull request's comment bodies as raw text on stdin.
@@ -450,6 +456,57 @@ def trim(base: str, head: str, held: list[str], run_url: str) -> dict[str, dict]
     return holds
 
 
+def merge_holds(
+    base_holds: dict[str, dict],
+    main_holds: dict[str, dict],
+    branch_holds: dict[str, dict],
+    base_locks: dict[str, dict],
+    main_locks: dict[str, dict],
+) -> tuple[dict[str, dict], list[str]]:
+    """Carry holds added or updated on an unmerged bump branch onto main.
+
+    When the bump gate trims failing packages on bump/upstream-sources and that
+    pull request does not merge before the next scheduled bump run, the new
+    holds live only on the open PR branch. Merging them relative to the merge
+    base preserves gate holds without resurrecting holds deleted or updated on
+    main, and without carrying a hold for a package whose lock on main has
+    already moved or been removed.
+    """
+    merged = dict(main_holds)
+    carried: list[str] = []
+    for name, hold in sorted(branch_holds.items()):
+        if base_holds.get(name) == hold:
+            continue
+        if main_holds.get(name) != base_holds.get(name):
+            continue
+        main_entry = main_locks.get(name)
+        if main_entry is None:
+            continue
+        base_entry = base_locks.get(name)
+        if base_entry is not None and main_entry.get("version") != base_entry.get("version"):
+            continue
+        if main_entry.get("version") == hold["version"]:
+            continue
+        merged[name] = hold
+        carried.append(name)
+    return merged, carried
+
+
+def carry_holds(base: str, main_ref: str, branch: str) -> list[str]:
+    """Merge unmerged holds from `branch` into the working tree's holds file."""
+    base_holds = parse_holds(_show(base, HOLDS))
+    main_holds = parse_holds(_show(main_ref, HOLDS))
+    branch_holds = parse_holds(_show(branch, HOLDS))
+    base_locks = locks_by_name(_lock_at(base))
+    main_locks = locks_by_name(_lock_at(main_ref))
+    merged, carried = merge_holds(
+        base_holds, main_holds, branch_holds, base_locks, main_locks
+    )
+    if carried:
+        (ROOT / HOLDS).write_text(dump_holds(merged))
+    return carried
+
+
 def _cli_plan(args: argparse.Namespace) -> int:
     paths = _git("diff", "--name-only", args.base, args.head).splitlines()
     bad = disallowed(paths)
@@ -551,6 +608,17 @@ def _cli_trim(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cli_carry_holds(args: argparse.Namespace) -> int:
+    try:
+        carried = carry_holds(args.base, args.main, args.branch)
+    except (ValueError, json.JSONDecodeError, subprocess.CalledProcessError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    if carried:
+        print(", ".join(carried))
+    return 0
+
+
 def _cli_requeue(args: argparse.Namespace) -> int:
     try:
         documents = [json.loads(path.read_text()) for path in (args.prs, args.pull, args.runs)]
@@ -587,6 +655,10 @@ def main(argv: list[str] | None = None) -> int:
     trim_cmd.add_argument("--head", required=True)
     trim_cmd.add_argument("--hold", required=True)
     trim_cmd.add_argument("--run-url", required=True)
+    carry_cmd = commands.add_parser("carry-holds")
+    carry_cmd.add_argument("--base", required=True)
+    carry_cmd.add_argument("--main", required=True)
+    carry_cmd.add_argument("--branch", required=True)
     seen_cmd = commands.add_parser("seen")
     seen_cmd.add_argument("--sha", required=True)
     seen_cmd.add_argument("--failed", required=True)
@@ -608,6 +680,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cli_decide(args)
     if args.command == "trim":
         return _cli_trim(args)
+    if args.command == "carry-holds":
+        return _cli_carry_holds(args)
     if args.command == "requeue":
         return _cli_requeue(args)
     return 0 if already_posted(sys.stdin.read(), args.sha, json.loads(args.failed)) else 1
