@@ -47,6 +47,9 @@ pam_yubico
 quota
 qemu
 rpcbind
+# simdutf moves its soname in most releases and vte291 links it. Move it by
+# hand with vte291.
+simdutf
 smartmontools
 spice-vdagent
 # The bootloader: a bad release, or replaced bytes, can leave a machine
