@@ -999,11 +999,13 @@
     },
     {
       "name": "fastfetch",
-      "version": "2.73.1",
-      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.73.1/fastfetch-2.73.1.tar.gz",
-      "filename": "fastfetch-2.73.1.tar.gz",
-      "sha512": "38a5f667197757a3fb43402ec038f92d86d2f08faa5cec9c5a05c864da015db801417deaaa442a78ffb8a76155291081c53b2bdc5ebbc174808823e9d4f53a6f",
-      "fallback_urls": []
+      "version": "2.70.0",
+      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.70.0/fastfetch-2.70.0.tar.gz",
+      "filename": "fastfetch-2.70.0.tar.gz",
+      "sha512": "72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/fastfetch/fastfetch-2.70.0.tar.gz/sha512/72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571/fastfetch-2.70.0.tar.gz"
+      ]
     },
     {
       "name": "fcitx5-gtk",
@@ -6611,12 +6613,14 @@
     },
     {
       "name": "rust-just",
-      "version": "1.60.0",
-      "url": "https://crates.io/api/v1/crates/just/1.60.0/download#/just-1.60.0.crate",
-      "filename": "just-1.60.0.crate",
+      "version": "1.57.0",
+      "url": "https://crates.io/api/v1/crates/just/1.57.0/download#/just-1.57.0.crate",
+      "filename": "just-1.57.0.crate",
       "feed": "https://release-monitoring.org/project/222400",
-      "sha512": "be0e0a8cdf19a9a7ff9e784505f1334c525ed92b104700e08a430f38b8045c4ed18dec7e338195e1eb2c063a3af26497b51238d345e83d292cb179071836c779",
-      "fallback_urls": []
+      "sha512": "6ce10edbc41b3d23dc12dd2cbf27e4fcf84902cce26404a5da520549981a906feb7e11c17f2e1f4c4b2ed111b7cab8431a39b8d57db5175dedcb983d752a71fd",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/rust-just/just-1.57.0.crate/sha512/6ce10edbc41b3d23dc12dd2cbf27e4fcf84902cce26404a5da520549981a906feb7e11c17f2e1f4c4b2ed111b7cab8431a39b8d57db5175dedcb983d752a71fd/just-1.57.0.crate"
+      ]
     },
     {
       "name": "rygel",
@@ -6745,11 +6749,13 @@
     },
     {
       "name": "simdutf",
-      "version": "9.6.0",
-      "url": "https://github.com/simdutf/simdutf/archive/v9.6.0/simdutf-9.6.0.tar.gz",
-      "filename": "simdutf-9.6.0.tar.gz",
-      "sha512": "37fc0cd9f58cf5a1dab769cb8d7521ac59d3ed10fce2333a6b20147e6602a24e6f430cd91869f67cdfcc87658aeb053a60de64182bb051ef244eb7fa8e22ad4f",
-      "fallback_urls": []
+      "version": "9.3.3",
+      "url": "https://github.com/simdutf/simdutf/archive/v9.3.3/simdutf-9.3.3.tar.gz",
+      "filename": "simdutf-9.3.3.tar.gz",
+      "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
+      ]
     },
     {
       "name": "slang",
