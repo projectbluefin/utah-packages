@@ -30,6 +30,13 @@ Source1:        %{archivename}-vendor.tar.bz2
 Source2:        go-vendor-tools.toml
 Source3:        containerd.toml
 
+# Utah: Go 1.25+ sets GOMAXPROCS from the container cgroup CPU quota rather than
+# runtime.NumCPU(). TestRuntimeWithNonEmptyMaxEnvProcs compared GOMAXPROCS
+# against NumCPU() directly, failing %%check in CPU-limited Konflux pods
+# (projectbluefin/utah-packages#1539). Check that setRuntime() preserves the
+# pre-call GOMAXPROCS value when the environment variable is non-empty instead.
+Patch0:         0002-shim-test-handle-cgroup-aware-GOMAXPROCS.patch
+
 BuildRequires:  /usr/bin/go-md2man
 BuildRequires:  btrfs-progs-devel
 BuildRequires:  go-vendor-tools

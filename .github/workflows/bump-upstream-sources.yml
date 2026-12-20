@@ -109,12 +109,45 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
       # tools/upstream_bump.py reads gnome-build-meta's BuildStream elements
       # through tools/audit_gnome_build_meta.py, which parses YAML. Same pin
       # as the audit and validate workflows.
       - name: Install PyYAML
         run: pip install --disable-pip-version-check pyyaml==6.0.3
+
+      # When the previous bump gate held failing packages on bump/upstream-sources
+      # and that pull request did not merge before the next scheduled run, those
+      # holds live only on the open PR branch. Carry any holds added or updated
+      # on that branch (relative to its merge base with main) into the working
+      # tree before upstream_bump.py runs, so it skips the held versions and
+      # create-pull-request preserves them instead of resetting them away (#1509).
+      - name: Carry unmerged holds from the open bump pull request
+        id: carry
+        if: inputs.target-cycle == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          head=$(gh pr list -R "$REPOSITORY" --head bump/upstream-sources --base main \
+            --state open --json headRefOid,isCrossRepository \
+            --jq 'if length == 1 and (.[0].isCrossRepository | not) then .[0].headRefOid else empty end')
+          if [ -z "$head" ]; then
+            echo "no open bump pull request; nothing to carry"
+            exit 0
+          fi
+          git fetch --no-tags --quiet origin "$head"
+          base=$(git merge-base HEAD "$head")
+          carried=$(python3 tools/bump_gate.py carry-holds --base "$base" --main HEAD --branch "$head")
+          if [ -n "$carried" ]; then
+            echo "carried=true" >> "$GITHUB_OUTPUT"
+            echo "carried unmerged holds from $head: $carried"
+          else
+            echo "no unmerged holds to carry from $head"
+          fi
 
       # Report first, unconditionally, so the run's log says what was
       # considered even when nothing is written -- including the candidates
@@ -142,6 +175,13 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           CYCLE: ${{ inputs.target-cycle }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # A relock writes to its own branch (bump/upstream-sources-relock-<pkg>),
+      # never bump/upstream-sources, so it must not carry unrelated holds from
+      # the open daily bump PR.
+      - name: Drop carried holds on a relock branch
+        if: steps.bump.outputs.relock == 'true' && steps.carry.outputs.carried == 'true'
+        run: git checkout HEAD -- config/bump-holds.json
 
       # reports/multimedia-closure.json records each codec recipe's locked
       # version, so a bump that moves one leaves the committed report stale
@@ -198,7 +238,7 @@ jobs:
         run: |
           set -euo pipefail
           paths=(config/upstream-sources.json config/fedora-primary-sources.txt config/bump-holds.json reports/multimedia-closure.json packages/)
-          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE}:refs/remotes/origin/${BASE}"
+          git fetch --no-tags origin "+refs/heads/${BASE}:refs/remotes/origin/${BASE}"
           if [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/${BASE}")" ]; then
             echo "${BASE} has not moved since this run started."
             exit 0
@@ -233,7 +273,7 @@ jobs:
 
       - name: Open reviewable update
         id: cpr
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
         with:
           # Three branch rules, in priority order:
           #   1. A target-cycle run (GNOME-next branches) gets its own PR

@@ -1,5 +1,5 @@
 Name:            libtalloc
-Version:         2.5.0
+Version:         2.6.0
 Release:         %autorelease
 Summary:         The talloc library
 License:         LGPL-3.0-or-later

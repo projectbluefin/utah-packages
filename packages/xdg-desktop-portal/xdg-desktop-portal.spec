@@ -7,7 +7,7 @@
 %global pipewire_version 0.2.90
 
 Name:    xdg-desktop-portal
-Version: 1.22.1
+Version: 1.22.2
 Release: %autorelease
 Summary: Portal frontend service to flatpak
 

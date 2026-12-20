@@ -1,6 +1,6 @@
 Name:           libzen
-Version:        0.4.41
-Release:        11%{?dist}
+Version:        0.4.42
+Release:        1%{?dist}
 Summary:        Shared library for libmediainfo and medianfo*
 
 License:        Zlib
@@ -79,6 +79,9 @@ popd
 
 
 %changelog
+* Fri Dec 18 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.4.42-1
+- Update to 0.4.42
+
 * Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 0.4.41-11
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

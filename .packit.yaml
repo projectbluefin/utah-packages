@@ -4138,6 +4138,24 @@ packages:
     downstream_package_name: qt6-qtdeclarative
     paths:
       - packages/qt6-qtdeclarative
+  qt6-qtlanguageserver:
+    specfile_path: qt6-qtlanguageserver.spec
+    upstream_package_name: qt6-qtlanguageserver
+    downstream_package_name: qt6-qtlanguageserver
+    paths:
+      - packages/qt6-qtlanguageserver
+  qt6-qtshadertools:
+    specfile_path: qt6-qtshadertools.spec
+    upstream_package_name: qt6-qtshadertools
+    downstream_package_name: qt6-qtshadertools
+    paths:
+      - packages/qt6-qtshadertools
+  qt6-qttools:
+    specfile_path: qt6-qttools.spec
+    upstream_package_name: qt6-qttools
+    downstream_package_name: qt6-qttools
+    paths:
+      - packages/qt6-qttools
   qt6-qttranslations:
     specfile_path: qt6-qttranslations.spec
     upstream_package_name: qt6-qttranslations
@@ -4972,6 +4990,12 @@ packages:
     downstream_package_name: webrtc-audio-processing
     paths:
       - packages/webrtc-audio-processing
+  weston:
+    specfile_path: weston.spec
+    upstream_package_name: weston
+    downstream_package_name: weston
+    paths:
+      - packages/weston
   wget2:
     specfile_path: wget2.spec
     upstream_package_name: wget2

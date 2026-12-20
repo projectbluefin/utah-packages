@@ -1,5 +1,5 @@
 Name:           langtable
-Version:        0.0.71
+Version:        0.0.72
 Release:        1%{?dist}
 Summary:        Guessing reasonable defaults for locale, keyboard layout, territory, and language.
 # the translations in languages.xml and territories.xml are (mostly)

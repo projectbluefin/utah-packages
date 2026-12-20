@@ -66,10 +66,10 @@
     },
     {
       "name": "NetworkManager-ssh",
-      "version": "1.4.5",
-      "url": "https://github.com/danfruehauf/NetworkManager-ssh/archive/1.4.5.tar.gz",
-      "filename": "NetworkManager-ssh-1.4.5.tar.gz",
-      "sha512": "5c75f2cfa714e3a5b87a8755c39bd279bb1e7556f4743affca90c0c655dce7e7852f2cfc1233ff8c48a0da1f500b59873794269ab088818df24ee58d527b861f"
+      "version": "1.4.6",
+      "url": "https://github.com/danfruehauf/NetworkManager-ssh/archive/1.4.6.tar.gz",
+      "filename": "NetworkManager-ssh-1.4.6.tar.gz",
+      "sha512": "5216f7ad633595682c406543b57b91aeea4e798e81556436a53d8deab6238b879b4118de04a4ffda8d92db73e4631798c5b40e3dbad9517012250b879f8274d7"
     },
     {
       "name": "OpenCL-ICD-Loader",
@@ -271,10 +271,10 @@
     },
     {
       "name": "antiword",
-      "version": "0.37",
-      "url": "https://github.com/grobian/antiword/archive/3f371a2fd2e8b7ba3c0793381e1a1df0d561f961/antiword-0.37.tar.gz",
-      "filename": "antiword-0.37.tar.gz",
-      "sha512": "83be070c3f34c77d5643eb85c5d14651780cd49c5b4c8aeb358b1b0c691215c56b4d2a6960245b18939ff985d0f5f46b395bac0ec5a2a05ddb81b27ff17038ec"
+      "version": "0.38.1",
+      "url": "https://github.com/grobian/antiword/archive/c23caaab305a081332ee1115e9dff437b313cfbc/antiword-0.38.1.tar.gz",
+      "filename": "antiword-0.38.1.tar.gz",
+      "sha512": "6a3910857b97ce94b883480e537e90bae445555313ec78ba55dfe5f74b081207714a070988f031d93c178a9eb51ed564043721896d490535036cbc8002a4a7bb"
     },
     {
       "name": "appstream",
@@ -421,10 +421,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.12.1",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.1/bluefin.pdf",
-      "filename": "bluefin-docs-26.12.1.pdf",
-      "sha512": "93170d27857f790bde22235694e006713af4d7ee2fcba1c1c90fdd897e519a87bc0794737f07bd846452dcd30c5865c6b6c1fb0b1888f345ad0b46555a5a11c1"
+      "version": "26.12.3",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf",
+      "filename": "bluefin-docs-26.12.3.pdf",
+      "sha512": "8d8da5798450e2039a5d82868e7dd711697e0b5f823e02e07f4c2aa147bba532d6e8d600a8a6bb3a1648b6fa62292aa53c1997335d0bf2be935069d0d34e4335"
     },
     {
       "name": "bluefin-wallpapers",
@@ -519,7 +519,12 @@
       "version": "2.7",
       "url": "https://downloads.sourceforge.net/cupsdriverkodak/c2esp-27.tar.gz",
       "filename": "c2esp-27.tar.gz",
-      "sha512": "d3ff9dc6de7cf692e4be4f4b316f862d271bff06181f0000daf1ce2fb6921f1b24efe88ec24f7b811d78cb9dca18fcba3f17dd5273ac84ceb9f6bfcecedeecce"
+      "sha512": "d3ff9dc6de7cf692e4be4f4b316f862d271bff06181f0000daf1ce2fb6921f1b24efe88ec24f7b811d78cb9dca18fcba3f17dd5273ac84ceb9f6bfcecedeecce",
+      "dist_bump": {
+        "count": 1,
+        "baseline": "38"
+      },
+      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published c2esp still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 38 has not moved, so the .1 counter makes the relink outrank the stale build."
     },
     {
       "name": "cairo",
@@ -555,10 +560,10 @@
     },
     {
       "name": "chairlift",
-      "version": "26.12.6",
-      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.6/chairlift_26.12.6_linux_amd64.tar.gz",
-      "filename": "chairlift-26.12.6-x86_64.tar.gz",
-      "sha512": "c4f9575c3dfa8828bfa03c498aa1ad086672eb68268847797d76ef194fef5314043f34ae736bc5204e0c860ca520759e5b45f38ee5bbf2f2a1a2589d5c71599e"
+      "version": "26.12.10",
+      "url": "https://github.com/projectbluefin/chairlift/releases/download/v26.12.10/chairlift_26.12.10_linux_amd64.tar.gz",
+      "filename": "chairlift-26.12.10-x86_64.tar.gz",
+      "sha512": "56267c9f8351c3ab704a7c114be9830ee84917553565f5dcea5067348da3eca8fb016a753ab71c898fbe72f1d8b8ec3e4167ceface45e6f6ad5a8e9d093d8aaa"
     },
     {
       "name": "chromaprint",
@@ -611,14 +616,12 @@
     },
     {
       "name": "codec2",
-      "version": "1.2.0",
-      "url": "https://github.com/drowe67/codec2/archive/1.2.0/codec2-1.2.0.tar.gz",
-      "filename": "codec2-1.2.0.tar.gz",
+      "version": "1.3.0",
+      "url": "https://github.com/drowe67/codec2/archive/1.3.0/codec2-1.3.0.tar.gz",
+      "filename": "codec2-1.3.0.tar.gz",
       "feed": "https://github.com/drowe67/codec2/archive/1.2.0/codec2-1.2.0.tar.gz",
-      "sha512": "a44e6eb3ec60b81e4dfefaa733c4f8a40c5e2e90454e964b14fbce896edd0877e32d917ce878a619d7e7e544c670231d7d0c9cd35659be6989fd18d474443489",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/codec2/codec2-1.2.0.tar.gz/sha512/a44e6eb3ec60b81e4dfefaa733c4f8a40c5e2e90454e964b14fbce896edd0877e32d917ce878a619d7e7e544c670231d7d0c9cd35659be6989fd18d474443489/codec2-1.2.0.tar.gz"
-      ]
+      "sha512": "d95e8275491ffa7ba0b9b28565ecc90578d6412c21396ec60dc24bcb987e71aac53c95f59ee6e91ce084d90c04d8e941401bc54777c0e730a46bcc4e42ac5867",
+      "fallback_urls": []
     },
     {
       "name": "color-filesystem",
@@ -1180,10 +1183,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.8.1",
-      "url": "https://github.com/dyne/frei0r/archive/v3.8.1/frei0r-plugins-3.8.1.tar.gz",
-      "filename": "frei0r-plugins-3.8.1.tar.gz",
-      "sha512": "3385965df7523f2b134e6630a8a6e9726e3c6781cf196010d31d65e3ac300fd26b5b874ac6c12cbeca78c2752098158edee460580a8c7fcd9a8279c036641d36"
+      "version": "3.9.1",
+      "url": "https://github.com/dyne/frei0r/archive/v3.9.1/frei0r-plugins-3.9.1.tar.gz",
+      "filename": "frei0r-plugins-3.9.1.tar.gz",
+      "sha512": "4974dac82e7408524e3bc31b4741b3aacef3a1be6c246f21d2a5cdf6caebd377bc8df6d79d4ef2a282de93df01250cf9795c1a79fc0fe6deb66755f6096c6399"
     },
     {
       "name": "fribidi",
@@ -1235,13 +1238,13 @@
     },
     {
       "name": "fzf",
-      "version": "0.75.0",
-      "url": "https://github.com/junegunn/fzf/archive/v0.75.0/fzf-0.75.0.tar.gz",
-      "filename": "fzf-0.75.0.tar.gz",
+      "version": "0.76.0",
+      "url": "https://github.com/junegunn/fzf/archive/v0.76.0/fzf-0.76.0.tar.gz",
+      "filename": "fzf-0.76.0.tar.gz",
       "feed": "https://github.com/junegunn/fzf/archive/v0.74.3/fzf-0.74.3.tar.gz",
-      "sha512": "f7bae3b7dfe67addd7aca810f5bb5fab3c67962904c1193b26f125e84fe6a710fde5d8569c39c898be7e0c36e65ac56682ab341d1e04058cd250cdc550264081",
+      "sha512": "bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.75.0.tar.gz/sha512/f7bae3b7dfe67addd7aca810f5bb5fab3c67962904c1193b26f125e84fe6a710fde5d8569c39c898be7e0c36e65ac56682ab341d1e04058cd250cdc550264081/fzf-0.75.0.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.76.0.tar.gz/sha512/bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8/fzf-0.76.0.tar.gz"
       ]
     },
     {
@@ -1991,10 +1994,10 @@
     },
     {
       "name": "gst-editing-services",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-editing-services/gst-editing-services-1.28.9.tar.xz",
-      "filename": "gst-editing-services-1.28.9.tar.xz",
-      "sha512": "f51d64a3f3976c66958e9e6cd0b181d9351624d0c17857a1ab817552ce500a837102ee820d2d8901f0e57b97d09fd93b54c2fabdf5e1cb344c7387e551569ec8",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-editing-services/gst-editing-services-1.28.10.tar.xz",
+      "filename": "gst-editing-services-1.28.10.tar.xz",
+      "sha512": "e28b5a723fb522e083b9921d7a3ff54f81c153870681ff9dc453ea1cc0c18c8c460ddee2185da0ddde30321312f3c9d9e3932f4d08dc56c7b37035814f646c5b",
       "feed": "https://release-monitoring.org/project/230920"
     },
     {
@@ -2022,13 +2025,13 @@
     },
     {
       "name": "gstreamer1",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.9.tar.xz",
-      "filename": "gstreamer-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gstreamer/gstreamer-1.28.10.tar.xz",
+      "filename": "gstreamer-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/1263",
-      "sha512": "64bb8511f46b0c937f138fa7c432784c78d543fe648311c1acf367634af8cdfa5d6592a6b41c93197e78a64f858c15af0b61b03727802a2b52b87a928cef5aed",
+      "sha512": "e281b9d27e65894a68a74935c6fbc6ba35ffccfea8b69bddc72d08cd9624eb495f5acbc7a7a5810f12d996798fac5d18ab5780710df40f6c34c5f189ff94ed92",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1/gstreamer-1.28.9.tar.xz/sha512/64bb8511f46b0c937f138fa7c432784c78d543fe648311c1acf367634af8cdfa5d6592a6b41c93197e78a64f858c15af0b61b03727802a2b52b87a928cef5aed/gstreamer-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1/gstreamer-1.28.10.tar.xz/sha512/e281b9d27e65894a68a74935c6fbc6ba35ffccfea8b69bddc72d08cd9624eb495f5acbc7a7a5810f12d996798fac5d18ab5780710df40f6c34c5f189ff94ed92/gstreamer-1.28.10.tar.xz"
       ]
     },
     {
@@ -2053,25 +2056,25 @@
     },
     {
       "name": "gstreamer1-plugins-base",
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.9.tar.xz",
-      "filename": "gst-plugins-base-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-base/gst-plugins-base-1.28.10.tar.xz",
+      "filename": "gst-plugins-base-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/21850",
-      "sha512": "b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a",
+      "sha512": "55c6bd3bba5d0e49f48386b9ed2b875d13443bd98cc94e812e7685bdba97609477b6782a7bf21b278a61f3ca6dca31a21643cac684e58839427c4e6651edacf1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-base/gst-plugins-base-1.28.9.tar.xz/sha512/b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a/gst-plugins-base-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-base/gst-plugins-base-1.28.10.tar.xz/sha512/55c6bd3bba5d0e49f48386b9ed2b875d13443bd98cc94e812e7685bdba97609477b6782a7bf21b278a61f3ca6dca31a21643cac684e58839427c4e6651edacf1/gst-plugins-base-1.28.10.tar.xz"
       ]
     },
     {
       "name": "gstreamer1-plugins-good",
       "stage": 3,
-      "version": "1.28.9",
-      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.9.tar.xz",
-      "filename": "gst-plugins-good-1.28.9.tar.xz",
+      "version": "1.28.10",
+      "url": "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.10.tar.xz",
+      "filename": "gst-plugins-good-1.28.10.tar.xz",
       "feed": "https://release-monitoring.org/project/21852",
-      "sha512": "b15a759fd03d526d17fcfee3ae3f4fa487b7d1cee21745bd280cb8f7307e8335c39d473740f002d2542481d2db05c181fa1658c4b7cee34ad715ef4f7f02383e",
+      "sha512": "ef83022affea46c2dc28707c7123f1673d17908a3db760b6705944fd4a89b03f8135d74462d9623940968cc7c461b1ca8ef6981eab7139c3284d061b24790fab",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-good/gst-plugins-good-1.28.9.tar.xz/sha512/b15a759fd03d526d17fcfee3ae3f4fa487b7d1cee21745bd280cb8f7307e8335c39d473740f002d2542481d2db05c181fa1658c4b7cee34ad715ef4f7f02383e/gst-plugins-good-1.28.9.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/gstreamer1-plugins-good/gst-plugins-good-1.28.10.tar.xz/sha512/ef83022affea46c2dc28707c7123f1673d17908a3db760b6705944fd4a89b03f8135d74462d9623940968cc7c461b1ca8ef6981eab7139c3284d061b24790fab/gst-plugins-good-1.28.10.tar.xz"
       ]
     },
     {
@@ -2146,10 +2149,10 @@
     },
     {
       "name": "gtksourceview5",
-      "version": "5.22.0",
-      "url": "https://download.gnome.org/sources/gtksourceview/5.22/gtksourceview-5.22.0.tar.xz",
-      "filename": "gtksourceview-5.22.0.tar.xz",
-      "sha512": "e5e2401a891f6174eb06b5b2fe9bb2db08afaeb3aea99c2c3f27787ee47f2afdde1ef06350034993a9281bc1f2a38e9a6f18801077c746f652bbd11d8415b24d"
+      "version": "5.22.1",
+      "url": "https://download.gnome.org/sources/gtksourceview/5.22/gtksourceview-5.22.1.tar.xz",
+      "filename": "gtksourceview-5.22.1.tar.xz",
+      "sha512": "92cd8da7fbdc29ee72acc4adbd4c547ad84c3e65e8db8ae8fe9edbca6652425be4dfffb4127c02b4c5a132966a1784e20180484388511f116cb1475c5b194087"
     },
     {
       "name": "gum",
@@ -2445,12 +2448,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.6",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
-      "filename": "ibus-typing-booster-2.31.6.tar.gz",
-      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
+      "version": "2.31.7",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.7/ibus-typing-booster-2.31.7.tar.gz",
+      "filename": "ibus-typing-booster-2.31.7.tar.gz",
+      "sha512": "f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.7.tar.gz/sha512/f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e/ibus-typing-booster-2.31.7.tar.gz"
       ],
       "stage": 1
     },
@@ -2536,13 +2539,11 @@
     },
     {
       "name": "intel-gmmlib",
-      "version": "22.10.2",
-      "url": "https://github.com/intel/gmmlib/archive/intel-gmmlib-22.10.2.tar.gz",
-      "filename": "intel-gmmlib-22.10.2.tar.gz",
-      "sha512": "577bb4b8ebe8d6e6dcf17b51bade741c0d523b462dfc188384e06d97f74419a27d3480c21f11f605801cb8b14c2d0d20c9d88e71e7da9af48a95590022081da5",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/intel-gmmlib/intel-gmmlib-22.10.2.tar.gz/sha512/577bb4b8ebe8d6e6dcf17b51bade741c0d523b462dfc188384e06d97f74419a27d3480c21f11f605801cb8b14c2d0d20c9d88e71e7da9af48a95590022081da5/intel-gmmlib-22.10.2.tar.gz"
-      ]
+      "version": "22.11.0",
+      "url": "https://github.com/intel/gmmlib/archive/intel-gmmlib-22.11.0.tar.gz",
+      "filename": "intel-gmmlib-22.11.0.tar.gz",
+      "sha512": "b20a18d5fa97d8dac34d920e2be0630479616753809add02bb3109f81dbba913e0750d0b64e022c98f923456cb4999f8defa7ce2a3c3c98277e12524fb2002ce",
+      "fallback_urls": []
     },
     {
       "name": "intel-lpmd",
@@ -2811,10 +2812,10 @@
     },
     {
       "name": "langtable",
-      "version": "0.0.71",
-      "url": "https://github.com/mike-fabian/langtable/releases/download/0.0.71/langtable-0.0.71.tar.gz",
-      "filename": "langtable-0.0.71.tar.gz",
-      "sha512": "882ff885deedc1ca495494842a96494848348cc46db999612c364fd3d6dc88d59d066ed7111fb5d93462be97ac71139e649d7b2ee4f478a4e4f34b733b75774a"
+      "version": "0.0.72",
+      "url": "https://github.com/mike-fabian/langtable/releases/download/0.0.72/langtable-0.0.72.tar.gz",
+      "filename": "langtable-0.0.72.tar.gz",
+      "sha512": "0f083694c072fdb17f1d8c8fd56bc427af2492574991a1935ba3523c9aa5e551eef5b94a1145068798499d97ce60058458b5f0c79f695d3ea9e67d21fe753302"
     },
     {
       "name": "lcms",
@@ -3740,11 +3741,11 @@
     },
     {
       "name": "libinput",
-      "version": "1.32.901",
-      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.901/libinput-1.32.901.tar.bz2",
-      "filename": "libinput-1.32.901.tar.bz2",
+      "version": "1.33.1",
+      "url": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.1/libinput-1.33.1.tar.bz2",
+      "filename": "libinput-1.33.1.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.bz2",
-      "sha512": "c3d342997c92018d237fc8f3c53f9865c721bb4fd0e83fce020eee3fef469c0dd6fe0a0fce8d9306188e1f814034c13987e5b9f5c7defa31ccf5135faf265ae2",
+      "sha512": "4858f4c28f41f25e69bb616357d3a0aee9755b7a8faf689038d6d9e30eb38e6d959332ccf4c6ff94eadeb729a4bfe9106728169fe4c3994435c38e92fb3617f3",
       "fallback_urls": []
     },
     {
@@ -3896,11 +3897,11 @@
     },
     {
       "name": "libmediainfo",
-      "version": "26.10",
-      "url": "https://mediaarea.net/download/source/libmediainfo/26.10/libmediainfo_26.10.tar.xz",
-      "filename": "libmediainfo_26.10.tar.xz",
+      "version": "26.12",
+      "url": "https://mediaarea.net/download/source/libmediainfo/26.12/libmediainfo_26.12.tar.xz",
+      "filename": "libmediainfo_26.12.tar.xz",
       "feed": "https://release-monitoring.org/project/16249",
-      "sha512": "5b155195d92c098c05ea7e9bd5af884350186367297535a3d533a6657bb7a1f0a307d585a10e92caaca0a0d16815c90525b9bb9de9bfc373d44f89cad7ee8c6a"
+      "sha512": "2410ca2c158a3c92c3dbfb4a8b706f2ecd8c94d524b66c9fba514621d2a8d99e08b1e2872c8caab64aebe08eaeafd0e132f44c3d0b17bb88e264bdfe5e0df5de"
     },
     {
       "name": "libmicrohttpd",
@@ -4105,14 +4106,12 @@
     },
     {
       "name": "libpciaccess",
-      "version": "0.19",
-      "url": "https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.19.tar.xz",
-      "filename": "libpciaccess-0.19.tar.xz",
+      "version": "0.19.1",
+      "url": "https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.19.1.tar.xz",
+      "filename": "libpciaccess-0.19.1.tar.xz",
       "feed": "https://release-monitoring.org/project/1703",
-      "sha512": "a20ea0ef3d650e2cdc18423ea4770780ce273c35115eece85dbbb59e5f2e24bdbaf88e53b1648f2c5d4fa34b015a3fe8318721bf5655a86a835db323e6ecd4f7",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libpciaccess/libpciaccess-0.19.tar.xz/sha512/a20ea0ef3d650e2cdc18423ea4770780ce273c35115eece85dbbb59e5f2e24bdbaf88e53b1648f2c5d4fa34b015a3fe8318721bf5655a86a835db323e6ecd4f7/libpciaccess-0.19.tar.xz"
-      ]
+      "sha512": "24d86b191327a2d4c6dd3b7eceb80e5bbc92da0eaa269285089049c15d6ca7039308303f2a0f8e64262ad6c3950dc147cf887f9f29584c8625997369b225c8e8",
+      "fallback_urls": []
     },
     {
       "name": "libpfm",
@@ -4259,10 +4258,10 @@
     },
     {
       "name": "librime",
-      "version": "1.17.0",
-      "url": "https://github.com/rime/librime/archive/1.17.0.tar.gz#/librime-1.17.0.tar.gz",
-      "filename": "librime-1.17.0.tar.gz",
-      "sha512": "0d4a689c5efdf2589d63118d72833329259d5b1ce48eea6590c5317d88b22281b933663df1cf858cad36dd48745be11d117d8ff5fac4813c2e49aca6282eaa44"
+      "version": "1.19.0",
+      "url": "https://github.com/rime/librime/archive/1.19.0.tar.gz#/librime-1.19.0.tar.gz",
+      "filename": "librime-1.19.0.tar.gz",
+      "sha512": "a45bf45b8164fdc7f899d1070ee0bf61ee5f04e1e71fa0e743f18c394c53b70abcc8f2276a379d8a1479eb686fff56d73e48a9692b6afe798730337224eb7d25"
     },
     {
       "name": "librist",
@@ -4369,14 +4368,14 @@
     },
     {
       "name": "libsoup3",
-      "version": "3.8.1",
-      "url": "https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.1.tar.xz",
-      "filename": "libsoup-3.8.1.tar.xz",
+      "version": "3.8.2",
+      "url": "https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.tar.xz",
+      "filename": "libsoup-3.8.2.tar.xz",
       "feed": "https://download.gnome.org/sources/libsoup/3.7/libsoup-3.7.2.tar.xz",
-      "sha512": "a52736ba2c42fd1202613edfe67998676dbd066079dd852de5fb61b87e48c5f31a7a6beb9bb0dc122e8ab08f25ad7b3ce1e944cc20d115a7144b0daf39545cb2",
+      "sha512": "34c23058bb66c7ed88152bdd38d65553c7b066b03bbb080bb746f691fb1b38daad6fdf6e16cc3d7ca18dcd7f115a5fb146f0a0b56bdca306a35e1f9cec6dfe1d",
       "buildroot_icu77": true,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libsoup3/libsoup-3.8.1.tar.xz/sha512/a52736ba2c42fd1202613edfe67998676dbd066079dd852de5fb61b87e48c5f31a7a6beb9bb0dc122e8ab08f25ad7b3ce1e944cc20d115a7144b0daf39545cb2/libsoup-3.8.1.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libsoup3/libsoup-3.8.2.tar.xz/sha512/34c23058bb66c7ed88152bdd38d65553c7b066b03bbb080bb746f691fb1b38daad6fdf6e16cc3d7ca18dcd7f115a5fb146f0a0b56bdca306a35e1f9cec6dfe1d/libsoup-3.8.2.tar.xz"
       ]
     },
     {
@@ -4406,26 +4405,24 @@
     },
     {
       "name": "libtalloc",
-      "version": "2.5.0",
-      "url": "https://www.samba.org/ftp/talloc/talloc-2.5.0.tar.gz",
-      "filename": "talloc-2.5.0.tar.gz",
+      "version": "2.6.0",
+      "url": "https://www.samba.org/ftp/talloc/talloc-2.6.0.tar.gz",
+      "filename": "talloc-2.6.0.tar.gz",
       "feed": "https://release-monitoring.org/project/1733",
-      "sha512": "4503e753ddc3bc4c4279a8a1c6a3c623a228bc1991b35f4d25658602dd9688fc6297d0d535ffd193dcb04a83ce9ac8dc35a8accd35fac329b139f59ceba6891f",
+      "sha512": "b2cab89809203f2ba789c40fac82c2ce162087b34349874abc2cd5e1c0677e4013c952a011043bf142257a885a7005027ce3dae40f521832a6e7a9cfac8b7975",
       "stage": 0,
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libtalloc/talloc-2.5.0.tar.gz/sha512/4503e753ddc3bc4c4279a8a1c6a3c623a228bc1991b35f4d25658602dd9688fc6297d0d535ffd193dcb04a83ce9ac8dc35a8accd35fac329b139f59ceba6891f/talloc-2.5.0.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libtalloc/talloc-2.6.0.tar.gz/sha512/b2cab89809203f2ba789c40fac82c2ce162087b34349874abc2cd5e1c0677e4013c952a011043bf142257a885a7005027ce3dae40f521832a6e7a9cfac8b7975/talloc-2.6.0.tar.gz"
       ]
     },
     {
       "name": "libtatsu",
-      "version": "1.1.1",
-      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.1.1/libtatsu-1.1.1.tar.bz2",
-      "filename": "libtatsu-1.1.1.tar.bz2",
-      "sha512": "f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b",
+      "version": "1.2.0",
+      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.2.0/libtatsu-1.2.0.tar.bz2",
+      "filename": "libtatsu-1.2.0.tar.bz2",
+      "sha512": "86bd095ac6fe971231245ea56171b2329ed28c37798068a62b70c9895f0c94bb77aba29ff06506d52a2fb399f9228f372fba1cc62a651105abeba7fdd4116c2d",
       "stage": 1,
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libtatsu/libtatsu-1.1.1.tar.bz2/sha512/f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b/libtatsu-1.1.1.tar.bz2"
-      ]
+      "fallback_urls": []
     },
     {
       "name": "libtdb",
@@ -4748,11 +4745,11 @@
     },
     {
       "name": "libzen",
-      "version": "0.4.41",
-      "url": "https://mediaarea.net/download/source/libzen/0.4.41/libzen_0.4.41.tar.bz2",
-      "filename": "libzen_0.4.41.tar.bz2",
+      "version": "0.4.42",
+      "url": "https://mediaarea.net/download/source/libzen/0.4.42/libzen_0.4.42.tar.bz2",
+      "filename": "libzen_0.4.42.tar.bz2",
       "feed": "https://release-monitoring.org/project/1810",
-      "sha512": "a65bd9753a4d5676eaaf1c6d3e8d6fbd460b0dfee8a5a80708b3924ad1aa2ecfe0059b6d2c6f6e490a6367727f049cafd5d86fca584e11063cb1ca376e07e529"
+      "sha512": "747b4e67db8cfdc0200c6e80dd18f0791bf9566794b68ac30171c6b44058edb1339c219e0cdde0e7a4960c70328c44acba809356a298e674617a80d0623e897d"
     },
     {
       "name": "lilv",
@@ -5102,10 +5099,10 @@
     },
     {
       "name": "mtr",
-      "version": "0.96",
-      "url": "https://github.com/traviscross/mtr/archive/v0.96/mtr-0.96.tar.gz",
-      "filename": "mtr-0.96.tar.gz",
-      "sha512": "893c5f4623ba437bca309633ce1911c900e33a51252fce5f68ea8e74885302f744198e5616ba0155b4e09fb34eedba7e41ac4507403dc9d657e295ccf66c7d31"
+      "version": "0.97",
+      "url": "https://github.com/traviscross/mtr/archive/v0.97/mtr-0.97.tar.gz",
+      "filename": "mtr-0.97.tar.gz",
+      "sha512": "e1f049c7a5fc1f904c104d2c86102ef88871f85226e533bf3816983bcc0527254e83dd22a4d14bcca9fa7c5c61d3f060625ee8117053fe2116c9c7b9268c7057"
     },
     {
       "name": "mutter",
@@ -5239,13 +5236,13 @@
     },
     {
       "name": "ntfs-3g",
-      "version": "2026.9.28",
-      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.9.28.tgz",
-      "filename": "ntfs-3g_ntfsprogs-2026.9.28.tgz",
+      "version": "2026.12.17",
+      "url": "https://tuxera.com/opensource/ntfs-3g_ntfsprogs-2026.12.17.tgz",
+      "filename": "ntfs-3g_ntfsprogs-2026.12.17.tgz",
       "feed": "https://release-monitoring.org/project/2504",
-      "sha512": "9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f",
+      "sha512": "be6151638dc600dab55884dab3e39fa9ecf13e8eeda461798109a9c57ed42d1dbd9e9a2bcc9913e3cd9dfd0439d9654d7d52745ef5a228d614fddd6c21d86961",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.9.28.tgz/sha512/9300d38e3dc790506f7d5a14c0c5fb4ff567d6acaaaca7f4a3c3a24beb01c54145135be61363302590d9c65cf26c338d57cf7eb1757c785f5d3586335bc3480f/ntfs-3g_ntfsprogs-2026.9.28.tgz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ntfs-3g/ntfs-3g_ntfsprogs-2026.12.17.tgz/sha512/be6151638dc600dab55884dab3e39fa9ecf13e8eeda461798109a9c57ed42d1dbd9e9a2bcc9913e3cd9dfd0439d9654d7d52745ef5a228d614fddd6c21d86961/ntfs-3g_ntfsprogs-2026.12.17.tgz"
       ],
       "stage": 1
     },
@@ -6187,13 +6184,11 @@
     },
     {
       "name": "python-pam",
-      "version": "2.1.1",
-      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.1/python-pam-2.1.1.tar.gz",
-      "filename": "python-pam-2.1.1.tar.gz",
-      "sha512": "ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-pam/python-pam-2.1.1.tar.gz/sha512/ef1c3f904d70dea81cb6f2c5166096db226939c657ed7bb397a100718973ca2bc0f9dad5d862f2e4b6fa57ec43ddc2bc86932a16fffa03b6f769d57f8b74fc1c/python-pam-2.1.1.tar.gz"
-      ]
+      "version": "2.1.2",
+      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.2/python-pam-2.1.2.tar.gz",
+      "filename": "python-pam-2.1.2.tar.gz",
+      "sha512": "40a0ca2ecb1488fc86a32f1ce94576f0f27cff8cfd52dea80b93fa099ac0c2d1a7c2aa99fbc2a968195e1e49b55bb2fa1d72248b285eefcc072c82469f8b9b02",
+      "fallback_urls": []
     },
     {
       "name": "python-pexpect",
@@ -6382,32 +6377,62 @@
     },
     {
       "name": "qt6-qtdeclarative",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtdeclarative-everywhere-src-6.11.2.tar.xz",
-      "filename": "qtdeclarative-everywhere-src-6.11.2.tar.xz",
-      "sha512": "012eeaeb9c492d31a71d463a8abe13ebc5ae0661677977c738082f95576befe123df80cf45bd2733ef7a5ed897693234a3a6c5e7060be01757424dca397e0056",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtdeclarative-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtdeclarative-everywhere-src-6.12.0.tar.xz",
+      "sha512": "7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtdeclarative/qtdeclarative-everywhere-src-6.11.2.tar.xz/sha512/012eeaeb9c492d31a71d463a8abe13ebc5ae0661677977c738082f95576befe123df80cf45bd2733ef7a5ed897693234a3a6c5e7060be01757424dca397e0056/qtdeclarative-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtdeclarative/qtdeclarative-everywhere-src-6.12.0.tar.xz/sha512/7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1/qtdeclarative-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qtlanguageserver",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtlanguageserver-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtlanguageserver-everywhere-src-6.12.0.tar.xz",
+      "sha512": "b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtlanguageserver/qtlanguageserver-everywhere-src-6.12.0.tar.xz/sha512/b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333/qtlanguageserver-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qtshadertools",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtshadertools-everywhere-src-6.12.0.tar.xz",
+      "sha512": "2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtshadertools/qtshadertools-everywhere-src-6.12.0.tar.xz/sha512/2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856/qtshadertools-everywhere-src-6.12.0.tar.xz"
+      ]
+    },
+    {
+      "name": "qt6-qttools",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttools-everywhere-src-6.12.0.tar.xz",
+      "filename": "qttools-everywhere-src-6.12.0.tar.xz",
+      "sha512": "0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttools/qttools-everywhere-src-6.12.0.tar.xz/sha512/0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646/qttools-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
       "name": "qt6-qttranslations",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qttranslations-everywhere-src-6.11.2.tar.xz",
-      "filename": "qttranslations-everywhere-src-6.11.2.tar.xz",
-      "sha512": "827b257708d83013b3dac75ca4275b7fbf48465addb96bac139ddb0ab518de83ca5a6aa7ebc24a38970b214bfbf0a99056d5ac4e9f3720876e11db6b7046eb67",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qttranslations-everywhere-src-6.12.0.tar.xz",
+      "filename": "qttranslations-everywhere-src-6.12.0.tar.xz",
+      "sha512": "98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttranslations/qttranslations-everywhere-src-6.11.2.tar.xz/sha512/827b257708d83013b3dac75ca4275b7fbf48465addb96bac139ddb0ab518de83ca5a6aa7ebc24a38970b214bfbf0a99056d5ac4e9f3720876e11db6b7046eb67/qttranslations-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttranslations/qttranslations-everywhere-src-6.12.0.tar.xz/sha512/98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9/qttranslations-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
       "name": "qt6-qtwayland",
-      "version": "6.11.2",
-      "url": "https://download.qt.io/official_releases/qt/6.11/6.11.2/submodules/qtwayland-everywhere-src-6.11.2.tar.xz",
-      "filename": "qtwayland-everywhere-src-6.11.2.tar.xz",
-      "sha512": "1bf50e38615010877e21f664b941d5227827cc4086631de885f7aff1e8c73fef9fcbbd7453b3132284134875458e748358fcdf3c823862f511178f63e6bc9918",
+      "version": "6.12.0",
+      "url": "https://download.qt.io/official_releases/qt/6.12/6.12.0/submodules/qtwayland-everywhere-src-6.12.0.tar.xz",
+      "filename": "qtwayland-everywhere-src-6.12.0.tar.xz",
+      "sha512": "ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtwayland/qtwayland-everywhere-src-6.11.2.tar.xz/sha512/1bf50e38615010877e21f664b941d5227827cc4086631de885f7aff1e8c73fef9fcbbd7453b3132284134875458e748358fcdf3c823862f511178f63e6bc9918/qtwayland-everywhere-src-6.11.2.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtwayland/qtwayland-everywhere-src-6.12.0.tar.xz/sha512/ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473/qtwayland-everywhere-src-6.12.0.tar.xz"
       ]
     },
     {
@@ -6663,13 +6688,13 @@
     {
       "name": "sdl2-compat",
       "stage": 4,
-      "version": "2.32.74",
-      "url": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.74/sdl2-compat-2.32.74.tar.gz",
-      "filename": "sdl2-compat-2.32.74.tar.gz",
+      "version": "2.32.76",
+      "url": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.76/sdl2-compat-2.32.76.tar.gz",
+      "filename": "sdl2-compat-2.32.76.tar.gz",
       "feed": "https://github.com/libsdl-org/sdl2-compat/archive/release-2.32.70/sdl2-compat-2.32.70.tar.gz",
-      "sha512": "af38165d719916b50e093f2847cb13f36d6d02c44e9d8a8fff8f64264f917940238e763f0d61b7fc6ce249cfc3650dcd5561d59d45824e4b36b8a0442ad4a802",
+      "sha512": "8e2e8f61fdaa4bfae783c77e9a4d5d64b1f94336d8d3b5192fcd50eb94f214fa84635a16da44aca0016b88a261c2959c4efdd7ab1c501e8b50143be36e1a7592",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/sdl2-compat/sdl2-compat-2.32.74.tar.gz/sha512/af38165d719916b50e093f2847cb13f36d6d02c44e9d8a8fff8f64264f917940238e763f0d61b7fc6ce249cfc3650dcd5561d59d45824e4b36b8a0442ad4a802/sdl2-compat-2.32.74.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/sdl2-compat/sdl2-compat-2.32.76.tar.gz/sha512/8e2e8f61fdaa4bfae783c77e9a4d5d64b1f94336d8d3b5192fcd50eb94f214fa84635a16da44aca0016b88a261c2959c4efdd7ab1c501e8b50143be36e1a7592/sdl2-compat-2.32.76.tar.gz"
       ]
     },
     {
@@ -6795,13 +6820,11 @@
     },
     {
       "name": "sos",
-      "version": "4.12.1",
-      "url": "https://github.com/sosreport/sos/archive/4.12.1.tar.gz",
-      "filename": "4.12.1.tar.gz",
-      "sha512": "74dc6e3d4f53db0f2e910ce419b7a06754d0bc30b3d0cf724e960c43583e2c965039f3a7d603c89be1d8b7592bbb83835128d855c59f14e58e618253c87c6401",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/sos/4.12.1.tar.gz/sha512/74dc6e3d4f53db0f2e910ce419b7a06754d0bc30b3d0cf724e960c43583e2c965039f3a7d603c89be1d8b7592bbb83835128d855c59f14e58e618253c87c6401/4.12.1.tar.gz"
-      ]
+      "version": "4.12.2",
+      "url": "https://github.com/sosreport/sos/archive/4.12.2.tar.gz",
+      "filename": "4.12.2.tar.gz",
+      "sha512": "5046e7a1f5c17dbc779448cc28dfd8f10cc34ec3dda145232c5c598b8e06c0e3c7b1aa498c12395d62cb6343c4b551b279c97976312e9d8ead7c3dd27312fba3",
+      "fallback_urls": []
     },
     {
       "name": "sound-theme-freedesktop",
@@ -6918,7 +6941,12 @@
       "version": "2.0.1",
       "url": "https://github.com/OpenPrinting/splix/releases/download/2.0.1/splix-2.0.1.tar.xz",
       "filename": "splix-2.0.1.tar.xz",
-      "sha512": "45708d65576e87c9f0c9cc7d4919ea19b1418bb932854b14a80bbcf890e28f7ee11ac64a5b9ccca1b8f4aec803822392ab738329d3e9894ad60b5393bffeef74"
+      "sha512": "45708d65576e87c9f0c9cc7d4919ea19b1418bb932854b14a80bbcf890e28f7ee11ac64a5b9ccca1b8f4aec803822392ab738329d3e9894ad60b5393bffeef74",
+      "dist_bump": {
+        "count": 1,
+        "baseline": "7"
+      },
+      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published splix still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 7 has not moved, so the .1 counter makes the relink outrank the stale build."
     },
     {
       "name": "squashfs-tools",
@@ -7114,11 +7142,11 @@
     },
     {
       "name": "tailscale",
-      "version": "1.106.4",
-      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.4_amd64.tgz",
-      "filename": "tailscale_1.106.4_amd64.tgz",
+      "version": "1.106.6",
+      "url": "https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz",
+      "filename": "tailscale_1.106.6_amd64.tgz",
       "feed": "https://release-monitoring.org/project/141585",
-      "sha512": "88dbc5a2252d6534d4d7e37874395296162cfa5263d7cedcda16bca0405094084849466ebdcba3f9ae73364b9022f9c7c2f2a1741841cec1f480a61c7da2e399"
+      "sha512": "0abb39ce77ec52fec1d447fb6b3f148193523ea1507cdb5bdc04aef342d1882ff65994fe6fcbd1c83c1b771a6dd7bc2420e5b1caa39b8887ecd0e43094d94c29"
     },
     {
       "name": "tcpdump",
@@ -7151,10 +7179,10 @@
     },
     {
       "name": "tesseract",
-      "version": "5.5.5",
-      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.5/tesseract-5.5.5.tar.gz",
-      "filename": "tesseract-5.5.5.tar.gz",
-      "sha512": "550ec98393e213b49e530e5f3c5f0153c85eeb2bc885d1453320e13aecd37eec2b9260bb411bc78b76592c9ca8c39c35f765bebe04336bc5d1e3eb4b3fc258bb"
+      "version": "5.5.6",
+      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.6/tesseract-5.5.6.tar.gz",
+      "filename": "tesseract-5.5.6.tar.gz",
+      "sha512": "127762c872744c567654937b6128330ba5615441a46ed538674bb5fa4a2769f2acd3e8f2515b037bbae30a3c9072fa325b948768250e18d631b67bd1b0238d82"
     },
     {
       "name": "tesseract-tessdata",
@@ -7362,13 +7390,13 @@
     },
     {
       "name": "upower",
-      "version": "1.91.3",
-      "url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2",
-      "filename": "upower-v1.91.3.tar.bz2",
+      "version": "1.91.6",
+      "url": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.6/upower-v1.91.6.tar.bz2",
+      "filename": "upower-v1.91.6.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2",
-      "sha512": "f880dcdf170c3b6c31c83edcdccfc60a93879224678dbe6aa1907e61b4690863ad5dc38421c0f98b5e3cff9993a15dbc9f07b2cf6fd4eccf576939ddd2b57802",
+      "sha512": "1bda4a425ed75b7c38b2555b0e892463a8206dca4845cb49227550f5fae08d0346f9bb7a6c427d88a21a2ce9c80a229bd26e480d0fb31a6c6bc0bc87ce3ba3bd",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/upower/upower-v1.91.3.tar.bz2/sha512/f880dcdf170c3b6c31c83edcdccfc60a93879224678dbe6aa1907e61b4690863ad5dc38421c0f98b5e3cff9993a15dbc9f07b2cf6fd4eccf576939ddd2b57802/upower-v1.91.3.tar.bz2"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/upower/upower-v1.91.6.tar.bz2/sha512/1bda4a425ed75b7c38b2555b0e892463a8206dca4845cb49227550f5fae08d0346f9bb7a6c427d88a21a2ce9c80a229bd26e480d0fb31a6c6bc0bc87ce3ba3bd/upower-v1.91.6.tar.bz2"
       ]
     },
     {
@@ -7660,6 +7688,16 @@
       ]
     },
     {
+      "name": "weston",
+      "version": "16.0.2",
+      "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
+      "filename": "weston-16.0.2.tar.xz",
+      "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
+      ]
+    },
+    {
       "name": "wget2",
       "version": "2.3.0",
       "url": "https://ftp.gnu.org/gnu/wget/wget2-2.3.0.tar.gz",
@@ -7709,11 +7747,11 @@
     {
       "name": "wireplumber",
       "stage": 4,
-      "version": "0.5.20",
-      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.20/wireplumber-0.5.20.tar.bz2",
-      "filename": "wireplumber-0.5.20.tar.bz2",
+      "version": "0.5.21",
+      "url": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.21/wireplumber-0.5.21.tar.bz2",
+      "filename": "wireplumber-0.5.21.tar.bz2",
       "feed": "https://gitlab.freedesktop.org/pipewire/wireplumber/-/archive/0.5.14/wireplumber-0.5.14.tar.bz2",
-      "sha512": "694285fddd06172c9c9f069fcc4f183da9e0a847eaabf03c6781fe12bd9c56310b6ee827d92dacf56a32728a61c0432e5105f3191ee9eedcf7f0e386f790882f",
+      "sha512": "323c4dbd47fdd511278ce2d766cba902fe1de615a1e150a1affb1ebf74870751db3192f230aa753f06d5f2fe7c271f48a7fe75506de965b9e49177591de244c6",
       "fallback_urls": []
     },
     {
@@ -7859,13 +7897,11 @@
     },
     {
       "name": "xdg-desktop-portal",
-      "version": "1.22.1",
-      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.1/xdg-desktop-portal-1.22.1.tar.xz",
-      "filename": "xdg-desktop-portal-1.22.1.tar.xz",
-      "sha512": "c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/xdg-desktop-portal/xdg-desktop-portal-1.22.1.tar.xz/sha512/c37319e84d8830e19e1fe4dd21d909c2fd9d7a9deb2720d3f83d33bbe00bac4c22e49018c1c8be0d0c4c038a9a236748ba03c73d2f1351de7bf9ad4fbffee4c8/xdg-desktop-portal-1.22.1.tar.xz"
-      ]
+      "version": "1.22.2",
+      "url": "https://github.com/flatpak/xdg-desktop-portal/releases/download/1.22.2/xdg-desktop-portal-1.22.2.tar.xz",
+      "filename": "xdg-desktop-portal-1.22.2.tar.xz",
+      "sha512": "810aa4ef1b4bca089e48694e363cb8e4037b07a51e96068aca61f8c856bea9eb6a02ea47174799ef14f096c016432f9d8e8f0d5cddc5fb65dd89092d2ea727a7",
+      "fallback_urls": []
     },
     {
       "name": "xdg-desktop-portal-gnome",
