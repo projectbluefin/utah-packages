@@ -541,6 +541,20 @@ Constraints that shaped it, so they are not rediscovered:
   held version sooner, delete its entry, normally in the pull request that
   fixes the recipe. A hold set by a flaky build waits for the next release
   unless a human deletes it.
+- Unmerged gate holds survive across daily bump runs (#1509). When the gate
+  commits a hold on `bump/upstream-sources` and that pull request does not
+  merge before the next scheduled bump run, `main` does not yet carry the
+  hold. Before `upstream_bump.py` runs, `bump-upstream-sources.yml` checks
+  for the unique open same-repository `bump/upstream-sources` pull request
+  into `main` and runs `bump_gate.py carry-holds` against its merge base with
+  `HEAD`. Holds added or updated on that branch are merged into the working
+  tree's `config/bump-holds.json` without resurrecting holds deleted or
+  updated on `main` and without carrying a hold whose lock on `main` has
+  already moved or been removed. `upstream_bump.py` then skips the held
+  versions and `create-pull-request` keeps them on the branch until a gate
+  run merges them. Relock dispatches (`bump/upstream-sources-relock-<pkg>`)
+  drop carried holds so they do not mix unrelated daily holds into a
+  single-package relock pull request.
 - Any other failed verdict leaves the pull request open with one comment per
   verdict per commit (marker `<!-- bump-gate: sha=... failed=[...] -->`).
   Other non-merge outcomes leave no comment: a refused diff or a failed or

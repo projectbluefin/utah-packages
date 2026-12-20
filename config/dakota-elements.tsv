@@ -1,15 +1,15 @@
 element	name	in_image	sources	version	url	patches	files	apps	units	commands
 bluefin/alsa-utils.bst	alsa-utils	yes	tar	1.2.16	https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2	0	38	0	3	18
-bluefin/bindmounts.bst	bindmounts	yes	local			0	3	0	0	0
-bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.1	https://github.com/projectbluefin/documentation/releases/download/26.12.1/bluefin.pdf	0	1	0	0	0
+bluefin/bindmounts.bst	bindmounts	yes	local			0	2	0	0	0
+bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.2	https://github.com/projectbluefin/documentation/releases/download/26.12.2/bluefin.pdf	0	1	0	0	0
 bluefin/boost.bst	boost	no	anitya	f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb	https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2	0	0	0	0	0
 bluefin/boot-splash-kargs.bst	boot-splash-kargs	yes				0	1	0	0	0
 bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
-bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:a0af46ae477b366f1a39274b14e7fd724bf7f2ebc1f2c64eb4413f26d3509a73	https://ghcr.io	0	1	0	0	0
+bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:0d3ecfc53f6d860e7d82edfeb6233295022f934376379812408c5a979ae65b38	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
-bluefin/chairlift.bst	chairlift	yes	tar	26.12.7	https://github.com/projectbluefin/chairlift/releases/download/v26.12.7/chairlift_26.12.7_linux_amd64.tar.gz	0	5	0	0	1
-bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	2	295	4	18	10
+bluefin/chairlift.bst	chairlift	yes	tar	26.12.9	https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz	0	5	0	0	1
+bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	1	298	4	21	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
 bluefin/deps.bst	deps	no				0	0	0	0	0
@@ -29,17 +29,17 @@ bluefin/gnome-ponytail-daemon.bst	gnome-ponytail-daemon	yes	git_repo	0.0.12	http
 bluefin/gnome-shell-extensions.bst	gnome-shell-extensions	no				0	0	0	0	0
 bluefin/gtk4-layer-shell.bst	gtk4-layer-shell	yes	tar	1.3.0	https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz	0	3	0	0	0
 bluefin/gum.bst	gum	yes	tar	2.0.2	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz	0	6	0	0	1
-bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.8	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
+bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
 bluefin/ibus-rime.bst	ibus-rime	yes	git_repo	1.6.1	https://github.com/rime/ibus-rime.git	0	11	0	0	0
 bluefin/ifuse.bst	ifuse	yes	tar	1.2.1	https://github.com/libimobiledevice/ifuse/releases/download/1.2.1/ifuse-1.2.1.tar.bz2	0	2	0	0	1
-bluefin/incus-deps/cowsql.bst	cowsql	yes	git_repo+patch_queue	1.15.9	https://github.com/cowsql/cowsql.git	1	1	0	0	0
+bluefin/incus-deps/cowsql.bst	cowsql	yes	git_repo	1.15.10	https://github.com/cowsql/cowsql.git	0	1	0	0	0
 bluefin/incus-deps/libuv.bst	libuv	yes	git_repo	1.53.0	https://github.com/libuv/libuv.git	0	8	0	0	0
 bluefin/incus-deps/lxc.bst	lxc	yes	git_repo	6.0.6	https://github.com/lxc/lxc.git	0	33	0	0	0
 bluefin/incus-deps/lxcfs.bst	lxcfs	yes	git_repo	6.0.6	https://github.com/lxc/lxcfs.git	0	6	0	1	1
 bluefin/incus-deps/raft.bst	raft	yes	git_repo	0.22.1	https://github.com/cowsql/raft.git	0	1	0	0	0
-bluefin/incus.bst	incus	yes	local+tar	7.7.0	https://github.com/lxc/incus/releases/download/v7.7.0/incus-7.7.0.tar.gz	0	88	0	5	2
+bluefin/incus.bst	incus	yes	local+tar	7.8.0	https://github.com/lxc/incus/releases/download/v7.8.0/incus-7.8.0.tar.gz	0	90	0	5	2
 bluefin/intel-media-driver.bst	intel-media-driver	yes				0	1	0	0	0
-bluefin/just-overrides.bst	just-overrides	yes	local			0	7	0	0	0
+bluefin/just-overrides.bst	just-overrides	yes	local			0	4	0	0	0
 bluefin/kanata.bst	kanata	yes	cargo2+git_repo	1.13.0	https://github.com/jtroo/kanata.git	0	10	0	1	1
 bluefin/kexec-disable.bst	kexec-disable	yes				0	1	0	0	0
 bluefin/leveldb.bst	leveldb	yes	git_repo	1.23	https://github.com/google/leveldb.git	0	5	0	0	0
@@ -76,16 +76,16 @@ bluefin/shell-extensions/app-indicators.bst	app-indicators	yes	git_repo	52da5222
 bluefin/shell-extensions/bazaar-companion.bst	bazaar-companion	yes	git_repo	0d3af1137b1b2407499c72d1e7aecc528eebccf5	https://github.com/bazaar-org/bazaar-companion.git	0	5	0	0	0
 bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	66c7e7a282f6cbee7b3d36004a7aca91d8ce35af	https://github.com/aunetx/blur-my-shell.git	0	187	0	0	0
 bluefin/shell-extensions/caffeine.bst	caffeine	yes	git_repo	0c35fdf997d2ffaa34f90b2cae7695b9014bc59c	https://github.com/eonpatapon/gnome-shell-extension-caffeine.git	0	42	0	0	0
-bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	35	0	0	0
+bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	33	0	0	0
 bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo	4f3543407fa7a866cb933a114342832a17da6f91	https://github.com/micheleg/dash-to-dock.git	0	70	0	0	0
 bluefin/shell-extensions/disable-ext-validator.bst	disable-ext-validator	yes				0	1	0	0	0
 bluefin/shell-extensions/fuzzy-application-search.bst	fuzzy-application-search	yes	git_repo	6f8185b86963dfba89028f814c8c4af0e327fc6a	https://codeberg.org/mkhl/gnome-shell-extension-fuzzy-application-search.git	0	6	0	0	0
 bluefin/shell-extensions/gradia-capture.bst	gradia-capture	yes	git_repo	0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9	https://github.com/AlexanderVanhee/gradia-capture.git	0	29	0	0	0
 bluefin/shell-extensions/gsconnect.bst	gsconnect	yes	git_repo	61cc76b966f95a19d396fe0fc42a755fcb902bd4	https://github.com/gsconnect/gnome-shell-extension-gsconnect.git	0	188	2	0	0
-bluefin/shell-extensions/power-status-color.bst	power-status-color	yes	zip	26.12.1	https://github.com/projectbluefin/bluefin-bling/releases/download/26.12.1/power-status-color.zip	0	4	0	0	0
+bluefin/shell-extensions/power-status-color.bst	power-status-color	yes	zip	26.12.2	https://github.com/projectbluefin/bluefin-bling/releases/download/26.12.2/power-status-color.zip	0	4	0	0	0
 bluefin/shell-extensions/quicksettings-audio-devices-hider.bst	quicksettings-audio-devices-hider	yes	zip	dafb58f3898964296ec5afef953a1acb516b26ef39c1b3998d6c7c7afd930165	https://extensions.gnome.org/download-extension/quicksettings-audio-devices-hider@marcinjahn.com.shell-extension.zip?version_tag=79443	0	6	0	0	0
 bluefin/shell-extensions/quicksettings-audio-devices-renamer.bst	quicksettings-audio-devices-renamer	yes	zip	042a82d17c4c9952a8d9ff715c68cc39737d4031d86afa9731066ddf588ba8ce	https://extensions.gnome.org/download-extension/quicksettings-audio-devices-renamer@marcinjahn.com.shell-extension.zip?version_tag=77570	0	6	0	0	0
-bluefin/shell-extensions/syncthing-toggle.bst	syncthing-toggle	yes	zip	26.12.1	https://github.com/projectbluefin/bluefin-bling/releases/download/26.12.1/syncthing-toggle.zip	0	12	0	0	0
+bluefin/shell-extensions/syncthing-toggle.bst	syncthing-toggle	yes	zip	26.12.2	https://github.com/projectbluefin/bluefin-bling/releases/download/26.12.2/syncthing-toggle.zip	0	12	0	0	0
 bluefin/shell-extensions/tailscale-qs.bst	tailscale-qs	yes	git_repo+patch	3efe7313f6b67cfb7681beea748693b9554a4ff7	https://github.com/tailscale-qs/tailscale-gnome-qs.git	1	8	0	0	0
 bluefin/shell-extensions/tilingshell.bst	tilingshell	yes	zip	17ab42f990d9b55f66009f50089ca172c62d206b03d0534ac5d9b63cf44e1cd1	https://extensions.gnome.org/download-extension/tilingshell@ferrarodomenico.com.shell-extension.zip?version_tag=76684	0	94	0	0	0
 bluefin/signed-efi.bst	signed-efi	yes	local			0	3	0	0	0
@@ -96,7 +96,7 @@ bluefin/swapfile.bst	swapfile	yes	local			0	3	0	1	0
 bluefin/syncthing.bst	syncthing	yes	tar	2.2.0	https://github.com/syncthing/syncthing/releases/download/v2.2.0/syncthing-source-v2.2.0.tar.gz	0	65	0	1	1
 bluefin/sysstat.bst	sysstat	yes	git_repo	12.8.1	https://github.com/sysstat/sysstat.git	0	22	0	7	7
 bluefin/tailscale-setup.bst	tailscale-setup	yes	local			0	4	1	0	0
-bluefin/tailscale.bst	tailscale	yes	tar	1.106.5	https://pkgs.tailscale.com/stable/tailscale_1.106.5_amd64.tgz	0	4	0	1	2
+bluefin/tailscale.bst	tailscale	yes	tar	1.106.6	https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz	0	4	0	1	2
 bluefin/tealdeer.bst	tealdeer	yes	remote	1.9.1	https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer-linux-x86_64-musl	0	4	0	0	1
 bluefin/tiptop.bst	tiptop	yes	git_repo	e91f7d6099c1f97f6492237cad7addea591b530b	https://gitlab.inria.fr/rohou/tiptop.git	0	1	0	0	1
 bluefin/trace-cmd.bst	trace-cmd	yes	git_repo	3.4	https://git.kernel.org/pub/scm/utils/trace-cmd/trace-cmd.git	0	4	0	0	1
@@ -105,29 +105,28 @@ bluefin/umotd.bst	umotd	yes	remote	26.11.1	https://github.com/projectbluefin/umo
 bluefin/unsigned-modules.bst	unsigned-modules	no				0	0	0	0	0
 bluefin/usbmuxd.bst	usbmuxd	yes	git_repo	1.1.1	https://github.com/libimobiledevice/usbmuxd.git	0	8	0	1	1
 bluefin/user-avatars.bst	user-avatars	yes	local			0	1	0	0	0
-bluefin/uupd.bst	uupd	yes	tar	1.5.10	https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz	0	4	0	2	1
+bluefin/uupd.bst	uupd	yes	tar	1.5.10	https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz	0	1	0	0	1
 bluefin/uutils-coreutils.bst	uutils-coreutils	yes	cargo2+git_repo	0.13.0	https://github.com/uutils/coreutils.git	0	1	0	0	1
 bluefin/uwelcome.bst	uwelcome	yes	remote	0.5.1	https://github.com/projectbluefin/uwelcome/releases/download/v0.5.1/uwelcome_0.5.1_linux_amd64	0	1	0	0	1
 bluefin/virtiofsd.bst	virtiofsd	yes	cargo2+git_repo	1.15.0	https://gitlab.com/virtio-fs/virtiofsd.git	0	3	0	0	0
 bluefin/virtualization.bst	virtualization	no				0	0	0	0	0
 bluefin/vte.bst	vte	yes	tar	0.84.3	https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz	0	116	0	0	0
-bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:6ddf0d6c7d6a3acddc52517bdb02921316647b7350859e9c3613814bf9ee8d97	https://ghcr.io	0	60	0	0	0
+bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:4fda15b22c9886b7e33eeebf889732d1240ab69187cb93d38cf66f789b987c07	https://ghcr.io	0	60	0	0	0
 bluefin/wireplumber-pcsp.bst	wireplumber-pcsp	yes	local			0	1	0	0	0
 bluefin/xdg-native-messaging-proxy.bst	xdg-native-messaging-proxy	yes	git_repo	0.1.0	https://github.com/flatpak/xdg-native-messaging-proxy.git	0	4	0	1	0
-bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	2	0	0	1
+bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	3	0	0	1
 bluefin/xdg-utils.bst	xdg-utils	yes	git_repo	1.2.1	https://gitlab.freedesktop.org/xdg/xdg-utils.git	0	12	0	0	6
 bluefin/yaml-cpp.bst	yaml-cpp	yes	git_repo	0.9.0	https://github.com/jbeder/yaml-cpp.git	0	5	0	0	0
 bluefin/ydotool.bst	ydotool	yes	git_repo	1.0.4	https://github.com/ReimuNotMoe/ydotool.git	0	8	0	1	2
 bluefin/zig.bst	zig	no	tar	0.17.0	https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz	0	0	0	0	0
 bluefin/zswap-config.bst	zswap-config	yes				0	2	0	0	0
 core/dnsmasq.bst	dnsmasq	yes	git_repo	2.93	http://thekelleys.org.uk/git/dnsmasq.git	0	3	0	0	1
-core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.8	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
+core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
 core/linux-module-cert.bst	linux-module-cert	no	local			0	0	0	0	0
 core/mesa-default.bst	mesa-default	yes				0	1	0	0	0
 core/meta-gnome-core-apps.bst	meta-gnome-core-apps	no				0	0	0	0	0
 core/ntsync-modules-load.bst	ntsync-modules-load	yes				0	1	0	0	0
 core/sandbox-tools.bst	sandbox-tools	no				0	0	0	0	0
-core/syncthing-go.bst	syncthing-go	no	anitya	72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779	https://go.dev/dl/go1.27.5.src.tar.gz	0	0	0	0	0
 freedesktop-sdk.bst:bootstrap/acl.bst	acl	yes	git_repo	2.4.0	https://git.savannah.gnu.org/git/acl.git	0	58	0	0	3
 freedesktop-sdk.bst:bootstrap/attr.bst	attr	yes	git_repo	2.6.0	https://git.savannah.gnu.org/git/attr.git	0	21	0	0	3
 freedesktop-sdk.bst:bootstrap/base-sdk/autoconf.bst	autoconf	no	anitya	9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e	https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz	0	0	0	0	0
@@ -243,7 +242,6 @@ freedesktop-sdk.bst:components/alsa-plugins.bst	alsa-plugins	yes	git_repo	1.2.12
 freedesktop-sdk.bst:components/amf-headers.bst	amf-headers	no	anitya	d3c12eb324edf05e214608b6a395a51dd95770ed9d45520185d6c3a206811c99	https://github.com/GPUOpen-LibrariesAndSDKs/AMF/releases/download/v1.5.2/AMF-headers-v1.5.2.tar.gz	0	0	0	0	0
 freedesktop-sdk.bst:components/aom.bst	aom	yes	git_repo+patch	3.15.3	https://aomedia.googlesource.com/aom.git	1	4	0	0	2
 freedesktop-sdk.bst:components/apparmor-manifest.bst	apparmor-manifest	no				0	0	0	0	0
-freedesktop-sdk.bst:components/apparmor-profiles.bst	apparmor-profiles	yes				0	310	0	0	0
 freedesktop-sdk.bst:components/apparmor.bst	apparmor	yes				0	408	0	1	21
 freedesktop-sdk.bst:components/appstream-minimal.bst	appstream-minimal	no	git_repo	1.1.6	https://github.com/ximion/appstream.git	0	0	0	0	0
 freedesktop-sdk.bst:components/appstream.bst	appstream	yes	git_repo	1.1.6	https://github.com/ximion/appstream.git	0	1185	0	0	0
@@ -272,10 +270,9 @@ freedesktop-sdk.bst:components/bpf-maybe.bst	bpf-maybe	no				0	0	0	0	0
 freedesktop-sdk.bst:components/brotli.bst	brotli	yes	git_repo	1.2.1	https://github.com/google/brotli.git	0	8	0	0	0
 freedesktop-sdk.bst:components/btrfs-progs.bst	btrfs-progs	yes	git_repo	7.3	https://git.kernel.org/pub/scm/linux/kernel/git/kdave/btrfs-progs.git	0	39	0	0	9
 freedesktop-sdk.bst:components/bubblewrap.bst	bubblewrap	yes	git_repo	0.13.1	https://github.com/projectatomic/bubblewrap.git	0	4	0	0	1
-freedesktop-sdk.bst:components/buildbox.bst	buildbox	yes	git_repo	1.4.33	https://gitlab.com/BuildGrid/buildbox/buildbox.git	0	16	0	0	14
-freedesktop-sdk.bst:components/buildstream2.bst	buildstream2	yes	git_repo	2.8.2	https://github.com/apache/buildstream.git	0	680	0	0	1
+freedesktop-sdk.bst:components/buildbox.bst	buildbox	no	git_repo	1.4.33	https://gitlab.com/BuildGrid/buildbox/buildbox.git	0	0	0	0	0
 freedesktop-sdk.bst:components/bzip2.bst	bzip2	no				0	0	0	0	0
-freedesktop-sdk.bst:components/c-ares.bst	c-ares	yes	git_repo	1.34.9	https://github.com/c-ares/c-ares.git	0	159	0	0	0
+freedesktop-sdk.bst:components/c-ares.bst	c-ares	no	git_repo	1.34.9	https://github.com/c-ares/c-ares.git	0	0	0	0	0
 freedesktop-sdk.bst:components/ca-certificates.bst	ca-certificates	yes	git_repo+patch	4c1c696dacead3ca0d92c438088e023b8c6ead98	https://src.fedoraproject.org/rpms/ca-certificates.git	3	16	0	0	2
 freedesktop-sdk.bst:components/cargo-c.bst	cargo-c	no	cargo2+git_repo+remote	0.10.28	https://github.com/lu-zero/cargo-c.git	0	0	0	0	0
 freedesktop-sdk.bst:components/catatonit.bst	catatonit	yes	git_repo	0.2.1	https://github.com/openSUSE/catatonit.git	0	1	0	0	1
@@ -351,7 +348,7 @@ freedesktop-sdk.bst:components/gamemode-manifest.bst	gamemode-manifest	no				0	0
 freedesktop-sdk.bst:components/gawk.bst	gawk	no				0	0	0	0	0
 freedesktop-sdk.bst:components/gcc-libs.bst	gcc-libs	yes				0	14	0	0	0
 freedesktop-sdk.bst:components/gcc-manifest.bst	gcc-manifest	no				0	0	0	0	0
-freedesktop-sdk.bst:components/gcc.bst	gcc	yes				0	1790	0	0	11
+freedesktop-sdk.bst:components/gcc.bst	gcc	yes				0	1791	0	0	11
 freedesktop-sdk.bst:components/gdb.bst	gdb	no	git_repo	18.1	https://sourceware.org/git/binutils-gdb.git	0	0	0	0	0
 freedesktop-sdk.bst:components/gdbm.bst	gdbm	yes	anitya	6a24504a14de4a744103dcb936be976df6fbe88ccff26065e54c1c47946f4a5e	https://ftp.gnu.org/gnu/gdbm/gdbm-1.26.tar.gz	0	26	0	0	3
 freedesktop-sdk.bst:components/genpeimg.bst	genpeimg	yes	git_repo	14.0.0	https://git.code.sf.net/p/mingw-w64/mingw-w64.git	0	8	0	0	1
@@ -359,10 +356,10 @@ freedesktop-sdk.bst:components/geoclue-libs.bst	geoclue-libs	yes				0	28	0	0	0
 freedesktop-sdk.bst:components/geoclue-manifest.bst	geoclue-manifest	no				0	0	0	0	0
 freedesktop-sdk.bst:components/geoclue.bst	geoclue	yes				0	37	0	1	0
 freedesktop-sdk.bst:components/gettext.bst	gettext	yes	anitya	d6342cbe1411a2fe7d139bfed80c2d63b1babc92acfedc72501cc105184f61ee	https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.lz	0	2543	0	0	25
-freedesktop-sdk.bst:components/gflags.bst	gflags	yes	git_repo	2.3.1	https://github.com/gflags/gflags.git	0	3	0	0	1
+freedesktop-sdk.bst:components/gflags.bst	gflags	no	git_repo	2.3.1	https://github.com/gflags/gflags.git	0	0	0	0	0
 freedesktop-sdk.bst:components/ghostscript.bst	ghostscript	yes	git_repo	10.08.0	https://github.com/ArtifexSoftware/ghostpdl.git	0	217	0	0	28
 freedesktop-sdk.bst:components/giflib.bst	giflib	yes	git_repo	6.1.3	https://git.code.sf.net/p/giflib/code.git	0	32	0	0	5
-freedesktop-sdk.bst:components/git-lfs.bst	git-lfs	yes	git_repo+go_mod_vendor	3.8.1	https://github.com/git-lfs/git-lfs.git	0	20	0	0	1
+freedesktop-sdk.bst:components/git-lfs.bst	git-lfs	yes	git_repo+go_mod_vendor	3.8.1	https://github.com/git-lfs/git-lfs.git	0	22	0	0	1
 freedesktop-sdk.bst:components/git.bst	git	yes	git_repo	2.56.1	https://github.com/git/git.git	0	327	0	0	0
 freedesktop-sdk.bst:components/glibc-gconv-cache.bst	glibc-gconv-cache	yes				0	1	0	0	0
 freedesktop-sdk.bst:components/glslang.bst	glslang	yes	git_repo+patch	1.4.357	https://github.com/KhronosGroup/Vulkan-Headers.git	2	4	0	0	0
@@ -381,7 +378,7 @@ freedesktop-sdk.bst:components/gpgmepp.bst	gpgmepp	yes	git_repo	2.1.0	https://gi
 freedesktop-sdk.bst:components/graphite2.bst	graphite2	yes	git_repo+patch	1.3.15	https://github.com/silnrsi/graphite.git	1	6	0	0	1
 freedesktop-sdk.bst:components/grep.bst	grep	no				0	0	0	0	0
 freedesktop-sdk.bst:components/groff.bst	groff	yes	anitya	24d103a07eb79e418963bce206c8771b649871f83bda2fd4c2e65529c1c56921	https://ftp.gnu.org/gnu/groff/groff-1.25.0.tar.gz	0	657	0	0	38
-freedesktop-sdk.bst:components/grpc.bst	grpc	yes	git_module+git_repo+patch	1.86.0	https://github.com/grpc/grpc.git	3	34	0	0	7
+freedesktop-sdk.bst:components/grpc.bst	grpc	no	git_module+git_repo+patch	1.86.0	https://github.com/grpc/grpc.git	3	0	0	0	0
 freedesktop-sdk.bst:components/gstreamer-libav.bst	gstreamer-libav	yes	git_repo+local+patch_queue	1.28.6	https://gitlab.freedesktop.org/gstreamer/gstreamer.git	1	1	0	0	0
 freedesktop-sdk.bst:components/gstreamer-plugins-bad.bst	gstreamer-plugins-bad	yes	git_repo+local+patch_queue	1.28.6	https://gitlab.freedesktop.org/gstreamer/gstreamer.git	1	216	0	0	2
 freedesktop-sdk.bst:components/gstreamer-plugins-base.bst	gstreamer-plugins-base	yes	git_repo+local+patch_queue	1.28.6	https://gitlab.freedesktop.org/gstreamer/gstreamer.git	1	106	0	0	3
@@ -604,32 +601,27 @@ freedesktop-sdk.bst:components/polkit.bst	polkit	yes				0	49	0	3	4
 freedesktop-sdk.bst:components/poppler.bst	poppler	yes	git_repo	26.11.0	https://gitlab.freedesktop.org/poppler/poppler.git	0	31	0	0	13
 freedesktop-sdk.bst:components/popt.bst	popt	yes	git_repo	1.19	https://github.com/rpm-software-management/popt.git	0	39	0	0	0
 freedesktop-sdk.bst:components/procps.bst	procps	yes	git_repo	4.0.7	https://gitlab.com/procps-ng/procps.git	0	56	0	0	18
-freedesktop-sdk.bst:components/protobuf.bst	protobuf	yes	git_repo	36.2	https://github.com/protocolbuffers/protobuf.git	0	9	0	0	4
+freedesktop-sdk.bst:components/protobuf.bst	protobuf	yes	git_repo	36.2	https://github.com/protocolbuffers/protobuf.git	0	11	0	0	4
 freedesktop-sdk.bst:components/pwquality.bst	pwquality	yes	git_repo+patch	1.4.5	https://github.com/libpwquality/libpwquality.git	1	68	0	0	2
 freedesktop-sdk.bst:components/pycairo.bst	pycairo	yes	git_repo	1.29.2	https://github.com/pygobject/pycairo.git	0	8	0	0	0
 freedesktop-sdk.bst:components/python3-alabaster.bst	python3-alabaster	no	git_repo	1.0.0	https://github.com/sphinx-doc/alabaster.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-appdirs.bst	python3-appdirs	no	git_repo	1.4.4	https://github.com/ActiveState/appdirs.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-arpy.bst	python3-arpy	yes	git_repo	2.4.0	https://github.com/viraptor/arpy.git	0	9	0	0	0
 freedesktop-sdk.bst:components/python3-attrs.bst	python3-attrs	yes	git_repo	26.1.0	https://github.com/python-attrs/attrs.git	0	74	0	0	0
 freedesktop-sdk.bst:components/python3-babel.bst	python3-babel	no	git_repo+patch+remote	2.19.0	https://github.com/python-babel/babel.git	1	0	0	0	0
 freedesktop-sdk.bst:components/python3-backports-entrypoints-selectable.bst	python3-backports-entrypoints-selectable	no	git_repo	1.3.0	https://github.com/jaraco/backports.entry_points_selectable.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-bind11.bst	python3-bind11	no	git_repo	3.1.0	https://github.com/pybind/pybind11	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-blessings.bst	python3-blessings	yes	git_repo	1.7	https://github.com/erikrose/blessings.git	0	12	0	0	0
 freedesktop-sdk.bst:components/python3-build.bst	python3-build	no				0	0	0	0	0
 freedesktop-sdk.bst:components/python3-calver.bst	python3-calver	no	git_repo	2025.10.20	https://github.com/di/calver.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-certifi.bst	python3-certifi	yes	git_repo	2026.11.20	https://github.com/certifi/python-certifi.git	0	22	0	0	0
 freedesktop-sdk.bst:components/python3-chardet.bst	python3-chardet	yes	git_repo+patch	6.0.0	https://github.com/chardet/chardet.git	1	261	0	0	1
 freedesktop-sdk.bst:components/python3-charset-normalizer.bst	python3-charset-normalizer	yes	git_repo	3.5.3	https://github.com/jawah/charset_normalizer.git	0	44	0	0	1
-freedesktop-sdk.bst:components/python3-click.bst	python3-click	yes	pypi	8.5.1	https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz	0	58	0	0	0
 freedesktop-sdk.bst:components/python3-contextlib2.bst	python3-contextlib2	no	git_repo	21.6.0	https://github.com/jazzband/contextlib2.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-dbus-deviation.bst	python3-dbus-deviation	no	git_repo	0.6.1	https://github.com/pwithnall/dbus-deviation.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-dbus.bst	python3-dbus	yes	git_repo	1.5.1	https://gitlab.freedesktop.org/dbus/dbus-python.git	0	72	0	0	0
 freedesktop-sdk.bst:components/python3-docutils.bst	python3-docutils	no	pypi	0.23.1	https://files.pythonhosted.org/packages/aa/ff/f2b6db8d41a56842f480de6ee43f5112f5b40981d99327d3733731b1c376/docutils-0.23.1.tar.gz	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-dulwich.bst	python3-dulwich	yes	git_repo	1.2.22	https://github.com/jelmer/dulwich.git	0	266	0	0	3
 freedesktop-sdk.bst:components/python3-editables.bst	python3-editables	no	git_repo	0.6	https://github.com/pfmoore/editables.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-faust-cchardet.bst	python3-faust-cchardet	no	git_module+git_repo	3.2.0	https://github.com/faust-streaming/cChardet.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-flit-core.bst	python3-flit-core	no				0	0	0	0	0
-freedesktop-sdk.bst:components/python3-grpcio.bst	python3-grpcio	yes	git_module+git_repo+patch	1.86.0	https://github.com/grpc/grpc.git	3	178	0	0	0
 freedesktop-sdk.bst:components/python3-hatch-fancy-pypi-readme.bst	python3-hatch-fancy-pypi-readme	no	git_repo	25.1.0	https://github.com/hynek/hatch-fancy-pypi-readme.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-hatch-vcs.bst	python3-hatch-vcs	no	git_repo	0.5.0	https://github.com/ofek/hatch-vcs.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-hatchling.bst	python3-hatchling	no	git_repo	1.33.0	https://github.com/pypa/hatch.git	0	0	0	0	0
@@ -650,28 +642,20 @@ freedesktop-sdk.bst:components/python3-pefile.bst	python3-pefile	no	git_repo	202
 freedesktop-sdk.bst:components/python3-pil.bst	python3-pil	yes	git_repo	13.0.0	https://github.com/python-pillow/Pillow.git	0	315	0	0	0
 freedesktop-sdk.bst:components/python3-pkgconfig.bst	python3-pkgconfig	no	git_repo	1.6.0	https://github.com/matze/pkgconfig.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pluggy.bst	python3-pluggy	no	git_repo	1.7.0	https://github.com/pytest-dev/pluggy.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-pluginbase.bst	python3-pluginbase	yes	git_repo	1.0.1	https://github.com/mitsuhiko/pluginbase.git	0	10	0	0	0
 freedesktop-sdk.bst:components/python3-ply.bst	python3-ply	yes	git_repo	3.11	https://github.com/dabeaz/ply.git	0	22	0	0	0
 freedesktop-sdk.bst:components/python3-poetry-core.bst	python3-poetry-core	no	git_repo	2.5.0	https://github.com/python-poetry/poetry-core.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-protobuf.bst	python3-protobuf	yes	pypi	7.36.2	https://files.pythonhosted.org/packages/d9/89/5b8517baa72f84a67b8a307ba953c91057af618bf40bf676f3c03551f8f0/protobuf-7.36.2.tar.gz	0	186	0	0	0
-freedesktop-sdk.bst:components/python3-psutil.bst	python3-psutil	yes	git_repo	7.2.2	https://github.com/giampaolo/psutil.git	0	37	0	0	0
 freedesktop-sdk.bst:components/python3-pycparser.bst	python3-pycparser	no	git_repo	3.12	https://github.com/eliben/pycparser.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pyelftools.bst	python3-pyelftools	no	git_repo	0.33	https://github.com/eliben/pyelftools.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pygments.bst	python3-pygments	no	git_repo	2.21.0	https://github.com/pygments/pygments.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pyparsing.bst	python3-pyparsing	no	git_repo	3.3.3	https://github.com/pyparsing/pyparsing.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pyproject-hooks.bst	python3-pyproject-hooks	no				0	0	0	0	0
 freedesktop-sdk.bst:components/python3-pyproject-metadata.bst	python3-pyproject-metadata	no	git_repo	0.12.1	https://github.com/pypa/pyproject-metadata.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-pyroaring.bst	python3-pyroaring	yes	git_repo	1.2.0	https://github.com/Ezibenroc/PyRoaringBitMap.git	0	9	0	0	0
 freedesktop-sdk.bst:components/python3-pyyaml.bst	python3-pyyaml	yes	git_repo	6.0.4	https://github.com/yaml/pyyaml.git	0	60	0	0	0
 freedesktop-sdk.bst:components/python3-requests.bst	python3-requests	yes	git_repo	2.34.2	https://github.com/psf/requests.git	0	66	0	0	0
 freedesktop-sdk.bst:components/python3-roman-numerals.bst	python3-roman-numerals	no	git_repo	4.1.0	https://github.com/AA-Turner/roman-numerals.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-ruamel-yaml-clib.bst	python3-ruamel-yaml-clib	yes	git_repo	0.2.15	https://github.com/ruamel/yaml.clib.git	0	7	0	0	0
-freedesktop-sdk.bst:components/python3-ruamel-yaml.bst	python3-ruamel-yaml	yes	pypi	0.19.1	https://files.pythonhosted.org/packages/c7/3b/ebda527b56beb90cb7652cb1c7e4f91f48649fbcd8d2eb2fb6e77cd3329b/ruamel_yaml-0.19.1.tar.gz	0	105	0	0	0
 freedesktop-sdk.bst:components/python3-schema.bst	python3-schema	no	git_repo	0.7.8	https://github.com/keleshev/schema.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-scikit-build-core.bst	python3-scikit-build-core	no	git_repo	1.1.2	https://github.com/scikit-build/scikit-build-core	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-semantic-version.bst	python3-semantic-version	no	git_repo	2.10.0	https://github.com/rbarrois/python-semanticversion.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-setuptools-git.bst	python3-setuptools-git	no	git_repo	1.2	https://github.com/msabramo/setuptools-git.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-setuptools-rust.bst	python3-setuptools-rust	no	git_repo	1.14.0	https://github.com/PyO3/setuptools-rust.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-setuptools-scm.bst	python3-setuptools-scm	no	git_repo	10.3.4	https://github.com/pypa/setuptools_scm.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-setuptools.bst	python3-setuptools	yes				0	1079	0	0	0
 freedesktop-sdk.bst:components/python3-smartypants.bst	python3-smartypants	no	git_repo	2.0.2	https://github.com/leohemsted/smartypants.py.git	0	0	0	0	0
@@ -688,9 +672,7 @@ freedesktop-sdk.bst:components/python3-sphinxcontrib-serializinghtml.bst	python3
 freedesktop-sdk.bst:components/python3-tomlkit.bst	python3-tomlkit	no	git_repo	0.15.3	https://github.com/python-poetry/tomlkit.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-toposort.bst	python3-toposort	no	git_repo	1.10	https://gitlab.com/ericvsmith/toposort.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-trove-classifiers.bst	python3-trove-classifiers	no	git_repo	2026.9.21	https://github.com/pypa/trove-classifiers.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-typing-extensions.bst	python3-typing-extensions	yes	git_repo	4.16.0	https://github.com/python/typing_extensions.git	0	7	0	0	0
 freedesktop-sdk.bst:components/python3-typogrify.bst	python3-typogrify	no	git_repo	2.0.7	https://github.com/mintchaos/typogrify.git	0	0	0	0	0
-freedesktop-sdk.bst:components/python3-ujson.bst	python3-ujson	yes	git_repo	6.1.0	https://github.com/ultrajson/ultrajson.git	0	8	0	0	0
 freedesktop-sdk.bst:components/python3-urllib3.bst	python3-urllib3	yes	git_repo+patch	2.8.0	https://github.com/urllib3/urllib3.git	2	114	0	0	0
 freedesktop-sdk.bst:components/python3-vcs-versioning.bst	python3-vcs-versioning	no	git_repo	2.6.0	https://github.com/pypa/setuptools_scm.git	0	0	0	0	0
 freedesktop-sdk.bst:components/python3-wheel.bst	python3-wheel	no				0	0	0	0	0
@@ -743,7 +725,7 @@ freedesktop-sdk.bst:components/tar.bst	tar	yes	anitya+patch	4d62ff37342ec7aed748
 freedesktop-sdk.bst:components/tex-gyre-fonts.bst	tex-gyre-fonts	yes	local+zip	1773c470f9e388e087b68e3426e115af2cd236845a7e05ceb25b2a503409a7a3	https://mirrors.ctan.org/fonts/tex-gyre.zip	0	35	0	0	0
 freedesktop-sdk.bst:components/texinfo.bst	texinfo	no	anitya	51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e	https://ftp.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz	0	0	0	0	0
 freedesktop-sdk.bst:components/tinyxxd.bst	tinyxxd	no	git_repo	1.3.17	https://github.com/xyproto/tinyxxd	0	0	0	0	0
-freedesktop-sdk.bst:components/tomlplusplus.bst	tomlplusplus	yes	git_repo	3.5.1	https://github.com/marzer/tomlplusplus.git	0	1	0	0	0
+freedesktop-sdk.bst:components/tomlplusplus.bst	tomlplusplus	no	git_repo	3.5.1	https://github.com/marzer/tomlplusplus.git	0	0	0	0	0
 freedesktop-sdk.bst:components/tpm2-tools.bst	tpm2-tools	no	git_repo	5.8	https://github.com/tpm2-software/tpm2-tools.git	0	0	0	0	0
 freedesktop-sdk.bst:components/tpm2-tss.bst	tpm2-tss	yes	git_repo	4.2.3	https://github.com/tpm2-software/tpm2-tss.git	0	208	0	0	0
 freedesktop-sdk.bst:components/tzdata.bst	tzdata	yes	git_repo	2026f	https://github.com/eggert/tz.git	0	605	0	0	0
@@ -1059,7 +1041,7 @@ gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/spice-protocol.bst	spi
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/spice-vdagent.bst	spice-vdagent	yes	git_repo	0.23.0	https://gitlab.freedesktop.org/spice/linux/vd_agent	0	9	0	3	2
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/spice.bst	spice	yes	git_module+git_repo	0.16.0	https://gitlab.freedesktop.org/spice/spice.git	0	1	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/swtpm.bst	swtpm	yes	git_repo	0.10.2	https://github.com/stefanberger/swtpm.git	0	218	0	0	6
-gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/toolbox.bst	toolbox	yes	tar	0.3	https://github.com/containers/toolbox/releases/download/0.3/toolbox-0.3-vendored.tar.xz	0	94	0	0	1
+gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/toolbox.bst	toolbox	yes	tar	0.3	https://github.com/containers/toolbox/releases/download/0.3/toolbox-0.3-vendored.tar.xz	0	95	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/usbredir.bst	usbredir	yes	git_repo	0.15.0	https://gitlab.freedesktop.org/spice/usbredir.git	0	5	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/virglrenderer.bst	virglrenderer	yes	git_repo	1.3.0	https://gitlab.freedesktop.org/virgl/virglrenderer.git	0	4	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/wl-clipboard.bst	wl-clipboard	yes	git_repo	2.3.0	https://github.com/bugaevc/wl-clipboard.git	0	11	0	0	2
@@ -1114,7 +1096,6 @@ gnome-build-meta.bst:gnomeos-deps/pam-wrapper.bst	pam-wrapper	no	git_repo	1.1.8	
 gnome-build-meta.bst:gnomeos-deps/pcrlock-config.bst	pcrlock-config	yes	local			0	1	0	0	0
 gnome-build-meta.bst:gnomeos-deps/preset-all.bst	preset-all	yes	local			0	1	0	1	0
 gnome-build-meta.bst:gnomeos-deps/python3-zstd.bst	python3-zstd	no	git_repo	1.5.7	https://github.com/sergey-dryabzhinsky/python-zstd.git	0	0	0	0	0
-gnome-build-meta.bst:gnomeos-deps/snapd.bst	snapd	yes	local+patch+tar	2.75.2	https://github.com/canonical/snapd/releases/download/2.75.2/snapd_2.75.2.vendor.tar.xz	1	71	2	9	1
 gnome-build-meta.bst:gnomeos-deps/switcheroo-control.bst	switcheroo-control	yes	git_repo	3.0	https://gitlab.freedesktop.org/hadess/switcheroo-control.git	0	27	0	1	1
 gnome-build-meta.bst:gnomeos-deps/sysext-utils.bst	sysext-utils	yes	git_repo	0.4.0	https://gitlab.gnome.org/World/sysext-utils.git	0	48	0	0	5
 gnome-build-meta.bst:gnomeos-deps/sysupdate-config.bst	sysupdate-config	yes	local			0	1	0	0	0
@@ -1205,7 +1186,7 @@ gnome-build-meta.bst:sdk/yelp-tools.bst	yelp-tools	yes	tar	42.1	https://download
 gnome-build-meta.bst:sdk/yelp-xsl.bst	yelp-xsl	yes	tar	49.0	https://download.gnome.org/sources/yelp-xsl/49/yelp-xsl-49.0.tar.xz	0	71	0	0	0
 gnome-build-meta.bst:sdk/yelp.bst	yelp	yes	tar	49.2	https://download.gnome.org/sources/yelp/49/yelp-49.2.tar.xz	0	325	1	0	1
 gnome-build-meta.bst:void/zenity.bst	zenity	no				0	0	0	0	0
-gnomeos-deps/bootc.bst	bootc	yes	cargo2+git_repo	1.17.6	https://github.com/bootc-dev/bootc.git	0	113	0	11	3
+gnomeos-deps/bootc.bst	bootc	yes	cargo2+git_repo	1.17.6	https://github.com/bootc-dev/bootc.git	0	112	0	11	2
 oci/bluefin-base.bst	bluefin-base	no				0	0	0	0	0
 oci/bluefin.bst	bluefin	no				0	0	0	0	0
 oci/chunkah-metadata-tool.bst	chunkah-metadata-tool	no	local			0	0	0	0	0

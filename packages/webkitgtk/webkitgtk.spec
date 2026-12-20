@@ -13,6 +13,16 @@
 # Clang is preferred: https://skia.org/docs/user/build/#supported-and-preferred-compilers
 %global toolchain clang
 
+# WebKitGTK compiles are memory-hungry: Fedora sizes the ninja jobs at about
+# 3 GB each with its limit_build macro. That macro reads /proc/meminfo, which
+# inside a container reports the host's memory rather than the pod or cgroup
+# limit, so on Konflux's 32 Gi build pod it allowed more parallel jobs than
+# fit and the build step was OOMKilled (exit 137, #1552). Cap the parallelism
+# at 4 jobs, the same count the GitHub-hosted runner already builds with, so
+# both the compile and link phases fit in 32 Gi with headroom. The debuginfo
+# pass is pinned separately below because it needs far more memory per job.
+%global _smp_build_ncpus 4
+
 # We run out of memory if building with LTO enabled on i686.
 %ifarch %{ix86}
 %global _lto_cflags %{nil}
@@ -286,7 +296,9 @@ files for developing applications that use JavaScript engine from webkit2gtk-4.1
 %global _dwz_max_die_limit_aarch64 250000000
 
 # Require 32 GB of RAM per vCPU for debuginfo processing. 16 GB is not enough.
-%global _find_debuginfo_opts %limit_build -m 32768
+# Utah: limit_build reads host memory inside containers (#1552), so pin one
+# debuginfo job; at Fedora's 32 GB sizing a 32 Gi pod holds only one.
+%global _find_debuginfo_opts -j1
 
 # Reduce debuginfo verbosity 32-bit builds to reduce memory consumption even more.
 # https://bugs.webkit.org/show_bug.cgi?id=140176

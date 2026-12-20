@@ -18,7 +18,7 @@
 %global __strip /bin/true
 
 Name:           chairlift
-Version:        26.12.7
+Version:        26.12.10
 Release:        1%{?dist}
 Summary:        Privileged helper, polkit actions and schemas for ChairLift
 
@@ -67,6 +67,12 @@ grep -q '<annotate key="org.freedesktop.policykit.exec.path">%{_bindir}/chairlif
 %{_datadir}/glib-2.0/schemas/io.projectbluefin.chairlift.firstrun.gschema.xml
 
 %changelog
+* Sat Dec 19 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.10-1
+- Update to 26.12.10
+
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.9-1
+- Update to 26.12.9
+
 * Sun Dec 13 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.7-1
 - Update to 26.12.7
 

@@ -1,0 +1,87 @@
+# Konflux dual-run pull-request task (Phase 1, #1481; isolation #1565).
+#
+# PR runs must not be able to affect anything shared:
+#   - no privileged execution (no mock chroot, no podman bootstrap);
+#   - no registry secret and no registry push;
+#   - no shared zot cache read or write, no shared cache PVC.
+# It builds the package on the unprivileged container lane inside the
+# per-run source workspace, so the RPMs stay isolated in that pod and are
+# never published or cached. .github/workflows/build-stage.yml still proves
+# the hermetic mock lane separately.
+#
+# Flow to main keeps using .tekton/tasks/build-rpm-package.yaml, which is
+# privileged and publishes to the internal registry and shared cache.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: build-rpm-package-pr
+spec:
+  description: >-
+    Pull-request build: fetch+verify upstream source, then an unprivileged
+    container-lane RPM build in the per-run source workspace. No registry
+    push, no cache, no secret, no privileged step.
+  params:
+    - name: PACKAGE
+      description: Source package name (packages/<PACKAGE>/)
+    - name: FLAKY_CHECK
+      description: "1 to retry flaky %check (build-stage.yml parity)"
+      default: ""
+  workspaces:
+    - name: source
+      description: PaC checkout and per-run output workspace
+  steps:
+    # Step image pin mirrors config/buildroot-image. Refresh it with
+    # tools/gen_tekton.py and keep .tekton/tasks/build-rpm-package.yaml in
+    # step when refresh-buildroot.yml moves the pin.
+    - name: fetch-source
+      computeResources:
+        requests: {cpu: "1", memory: 2Gi}
+        limits: {cpu: "2", memory: 4Gi}
+      image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PACKAGE
+          value: $(params.PACKAGE)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        # Direct-upstream fetch + SHA-512/signature verification, fail
+        # closed -- same gate as build-stage.yml, Hummingbird's Gorget
+        # equivalent. A recipe without a source lock cannot build.
+        command -v python3 >/dev/null || dnf install -y python3
+        mkdir -p work/sources work/reports work/result work/prior
+        for attempt in 1 2 3; do
+          python3 tools/source_pipeline.py "$PACKAGE" \
+            --output work/sources --report-dir work/reports && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "fetch-source attempt $attempt failed; retrying" >&2; sleep 15
+        done
+    - name: build
+      # No securityContext.privileged and no volumeMounts: the container lane
+      # builds with rpmbuild inside this step's own image, not mock chroot,
+      # and writes only into the per-run source workspace.
+      computeResources:
+        requests: {cpu: "2", memory: 8Gi, ephemeral-storage: 10Gi}
+        limits: {cpu: "8", memory: 32Gi, ephemeral-storage: 30Gi}
+      image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: PACKAGE
+          value: $(params.PACKAGE)
+        - name: FLAKY_CHECK
+          value: $(params.FLAKY_CHECK)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        command -v python3 >/dev/null || dnf install -y python3
+        DIST_BUMP="$(python3 tools/dist_bump.py "$PACKAGE")"
+        BUILDROOT_ICU77="$(python3 -c 'import json,sys;name=sys.argv[1];pkgs=json.loads(open("config/upstream-sources.json").read()).get("packages",[]);entry=next((p for p in pkgs if p.get("name")==name),{});print("true" if entry.get("buildroot_icu77",False) else "false")' "$PACKAGE")"
+        export DIST_BUMP BUILDROOT_ICU77 FLAKY_CHECK
+        mkdir -p work/result work/staged
+        ln -sfn "$PWD/work" /work
+        ln -sfn "$PWD/packages" /packages
+        ln -sfn "$PWD/config" /repos
+        ln -sfn "$PWD/tools" /tools
+        # Unprivileged container lane: no shared cache, no factory PVC, no
+        # mock chroot. Outputs stay in work/result of this per-run workspace.
+        bash -ex /tools/build_container.sh

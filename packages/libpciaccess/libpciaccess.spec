@@ -1,5 +1,5 @@
 Name:           libpciaccess
-Version:        0.19
+Version:        0.19.1
 Release:        1%{?dist}
 Summary:        PCI access library
 
@@ -55,6 +55,9 @@ Development package for libpciaccess.
 %{_libdir}/pkgconfig/pciaccess.pc
 
 %changelog
+* Thu Dec 17 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.19.1-1
+- Update to 0.19.1
+
 * Mon Jul 13 2026 Miroslav Suchy <msuchy@redhat.com> - 0.19-1
 - rebase to 0.19
 
