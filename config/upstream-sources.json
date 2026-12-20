@@ -421,10 +421,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.12.2",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.2/bluefin.pdf",
-      "filename": "bluefin-docs-26.12.2.pdf",
-      "sha512": "d616868480d3b022202424a94af97272ac985e17b6426fca4fb8a78a96fd2350ff44c0d9de665ec4818bb3f7b03f98bd41b32b9d262be93604b58544f47ffb6f"
+      "version": "26.12.3",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf",
+      "filename": "bluefin-docs-26.12.3.pdf",
+      "sha512": "8d8da5798450e2039a5d82868e7dd711697e0b5f823e02e07f4c2aa147bba532d6e8d600a8a6bb3a1648b6fa62292aa53c1997335d0bf2be935069d0d34e4335"
     },
     {
       "name": "bluefin-wallpapers",
@@ -999,13 +999,11 @@
     },
     {
       "name": "fastfetch",
-      "version": "2.70.0",
-      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.70.0/fastfetch-2.70.0.tar.gz",
-      "filename": "fastfetch-2.70.0.tar.gz",
-      "sha512": "72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/fastfetch/fastfetch-2.70.0.tar.gz/sha512/72843e7a411bc2d6f32bd1b8800758b6a3f4e3519b6a044134c578fed0a6345ce35b6001ceffcdf2bd5b5ac6dd9c27e0662a051439f57a17fd4145657b2da571/fastfetch-2.70.0.tar.gz"
-      ]
+      "version": "2.73.1",
+      "url": "https://github.com/fastfetch-cli/fastfetch/archive/2.73.1/fastfetch-2.73.1.tar.gz",
+      "filename": "fastfetch-2.73.1.tar.gz",
+      "sha512": "38a5f667197757a3fb43402ec038f92d86d2f08faa5cec9c5a05c864da015db801417deaaa442a78ffb8a76155291081c53b2bdc5ebbc174808823e9d4f53a6f",
+      "fallback_urls": []
     },
     {
       "name": "fcitx5-gtk",
@@ -2448,12 +2446,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.6",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
-      "filename": "ibus-typing-booster-2.31.6.tar.gz",
-      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
+      "version": "2.31.7",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.7/ibus-typing-booster-2.31.7.tar.gz",
+      "filename": "ibus-typing-booster-2.31.7.tar.gz",
+      "sha512": "f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.7.tar.gz/sha512/f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e/ibus-typing-booster-2.31.7.tar.gz"
       ],
       "stage": 1
     },
@@ -4258,10 +4256,10 @@
     },
     {
       "name": "librime",
-      "version": "1.17.0",
-      "url": "https://github.com/rime/librime/archive/1.17.0.tar.gz#/librime-1.17.0.tar.gz",
-      "filename": "librime-1.17.0.tar.gz",
-      "sha512": "0d4a689c5efdf2589d63118d72833329259d5b1ce48eea6590c5317d88b22281b933663df1cf858cad36dd48745be11d117d8ff5fac4813c2e49aca6282eaa44"
+      "version": "1.19.0",
+      "url": "https://github.com/rime/librime/archive/1.19.0.tar.gz#/librime-1.19.0.tar.gz",
+      "filename": "librime-1.19.0.tar.gz",
+      "sha512": "a45bf45b8164fdc7f899d1070ee0bf61ee5f04e1e71fa0e743f18c394c53b70abcc8f2276a379d8a1479eb686fff56d73e48a9692b6afe798730337224eb7d25"
     },
     {
       "name": "librist",
@@ -4417,14 +4415,12 @@
     },
     {
       "name": "libtatsu",
-      "version": "1.1.1",
-      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.1.1/libtatsu-1.1.1.tar.bz2",
-      "filename": "libtatsu-1.1.1.tar.bz2",
-      "sha512": "f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b",
+      "version": "1.2.0",
+      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.2.0/libtatsu-1.2.0.tar.bz2",
+      "filename": "libtatsu-1.2.0.tar.bz2",
+      "sha512": "86bd095ac6fe971231245ea56171b2329ed28c37798068a62b70c9895f0c94bb77aba29ff06506d52a2fb399f9228f372fba1cc62a651105abeba7fdd4116c2d",
       "stage": 1,
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libtatsu/libtatsu-1.1.1.tar.bz2/sha512/f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b/libtatsu-1.1.1.tar.bz2"
-      ]
+      "fallback_urls": []
     },
     {
       "name": "libtdb",
@@ -6615,14 +6611,12 @@
     },
     {
       "name": "rust-just",
-      "version": "1.57.0",
-      "url": "https://crates.io/api/v1/crates/just/1.57.0/download#/just-1.57.0.crate",
-      "filename": "just-1.57.0.crate",
+      "version": "1.60.0",
+      "url": "https://crates.io/api/v1/crates/just/1.60.0/download#/just-1.60.0.crate",
+      "filename": "just-1.60.0.crate",
       "feed": "https://release-monitoring.org/project/222400",
-      "sha512": "6ce10edbc41b3d23dc12dd2cbf27e4fcf84902cce26404a5da520549981a906feb7e11c17f2e1f4c4b2ed111b7cab8431a39b8d57db5175dedcb983d752a71fd",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/rust-just/just-1.57.0.crate/sha512/6ce10edbc41b3d23dc12dd2cbf27e4fcf84902cce26404a5da520549981a906feb7e11c17f2e1f4c4b2ed111b7cab8431a39b8d57db5175dedcb983d752a71fd/just-1.57.0.crate"
-      ]
+      "sha512": "be0e0a8cdf19a9a7ff9e784505f1334c525ed92b104700e08a430f38b8045c4ed18dec7e338195e1eb2c063a3af26497b51238d345e83d292cb179071836c779",
+      "fallback_urls": []
     },
     {
       "name": "rygel",
@@ -6751,13 +6745,11 @@
     },
     {
       "name": "simdutf",
-      "version": "9.3.3",
-      "url": "https://github.com/simdutf/simdutf/archive/v9.3.3/simdutf-9.3.3.tar.gz",
-      "filename": "simdutf-9.3.3.tar.gz",
-      "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
-      ]
+      "version": "9.6.0",
+      "url": "https://github.com/simdutf/simdutf/archive/v9.6.0/simdutf-9.6.0.tar.gz",
+      "filename": "simdutf-9.6.0.tar.gz",
+      "sha512": "37fc0cd9f58cf5a1dab769cb8d7521ac59d3ed10fce2333a6b20147e6602a24e6f430cd91869f67cdfcc87658aeb053a60de64182bb051ef244eb7fa8e22ad4f",
+      "fallback_urls": []
     },
     {
       "name": "slang",
@@ -7181,10 +7173,10 @@
     },
     {
       "name": "tesseract",
-      "version": "5.5.5",
-      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.5/tesseract-5.5.5.tar.gz",
-      "filename": "tesseract-5.5.5.tar.gz",
-      "sha512": "550ec98393e213b49e530e5f3c5f0153c85eeb2bc885d1453320e13aecd37eec2b9260bb411bc78b76592c9ca8c39c35f765bebe04336bc5d1e3eb4b3fc258bb"
+      "version": "5.5.6",
+      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.6/tesseract-5.5.6.tar.gz",
+      "filename": "tesseract-5.5.6.tar.gz",
+      "sha512": "127762c872744c567654937b6128330ba5615441a46ed538674bb5fa4a2769f2acd3e8f2515b037bbae30a3c9072fa325b948768250e18d631b67bd1b0238d82"
     },
     {
       "name": "tesseract-tessdata",
