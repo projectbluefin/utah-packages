@@ -216,10 +216,6 @@
       "version": "1.60.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50596054192"
     },
-    "simdutf": {
-      "version": "9.6.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50596054192"
-    },
     "snowball": {
       "version": "3.2.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46835709755"

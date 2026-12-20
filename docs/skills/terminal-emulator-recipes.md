@@ -58,6 +58,9 @@ The runtime contract must name `ptyxis`, not simdutf: Utah installs Ptyxis, and
 that consumer name makes the transaction follow its generated Requires through
 `vte291-gtk4` and catch a future provider/consumer mismatch.
 
+simdutf 9.6.0 moved it again, to `.so.40`; vte291's floor moved to 9.6.0 in
+the same pull request.
+
 The factory solves build waves from actual BuildRequires. Prove the chain
 `simdutf -> vte291 -> ptyxis` in the pinned Packit runner, then verify the
 Hummingbird-only consumer transaction. Hand-assigned stages do not prove
