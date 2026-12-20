@@ -26,6 +26,9 @@ invariants a change must not break silently.
   waiting-period gate, and do not publish unsigned artifacts to GHCR. The
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
+  This decision supersedes the Phase 2 evidence gate still described in
+  `.tekton/README.md`; update that text with the next change that touches
+  `.tekton/` anyway.
 - **Touching `.tekton/**` rebuilds the whole cohort** on that PR and again
   on its push to `main`. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
