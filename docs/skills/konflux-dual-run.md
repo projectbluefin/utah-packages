@@ -27,7 +27,7 @@ invariants a change must not break silently.
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
 - **Touching `.tekton/**`, `tools/**` or `config/**` rebuilds the whole
-  cohort** on its push to `main`, and — because both trees are in the cache
+  cohort** on its push to `main`, and — because `tools/` and `.tekton/` are in the cache
   key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
   anyway.
