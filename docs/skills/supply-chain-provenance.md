@@ -472,16 +472,22 @@ When a primary host dies:
 - Find the project's new release-asset URL, download it, and compare the
   SHA-512 with the committed lock. Keep the digest; never relock to new bytes
   to get green.
-- Give every lock a Fedora lookaside entry in `fallback_urls`
-  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`),
-  verified to serve the same digest. A lock without one turns a host outage
-  into a red pipeline. A host does not have to die for this to bite: on
-  2026-10-27/28 the scheduled source check went red eight times on brief
-  timeouts or 503s from `www.argyllcms.com`, `download.drobilla.net`,
-  `download.samba.org`, and `download.savannah.nongnu.org`, all on locks
-  with no fallback (utah-packages#805). When a rejection reads
-  `all source URLs failed:` with a single URL, add the lookaside fallback;
-  do not re-run until it is green.
+- Give direct-download locks a working backup in `fallback_urls`. Fetch the
+  Fedora lookaside URL
+  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`)
+  when Fedora carries the exact archive. If Fedora lacks it or the file differs,
+  use an independent upstream release mirror. Download the candidate archive
+  and compare its SHA-512 with the committed lock before adding the URL.
+  For example, `www.x.org` can back up `xorg.freedesktop.org` for libXfixes
+  6.0.2 and libxkbfile 1.2.0, whose Fedora lookaside URLs returned 404. The
+  same pair can be used in reverse for font-util 1.4.2 (the source archive
+  for xorg-x11-font-utils 7.5).
+- If `all source URLs failed:` lists only the primary or includes a dead
+  backup, look for a verified fallback before retrying. In October 2026,
+  brief timeouts and 503s caused eight scheduled source-check failures for
+  locks without backups (#805). For a backup-only repair, keep the primary
+  URL, version, filename and digest unchanged. A SHA-512 mismatch stops
+  verification before it tries another URL.
 - Leave the recipe's `Source:` line alone: the spec is Fedora's, and the build
   stages sources from the lock, not from the spec URL.
 
