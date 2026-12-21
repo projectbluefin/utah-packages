@@ -31,6 +31,7 @@ self-hosted Konflux instance (#1481).
 | `rpms-on-push{,-2,-3,-4}.yaml` | One PipelineRun per package, `push` to `main`, internal-registry output and cache publish enabled |
 | `tasks/build-rpm-package.yaml` | Push-to-main Task: fetch+verify source, hermetic mock build, oras push to the internal registry, optional cache publish |
 | `config/konflux-cohort.txt` | Cohort membership and shard layout (source package names, max 100 runs per file) |
+| `config/konflux-tools-image` | Step image pin for every step (see below) |
 
 The cohort is the 400-package trial set minus `icu`, which was removed
 upstream in #1217 (399 packages). Files are split at most 100
@@ -61,8 +62,19 @@ for every package. Push runs do not cancel in progress.
   tenant namespace — the same posture as `docker run --privileged` in
   `.github/workflows/build-stage.yml`. Host isolation acceptance is a
   maintainer decision recorded on #1481, not implied by this config.
-- Step images pin the buildroot from `config/buildroot-image`; refresh
-  the pins in `tasks/` and regenerate `rpms-*.yaml` when that pin moves.
+- **Build tools are baked into the step image; no step runs `dnf install`.**
+  Every step runs on `config/konflux-tools-image`
+  (`ghcr.io/projectbluefin/utah-konflux-tools:<buildroot tag>@sha256:…`):
+  the build root from `config/buildroot-image` plus git, mock,
+  createrepo_c, rpm-build, python3, iproute and oras
+  (`containers/konflux-tools/Containerfile`). `refresh-buildroot.yml`
+  builds it on each new root and moves both pins and the regenerated
+  `.tekton/` files in one pull request; `tools/gen_tekton.py` writes the
+  pin into the PipelineRuns and every `image:` line in `tasks/`. mock
+  still bootstraps from `config/buildroot-image`, so RPMs and cache keys
+  do not depend on the step image. Runtime installs used to refetch the
+  Fedora metadata on every call (minutes and ~100 MB each, several per
+  build) onto the node's root disk.
 - Regenerate the PipelineRun files from `config/konflux-cohort.txt`
   rather than hand-editing individual runs; keep each file under
   ~512 KB.

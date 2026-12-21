@@ -13,14 +13,19 @@ Actions' job; no pull_request PipelineRun is generated, and any leftover
 .tekton/rpms-on-*.yaml file the cohort does not produce is removed (or, with
 --check, reported as drift).
 
-Step image pins mirror config/buildroot-image, and the shared shape is covered
-by tests/test_konflux_tekton.py. Run with --check to fail instead of writing
+Every step runs on the Konflux step image pinned in config/konflux-tools-image
+(the build root with git, mock, oras and the rest baked in, built by
+refresh-buildroot.yml from containers/konflux-tools/Containerfile), so no step
+dnf-installs its tools at run time. The generator writes that pin into the
+PipelineRuns and into every `image:` line of .tekton/tasks/*.yaml. The shared
+shape is covered by tests/test_konflux_tekton.py. Run with --check to fail instead of writing
 when the committed files differ.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -108,11 +113,10 @@ CLONE_TASK = """      - name: clone
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: @BUILDROOT@
+              image: @STEP_IMAGE@
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -230,8 +234,15 @@ def load_cohort(path: Path = COHORT) -> list[list[str]]:
     return groups
 
 
-def buildroot_pin(root: Path = ROOT) -> str:
-    return (root / "config" / "buildroot-image").read_text().strip()
+def step_image_pin(root: Path = ROOT) -> str:
+    return (root / "config" / "konflux-tools-image").read_text().strip()
+
+
+TASK_IMAGE = re.compile(r"^(\s*image: ).*$", re.M)
+
+
+def render_task(text: str, pin: str) -> str:
+    return TASK_IMAGE.sub(lambda m: m.group(1) + pin, text)
 
 
 def repo_slug(package: str) -> str:
@@ -258,14 +269,14 @@ def render_block(template: str, package: str, pin: str) -> str:
         .replace("@OUTPUT_REPO@", package.lower())
         .replace("@PACKAGE@", package)
         .replace("@EXTRA@", resource_params(package))
-        .replace("@CLONE@", CLONE_TASK.replace("@BUILDROOT@", pin))
+        .replace("@CLONE@", CLONE_TASK.replace("@STEP_IMAGE@", pin))
         .replace("@SOURCE@", SOURCE_WORKSPACE)
     )
 
 
 def render_all(root: Path = ROOT) -> dict[Path, str]:
     groups = load_cohort(root / "config" / "konflux-cohort.txt")
-    pin = buildroot_pin(root)
+    pin = step_image_pin(root)
     total = len(groups)
     sizes = "/".join(str(len(group)) for group in groups)
     files: dict[Path, str] = {}
@@ -283,6 +294,8 @@ def render_all(root: Path = ROOT) -> dict[Path, str]:
             + body
             + "\n"
         )
+    for task in sorted((root / ".tekton" / "tasks").glob("*.yaml")):
+        files[task] = render_task(task.read_text(), pin)
     return files
 
 

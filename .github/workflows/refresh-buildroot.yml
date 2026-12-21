@@ -103,8 +103,9 @@ jobs:
         run: |
           set -euo pipefail
           buildroot="${MIRROR_PIN:-$(python3 tools/buildroot_pin.py get)}"
-          tag="${buildroot##*:}"
-          tag="${tag%%@*}"
+          # The build-root tag: strip the digest first, its sha256: holds a colon.
+          tag="${buildroot%%@*}"
+          tag="${tag##*:}"
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker build --pull \
             --build-arg "BUILDROOT=$buildroot" \

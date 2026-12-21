@@ -63,10 +63,14 @@ invariants a change must not break silently.
   `.tekton/` hash into `tools/package_cache_key.py` schema 3, so a tooling
   or pipeline change rebuilds rather than reusing a cache entry built by
   different tooling.
-- **Step image pins mirror `config/buildroot-image`.** Refresh the pins
-  in `.tekton/tasks/` and regenerate `.tekton/rpms-*.yaml` when
-  `refresh-buildroot.yml` moves that pin, or Konflux builds with a
-  different buildroot than GitHub CI and the comparison is void.
+- **Step images are `config/konflux-tools-image`, built on
+  `config/buildroot-image`.** The image's `org.projectbluefin.buildroot`
+  label names the root it was built on; `refresh-buildroot.yml` moves both
+  pins and regenerates `.tekton/` together. Take the tag from the part
+  before `@`: the first image was tagged with the digest hex because
+  `${pin##*:}` cut at the colon in `sha256:`. Never add a `dnf install` to a
+  step — bake the tool into `containers/konflux-tools/Containerfile`
+  instead; the test fails on a runtime install.
 - **The push-to-main build step is privileged** (mock chroot),
   tenant-namespace scoped. Widening that scope is a maintainer isolation
   decision, not a config tweak.
