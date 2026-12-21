@@ -278,12 +278,14 @@
     },
     {
       "name": "appstream",
-      "version": "1.2.4",
-      "url": "https://www.freedesktop.org/software/appstream/releases/AppStream-1.2.4.tar.xz",
-      "filename": "AppStream-1.2.4.tar.xz",
+      "version": "1.1.3",
+      "url": "https://www.freedesktop.org/software/appstream/releases/AppStream-1.1.3.tar.xz",
+      "filename": "AppStream-1.1.3.tar.xz",
       "feed": "https://release-monitoring.org/project/10385",
-      "sha512": "21d9a1e50b8c0d7cb1d60ea027eb83789f0b7c8554045ab9cdea00f5d854c4fc946f8784fc83081ad88dd18e5a26455d3e05410dbfe6495cd9d23c05f2d04868",
-      "fallback_urls": []
+      "sha512": "f0fdce1e4c43818a41c31fcb2531725fe5e1c1e9b47b028c0f2810860866d8058c5dada0500f2cee0ae5a36e1498abb7304e570179e95fdc834127e1746c5225",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/appstream/AppStream-1.1.3.tar.xz/sha512/f0fdce1e4c43818a41c31fcb2531725fe5e1c1e9b47b028c0f2810860866d8058c5dada0500f2cee0ae5a36e1498abb7304e570179e95fdc834127e1746c5225/AppStream-1.1.3.tar.xz"
+      ]
     },
     {
       "name": "argyllcms",
