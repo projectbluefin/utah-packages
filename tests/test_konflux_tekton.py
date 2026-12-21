@@ -1,10 +1,10 @@
-"""Isolation and drift invariants for the Konflux Pipelines-as-Code config.
+"""Scope and drift invariants for the Konflux Pipelines-as-Code config.
 
-Pull-request PipelineRuns run untrusted code. They must never be able to
-write shared state: no privileged step, no registry secret, no registry
-push, no main-branch tags, no shared cache PVC and no zot cache publish.
-Push-to-main remains the dual-run build and keeps the shared registry/cache
-behaviour, with cache publication gated on CACHE_PUBLISH.
+Konflux runs push-to-main (publishing) builds only. Pull-request validation
+is GitHub Actions' job, so no PipelineRun may trigger on pull_request: a
+config/ or tools/ PR would otherwise fan out the whole cohort on the cluster.
+Push-to-main keeps the shared registry/cache behaviour, with cache
+publication gated on CACHE_PUBLISH.
 """
 from __future__ import annotations
 
@@ -28,10 +28,6 @@ def push_files() -> list[Path]:
     return sorted(TEKTON.glob("rpms-on-push*.yaml"))
 
 
-def pr_files() -> list[Path]:
-    return sorted(TEKTON.glob("rpms-on-pull-request*.yaml"))
-
-
 def build_params(task: dict) -> dict[str, str]:
     return {p["name"]: str(p.get("value", "")) for p in task.get("params", [])}
 
@@ -44,112 +40,58 @@ class GeneratedTektonTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_every_pr_and_push_run_covers_the_same_cohort(self):
-        pr = [doc for path in pr_files() for doc in load_all(path) if doc]
+    def test_push_runs_cover_the_cohort(self):
         push = [doc for path in push_files() for doc in load_all(path) if doc]
-        self.assertEqual(len(pr), 399)
         self.assertEqual(len(push), 399)
-        pr_packages = {
-            build_params(doc["spec"]["pipelineSpec"]["tasks"][1])["PACKAGE"]
-            for doc in pr
-        }
-        push_packages = {
+        packages = {
             build_params(doc["spec"]["pipelineSpec"]["tasks"][1])["PACKAGE"]
             for doc in push
         }
-        self.assertEqual(len(pr_packages), 399)
-        self.assertEqual(pr_packages, push_packages)
-        for package in pr_packages:
+        self.assertEqual(len(packages), 399)
+        for package in packages:
             self.assertTrue((ROOT / "packages" / package).is_dir(), package)
 
     def test_generated_files_stay_under_the_pac_size_limit(self):
-        for path in (*pr_files(), *push_files()):
+        for path in push_files():
             self.assertLess(path.stat().st_size, 512 * 1024, path)
 
     def test_step_images_mirror_config_buildroot_image(self):
-        for path in (*pr_files(), *push_files()):
+        for path in push_files():
             for doc in load_all(path):
                 if not doc:
                     continue
                 for task in doc["spec"]["pipelineSpec"]["tasks"]:
                     for step in task.get("taskSpec", {}).get("steps", []):
                         self.assertEqual(step["image"], PIN, path)
-        for task_file in ("build-rpm-package.yaml", "build-rpm-package-pr.yaml"):
-            task = load_all(TEKTON / "tasks" / task_file)[0]
-            for step in task["spec"]["steps"]:
-                self.assertEqual(step["image"], PIN, task_file)
+        task = load_all(TEKTON / "tasks" / "build-rpm-package.yaml")[0]
+        for step in task["spec"]["steps"]:
+            self.assertEqual(step["image"], PIN)
 
 
-class PullRequestIsolationTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.docs = [doc for path in pr_files() for doc in load_all(path) if doc]
-        cls.task = load_all(TEKTON / "tasks" / "build-rpm-package-pr.yaml")[0]
+class PushOnlyScopeTests(unittest.TestCase):
+    def test_no_pipelinerun_triggers_on_pull_request(self):
+        for path in TEKTON.glob("*.yaml"):
+            for doc in load_all(path):
+                if not doc or doc.get("kind") != "PipelineRun":
+                    continue
+                annotations = doc["metadata"].get("annotations", {})
+                self.assertEqual(
+                    annotations.get("pipelinesascode.tekton.dev/on-event"),
+                    "[push]", f"{path.name}: {doc['metadata']['name']}",
+                )
+                self.assertNotIn(
+                    "pipelinesascode.tekton.dev/on-cel-expression", annotations
+                )
 
-    def test_pr_runs_use_the_unprivileged_pr_task(self):
-        for doc in self.docs:
-            self.assertEqual(
-                doc["metadata"]["annotations"]["pipelinesascode.tekton.dev/task"],
-                ".tekton/tasks/build-rpm-package-pr.yaml",
-            )
-            task = doc["spec"]["pipelineSpec"]["tasks"][1]
-            self.assertEqual(task["taskRef"]["name"], "build-rpm-package-pr")
-
-    def test_pr_runs_clone_the_pr_source_repository(self):
-        for doc in self.docs:
-            params = {
-                p["name"]: p.get("value", "")
-                for p in doc["spec"]["params"]
-            }
-            self.assertEqual(params["git-url"], "{{ source_url }}")
-
-    def test_pr_runs_have_no_registry_or_main_tag_param(self):
-        for doc in self.docs:
-            params = {
-                p["name"]: p.get("value", "")
-                for p in doc["spec"].get("params", [])
-            }
-            self.assertNotIn("output-image", params)
-            rendered = yaml.safe_dump(doc)
-            self.assertNotIn("--main", rendered)
-            self.assertNotIn("{{ registry }}", rendered)
-            self.assertNotIn("internal-registry-client-auth", rendered)
-
-    def test_pr_runs_do_not_mount_shared_cache_or_secrets(self):
-        for doc in self.docs:
-            spec = doc["spec"]
-            ws = {w["name"] for w in spec["pipelineSpec"]["workspaces"]}
-            self.assertEqual(ws, {"source"})
-            self.assertEqual(
-                {w["name"] for w in spec["workspaces"]}, {"source"}
-            )
-            self.assertNotIn("results", spec["pipelineSpec"])
-            rendered = yaml.safe_dump(doc)
-            self.assertNotIn("konflux-build-cache-scratch", rendered)
-            self.assertNotIn("privileged", rendered)
-            self.assertNotIn("persistentVolumeClaim", rendered)
-            self.assertEqual(
-                list(spec["workspaces"][0]["volumeClaimTemplate"]["spec"]["resources"]["requests"]),
-                ["storage"],
-            )
-
-    def test_pr_task_is_unprivileged_and_has_no_secret_or_cache(self):
-        rendered = yaml.safe_dump(self.task)
-        self.assertNotIn("securityContext", rendered)
-        self.assertNotIn("volumeMounts", rendered)
-        self.assertNotIn("internal-registry-client-auth", rendered)
-        self.assertNotIn("CACHE_REGISTRY", rendered)
-        self.assertNotIn("utah-packages-cache", rendered)
-        self.assertNotIn("zot", rendered)
-        self.assertNotIn("oras push", rendered)
-        self.assertNotIn("volumes", self.task["spec"])
-
-    def test_pr_task_builds_with_the_unprivileged_container_lane(self):
-        script = "\n".join(step.get("script", "") for step in self.task["spec"]["steps"])
-        self.assertIn("bash -ex /tools/build_container.sh", script)
-        self.assertNotIn("hermetic_build.sh", script)
-        self.assertNotIn("/var/lib/containers", script)
-        self.assertNotIn("CACHE_ENABLED", script)
+    def test_only_push_pipelinerun_files_are_generated(self):
+        self.assertEqual(
+            sorted(p.name for p in TEKTON.glob("rpms-on-*.yaml")),
+            [p.name for p in push_files()],
+        )
+        self.assertEqual(
+            sorted(p.name for p in (TEKTON / "tasks").glob("*.yaml")),
+            ["build-rpm-package.yaml"],
+        )
 
 
 class PushDualRunTests(unittest.TestCase):
