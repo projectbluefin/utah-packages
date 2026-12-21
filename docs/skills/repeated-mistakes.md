@@ -275,7 +275,10 @@ fixed 15-second pause and three tries, which waited 30 seconds in total; five
 and fifteen wait only 20. Keep four tries so the last one still lands after the
 long pause. `online()` keeps its own cleanup between attempts, because a
 half-fetched root must not count as a whole one. `HERMETIC_NET_RETRY_BASE`
-changes the first delay only.
+changes the first delay only. Every network step in the hermetic lane goes
+through `online()` — including `install_tools()`'s dnf install, which ran
+bare with output discarded and so hid outages from the infra-failure
+classification until it was wrapped too (#1208).
 
 ## 12. Two tools reading one field have to agree on its empty value
 

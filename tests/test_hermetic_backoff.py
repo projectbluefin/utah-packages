@@ -30,7 +30,7 @@ def default_attempts() -> int:
     return int(found.group(1))
 
 
-def run(failures: int, attempts: int | None = 3, output: str = "DOWN") -> tuple:
+def run(failures: int, attempts: int | None = 3, output: str = "DOWN", label: str = "lock fetch") -> tuple:
     """Source online() and retry a step that fails `failures` times.
 
     Returns the exit code, the waits it slept, the number of attempts, the
@@ -56,7 +56,7 @@ def run(failures: int, attempts: int | None = 3, output: str = "DOWN") -> tuple:
             "NET_RETRY_FACTOR=3\n"
             f"NET_ATTEMPTS={default_attempts() if attempts is None else attempts}\n"
             f"REPORT_DIR={work}/reports\n"
-            "online 'lock fetch' cleanup fake_step\n"
+            f"online {shlex.quote(label)} cleanup fake_step\n"
         )
         result = subprocess.run(
             ["bash", "-e", "-c", program],
@@ -93,6 +93,18 @@ class HermeticBackoffTests(unittest.TestCase):
         self.assertEqual(attempts, 4)
         self.assertEqual(waits, ["5", "15", "45"])
         self.assertEqual(cleanups, 3)
+
+    def test_install_tools_outage_is_marked_as_infra(self) -> None:
+        # install_tools() goes through online() like the lock steps (#1208):
+        # an unreachable mirror there is an outage to record, not a package
+        # failure, and the marker carries this step's label.
+        code, waits, attempts, cleanups, marker = run(
+            failures=10, attempts=4, label="install tools",
+        )
+        self.assertNotEqual(code, 0)
+        self.assertEqual(waits, ["5", "15", "45"])
+        self.assertEqual(attempts, 4)
+        self.assertEqual(marker, "install tools")
 
     def test_a_dependency_error_is_not_an_outage(self) -> None:
         code, waits, attempts, cleanups, marker = run(
