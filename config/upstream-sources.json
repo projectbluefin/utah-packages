@@ -421,10 +421,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.12.2",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.2/bluefin.pdf",
-      "filename": "bluefin-docs-26.12.2.pdf",
-      "sha512": "d616868480d3b022202424a94af97272ac985e17b6426fca4fb8a78a96fd2350ff44c0d9de665ec4818bb3f7b03f98bd41b32b9d262be93604b58544f47ffb6f"
+      "version": "26.12.3",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf",
+      "filename": "bluefin-docs-26.12.3.pdf",
+      "sha512": "8d8da5798450e2039a5d82868e7dd711697e0b5f823e02e07f4c2aa147bba532d6e8d600a8a6bb3a1648b6fa62292aa53c1997335d0bf2be935069d0d34e4335"
     },
     {
       "name": "bluefin-wallpapers",
@@ -2448,12 +2448,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.6",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.6/ibus-typing-booster-2.31.6.tar.gz",
-      "filename": "ibus-typing-booster-2.31.6.tar.gz",
-      "sha512": "62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1",
+      "version": "2.31.7",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.7/ibus-typing-booster-2.31.7.tar.gz",
+      "filename": "ibus-typing-booster-2.31.7.tar.gz",
+      "sha512": "f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.6.tar.gz/sha512/62a516d7f195a159f414d41ead9a42fe2e4ccf26bb6a2f21874f163e077812bea498ce9ccef3c5a866549ebff46e877b51f27491da699ac4f48a680bb4bc08f1/ibus-typing-booster-2.31.6.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.7.tar.gz/sha512/f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e/ibus-typing-booster-2.31.7.tar.gz"
       ],
       "stage": 1
     },
@@ -4258,10 +4258,10 @@
     },
     {
       "name": "librime",
-      "version": "1.17.0",
-      "url": "https://github.com/rime/librime/archive/1.17.0.tar.gz#/librime-1.17.0.tar.gz",
-      "filename": "librime-1.17.0.tar.gz",
-      "sha512": "0d4a689c5efdf2589d63118d72833329259d5b1ce48eea6590c5317d88b22281b933663df1cf858cad36dd48745be11d117d8ff5fac4813c2e49aca6282eaa44"
+      "version": "1.19.0",
+      "url": "https://github.com/rime/librime/archive/1.19.0.tar.gz#/librime-1.19.0.tar.gz",
+      "filename": "librime-1.19.0.tar.gz",
+      "sha512": "a45bf45b8164fdc7f899d1070ee0bf61ee5f04e1e71fa0e743f18c394c53b70abcc8f2276a379d8a1479eb686fff56d73e48a9692b6afe798730337224eb7d25"
     },
     {
       "name": "librist",
@@ -4417,14 +4417,12 @@
     },
     {
       "name": "libtatsu",
-      "version": "1.1.1",
-      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.1.1/libtatsu-1.1.1.tar.bz2",
-      "filename": "libtatsu-1.1.1.tar.bz2",
-      "sha512": "f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b",
+      "version": "1.2.0",
+      "url": "https://github.com/libimobiledevice/libtatsu/releases/download/1.2.0/libtatsu-1.2.0.tar.bz2",
+      "filename": "libtatsu-1.2.0.tar.bz2",
+      "sha512": "86bd095ac6fe971231245ea56171b2329ed28c37798068a62b70c9895f0c94bb77aba29ff06506d52a2fb399f9228f372fba1cc62a651105abeba7fdd4116c2d",
       "stage": 1,
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libtatsu/libtatsu-1.1.1.tar.bz2/sha512/f4e0b729ea41d608c88c3cad2100f397300afb2468a9f9a3cecf0d561b8fa49146ecd660d3f02f50070a97e176aea5e5f7a9f401edaf1f252c84347289f9098b/libtatsu-1.1.1.tar.bz2"
-      ]
+      "fallback_urls": []
     },
     {
       "name": "libtdb",
@@ -7181,10 +7179,10 @@
     },
     {
       "name": "tesseract",
-      "version": "5.5.5",
-      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.5/tesseract-5.5.5.tar.gz",
-      "filename": "tesseract-5.5.5.tar.gz",
-      "sha512": "550ec98393e213b49e530e5f3c5f0153c85eeb2bc885d1453320e13aecd37eec2b9260bb411bc78b76592c9ca8c39c35f765bebe04336bc5d1e3eb4b3fc258bb"
+      "version": "5.5.6",
+      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.6/tesseract-5.5.6.tar.gz",
+      "filename": "tesseract-5.5.6.tar.gz",
+      "sha512": "127762c872744c567654937b6128330ba5615441a46ed538674bb5fa4a2769f2acd3e8f2515b037bbae30a3c9072fa325b948768250e18d631b67bd1b0238d82"
     },
     {
       "name": "tesseract-tessdata",
@@ -7840,7 +7838,10 @@
       "url": "https://xcb.freedesktop.org/dist/xcb-util-cursor-0.1.6.tar.xz",
       "filename": "xcb-util-cursor-0.1.6.tar.xz",
       "feed": "https://release-monitoring.org/project/5166",
-      "sha512": "5cdf2f942e3aad9662456cf6b5c2be2ff1837d73348046f6d8b72aeabf005c481a5f00ee169d9ccd18878697cb1744f0b274d0caa85955979c8e4f92d2cc3f72"
+      "sha512": "5cdf2f942e3aad9662456cf6b5c2be2ff1837d73348046f6d8b72aeabf005c481a5f00ee169d9ccd18878697cb1744f0b274d0caa85955979c8e4f92d2cc3f72",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/xcb-util-cursor/xcb-util-cursor-0.1.6.tar.xz/sha512/5cdf2f942e3aad9662456cf6b5c2be2ff1837d73348046f6d8b72aeabf005c481a5f00ee169d9ccd18878697cb1744f0b274d0caa85955979c8e4f92d2cc3f72/xcb-util-cursor-0.1.6.tar.xz"
+      ]
     },
     {
       "name": "xcb-util-image",
