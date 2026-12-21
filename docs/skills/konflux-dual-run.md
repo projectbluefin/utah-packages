@@ -3,7 +3,7 @@ name: konflux-dual-run
 description: >-
   Contract for the self-hosted Konflux Pipelines-as-Code configuration in
   .tekton/: push-to-main-only scope (no pull-request runs),
-  internal-registry-only outputs, cohort file splitting, and the Phase 2 promotion gate. Load
+  internal-registry-only outputs, cohort file splitting, and the GHCR cutover prerequisites. Load
   before changing .tekton/.
 metadata:
   type: reference
