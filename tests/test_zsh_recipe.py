@@ -16,7 +16,7 @@ def test_zsh_carries_pcre2_newline_macro_fix():
     # (utah-packages#1577, upstream zsh commit 3702a0ff84 / 55380).
     assert re.search(rf"^Patch\d*:\s+{re.escape(PATCH_NAME)}$", SPEC, re.MULTILINE)
     assert re.search(r"^%autosetup\s+-p1$", SPEC, re.MULTILINE)
-    assert "--enable-pcre" in SPEC
+    assert re.search(r"^\s+--enable-pcre\b", SPEC, re.MULTILINE)
     assert re.search(r"^BuildRequires:\s+pcre2-devel$", SPEC, re.MULTILINE)
 
     patch = PKG / PATCH_NAME
