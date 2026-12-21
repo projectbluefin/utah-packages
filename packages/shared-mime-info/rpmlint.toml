@@ -1,0 +1,9 @@
+Filters = [
+    # There is no devel subpackage here.
+    # The .pc file is data-only (no libs/cflags).
+    'devel-file-in-non-devel-package /usr/share/pkgconfig/shared-mime-info\.pc',
+
+    # This check is not about downstream packaging.
+    # Let's not impose additional work on upstream because of our linter.
+    'incorrect-fsf-address',
+]
