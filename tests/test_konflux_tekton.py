@@ -16,7 +16,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TEKTON = ROOT / ".tekton"
-PIN = (ROOT / "config" / "buildroot-image").read_text().strip()
+PIN = (ROOT / "config" / "konflux-tools-image").read_text().strip()
 LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -55,7 +55,20 @@ class GeneratedTektonTests(unittest.TestCase):
         for path in push_files():
             self.assertLess(path.stat().st_size, 512 * 1024, path)
 
-    def test_step_images_mirror_config_buildroot_image(self):
+    def test_step_image_is_a_digest_pinned_konflux_tools_image(self):
+        self.assertRegex(
+            PIN,
+            r"^ghcr\.io/projectbluefin/utah-konflux-tools:[^@\s]+@sha256:[0-9a-f]{64}$",
+        )
+
+    def test_no_step_installs_packages_at_run_time(self):
+        for path in TEKTON.rglob("*.yaml"):
+            for line in path.read_text().splitlines():
+                if line.lstrip().startswith("#"):
+                    continue
+                self.assertNotRegex(line, r"\b(dnf|yum|microdnf)\b.*\binstall\b", path)
+
+    def test_step_images_use_config_konflux_tools_image(self):
         for path in push_files():
             for doc in load_all(path):
                 if not doc:

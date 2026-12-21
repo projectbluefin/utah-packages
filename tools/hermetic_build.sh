@@ -94,7 +94,10 @@ online() {
 }
 
 install_tools() {
-  dnf -y -q install mock createrepo_c rpm-build python3 iproute >/dev/null
+  # The Konflux step image (containers/konflux-tools) ships these already;
+  # skipping dnf there avoids refetching the Fedora metadata on every call.
+  rpm -q mock createrepo_c rpm-build python3 iproute >/dev/null 2>&1 \
+    || dnf -y -q install mock createrepo_c rpm-build python3 iproute >/dev/null
   # The keys the mock config verifies Fedora and Hummingbird with
   # (tools/mock_config.py KEYS_DIR); mock copies them into its chroots.
   install -D -m 0644 -t /etc/pki/mock /repos/keys/RPM-GPG-KEY-*
