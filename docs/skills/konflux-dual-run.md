@@ -70,3 +70,14 @@ invariants a change must not break silently.
 - **The push-to-main build step is privileged** (mock chroot),
   tenant-namespace scoped. Widening that scope is a maintainer isolation
   decision, not a config tweak.
+- **Step tools are baked into the Konflux step image, not dnf-installed
+  per run.** `containers/konflux-tools/Containerfile` is the build root plus
+  git, mock, createrepo_c, rpm-build, python3, iproute and oras;
+  `refresh-buildroot.yml` builds it on the root it mirrors, pushes
+  `ghcr.io/projectbluefin/utah-konflux-tools:<buildroot tag>` and pins it in
+  `config/konflux-tools-image` in the same pull request. Each runtime
+  `dnf install` refetched the Fedora metadata (2-4 minutes and ~100 MB per
+  call, several calls per build) onto karnataka's root disk. Dispatch the
+  workflow with `konflux-tools-only` to rebuild the image on the current
+  pin. mock still bootstraps from `config/buildroot-image`, so RPMs and
+  cache keys do not depend on the step image.

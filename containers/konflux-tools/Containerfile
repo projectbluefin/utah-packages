@@ -1,0 +1,16 @@
+# Konflux step image: the factory build root plus the tools the .tekton/
+# steps used to dnf-install on every run (git for clone, python3 and oras for
+# fetch/cache/push, and tools/hermetic_build.sh install_tools' mock,
+# createrepo_c, rpm-build and iproute). Each of those runtime installs
+# downloaded the Fedora repository metadata again, minutes and hundreds of
+# MB per step on the node's root disk.
+#
+# Only the step image changes. mock still bootstraps from config/buildroot-image
+# and builds offline from the lock, so the RPMs and the cache key are the same.
+# Built and pinned by .github/workflows/refresh-buildroot.yml, always on the
+# build root it pins in the same pull request (config/konflux-tools-image).
+ARG BUILDROOT
+FROM ${BUILDROOT}
+RUN dnf -y install git mock createrepo_c rpm-build python3 iproute oras \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/libdnf5
