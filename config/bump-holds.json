@@ -5,8 +5,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46600985654"
     },
     "appstream": {
-      "version": "1.2.3",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
+      "version": "1.2.4",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50752129393"
     },
     "bluez": {
       "version": "5.88",
