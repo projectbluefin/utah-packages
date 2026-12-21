@@ -12,9 +12,6 @@ Source1: mimeapps.list
 # Tarball for https://gitlab.freedesktop.org/xdg/xdgmime/-/tree/%%{xdgmime_commit}
 Source6: https://gitlab.freedesktop.org/xdg/xdgmime/-/archive/%{xdgmime_commit}/xdgmime-%{xdgmime_commit}.tar.bz2
 
-# Work-around for https://bugs.freedesktop.org/show_bug.cgi?id=40354
-Patch0: 0001-Remove-sub-classing-from-OO.o-mime-types.patch
-
 BuildRequires:  gcc
 BuildRequires:  gcc-c++
 BuildRequires:  libxml2-devel
