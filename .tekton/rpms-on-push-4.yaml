@@ -71,11 +71,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -178,11 +177,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -285,11 +283,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -392,11 +389,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -499,11 +495,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -606,11 +601,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -713,11 +707,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -820,11 +813,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -927,11 +919,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1034,11 +1025,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1141,11 +1131,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1248,11 +1237,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1355,11 +1343,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1462,11 +1449,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1569,11 +1555,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1676,11 +1661,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1783,11 +1767,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1890,11 +1873,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1997,11 +1979,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2104,11 +2085,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2211,11 +2191,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2318,11 +2297,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2425,11 +2403,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2532,11 +2509,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2639,11 +2615,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2746,11 +2721,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2853,11 +2827,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2960,11 +2933,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3067,11 +3039,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3174,11 +3145,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3281,11 +3251,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3388,11 +3357,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3495,11 +3463,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3602,11 +3569,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3709,11 +3675,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3816,11 +3781,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3931,11 +3895,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4038,11 +4001,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4145,11 +4107,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4252,11 +4213,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4359,11 +4319,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4466,11 +4425,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4573,11 +4531,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4680,11 +4637,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4787,11 +4743,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4894,11 +4849,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5001,11 +4955,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5108,11 +5061,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5215,11 +5167,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5322,11 +5273,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5429,11 +5379,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5536,11 +5485,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5643,11 +5591,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5750,11 +5697,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5857,11 +5803,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5964,11 +5909,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6071,11 +6015,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6178,11 +6121,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6285,11 +6227,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6392,11 +6333,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6499,11 +6439,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6606,11 +6545,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6713,11 +6651,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6820,11 +6757,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6927,11 +6863,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7034,11 +6969,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7141,11 +7075,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7248,11 +7181,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7355,11 +7287,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7462,11 +7393,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7569,11 +7499,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7676,11 +7605,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7783,11 +7711,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7890,11 +7817,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7997,11 +7923,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8104,11 +8029,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8211,11 +8135,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8318,11 +8241,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8425,11 +8347,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8532,11 +8453,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8639,11 +8559,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8746,11 +8665,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8853,11 +8771,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8960,11 +8877,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9067,11 +8983,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9174,11 +9089,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9281,11 +9195,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9388,11 +9301,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9495,11 +9407,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9602,11 +9513,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9709,11 +9619,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9816,11 +9725,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9923,11 +9831,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10030,11 +9937,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10137,11 +10043,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10244,11 +10149,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10351,11 +10255,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10458,11 +10361,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10565,11 +10467,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10672,11 +10573,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
