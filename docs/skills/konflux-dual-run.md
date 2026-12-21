@@ -2,8 +2,8 @@
 name: konflux-dual-run
 description: >-
   Contract for the self-hosted Konflux Pipelines-as-Code configuration in
-  .tekton/: dual-run scope, PR cache isolation, internal-registry-only
-  outputs, cohort file splitting, and the Phase 2 promotion gate. Load
+  .tekton/: push-to-main-only scope (no pull-request runs),
+  internal-registry-only outputs, cohort file splitting, and the Phase 2 promotion gate. Load
   before changing .tekton/.
 metadata:
   type: reference
@@ -26,26 +26,30 @@ invariants a change must not break silently.
   waiting-period gate, and do not publish unsigned artifacts to GHCR. The
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
-  This decision supersedes the Phase 2 evidence gate still described in
-  `.tekton/README.md`; update that text with the next change that touches
-  `.tekton/` anyway.
-- **Touching `.tekton/**` rebuilds the whole cohort** on that PR and again
-  on its push to `main`. Keep documentation about Konflux in `docs/`, not
+- **Touching `.tekton/**`, `tools/**` or `config/**` rebuilds the whole
+  cohort** on its push to `main`, and — because both trees are in the cache
+  key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
   anyway.
-- **Pull-request runs are isolated from everything shared (#1565).** A PR
-  PipelineRun uses `.tekton/tasks/build-rpm-package-pr.yaml`: no privileged
-  step, no registry secret, no registry push, no shared cache PVC, and no
-  zot cache read or write. PR builds stay in the per-run source workspace.
-  `tasks/build-rpm-package.yaml` defaults `CACHE_PUBLISH` to `0`; only the
-  push PipelineRuns pass `CACHE_PUBLISH=1`. Never give a PR PipelineRun the
-  push task, the registry secret, `privileged: true`, or a shared cache
-  workspace, and never point its output at `<pkg>--main`.
-- **One PipelineRun per package, for both `pull_request` and `push`.**
+- **Konflux runs publishing builds only — no pull-request PipelineRuns
+  (2026-12-21).** James: "utah should only do publishing runs on my
+  konflux". A single `config/` PR (#1580) fanned out 399 unprivileged PR
+  builds that published nothing and starved the push queue. PR validation
+  is GitHub Actions (`validate.yml`, `canary.yml`, `build-stage.yml`,
+  `bot-pr-validate.yml`). `tools/gen_tekton.py` generates push files only,
+  deletes any other `rpms-on-*.yaml`, and `--check` plus
+  `tests/test_konflux_tekton.py` fail if a `pull_request` trigger or the
+  old `build-rpm-package-pr` task reappears. The repository's PaC
+  provenance is `default_branch`, so a trigger change takes effect only
+  once it is on `main`; the PR that makes it still runs `main`'s triggers.
+  `tasks/build-rpm-package.yaml` defaults `CACHE_PUBLISH` to `0`; the push
+  PipelineRuns pass `CACHE_PUBLISH=1`.
+- **One PipelineRun per package, on `push` to `main`.**
   Triggers are on-path-change: `packages/<name>/**`, `tools/**`,
   `config/**`, `.tekton/**`. Dropping the shared paths makes Konflux
-  silently skip rebuilds GitHub CI performs, which invalidates the
-  dual-run comparison.
+  silently skip rebuilds GitHub CI performs. Do not add
+  `on-path-change-ignore` to dodge a cohort: Pipelines-as-Code skips the
+  run when *any* changed file matches it, even alongside a package change.
 - **Keep each `rpms-*.yaml` file under ~512 KB.** Pipelines-as-Code
   reads only roughly the first 512 KB of a file; the trial's single
   1.3 MB file silently never triggered 234 of 400 packages. Split into

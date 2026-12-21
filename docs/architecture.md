@@ -521,4 +521,7 @@ hours were not recorded.
 - A trailing newline in the in-cluster webhook secret made webhook delivery
   fail until the secret was fixed and the main push was redelivered.
 - Single-package retriggers need the full PipelineRun name:
-  `/test <pkg>-on-pull-request`, not `/test <pkg>`.
+  `/test <pkg>-on-pull-request`, not `/test <pkg>`. Pull-request
+  PipelineRuns were removed on 2026-12-21: a single `config/` PR fanned out
+  399 builds that published nothing, so Konflux now runs push-to-main only
+  and GitHub Actions validates pull requests.
