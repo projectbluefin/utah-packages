@@ -4534,7 +4534,10 @@
       "version": "2.15",
       "url": "https://brick.kernel.dk/snaps/liburing-2.15.tar.gz",
       "filename": "liburing-2.15.tar.gz",
-      "sha512": "fee6098128e009199d591db0d3f766a9ab808abfdd3286d51cb893429be133117f1598692e80ec3e77740dcf59d9b175659bf645bbeee47cc16fa5944e4bc535"
+      "sha512": "fee6098128e009199d591db0d3f766a9ab808abfdd3286d51cb893429be133117f1598692e80ec3e77740dcf59d9b175659bf645bbeee47cc16fa5944e4bc535",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/liburing/liburing-2.15.tar.gz/sha512/fee6098128e009199d591db0d3f766a9ab808abfdd3286d51cb893429be133117f1598692e80ec3e77740dcf59d9b175659bf645bbeee47cc16fa5944e4bc535/liburing-2.15.tar.gz"
+      ]
     },
     {
       "name": "libusbmuxd",
@@ -6850,7 +6853,10 @@
       "version": "2.4.0",
       "url": "https://www.surina.net/soundtouch/soundtouch-2.4.0.tar.gz",
       "filename": "soundtouch-2.4.0.tar.gz",
-      "sha512": "8bd199c6363104ba6c9af1abbd3c4da3567ccda5fe3a68298917817fc9312ecb0914609afba1abd864307b0a596becf450bc7073eeec17b1de5a7c5086fbc45e"
+      "sha512": "8bd199c6363104ba6c9af1abbd3c4da3567ccda5fe3a68298917817fc9312ecb0914609afba1abd864307b0a596becf450bc7073eeec17b1de5a7c5086fbc45e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/soundtouch/soundtouch-2.4.0.tar.gz/sha512/8bd199c6363104ba6c9af1abbd3c4da3567ccda5fe3a68298917817fc9312ecb0914609afba1abd864307b0a596becf450bc7073eeec17b1de5a7c5086fbc45e/soundtouch-2.4.0.tar.gz"
+      ]
     },
     {
       "name": "soxr",
