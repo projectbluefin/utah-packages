@@ -737,7 +737,8 @@ during such an episode: the new digest breaks when the host settles. Compare
 the extracted trees with the tag to rule out a changed source, then give the
 lock a mirror that serves the locked bytes. When Fedora's lookaside never had
 the file, try `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where
-`<xx>` is the first two hex digits of the BLAKE2b-512 of the file name. A
+`<xx>` is the first two hex digits of the BLAKE2b-512 of the file name (the
+daily bump recomputes it). A
 mirror helps when the archive type is wrong (`ChallengePage`), not when a
 re-packed archive has the right type: that is a digest mismatch and stays
 `rejected`.
