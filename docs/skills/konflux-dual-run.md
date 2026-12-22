@@ -83,11 +83,12 @@ invariants a change must not break silently.
   instead; the test fails on a runtime install.
 - **Push the result one file at a time, with a retry.** The internal
   registry drops any file that takes over 60 seconds, and Konflux's operator
-  manages it without a setting for that. bihar's link to it measured about
-  5 MB/s, so with oras's default of five files at once `gtk4`, `mesa` and
-  `linux-firmware` built and then failed in `push` (2026-12-22). At that speed
-  a single file over about 300 MB would still be dropped. Do not restart
-  the registry: its storage is an `emptyDir`.
+  manages it without a setting for that. bihar reaches it over the internet at
+  1.4 to 5 MB/s. Eight files of 8 to 30 MB sent from bihar on 2026-12-22 failed
+  at oras's default of five at once and arrived one at a time. This does not
+  help a very large file: `linux-firmware`'s 184 MB one is dropped even alone,
+  so that package fails whenever it is built on bihar. Do not restart the
+  registry: its storage is an `emptyDir`.
 - **The push-to-main build step is privileged** (mock chroot),
   tenant-namespace scoped. Widening that scope is a maintainer isolation
   decision, not a config tweak.
