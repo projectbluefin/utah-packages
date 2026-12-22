@@ -146,9 +146,17 @@ class PushDualRunTests(unittest.TestCase):
         # The tools image ships both paths as directories; ln -sfn into a
         # directory nests the link and every build misses the shared cache.
         script = next(s["script"] for s in self.task["spec"]["steps"] if s["name"] == "build")
-        removed = script.index("rm -rf /var/lib/containers /var/lib/mock\n")
-        for name in ("containers", "mock"):
-            self.assertLess(removed, script.index(f'ln -sfn "$PWD/work/{name}" /var/lib/{name}\n'))
+        lines = [line.strip() for line in script.splitlines()]
+        link = lines.index('ln -sfn "$PWD/work/containers" /var/lib/containers')
+        self.assertEqual(lines[link - 1], "rm -rf /var/lib/containers")
+        # The cluster mounts a volume on /var/lib/mock; removing a mount
+        # point fails the step (#1596).
+        self.assertIn(
+            "if ! mountpoint -q /var/lib/mock; then rm -rf /var/lib/mock; "
+            'ln -sfn "$PWD/work/mock" /var/lib/mock; fi',
+            lines,
+        )
+        self.assertEqual(script.count("rm -rf /var/lib/mock"), 1)
 
     def test_push_task_is_privileged_with_registry_secret_and_gated_cache_publish(self):
         steps = {step["name"]: step for step in self.task["spec"]["steps"]}

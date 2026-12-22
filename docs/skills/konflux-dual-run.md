@@ -89,4 +89,6 @@ invariants a change must not break silently.
   `/var/lib/containers`, so the build step removes them before linking them
   to the workspace. `ln -sfn` onto a directory nests the link: every build
   then pulls the build root itself and fails when mock's 120-second pull
-  limit passes.
+  limit passes. The cluster mounts a volume on `/var/lib/mock` that this
+  repository does not declare, so the step leaves a mounted directory
+  alone. Try a change to this step in a real PipelineRun before merging.
