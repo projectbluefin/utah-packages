@@ -164,27 +164,58 @@ spec:
         rm -rf /var/lib/containers
         ln -sfn "$PWD/work/containers" /var/lib/containers
         if ! mountpoint -q /var/lib/mock; then rm -rf /var/lib/mock; ln -sfn "$PWD/work/mock" /var/lib/mock; fi
-        # lock: mock resolves BuildRequires -> buildroot_lock.json
-        bash /tools/hermetic_build.sh lock
+        # Builds that see the same repositories share mock's minimal root.
+        if [ -d "$(workspaces.cache.path)" ]; then export ROOT_CACHE_DIR="$(workspaces.cache.path)/mock-root"; fi
         # Content-hash cache check (NOOP-SKIP.md): same key as GitHub
         # hermetic lane. Exclusions mirror build-stage.yml: flaky_check
         # packages never hit; CACHE_ENABLED=0 disables.
+        # Local cache only (zot in-cluster, no auth).
         echo false > work/cache-hit
+        rm -f work/preflight-key
+        PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
+        restore_rpms() {
+          rm -rf /tmp/cache-pull; mkdir -p /tmp/cache-pull
+          echo "cache check: $(params.CACHE_REGISTRY):$1"
+          (cd /tmp/cache-pull && oras pull $PLAIN "$(params.CACHE_REGISTRY):$1") || { echo "cache miss: $1"; return 0; }
+          (cd /tmp/cache-pull && for layer in *.tar *.tar.gz; do [ -f "$layer" ] && tar -xf "$layer" 2>/dev/null || true; done)
+          if ls /tmp/cache-pull/rpms/*.rpm >/dev/null 2>&1; then
+            cp /tmp/cache-pull/rpms/*.rpm work/result/
+            echo true > work/cache-hit
+            echo "$1" > work/cache-key
+            echo "cache hit: $1"
+          fi
+        }
+        # preflight: the key below needs a full resolve, 2-3 minutes even when
+        # nothing changed. The same recipe, tools, mock.cfg and repository
+        # metadata resolve to the same root, so the key found last time under
+        # those inputs is looked up first. Any miss takes the full path.
+        BUILDROOT_DIGEST="$(printf '%s' "$BOOTSTRAP_IMAGE" | sed -n 's/.*@//p')"
         if [ "$(params.CACHE_ENABLED)" = "1" ] && [ -z "$FLAKY_CHECK" ]; then
-          BUILDROOT_DIGEST="$(printf '%s' "$BOOTSTRAP_IMAGE" | sed -n 's/.*@//p')"
+          mkdir -p work/result
+          bash /tools/hermetic_build.sh preflight || rm -f work/hermetic/snapshot
+          PRE=""
+          if [ -s work/hermetic/snapshot ]; then
+            PRE="$(python3 tools/preflight_key.py "$PACKAGE" --buildroot-digest "$BUILDROOT_DIGEST" --mock-config "$(cut -d' ' -f1 work/hermetic/mock.cfg.sha256)" --snapshot "$(cat work/hermetic/snapshot)" --dist-bump "$DIST_BUMP" --salt "hermetic$(params.CACHE_SALT)" || true)"
+          fi
+          if [ -n "$PRE" ]; then
+            echo "$PRE" > work/preflight-key
+            rm -rf /tmp/preflight; mkdir -p /tmp/preflight
+            if (cd /tmp/preflight && oras pull $PLAIN "$(params.CACHE_REGISTRY):$PRE") && [ -s /tmp/preflight/buildroot_lock.json ] && grep -qxE '[0-9a-f]{32}' /tmp/preflight/cache-key; then
+              echo "preflight hit: $PRE"
+              restore_rpms "$(cat /tmp/preflight/cache-key)"
+              if [ "$(cat work/cache-hit)" = "true" ]; then mkdir -p work/hermetic/lock; cp /tmp/preflight/buildroot_lock.json work/hermetic/lock/; rm -f work/preflight-key; fi
+            else echo "preflight miss: $PRE"; fi
+          fi
+        fi
+        if [ "$(cat work/cache-hit)" = "true" ]; then ls -la /work/result; exit 0; fi
+        # lock: mock resolves BuildRequires -> buildroot_lock.json
+        bash /tools/hermetic_build.sh lock
+        # Only a lock whose repositories held still may be remembered.
+        [ -e work/hermetic/snapshot.stable ] || rm -f work/preflight-key
+        if [ "$(params.CACHE_ENABLED)" = "1" ] && [ -z "$FLAKY_CHECK" ]; then
           KEY="$(python3 tools/package_cache_key.py "$PACKAGE" --buildroot-digest "$BUILDROOT_DIGEST" --disttag "$(cat work/cache/disttag)" --resolved-root work/cache/root --salt "hermetic$(params.CACHE_SALT)" || true)"
           echo "$KEY" > work/cache-key
-          if [ -n "$KEY" ]; then
-            mkdir -p /tmp/cache-pull && cd /tmp/cache-pull
-            # Local cache only (zot in-cluster, no auth).
-            PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
-            echo "cache check: $(params.CACHE_REGISTRY):$KEY"
-            if oras pull $PLAIN "$(params.CACHE_REGISTRY):$KEY"; then
-              for layer in *.tar *.tar.gz; do [ -f "$layer" ] && tar -xf "$layer" 2>/dev/null || true; done
-              if ls rpms/*.rpm >/dev/null 2>&1; then cp rpms/*.rpm "$OLDPWD/work/result/"; echo true > "$OLDPWD/work/cache-hit"; echo "cache hit: $KEY"; fi
-            else echo "cache miss: $KEY"; fi
-            cd "$OLDPWD"
-          fi
+          if [ -n "$KEY" ]; then restore_rpms "$KEY"; fi
         fi
         if [ "$(cat work/cache-hit)" = "true" ]; then ls -la /work/result; exit 0; fi
         # build: offline mock build from exactly that lock
@@ -252,5 +283,13 @@ spec:
           KEY="$(cat ../cache-key)"
           mkdir -p /tmp/cache-push/rpms && cp *.rpm /tmp/cache-push/rpms/
           PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
-          (cd /tmp/cache-push && oras push $PLAIN --disable-path-validation "$(params.CACHE_REGISTRY):$KEY" rpms:application/vnd.utah.rpm-cache.v1 >/dev/null 2>&1 && echo "cache published (local): $KEY") || echo "local cache publish skipped/failed (non-fatal)"
+          (cd /tmp/cache-push && oras push $PLAIN --disable-path-validation "$(params.CACHE_REGISTRY):$KEY" rpms:application/vnd.utah.rpm-cache.v1 >/dev/null 2>&1 && echo "cache published (local): $KEY") || { rm -f ../preflight-key; echo "local cache publish skipped/failed (non-fatal)"; }
+        fi
+        # Remember which key these inputs led to (see preflight above).
+        if [ "$(params.CACHE_PUBLISH)" = "1" ] && [ -s ../preflight-key ] && [ -s ../cache-key ] && [ -s buildroot_lock.json ]; then
+          rm -rf /tmp/preflight-push; mkdir -p /tmp/preflight-push
+          cp ../cache-key buildroot_lock.json /tmp/preflight-push/
+          PLAIN=""; [ "$(params.CACHE_PLAIN_HTTP)" = "1" ] && PLAIN="--plain-http"
+          PRE="$(cat ../preflight-key)"
+          (cd /tmp/preflight-push && oras push $PLAIN "$(params.CACHE_REGISTRY):$PRE" cache-key:text/plain buildroot_lock.json:application/json >/dev/null 2>&1 && echo "preflight published (local): $PRE") || echo "preflight publish failed (non-fatal)"
         fi
