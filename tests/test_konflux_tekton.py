@@ -142,6 +142,14 @@ class PushDualRunTests(unittest.TestCase):
                 "konflux-build-cache-scratch",
             )
 
+    def test_build_replaces_the_image_directories_before_linking_them(self):
+        # The tools image ships both paths as directories; ln -sfn into a
+        # directory nests the link and every build misses the shared cache.
+        script = next(s["script"] for s in self.task["spec"]["steps"] if s["name"] == "build")
+        removed = script.index("rm -rf /var/lib/containers /var/lib/mock\n")
+        for name in ("containers", "mock"):
+            self.assertLess(removed, script.index(f'ln -sfn "$PWD/work/{name}" /var/lib/{name}\n'))
+
     def test_push_task_is_privileged_with_registry_secret_and_gated_cache_publish(self):
         steps = {step["name"]: step for step in self.task["spec"]["steps"]}
         self.assertTrue(steps["build"].get("securityContext", {}).get("privileged"))
