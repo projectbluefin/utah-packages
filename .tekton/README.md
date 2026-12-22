@@ -49,8 +49,9 @@ The generator also removes (and `--check` reports) any
 pull-request shard cannot linger.
 
 Every PipelineRun triggers on-path-change for its own package plus the
-shared inputs: `packages/<name>/**`, `tools/**`, `config/**`,
-`.tekton/**`. A `tools/`, `config/`, or `.tekton/` change therefore
+shared inputs: `packages/<name>/**`, `tools/**`, the
+`config/` files builds read (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`),
+and `.tekton/**`. A change to any of those therefore
 rebuilds the whole cohort — that is intentional, and the content-hash
 cache makes unchanged packages cheap — except that `tools/` and
 `.tekton/` are part of the cache key, so such a change misses the cache
