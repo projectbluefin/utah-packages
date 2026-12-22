@@ -62,7 +62,7 @@ jobs:
             -v "$PWD:/repo:Z" \
             -v "$PWD/work/srpm:/out:Z" \
             -w /repo \
-            quay.io/packit/packit:latest@sha256:29f6eab3fe179d0b0aebc62f902a88975ea71a213c1d88c527784fbfd2c0ab91 bash -exc '
+            quay.io/packit/packit:latest@sha256:314826ff4a6c58113454d0bd32f5b14de207463d96a2049d240248def26f5c1f bash -exc '
               git config --global --add safe.directory "*"
               packit srpm --preserve-spec --output "/out/$PACKAGE.src.rpm" -p "$PACKAGE"
               python3 tools/source_pipeline.py "$PACKAGE" --verify-staged packages
