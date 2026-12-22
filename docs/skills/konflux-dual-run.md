@@ -85,3 +85,8 @@ invariants a change must not break silently.
   workflow with `konflux-tools-only` to rebuild the image on the current
   pin. mock still bootstraps from `config/buildroot-image`, so RPMs and
   cache keys do not depend on the step image.
+  Installing mock and podman in the image creates `/var/lib/mock` and
+  `/var/lib/containers`, so the build step removes them before linking them
+  to the workspace. `ln -sfn` onto a directory nests the link: every build
+  then pulls the build root itself and fails when mock's 120-second pull
+  limit passes.
