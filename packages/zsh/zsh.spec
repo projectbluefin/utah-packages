@@ -20,6 +20,11 @@ Source9: dotzprofile
 # https://sourceforge.net/p/zsh/code/ci/7708d466dfab8dd29f9ae5de12c74af37bf99a4d/
 # fix crash with bracketed-paste-magic and undo (rhbz#2484692)
 Patch: zsh-memcpy-sigsegv-bracketed-paste.patch
+# Utah: PCRE2 10.50 added parameter names to pcre2.h, including `newline`,
+# which collides with ncurses term.h's `#define newline` macro (included via
+# zshterm.h) when building Src/Modules/pcre.c (utah-packages#1577).
+# Upstream zsh commit 3702a0ff84f6d1abd48180954445a5be3d0082ff (55380).
+Patch: zsh-pcre2-undef-newline.patch
 
 BuildRequires: coreutils
 BuildRequires: gawk

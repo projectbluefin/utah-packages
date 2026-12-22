@@ -1,22 +1,22 @@
 element	name	in_image	sources	version	url	patches	files	apps	units	commands
 bluefin/alsa-utils.bst	alsa-utils	yes	tar	1.2.16	https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2	0	38	0	3	18
 bluefin/bindmounts.bst	bindmounts	yes	local			0	2	0	0	0
-bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.2	https://github.com/projectbluefin/documentation/releases/download/26.12.2/bluefin.pdf	0	1	0	0	0
+bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.3	https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf	0	1	0	0	0
 bluefin/boost.bst	boost	no	anitya	f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb	https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2	0	0	0	0	0
 bluefin/boot-splash-kargs.bst	boot-splash-kargs	yes				0	1	0	0	0
 bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
-bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:0d3ecfc53f6d860e7d82edfeb6233295022f934376379812408c5a979ae65b38	https://ghcr.io	0	1	0	0	0
+bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:9f9c790be806940be501d8d1e5d078bb2ad15f32ced5b38bbc85bbc364b8663f	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
-bluefin/chairlift.bst	chairlift	yes	tar	26.12.9	https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz	0	5	0	0	1
-bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	1	298	4	21	10
+bluefin/chairlift.bst	chairlift	yes	tar	26.12.11	https://github.com/projectbluefin/chairlift/releases/download/v26.12.11/chairlift_26.12.11_linux_amd64.tar.gz	0	5	0	0	1
+bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	26.12.1	https://github.com/projectbluefin/common.git	1	298	4	21	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
 bluefin/deps.bst	deps	no				0	0	0	0	0
 bluefin/distrobox.bst	distrobox	yes	git_repo+go_module+local	2.0.0	https://github.com/89luca89/distrobox.git	0	35	0	0	4
 bluefin/efibootmgr.bst	efibootmgr	yes	git_repo	c3f9f0534e32158f62c43564036878b93b9e0fd6	https://github.com/rhboot/efibootmgr.git	0	4	0	0	2
 bluefin/evolution-ews.bst	evolution-ews	yes	git_repo	3.62.2	https://gitlab.gnome.org/GNOME/evolution-ews.git	0	65	0	0	0
-bluefin/fastfetch.bst	fastfetch	yes	git_repo	2.72.0	https://github.com/fastfetch-cli/fastfetch.git	0	48	0	0	2
+bluefin/fastfetch.bst	fastfetch	yes	git_repo	2.73.1	https://github.com/fastfetch-cli/fastfetch.git	0	48	0	0	2
 bluefin/fedora-shim.bst	fedora-shim	yes	remote	16.1	https://kojipkgs.fedoraproject.org/packages/shim/16.1/7/x86_64/shim-x64-16.1-7.x86_64.rpm	0	2	0	0	0
 bluefin/firstboot-date.bst	firstboot-date	yes	local			0	6	0	4	2
 bluefin/firstboot-services.bst	firstboot-services	yes	local			0	3	0	1	0
@@ -29,7 +29,7 @@ bluefin/gnome-ponytail-daemon.bst	gnome-ponytail-daemon	yes	git_repo	0.0.12	http
 bluefin/gnome-shell-extensions.bst	gnome-shell-extensions	no				0	0	0	0	0
 bluefin/gtk4-layer-shell.bst	gtk4-layer-shell	yes	tar	1.3.0	https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz	0	3	0	0	0
 bluefin/gum.bst	gum	yes	tar	2.0.2	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz	0	6	0	0	1
-bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
+bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.10	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
 bluefin/ibus-rime.bst	ibus-rime	yes	git_repo	1.6.1	https://github.com/rime/ibus-rime.git	0	11	0	0	0
 bluefin/ifuse.bst	ifuse	yes	tar	1.2.1	https://github.com/libimobiledevice/ifuse/releases/download/1.2.1/ifuse-1.2.1.tar.bz2	0	2	0	0	1
 bluefin/incus-deps/cowsql.bst	cowsql	yes	git_repo	1.15.10	https://github.com/cowsql/cowsql.git	0	1	0	0	0
@@ -44,7 +44,7 @@ bluefin/kanata.bst	kanata	yes	cargo2+git_repo	1.13.0	https://github.com/jtroo/ka
 bluefin/kexec-disable.bst	kexec-disable	yes				0	1	0	0	0
 bluefin/leveldb.bst	leveldb	yes	git_repo	1.23	https://github.com/google/leveldb.git	0	5	0	0	0
 bluefin/libmspack.bst	libmspack	yes	git_repo	0.12	https://github.com/kyz/libmspack.git	0	2	0	0	0
-bluefin/librime.bst	librime	yes	git_repo	1.18.0	https://github.com/rime/librime.git	0	8	0	0	4
+bluefin/librime.bst	librime	yes	git_repo	1.19.0	https://github.com/rime/librime.git	0	8	0	0	4
 bluefin/libtracefs.bst	libtracefs	yes	git_repo	1.8.4	https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git	0	2	0	0	0
 bluefin/libvirt.bst	libvirt	yes	git_module+git_repo+local	12.10.0	https://gitlab.com/libvirt/libvirt.git	0	844	0	52	23
 bluefin/lm-sensors.bst	lm-sensors	yes	git_repo	5c3ba50f806dea27c3b1e368966191c735459111	https://github.com/lm-sensors/lm-sensors.git	0	23	0	1	7
@@ -121,7 +121,7 @@ bluefin/ydotool.bst	ydotool	yes	git_repo	1.0.4	https://github.com/ReimuNotMoe/yd
 bluefin/zig.bst	zig	no	tar	0.17.0	https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz	0	0	0	0	0
 bluefin/zswap-config.bst	zswap-config	yes				0	2	0	0	0
 core/dnsmasq.bst	dnsmasq	yes	git_repo	2.93	http://thekelleys.org.uk/git/dnsmasq.git	0	3	0	0	1
-core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
+core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.10	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
 core/linux-module-cert.bst	linux-module-cert	no	local			0	0	0	0	0
 core/mesa-default.bst	mesa-default	yes				0	1	0	0	0
 core/meta-gnome-core-apps.bst	meta-gnome-core-apps	no				0	0	0	0	0

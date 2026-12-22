@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "cc7e7966dacd97a6761d00dee3c84d6f8a75e0c4",
-    "publish_run": 50349841897,
-    "sbom": "projectbluefin/dakota publish.yml run 50349841897, artifact sbom-dakota",
+    "revision": "c3ddfd04381a0194fdae1e644a2bc9a69f0ddf43",
+    "publish_run": 50847610822,
+    "sbom": "projectbluefin/dakota publish.yml run 50847610822, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:d979b1d0b0f148b50119dff90cbc1db8bd23992ee5ba09ddd2aa3b101504d529",
+    "image_digest": "sha256:219e9cf3f5862832f5d0c68e6044f84b72b3dc94d94572f1d5b75bf28a5d77bb",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.2-2-g8e34f984977d9dc8843b407649ea6dcc8b881c3c",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
