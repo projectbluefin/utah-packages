@@ -738,10 +738,7 @@ the extracted trees with the tag to rule out a changed source, then give the
 lock a mirror that serves the locked bytes. When Fedora's lookaside never had
 the file, try `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where
 `<xx>` is the first two hex digits of the BLAKE2b-512 of the file name (the
-daily bump recomputes it). A
-mirror helps when the archive type is wrong (`ChallengePage`), not when a
-re-packed archive has the right type: that is a digest mismatch and stays
-`rejected`.
+daily bump recomputes it).
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
