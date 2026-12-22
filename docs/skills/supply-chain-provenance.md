@@ -707,7 +707,7 @@ build) fails on `unavailable`, because the build cannot proceed without the
 source.
 
 Everything else stays `rejected` and fails the run: a digest mismatch on every
-configured URL (see below), a moved
+configured URL (see "A mismatch uses a backup"), a moved
 tag, a pinned input archive mismatch, a 404/410, a certificate failure, an
 unknown generator or git error, and an unfetchable signature, SHA-256
 manifest or bundled source. An anti-bot HTML page served for an archive URL
@@ -728,19 +728,6 @@ redirects to a rotating mirror pool, such as `mirrors.ctan.org`, therefore
 needs one or more fixed mirrors in `fallback_urls`, each checked against the
 pinned digest before it is added: one pool mirror with a bad certificate
 rejected `tex-gyre-fonts` and stopped the daily bump (#1280).
-
-### A mismatch uses a backup and raises an issue
-
-When a URL serves a complete file with another digest, `fetch_with_fallbacks`
-tries the next URL, and accepts a file only if it has the locked SHA-512. So a
-re-packed archive no longer stops a build that has a good backup, and changed
-bytes still cannot enter one. The report keeps every such URL under
-`mismatches`, with the expected and actual digest. The `report` job of
-`source-pipeline.yml` lists them in one issue through `tools/source_alert.py`,
-and closes it after a complete run without problems (utah-packages#1604). A
-mismatch can be a tampered upstream, so do not close that issue by hand and do
-not re-pin before comparing the unpacked files with the tag. A failed signature
-or SHA-256 manifest check still rejects the package without another try.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
@@ -770,6 +757,19 @@ the evidence in the pull request body and leave the merge to a human
 (AGENTS.md, Escalate). When the tarball does *not*
 match the current tag, or the diff carries unrelated changes, stop and
 escalate — that is a substituted source, not a re-cut.
+
+### A mismatch uses a backup and raises an issue
+
+When a URL serves a complete file with another digest, `fetch_with_fallbacks`
+tries the next URL, and accepts a file only if it has the locked SHA-512. So a
+re-packed archive no longer stops a build that has a good backup, and changed
+bytes still cannot enter one. The report keeps every such URL under
+`mismatches`, with the expected and actual digest. The `report` job of
+`source-pipeline.yml` lists them in one issue through `tools/source_alert.py`,
+and closes it after a complete run without problems (utah-packages#1604). A
+mismatch can be a tampered upstream, so do not close that issue by hand and do
+not re-pin before comparing the unpacked files with the tag. A failed signature
+or SHA-256 manifest check still rejects the package without another try.
 
 ## The scheduled verification run is never cancelled
 
