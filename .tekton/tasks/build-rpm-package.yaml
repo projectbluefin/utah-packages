@@ -158,10 +158,12 @@ spec:
         if [ -f "$(workspaces.cache.path)/factory/repodata/repomd.xml" ]; then rm -rf work/factory; ln -sfn "$(workspaces.cache.path)/factory" work/factory; export FACTORY_REPO="file:///work/factory"; echo "FACTORY_REPO=$FACTORY_REPO ($(find work/factory -name '*.rpm' | wc -l) rpms)"; else echo "WARNING: no factory tree in cache workspace; in-set BuildRequires will fail lock" >&2; fi
         if [ -d "$(workspaces.cache.path)" ]; then mkdir -p "$(workspaces.cache.path)/containers" "$(workspaces.cache.path)/pkg-cache/$PACKAGE"; rm -rf work/containers work/cache; ln -sfn "$(workspaces.cache.path)/containers" work/containers; ln -sfn "$(workspaces.cache.path)/pkg-cache/$PACKAGE" work/cache; fi
         # The baked tools image ships both paths as directories, and ln -sfn
-        # into a directory nests the link instead of replacing it.
-        rm -rf /var/lib/containers /var/lib/mock
+        # into a directory nests the link instead of replacing it. The
+        # cluster may mount a volume on /var/lib/mock: then it stays, since a
+        # mount point cannot be removed.
+        rm -rf /var/lib/containers
         ln -sfn "$PWD/work/containers" /var/lib/containers
-        ln -sfn "$PWD/work/mock" /var/lib/mock
+        if ! mountpoint -q /var/lib/mock; then rm -rf /var/lib/mock; ln -sfn "$PWD/work/mock" /var/lib/mock; fi
         # lock: mock resolves BuildRequires -> buildroot_lock.json
         bash /tools/hermetic_build.sh lock
         # Content-hash cache check (NOOP-SKIP.md): same key as GitHub
