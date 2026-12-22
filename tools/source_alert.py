@@ -13,8 +13,9 @@ writes the issue body and prints what the workflow should do with the issue:
   comment  refresh the body and comment, because the list changed
   close    every source was checked and none has a problem
 
-A run stopped at its time limit checked only part of the lock. It can add
-packages to the issue but never remove one or close the issue.
+A package leaves the list only when a run checked it and found it clean. One
+whose hosts were down, or that a stopped run did not reach, stays listed, and a
+stopped run never closes the issue.
 """
 
 from __future__ import annotations
@@ -68,14 +69,27 @@ def previous_findings(body: str) -> dict[str, list[str]]:
     return {kind: list(state.get(kind, [])) for kind in KINDS}
 
 
-def decide(current: dict, previous: dict, complete: bool, is_open: bool) -> str:
+def carry_over(current: dict, previous: dict, reports: dict[str, dict], locked: set[str]) -> dict[str, list[str]]:
+    """This run's findings, plus earlier ones for packages it could not check.
+
+    A package whose hosts were down has a report, but nobody saw its bytes, so
+    it stays listed like one that a stopped run did not reach.
+    """
+    checked = {name for name, item in reports.items() if item.get("result") != "unavailable"}
+    return {
+        kind: sorted(set(current[kind]) | {name for name in previous[kind] if name in locked - checked})
+        for kind in KINDS
+    }
+
+
+def decide(state: dict, previous: dict, complete: bool, is_open: bool) -> str:
     if not is_open:
-        return "open" if any(current.values()) else "none"
+        return "open" if any(state.values()) else "none"
     if not complete:
-        return "comment" if any(set(current[kind]) - set(previous[kind]) for kind in KINDS) else "none"
-    if not any(current.values()):
+        return "comment" if any(set(state[kind]) - set(previous[kind]) for kind in KINDS) else "none"
+    if not any(state.values()):
         return "close"
-    return "update" if current == previous else "comment"
+    return "update" if state == previous else "comment"
 
 
 def code(text: object) -> str:
@@ -103,7 +117,7 @@ def render(reports: dict[str, dict], state: dict, checked: int, total: int, comp
             if name in findings(reports)[kind]:
                 lines.extend([f"- **{name}**", *(f"  - {item}" for item in detail(reports[name]) if details)])
             else:
-                lines.append(f"- **{name}** (found by an earlier run, not checked by this one)")
+                lines.append(f"- **{name}** (found by an earlier run; this one could not check it)")
         lines.append("")
 
     section(
@@ -145,16 +159,10 @@ def main(argv: list[str] | None = None) -> int:
     reports, complete = read_reports(args.reports)
     current = findings(reports)
     previous = previous_findings(args.previous.read_text()) if args.previous else {kind: [] for kind in KINDS}
-    action = decide(current, previous, complete, args.previous is not None)
-    state = current
-    if not complete:
-        # Keep what an earlier run found for packages this run did not reach.
-        state = {
-            kind: sorted(set(current[kind]) | {name for name in previous[kind] if name not in reports})
-            for kind in KINDS
-        }
-    total = len(load_source_locks(args.config))
-    args.output.write_text(render(reports, state, len(reports), total, complete, args.run_url))
+    locked = set(load_source_locks(args.config))
+    state = carry_over(current, previous, reports, locked)
+    action = decide(state, previous, complete, args.previous is not None)
+    args.output.write_text(render(reports, state, len(reports), len(locked), complete, args.run_url))
     print(action)
     return 0
 

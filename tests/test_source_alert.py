@@ -60,8 +60,21 @@ class SourceAlertTests(unittest.TestCase):
 
     def test_closes_only_after_a_complete_clean_run(self) -> None:
         _, body = self.run_tool(MISMATCH)
-        self.assertEqual(self.run_tool(GOOD, previous=body)[0], "close")
-        self.assertEqual(self.run_tool(GOOD, complete=False, previous=body)[0], "none")
+        clean = {"package": "changed", "result": "accepted"}
+        self.assertEqual(self.run_tool(GOOD, clean, previous=body)[0], "close")
+        self.assertEqual(self.run_tool(GOOD, clean, complete=False, previous=body)[0], "none")
+
+    def test_a_package_whose_hosts_are_down_stays_listed(self) -> None:
+        """Nobody saw its bytes, so the issue must not close (review of #1606)."""
+        _, body = self.run_tool(MISMATCH)
+        down = {"package": "changed", "result": "unavailable", "error": "timed out"}
+        action, body = self.run_tool(GOOD, down, previous=body)
+        self.assertEqual(action, "update")
+        self.assertEqual(previous_findings(body)["mismatched"], ["changed"])
+
+    def test_a_package_that_left_the_lock_is_dropped(self) -> None:
+        _, body = self.run_tool(MISMATCH)
+        self.assertEqual(self.run_tool(GOOD, previous=body.replace("changed", "removed"))[0], "close")
 
     def test_a_stopped_run_keeps_what_it_did_not_reach(self) -> None:
         _, body = self.run_tool(MISMATCH)
