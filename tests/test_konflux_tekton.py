@@ -8,7 +8,10 @@ publication gated on CACHE_PUBLISH.
 """
 from __future__ import annotations
 
+import os
+import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -141,6 +144,40 @@ class PushDualRunTests(unittest.TestCase):
                 cache_ws[0]["persistentVolumeClaim"]["claimName"],
                 "konflux-build-cache-scratch",
             )
+
+    def run_push(self, failures: int) -> tuple[subprocess.CompletedProcess, list[str], Path]:
+        """Run the real push step with an oras that fails the first times."""
+        script = next(s["script"] for s in self.task["spec"]["steps"] if s["name"] == "push")
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        script = re.sub(r"\$\(params\.\w+\)", "0", script).replace("/tmp/", f"{root}/")
+        script = re.sub(r"\$\(results\.([\w-]+)\.path\)", lambda m: str(root / m[1]), script)
+        (root / "work" / "result").mkdir(parents=True)
+        (root / "work" / "result" / "demo.rpm").write_text("rpm")
+        (root / "bin").mkdir()
+        (root / "bin" / "sleep").write_text("#!/bin/sh\n")
+        (root / "bin" / "oras").write_text(
+            f'#!/bin/sh\necho "$*" >> {root}/calls\n'
+            f'[ "$(wc -l < {root}/calls)" -gt {failures} ] || exit 1\necho "Digest: sha256:{"a" * 64}"\n'
+        )
+        for tool in ("sleep", "oras"):
+            (root / "bin" / tool).chmod(0o755)
+        env = {"PATH": f"{root}/bin:{os.environ['PATH']}", "PACKAGE": "demo", "GIT_COMMIT": "c",
+               "GIT_URL": "u", "OUTPUT_IMAGE": "registry/demo", "IMAGE_TAG": "t"}
+        result = subprocess.run(["bash", "-c", script], cwd=root, env=env, capture_output=True, text=True)
+        return result, (root / "calls").read_text().splitlines(), root
+
+    def test_push_sends_one_file_at_a_time_and_retries(self):
+        result, calls, root = self.run_push(failures=2)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(calls), 3)
+        self.assertIn("--concurrency 1 ", calls[0])
+        self.assertEqual((root / "IMAGE_DIGEST").read_text(), "sha256:" + "a" * 64)
+
+    def test_push_fails_when_every_attempt_fails(self):
+        result, calls, root = self.run_push(failures=9)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(len(calls), 3)
+        self.assertFalse((root / "IMAGE_DIGEST").exists())
 
     def test_build_replaces_the_image_directories_before_linking_them(self):
         # The tools image ships both paths as directories; ln -sfn into a

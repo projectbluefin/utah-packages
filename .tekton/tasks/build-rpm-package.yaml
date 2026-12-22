@@ -264,13 +264,21 @@ spec:
         args=()
         for f in *.rpm; do args+=("$f:application/x-rpm"); done
         [ -f buildroot_lock.json ] && args+=("buildroot_lock.json:application/json")
-        oras push --insecure \
-          --artifact-type application/vnd.utah.rpm-bundle.v1 \
-          --annotation "org.opencontainers.image.title=$PACKAGE" \
-          --annotation "org.opencontainers.image.revision=$GIT_COMMIT" \
-          "$OUTPUT_IMAGE:$IMAGE_TAG" \
-          "${args[@]}" \
-          | tee /tmp/oras-push.log
+        # The registry drops any file that takes over 60 seconds. On a
+        # build machine with a slow link to it, five files at once (the
+        # oras default) share the link and even a 9 MB one is dropped. A
+        # retry skips the files that already arrived.
+        for attempt in 1 2 3; do
+          if oras push --insecure --concurrency 1 \
+            --artifact-type application/vnd.utah.rpm-bundle.v1 \
+            --annotation "org.opencontainers.image.title=$PACKAGE" \
+            --annotation "org.opencontainers.image.revision=$GIT_COMMIT" \
+            "$OUTPUT_IMAGE:$IMAGE_TAG" \
+            "${args[@]}" \
+            | tee /tmp/oras-push.log; then break; fi
+          if [ "$attempt" = 3 ]; then echo "push failed after 3 attempts" >&2; exit 1; fi
+          echo "push attempt $attempt failed; retrying" >&2; sleep 10
+        done
         DIGEST="$(grep -oE 'sha256:[0-9a-f]{64}' /tmp/oras-push.log | head -1)"
         printf '%s' "$OUTPUT_IMAGE:$IMAGE_TAG" > "$(results.IMAGE_URL.path)"
         printf '%s' "$DIGEST" > "$(results.IMAGE_DIGEST.path)"

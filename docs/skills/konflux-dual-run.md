@@ -81,6 +81,13 @@ invariants a change must not break silently.
   `${pin##*:}` cut at the colon in `sha256:`. Never add a `dnf install` to a
   step — bake the tool into `containers/konflux-tools/Containerfile`
   instead; the test fails on a runtime install.
+- **Push the result one file at a time, with a retry.** The internal
+  registry drops any file that takes over 60 seconds, and Konflux's operator
+  manages it without a setting for that. bihar's link to it measured about
+  5 MB/s, so with oras's default of five files at once `gtk4`, `mesa` and
+  `linux-firmware` built and then failed in `push` (2026-12-22). At that speed
+  a single file over about 300 MB would still be dropped. Do not restart
+  the registry: its storage is an `emptyDir`.
 - **The push-to-main build step is privileged** (mock chroot),
   tenant-namespace scoped. Widening that scope is a maintainer isolation
   decision, not a config tweak.
