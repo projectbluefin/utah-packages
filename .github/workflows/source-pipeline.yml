@@ -42,3 +42,50 @@ jobs:
           name: source-pipeline-report
           path: reports/source-pipeline
           if-no-files-found: ignore
+
+  # One issue for every download that does not match its lock. A backup keeps
+  # the build green, so without this nobody would hear of it. Separate from
+  # `verify`, so the job that downloads upstream files holds no write token.
+  # `always()`: a run stopped at its time limit still has findings to report.
+  report:
+    needs: verify
+    if: ${{ always() && github.ref == 'refs/heads/main' && inputs.package == '' && needs.verify.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: source-pipeline-report
+          path: reports/source-pipeline
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Source check: downloads that do not match their recorded checksum"
+          number=$(gh issue list -R "$REPOSITORY" --state open --limit 50 \
+            --search "in:title \"$title\"" --json number,title,author \
+            --jq ".[] | select(.title == \"$title\" and .author.is_bot) | .number" | head -n1)
+          previous=()
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPOSITORY" --json body --jq .body > previous.md
+            previous=(--previous previous.md)
+          fi
+          action=$(python3 tools/source_alert.py --reports reports/source-pipeline \
+            --run-url "$RUN_URL" --output report.md "${previous[@]}")
+          echo "action: $action"
+          case "$action" in
+            open) gh issue create -R "$REPOSITORY" --title "$title" --body-file report.md ;;
+            update) gh issue edit "$number" -R "$REPOSITORY" --body-file report.md ;;
+            comment)
+              gh issue edit "$number" -R "$REPOSITORY" --body-file report.md
+              gh issue comment "$number" -R "$REPOSITORY" --body "The list changed: $RUN_URL. The description above is up to date."
+              ;;
+            close) gh issue close "$number" -R "$REPOSITORY" --comment "Every source matches its lock again: $RUN_URL." ;;
+          esac

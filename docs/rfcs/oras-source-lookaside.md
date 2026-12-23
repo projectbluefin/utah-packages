@@ -24,8 +24,9 @@ A source lock has one integrity contract and an ordered set of transports:
    digest.
 
 The order is availability-only. A lower-precedence transport is eligible only
-when the higher-precedence transport is unavailable. It is never a second
-attempt to repair an integrity failure.
+when the higher-precedence transport is unavailable or serves bytes that do not
+match the source SHA-512. Only the locked bytes are ever accepted, and every
+mismatch is reported (utah-packages#1604).
 
 The future source-lock shape is illustrative; this RFC adds no live `oras`
 blocks:
@@ -63,7 +64,7 @@ inputs.
 | Result from the current transport | Action |
 | --- | --- |
 | DNS failure, timeout, connection failure, HTTP 404/410, or HTTP 5xx | Try the next explicitly configured transport. |
-| Bytes received but SHA-512 differs | Reject the source and stop. Do not try another transport. |
+| Bytes received but SHA-512 differs | Discard them, record the mismatch and try the next explicitly configured transport. Reject the source if none serves the locked bytes. |
 | Configured upstream signature or checksum evidence fails | Reject the source and stop. Do not try another transport. |
 | Invalid source-lock shape or malformed URL | Reject the configuration and stop. Do not hide the error with a fallback. |
 | Unauthorized response, HTTP 401/403 | **Required future change.** Reject the configuration and stop. Do not hide the error with a fallback. |
@@ -276,7 +277,8 @@ used to bless an unchecked upload.
 
 This RFC does not add an ORAS implementation or contact GHCR. The existing
 source-pipeline tests already establish the integrity boundary — a fetched
-source that is present but wrong never falls through to another transport — and
+source that is present but wrong is never accepted, whichever transport it came
+from — and
 the fallback-bytes test records the unavailable-upstream demonstration without
 network access:
 
@@ -285,9 +287,11 @@ network access:
 - `SourcePipelineTests.test_uses_fallback_only_after_upstream_transport_failure`
   simulates an unavailable upstream, accepts a deterministic fallback payload,
   and verifies the exact bytes and SHA-512 delivered to the candidate path.
-- `FetchRetryTests.test_a_digest_mismatch_never_falls_back_to_another_url`
-  proves a successful but wrong source fails closed instead of trying a later
-  transport.
+- `test_a_digest_mismatch_uses_a_mirror_with_the_locked_bytes_and_reports_it`
+  proves a wrong source is discarded and reported, and only a later transport
+  with the locked bytes is accepted.
+- `test_a_digest_mismatch_on_every_url_is_rejected` proves the run fails closed
+  when no transport serves the locked bytes.
 - `BundledSourceTests.test_digest_mismatch_rejects_and_leaves_no_candidate_behind`
   proves a mismatched Fedora lookaside object is removed and never staged.
 - `SourcePipelineTests.test_rejects_source_overwritten_after_staging`
@@ -305,7 +309,7 @@ fixture:
 | Upstream available | Fedora and ORAS are not contacted. |
 | Upstream unavailable, Fedora available | The Fedora bytes are accepted; ORAS is not contacted; bytes equal the configured SHA-512. |
 | Upstream and Fedora unavailable | The digest-pinned ORAS object is attempted. |
-| Any successful transport returns the wrong SHA-512 | The run fails and no lower-precedence transport is contacted. |
+| A transport returns the wrong SHA-512 | The bytes are discarded, the mismatch is in the report, and the run fails unless a lower-precedence transport serves the locked bytes. |
 | A transport answers HTTP 401 or 403 | The run fails, the error names the authorization failure, and no lower-precedence transport is contacted. |
 | OCI manifest or layer digest differs from its configured digest | The run fails and leaves no accepted source. |
 | Provenance is missing, unsigned, has the wrong subject, or has mismatched package/filename/hash | The run fails and leaves no accepted source. |
