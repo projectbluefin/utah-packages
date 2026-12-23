@@ -109,6 +109,14 @@ asserts them, must get them from common first. The same commit also deletes
 `bluefin/shell-extensions/budslink-companion.bst` and the BudsLink section of
 `files/dconf/08-dakota-extension-defaults`.
 
+The Dakota audit pin can advance independently of the recipe pin. When the
+audit gains a file-only element before the recipe can move, a backport can
+bring in the files from the exact audit revision. The `bluefin/systemd-presets`
+backport from `570bae98f0dd` adds `80-bootc.preset` and `80-cups-lpd.preset`
+under `/usr/lib/systemd/system-preset`. Drop the backport when Source0 already
+contains both files. Check the live audit's config-package gaps to confirm the
+subpackage exists. The audit's `--check` can pass while a subpackage is missing.
+
 `tools/upstream_bump.py` reads both locks as GitHub/GitLab tag feeds. Dakota's
 `stable-*` tags and gnome-build-meta's `51.x` tags never share the lock's
 major, so they surface as review items and are never applied automatically.
