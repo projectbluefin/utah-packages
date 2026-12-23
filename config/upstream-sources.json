@@ -5714,7 +5714,10 @@
       "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
       "filename": "pipewire-1.6.12.tar.gz",
       "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
-      "stage": 6
+      "stage": 6,
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/pipewire/pipewire-1.6.12.tar.gz/sha512/4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533/pipewire-1.6.12.tar.gz"
+      ]
     },
     {
       "name": "pixman",
