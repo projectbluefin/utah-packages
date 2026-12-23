@@ -172,7 +172,7 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
       # The build root this factory uses is pinned in config/buildroot-image
       # (read by tools/buildroot_pin.py in the "Pull the build root" step).
       # History of why it is pinned the way it is:
@@ -487,7 +487,7 @@ jobs:
     # without resolving against the staged output. Read it as a worklist.
     needs: prepare
     if: needs.prepare.outputs.build_list != '[]'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -1105,7 +1105,7 @@ jobs:
   report:
     needs: [prepare, rebuild0, rebuild1, rebuild2, rebuild3, rebuild4, rebuild5, rebuild6, rebuild7, rebuild8, rebuild9, rebuild10, rebuild11, rebuild12, rebuild13, publish]
     if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.build_list != '[]' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       actions: read

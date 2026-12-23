@@ -20,7 +20,7 @@ jobs:
     # Resolve the PR's head SHA and branch once, then check out the same
     # commit the PR's checks need to attach to. The dispatcher passes only the
     # PR number; everything else is on the API.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -68,7 +68,7 @@ jobs:
   report:
     needs: validate
     if: failure() && needs.validate.result == 'failure'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       pull-requests: write
     steps:

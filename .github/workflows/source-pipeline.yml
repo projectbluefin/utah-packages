@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # A hung run still ends, as a failure, instead of holding the queue.
     timeout-minutes: 60
     steps:
@@ -50,7 +50,7 @@ jobs:
   report:
     needs: verify
     if: ${{ always() && github.ref == 'refs/heads/main' && inputs.package == '' && needs.verify.result != 'skipped' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read

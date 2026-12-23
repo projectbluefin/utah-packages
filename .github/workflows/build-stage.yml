@@ -134,7 +134,7 @@ jobs:
   # ["vulkan-loader"]. Every production run leaves inject_failure empty, and
   # empty means exactly the old matrix.
   plan:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       packages: ${{ steps.filter.outputs.packages }}
     steps:
@@ -161,7 +161,7 @@ jobs:
       fail-fast: false
       matrix:
         package: ${{ fromJSON(needs.plan.outputs.packages) }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The lane this package builds on: the run's backend, unless the
