@@ -1,22 +1,22 @@
 element	name	in_image	sources	version	url	patches	files	apps	units	commands
-bluefin/alsa-utils.bst	alsa-utils	yes	tar	1.2.16	https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2	0	38	0	3	18
+bluefin/alsa-utils.bst	alsa-utils	yes	tar	1.2.16	https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2	0	39	0	3	18
 bluefin/bindmounts.bst	bindmounts	yes	local			0	2	0	0	0
-bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.2	https://github.com/projectbluefin/documentation/releases/download/26.12.2/bluefin.pdf	0	1	0	0	0
+bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.3	https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf	0	1	0	0	0
 bluefin/boost.bst	boost	no	anitya	f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb	https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2	0	0	0	0	0
 bluefin/boot-splash-kargs.bst	boot-splash-kargs	yes				0	1	0	0	0
 bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
-bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:0d3ecfc53f6d860e7d82edfeb6233295022f934376379812408c5a979ae65b38	https://ghcr.io	0	1	0	0	0
+bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:9f9c790be806940be501d8d1e5d078bb2ad15f32ced5b38bbc85bbc364b8663f	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
-bluefin/chairlift.bst	chairlift	yes	tar	26.12.9	https://github.com/projectbluefin/chairlift/releases/download/v26.12.9/chairlift_26.12.9_linux_amd64.tar.gz	0	5	0	0	1
-bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	2026.11	https://github.com/projectbluefin/common.git	1	298	4	21	10
+bluefin/chairlift.bst	chairlift	yes	tar	26.12.11	https://github.com/projectbluefin/chairlift/releases/download/v26.12.11/chairlift_26.12.11_linux_amd64.tar.gz	0	5	0	0	1
+bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	26.12.1	https://github.com/projectbluefin/common.git	1	298	4	21	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
 bluefin/deps.bst	deps	no				0	0	0	0	0
 bluefin/distrobox.bst	distrobox	yes	git_repo+go_module+local	2.0.0	https://github.com/89luca89/distrobox.git	0	35	0	0	4
 bluefin/efibootmgr.bst	efibootmgr	yes	git_repo	c3f9f0534e32158f62c43564036878b93b9e0fd6	https://github.com/rhboot/efibootmgr.git	0	4	0	0	2
 bluefin/evolution-ews.bst	evolution-ews	yes	git_repo	3.62.2	https://gitlab.gnome.org/GNOME/evolution-ews.git	0	65	0	0	0
-bluefin/fastfetch.bst	fastfetch	yes	git_repo	2.72.0	https://github.com/fastfetch-cli/fastfetch.git	0	48	0	0	2
+bluefin/fastfetch.bst	fastfetch	yes	git_repo	2.73.1	https://github.com/fastfetch-cli/fastfetch.git	0	48	0	0	2
 bluefin/fedora-shim.bst	fedora-shim	yes	remote	16.1	https://kojipkgs.fedoraproject.org/packages/shim/16.1/7/x86_64/shim-x64-16.1-7.x86_64.rpm	0	2	0	0	0
 bluefin/firstboot-date.bst	firstboot-date	yes	local			0	6	0	4	2
 bluefin/firstboot-services.bst	firstboot-services	yes	local			0	3	0	1	0
@@ -29,7 +29,7 @@ bluefin/gnome-ponytail-daemon.bst	gnome-ponytail-daemon	yes	git_repo	0.0.12	http
 bluefin/gnome-shell-extensions.bst	gnome-shell-extensions	no				0	0	0	0	0
 bluefin/gtk4-layer-shell.bst	gtk4-layer-shell	yes	tar	1.3.0	https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz	0	3	0	0	0
 bluefin/gum.bst	gum	yes	tar	2.0.2	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz	0	6	0	0	1
-bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
+bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.10	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
 bluefin/ibus-rime.bst	ibus-rime	yes	git_repo	1.6.1	https://github.com/rime/ibus-rime.git	0	11	0	0	0
 bluefin/ifuse.bst	ifuse	yes	tar	1.2.1	https://github.com/libimobiledevice/ifuse/releases/download/1.2.1/ifuse-1.2.1.tar.bz2	0	2	0	0	1
 bluefin/incus-deps/cowsql.bst	cowsql	yes	git_repo	1.15.10	https://github.com/cowsql/cowsql.git	0	1	0	0	0
@@ -44,7 +44,7 @@ bluefin/kanata.bst	kanata	yes	cargo2+git_repo	1.13.0	https://github.com/jtroo/ka
 bluefin/kexec-disable.bst	kexec-disable	yes				0	1	0	0	0
 bluefin/leveldb.bst	leveldb	yes	git_repo	1.23	https://github.com/google/leveldb.git	0	5	0	0	0
 bluefin/libmspack.bst	libmspack	yes	git_repo	0.12	https://github.com/kyz/libmspack.git	0	2	0	0	0
-bluefin/librime.bst	librime	yes	git_repo	1.18.0	https://github.com/rime/librime.git	0	8	0	0	4
+bluefin/librime.bst	librime	yes	git_repo	1.19.0	https://github.com/rime/librime.git	0	8	0	0	4
 bluefin/libtracefs.bst	libtracefs	yes	git_repo	1.8.4	https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git	0	2	0	0	0
 bluefin/libvirt.bst	libvirt	yes	git_module+git_repo+local	12.10.0	https://gitlab.com/libvirt/libvirt.git	0	844	0	52	23
 bluefin/lm-sensors.bst	lm-sensors	yes	git_repo	5c3ba50f806dea27c3b1e368966191c735459111	https://github.com/lm-sensors/lm-sensors.git	0	23	0	1	7
@@ -77,7 +77,7 @@ bluefin/shell-extensions/bazaar-companion.bst	bazaar-companion	yes	git_repo	0d3a
 bluefin/shell-extensions/blur-my-shell.bst	blur-my-shell	yes	git_repo	66c7e7a282f6cbee7b3d36004a7aca91d8ce35af	https://github.com/aunetx/blur-my-shell.git	0	187	0	0	0
 bluefin/shell-extensions/caffeine.bst	caffeine	yes	git_repo	0c35fdf997d2ffaa34f90b2cae7695b9014bc59c	https://github.com/eonpatapon/gnome-shell-extension-caffeine.git	0	42	0	0	0
 bluefin/shell-extensions/custom-command-menu.bst	custom-command-menu	yes	git_repo+local	66e5d62a6b71f1b38c4d170d6c6244f7609e563f	https://github.com/StorageB/custom-command-menu.git	0	33	0	0	0
-bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo	4f3543407fa7a866cb933a114342832a17da6f91	https://github.com/micheleg/dash-to-dock.git	0	70	0	0	0
+bluefin/shell-extensions/dash-to-dock.bst	dash-to-dock	yes	git_repo	4f3543407fa7a866cb933a114342832a17da6f91	https://github.com/ubuntu/dash-to-dock.git	0	70	0	0	0
 bluefin/shell-extensions/disable-ext-validator.bst	disable-ext-validator	yes				0	1	0	0	0
 bluefin/shell-extensions/fuzzy-application-search.bst	fuzzy-application-search	yes	git_repo	6f8185b86963dfba89028f814c8c4af0e327fc6a	https://codeberg.org/mkhl/gnome-shell-extension-fuzzy-application-search.git	0	6	0	0	0
 bluefin/shell-extensions/gradia-capture.bst	gradia-capture	yes	git_repo	0b7e47e1e5c1e68e234e4d2d24b307e1da1d18a9	https://github.com/AlexanderVanhee/gradia-capture.git	0	29	0	0	0
@@ -95,6 +95,7 @@ bluefin/sudo-rs.bst	sudo-rs	yes	cargo2+git_repo	0.2.16	https://github.com/memory
 bluefin/swapfile.bst	swapfile	yes	local			0	3	0	1	0
 bluefin/syncthing.bst	syncthing	yes	tar	2.2.0	https://github.com/syncthing/syncthing/releases/download/v2.2.0/syncthing-source-v2.2.0.tar.gz	0	65	0	1	1
 bluefin/sysstat.bst	sysstat	yes	git_repo	12.8.1	https://github.com/sysstat/sysstat.git	0	22	0	7	7
+bluefin/systemd-presets.bst	systemd-presets	yes	local			0	2	0	0	0
 bluefin/tailscale-setup.bst	tailscale-setup	yes	local			0	4	1	0	0
 bluefin/tailscale.bst	tailscale	yes	tar	1.106.6	https://pkgs.tailscale.com/stable/tailscale_1.106.6_amd64.tgz	0	4	0	1	2
 bluefin/tealdeer.bst	tealdeer	yes	remote	1.9.1	https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer-linux-x86_64-musl	0	4	0	0	1
@@ -112,6 +113,7 @@ bluefin/virtiofsd.bst	virtiofsd	yes	cargo2+git_repo	1.15.0	https://gitlab.com/vi
 bluefin/virtualization.bst	virtualization	no				0	0	0	0	0
 bluefin/vte.bst	vte	yes	tar	0.84.3	https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz	0	116	0	0	0
 bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:4fda15b22c9886b7e33eeebf889732d1240ab69187cb93d38cf66f789b987c07	https://ghcr.io	0	60	0	0	0
+bluefin/waypipe.bst	waypipe	yes	cargo2+git_repo	0.11.3	https://gitlab.freedesktop.org/mstoeckl/waypipe.git	0	4	0	0	1
 bluefin/wireplumber-pcsp.bst	wireplumber-pcsp	yes	local			0	1	0	0	0
 bluefin/xdg-native-messaging-proxy.bst	xdg-native-messaging-proxy	yes	git_repo	0.1.0	https://github.com/flatpak/xdg-native-messaging-proxy.git	0	4	0	1	0
 bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	3	0	0	1
@@ -121,7 +123,7 @@ bluefin/ydotool.bst	ydotool	yes	git_repo	1.0.4	https://github.com/ReimuNotMoe/yd
 bluefin/zig.bst	zig	no	tar	0.17.0	https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz	0	0	0	0	0
 bluefin/zswap-config.bst	zswap-config	yes				0	2	0	0	0
 core/dnsmasq.bst	dnsmasq	yes	git_repo	2.93	http://thekelleys.org.uk/git/dnsmasq.git	0	3	0	0	1
-core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.9	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
+core/linux-fdsdk.bst	linux-fdsdk	no	git_repo+local+patch_queue	7.3.10	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	2	0	0	0	0
 core/linux-module-cert.bst	linux-module-cert	no	local			0	0	0	0	0
 core/mesa-default.bst	mesa-default	yes				0	1	0	0	0
 core/meta-gnome-core-apps.bst	meta-gnome-core-apps	no				0	0	0	0	0
@@ -430,7 +432,7 @@ freedesktop-sdk.bst:components/libcamera.bst	libcamera	yes	git_repo+patch	0.8.0	
 freedesktop-sdk.bst:components/libcap-ng.bst	libcap-ng	yes	git_repo	0.9.6	https://github.com/stevegrubb/libcap-ng.git	0	32	0	0	3
 freedesktop-sdk.bst:components/libcap.bst	libcap	yes	git_repo+patch	2.78	https://git.kernel.org/pub/scm/libs/libcap/libcap.git	1	91	0	0	4
 freedesktop-sdk.bst:components/libcbor.bst	libcbor	yes	git_repo	0.14.1	https://github.com/PJK/libcbor.git	0	2	0	0	0
-freedesktop-sdk.bst:components/libcupsfilters.bst	libcupsfilters	yes	git_repo+patch	2.2.1	https://github.com/OpenPrinting/libcupsfilters.git	2	35	0	0	0
+freedesktop-sdk.bst:components/libcupsfilters.bst	libcupsfilters	yes	git_repo+patch	2.2.1	https://github.com/OpenPrinting/libcupsfilters.git	3	35	0	0	0
 freedesktop-sdk.bst:components/libdaemon.bst	libdaemon	yes	git_repo	0.14	https://gitlab.com/freedesktop-sdk/mirrors/libdaemon/libdaemon.git	0	3	0	0	0
 freedesktop-sdk.bst:components/libdatrie.bst	libdatrie	yes	git_repo	0.2.14	https://github.com/tlwg/libdatrie.git	0	29	0	0	1
 freedesktop-sdk.bst:components/libdbus.bst	libdbus	yes				0	1	0	0	0
@@ -1011,6 +1013,7 @@ gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/android-udev-rules.bst
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/dotconf.bst	dotconf	yes	git_repo	1.4.1	https://github.com/williamh/dotconf.git	0	51	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/espeak-ng.bst	espeak-ng	yes	git_repo	1.52.0	https://github.com/espeak-ng/espeak-ng.git	0	373	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/fish.bst	fish	yes	cargo2+git_repo	4.9.3	https://github.com/fish-shell/fish-shell.git	0	8	0	0	1
+gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/glib-static.bst	glib-static	no	git_module+git_repo	2.88.3	https://gitlab.gnome.org/GNOME/glib.git	0	0	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/graphviz.bst	graphviz	yes	git_repo	16.1.2	https://gitlab.com/graphviz/graphviz.git	0	226	0	0	26
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/intltool.bst	intltool	no	patch_queue+tar	0.51.0	https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz	1	0	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/just.bst	just	yes	cargo2+git_repo	1.59.0	https://github.com/casey/just.git	0	1	0	0	1
@@ -1027,10 +1030,12 @@ gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/numactl.bst	numactl	ye
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/nvme-cli.bst	nvme-cli	yes	git_repo	3.3	https://github.com/linux-nvme/nvme-cli.git	0	81	0	1	2
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/openldap.bst	openldap	yes	git_repo	5030280ed039f03fe7725a21f892d7f4e0b98076	https://git.openldap.org/openldap/openldap.git	0	133	0	0	10
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/opensc.bst	opensc	yes	git_repo+local	0.27.1	https://github.com/OpenSC/OpenSC.git	0	88	1	0	23
+gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/pcre2-static.bst	pcre2-static	no	git_repo	10.49	https://github.com/PCRE2Project/pcre2.git	0	0	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/perl-parse-yapp.bst	perl-parse-yapp	no	cpan	1.21	https://cpan.metacpan.org/authors/id/W/WB/WBRASWELL/Parse-Yapp-1.21.tar.gz	0	0	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/pkcs11-helper.bst	pkcs11-helper	yes	git_repo	1.31.0	https://github.com/OpenSC/pkcs11-helper.git	0	87	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/ppp.bst	ppp	yes	git_repo	2.5.5	https://github.com/ppp-project/ppp.git	0	45	0	0	5
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/python3-six.bst	python3-six	no	git_repo	1.17.0	https://github.com/benjaminp/six.git	0	0	0	0	0
+gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu-user.bst	qemu-user	yes	git_module+git_repo	11.1.1	https://gitlab.com/qemu-project/qemu.git	0	4	0	0	2
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu.bst	qemu	yes	git_module+git_repo	11.1.1	https://gitlab.com/qemu-project/qemu.git	0	180	1	0	12
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/rpcsvc-proto.bst	rpcsvc-proto	yes	git_repo	1.4.4	https://github.com/thkukuk/rpcsvc-proto.git	0	3	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/samba.bst	samba	yes	git_repo+patch	4.25.2	https://gitlab.com/samba-team/samba	1	910	0	0	53
@@ -1046,9 +1051,10 @@ gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/usbredir.bst	usbredir	
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/virglrenderer.bst	virglrenderer	yes	git_repo	1.3.0	https://gitlab.freedesktop.org/virgl/virglrenderer.git	0	4	0	0	1
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/wl-clipboard.bst	wl-clipboard	yes	git_repo	2.3.0	https://github.com/bugaevc/wl-clipboard.git	0	11	0	0	2
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/words.bst	words	yes	tar	2020.12.07	https://ftp.gnu.org/gnu/aspell/dict/en/aspell6-en-2020.12.07-0.tar.bz2	0	38	0	0	0
+gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/zlib-ng-static.bst	zlib-ng-static	no	git_repo	2.3.3	https://github.com/zlib-ng/zlib-ng.git	0	0	0	0	0
 gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/zram-generator.bst	zram-generator	yes	cargo2+git_repo	1.2.1	https://github.com/systemd/zram-generator.git	0	3	0	1	0
 gnome-build-meta.bst:gnomeos-deps/NetworkManager-openconnect.bst	NetworkManager-openconnect	yes	git_repo+local+patch_queue	1.2.10	https://gitlab.gnome.org/GNOME/NetworkManager-openconnect.git	2	67	0	0	0
-gnome-build-meta.bst:gnomeos-deps/NetworkManager-openvpn.bst	NetworkManager-openvpn	yes	git_repo+local	1.12.5	https://gitlab.gnome.org/GNOME/NetworkManager-openvpn.git	0	73	0	0	0
+gnome-build-meta.bst:gnomeos-deps/NetworkManager-openvpn.bst	NetworkManager-openvpn	yes	git_repo	1.12.5	https://gitlab.gnome.org/GNOME/NetworkManager-openvpn.git	0	72	0	0	0
 gnome-build-meta.bst:gnomeos-deps/NetworkManager-vpnc.bst	NetworkManager-vpnc	yes	git_repo	1.4.0	https://gitlab.gnome.org/GNOME/NetworkManager-vpnc.git	0	70	0	0	0
 gnome-build-meta.bst:gnomeos-deps/alsa-ucm-conf.bst	alsa-ucm-conf	yes	git_repo	1.2.16	https://github.com/alsa-project/alsa-ucm-conf.git	0	677	0	0	0
 gnome-build-meta.bst:gnomeos-deps/anthy.bst	anthy	yes	git_repo	1.0.0	https://github.com/fujiwarat/anthy-unicode.git	0	20	0	0	3
@@ -1186,7 +1192,7 @@ gnome-build-meta.bst:sdk/yelp-tools.bst	yelp-tools	yes	tar	42.1	https://download
 gnome-build-meta.bst:sdk/yelp-xsl.bst	yelp-xsl	yes	tar	49.0	https://download.gnome.org/sources/yelp-xsl/49/yelp-xsl-49.0.tar.xz	0	71	0	0	0
 gnome-build-meta.bst:sdk/yelp.bst	yelp	yes	tar	49.2	https://download.gnome.org/sources/yelp/49/yelp-49.2.tar.xz	0	325	1	0	1
 gnome-build-meta.bst:void/zenity.bst	zenity	no				0	0	0	0	0
-gnomeos-deps/bootc.bst	bootc	yes	cargo2+git_repo	1.17.6	https://github.com/bootc-dev/bootc.git	0	112	0	11	2
+gnomeos-deps/bootc.bst	bootc	yes	cargo2+git_repo	1.17.7	https://github.com/bootc-dev/bootc.git	0	113	0	11	2
 oci/bluefin-base.bst	bluefin-base	no				0	0	0	0	0
 oci/bluefin.bst	bluefin	no				0	0	0	0	0
 oci/chunkah-metadata-tool.bst	chunkah-metadata-tool	no	local			0	0	0	0	0

@@ -312,8 +312,8 @@ Use the archive's upstream name and version spelling, not the recipe name or
 RPM version: `gcr3` downloads `gcr`, `rest` downloads `librest`, and an RPM
 `~alpha` version can correspond to a `.alpha` archive. Do not generalize a
 verified GNOME release URL into a blanket promotion of all feeds: forge tag
-archives can differ from Fedora's pinned bytes. A digest mismatch must fail
-closed; Fedora fallbacks cover transport failures, not integrity failures.
+archives can differ from Fedora's pinned bytes. Bytes that do not match the
+lock are never accepted; a fallback is used only when it serves the locked ones.
 
 The generator guidance above applies when upstream source can be transformed
 into the locked bytes. For Fedora-maintained metadata and build macros with no
@@ -700,7 +700,7 @@ classifies it with the other transport failures, so it is retried and the next
 configured URL is tried; every URL cut off leaves the package `unavailable`,
 not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
 `EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
-is still hashed, and a digest mismatch never tries another mirror
+is still hashed, and bytes that do not match the lock are never accepted
 (utah-packages#1360).
 
 In a full-inventory run an unavailable package does not fail the run, so one
@@ -712,7 +712,8 @@ back, or add a verified mirror to `fallback_urls`. A named-package run (a
 build) fails on `unavailable`, because the build cannot proceed without the
 source.
 
-Everything else stays `rejected` and fails the run: a digest mismatch, a moved
+Everything else stays `rejected` and fails the run: a digest mismatch on every
+configured URL (see "A mismatch uses a backup"), a moved
 tag, a pinned input archive mismatch, a 404/410, a certificate failure, an
 unknown generator or git error, and an unfetchable signature, SHA-256
 manifest or bundled source. An anti-bot HTML page served for an archive URL
@@ -733,6 +734,18 @@ redirects to a rotating mirror pool, such as `mirrors.ctan.org`, therefore
 needs one or more fixed mirrors in `fallback_urls`, each checked against the
 pinned digest before it is added: one pool mirror with a bad certificate
 rejected `tex-gyre-fonts` and stopped the daily bump (#1280).
+
+GitLab builds `/-/archive/` files on request, so a GitLab host can change the
+bytes of many locks at once without any tag moving. On 2026-12-22
+gitlab.freedesktop.org began to send gzip data under `.tar.bz2` names and
+re-packed `.tar.gz` files. The set of affected packages changed within the
+hour, and plymouth and libinput went back to the locked bytes. Do not re-pin
+during such an episode: the new digest breaks when the host settles. Compare
+the extracted trees with the tag to rule out a changed source, then give the
+lock a mirror that serves the locked bytes. When Fedora's lookaside never had
+the file, try `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where
+`<xx>` is the first two hex digits of the BLAKE2b-512 of the file name (the
+daily bump recomputes it).
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
@@ -762,6 +775,19 @@ the evidence in the pull request body and leave the merge to a human
 (AGENTS.md, Escalate). When the tarball does *not*
 match the current tag, or the diff carries unrelated changes, stop and
 escalate — that is a substituted source, not a re-cut.
+
+### A mismatch uses a backup and raises an issue
+
+When a URL serves a complete file with another digest, `fetch_with_fallbacks`
+tries the next URL, and accepts a file only if it has the locked SHA-512. So a
+re-packed archive no longer stops a build that has a good backup, and changed
+bytes still cannot enter one. The report keeps every such URL under
+`mismatches`, with the expected and actual digest. The `report` job of
+`source-pipeline.yml` lists them in one issue through `tools/source_alert.py`,
+and closes it after a complete run without problems (utah-packages#1604). A
+mismatch can be a tampered upstream, so do not close that issue by hand and do
+not re-pin before comparing the unpacked files with the tag. A failed signature
+or SHA-256 manifest check still rejects the package without another try.
 
 ## The scheduled verification run is never cancelled
 

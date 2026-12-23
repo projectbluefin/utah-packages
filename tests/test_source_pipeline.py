@@ -581,14 +581,14 @@ class FetchRetryTests(unittest.TestCase):
                 fetch("https://upstream.example/notes.html", destination)
             self.assertEqual(destination.read_bytes(), b"<html>notes</html>")
 
-    def test_a_digest_mismatch_never_falls_back_to_another_url(self) -> None:
-        """A fallback is availability, never a second chance at integrity."""
+    def run_with_a_changed_upstream(self, mirror_bytes: bytes) -> tuple[subprocess.CompletedProcess, dict, bytes | None]:
+        """Run the pipeline where the main address no longer serves the locked bytes."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             good = root / "upstream.tar.gz"
             good.write_bytes(GZ + b"upstream bytes")
             mirror = root / "mirror.tar.gz"
-            mirror.write_bytes(GZ + b"different bytes")
+            mirror.write_bytes(mirror_bytes)
             package_dir = root / "packages" / "demo"
             package_dir.mkdir(parents=True)
             config = root / "sources.json"
@@ -601,7 +601,7 @@ class FetchRetryTests(unittest.TestCase):
                                 "url": good.as_uri(),
                                 "fallback_urls": [mirror.as_uri()],
                                 "filename": "demo.tar.gz",
-                                "sha512": hashlib.sha512(GZ + b"different bytes").hexdigest(),
+                                "sha512": hashlib.sha512(GZ + b"locked bytes").hexdigest(),
                             }
                         ]
                     }
@@ -614,9 +614,29 @@ class FetchRetryTests(unittest.TestCase):
                  "--report-dir", str(root / "reports")],
                 cwd=root, capture_output=True, text=True,
             )
-            self.assertEqual(result.returncode, 1, result.stdout)
-            self.assertIn("SHA-512 mismatch", result.stdout)
-            self.assertFalse((root / "sources" / "demo" / "demo.tar.gz").exists())
+            final = root / "sources" / "demo" / "demo.tar.gz"
+            self.assertFalse(final.with_name("demo.tar.gz.candidate").exists())
+            report = json.loads((root / "reports" / "demo.json").read_text())
+            return result, report, final.read_bytes() if final.exists() else None
+
+    def test_a_digest_mismatch_uses_a_mirror_with_the_locked_bytes_and_reports_it(self) -> None:
+        result, report, accepted = self.run_with_a_changed_upstream(GZ + b"locked bytes")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(accepted, GZ + b"locked bytes")
+        self.assertEqual(report["result"], "accepted")
+        self.assertTrue(report["resolved_url"].endswith("/mirror.tar.gz"))
+        [mismatch] = report["mismatches"]
+        self.assertTrue(mismatch["url"].endswith("/upstream.tar.gz"))
+        self.assertEqual(mismatch["actual"], hashlib.sha512(GZ + b"upstream bytes").hexdigest())
+        self.assertEqual(mismatch["expected"], report["sha512"])
+
+    def test_a_digest_mismatch_on_every_url_is_rejected(self) -> None:
+        result, report, accepted = self.run_with_a_changed_upstream(GZ + b"other bytes")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIsNone(accepted)
+        self.assertEqual(report["result"], "rejected")
+        self.assertIn("SHA-512 mismatch", report["error"])
+        self.assertEqual(len(report["mismatches"]), 2)
 
 
 class UnavailableSourceTests(unittest.TestCase):

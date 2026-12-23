@@ -49,6 +49,7 @@ from tools.upstream_bump import (
     check_bumpable,
     held,
     version_bound,
+    swap_mirror_version,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -357,6 +358,17 @@ class EntryRewriteTests(unittest.TestCase):
         rendered = json.dumps(new)
         self.assertNotIn("51.beta", rendered)
         self.assertNotIn("old" * 42, rendered)
+
+    def test_moves_a_gentoo_mirror_to_the_directory_of_the_new_file_name(self) -> None:
+        base = "https://distfiles.gentoo.org/distfiles"
+        self.assertEqual(
+            swap_mirror_version(f"{base}/aa/libmbim-1.32.0.tar.bz2", "1.32.0", "1.34.0"),
+            f"{base}/b4/libmbim-1.34.0.tar.bz2",
+        )
+        self.assertEqual(
+            swap_mirror_version("https://mirror.example/3e/a-1.0.tar.xz", "1.0", "1.1"),
+            "https://mirror.example/3e/a-1.1.tar.xz",
+        )
 
     def test_drops_the_unverified_lookaside_fallback(self) -> None:
         new = planned_entry(self.entry, "51.0", "f" * 128)
