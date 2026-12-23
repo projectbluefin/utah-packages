@@ -1,7 +1,7 @@
 %global extdir      %{_datadir}/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
 %global gschemadir  %{_datadir}/glib-2.0/schemas
 
-%global giturl https://github.com/ubuntu/dash-to-dock
+%global giturl https://github.com/micheleg/dash-to-dock
 #%%global commit 506dd023215ee4be6a1c807af94bfd43303a2a3d
 #%%global commit_short %%(c=%%{commit}; echo ${c:0:7})
 #%%global commit_date 20240320
