@@ -26,8 +26,8 @@ invariants a change must not break silently.
   waiting-period gate, and do not publish unsigned artifacts to GHCR. The
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
-- **Touching `.tekton/**`, `tools/**` or `config/**` rebuilds the whole
-  cohort** on its push to `main`, and — because `tools/` and `.tekton/` are in the cache
+- **Touching `.tekton/**`, `tools/**` or a `config/` file that builds read
+  (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`) rebuilds the whole cohort** on its push to `main`, and — because `tools/` and `.tekton/` are in the cache
   key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
   anyway.
@@ -46,7 +46,8 @@ invariants a change must not break silently.
   PipelineRuns pass `CACHE_PUBLISH=1`.
 - **One PipelineRun per package, on `push` to `main`.**
   Triggers are on-path-change: `packages/<name>/**`, `tools/**`,
-  `config/**`, `.tekton/**`. Dropping the shared paths makes Konflux
+  the `config/` files in `BUILD_CONFIG_PATHS`, `.tekton/**`. When a build
+  starts to read another `config/` file, add it there. Dropping a shared path makes Konflux
   silently skip rebuilds GitHub CI performs. Do not add
   `on-path-change-ignore` to dodge a cohort: Pipelines-as-Code skips the
   run when *any* changed file matches it, even alongside a package change.

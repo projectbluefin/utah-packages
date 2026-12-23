@@ -81,10 +81,24 @@ RESOURCE_OVERRIDES = {
     },
 }
 
+# The config/ files a package build reads: its source locks, the build root, the
+# Hummingbird repository, signing keys and the step image. The rest of config/
+# (Dakota pins, bump holds, backlog, contracts) is read by other workflows; a
+# change there would rebuild the whole cohort for nothing. Add a file here when
+# .tekton/tasks/build-rpm-package.yaml or a tool it runs starts to read it.
+BUILD_CONFIG_PATHS = (
+    "config/upstream-sources.json",
+    "config/buildroot*",
+    "config/hummingbird*",
+    "config/keys/**",
+    "config/konflux-tools-image",
+)
+
 PUSH_HEADER = """# Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file {index} of {total} (PaC reads only the first
 # ~512KB of a file, so the cohort is split {sizes}).
-# on-path-change: the package, shared tools/config, or .tekton/**.
+# on-path-change: the package, tools/, the config/ files a build reads, or
+# .tekton/**.
 # Output goes to the internal registry only ({{{{ registry }}}}); the shared
 # cache may publish there. GitHub CI remains the authoritative publisher
 # during dual-run.
@@ -139,7 +153,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, tools/**, @CONFIG_PATHS@, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -266,6 +280,7 @@ def resource_params(package: str) -> str:
 def render_block(template: str, package: str, pin: str) -> str:
     return (
         template.replace("@SLUG@", repo_slug(package))
+        .replace("@CONFIG_PATHS@", ", ".join(BUILD_CONFIG_PATHS))
         .replace("@OUTPUT_REPO@", package.lower())
         .replace("@PACKAGE@", package)
         .replace("@EXTRA@", resource_params(package))
