@@ -51,7 +51,12 @@ invariants a change must not break silently.
   the tools in `BUILD_TOOLS` (`tools/package_cache_key.py`), the `config/`
   files in `BUILD_CONFIG_PATHS`, `.tekton/**`. When a build starts to run
   another tool or read another `config/` file, add it there. Dropping a shared path makes Konflux
-  silently skip rebuilds GitHub CI performs. Do not add
+  silently skip rebuilds GitHub CI performs. The one exception is
+  `SLOW_PACKAGES` in `tools/gen_tekton.py` (webkitgtk, about three hours):
+  those build only when their recipe, `config/buildroot-image` or `.tekton/**`
+  changes. Konflux therefore does not test a tool change on them, and does not
+  rebuild them when a library they link moves; GitHub CI does. Empty the set
+  before Konflux becomes the publisher. Do not add
   `on-path-change-ignore` to dodge a cohort: Pipelines-as-Code skips the
   run when *any* changed file matches it, even alongside a package change.
 - **Keep each `rpms-*.yaml` file under ~512 KB.** Pipelines-as-Code
