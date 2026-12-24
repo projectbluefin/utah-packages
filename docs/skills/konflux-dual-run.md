@@ -26,9 +26,11 @@ invariants a change must not break silently.
   waiting-period gate, and do not publish unsigned artifacts to GHCR. The
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
-- **Touching `.tekton/**`, `tools/**` or a `config/` file that builds read
-  (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`) rebuilds the whole cohort** on its push to `main`, and — because `tools/` and `.tekton/` are in the cache
-  key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
+- **Touching `.tekton/**`, a tool that builds run (`BUILD_TOOLS` in
+  `tools/package_cache_key.py`) or a `config/` file that builds read
+  (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`) rebuilds the whole cohort**
+  on its push to `main`, and — because those tools and `.tekton/` are in the
+  cache key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
   anyway.
 - **Konflux runs publishing builds only — no pull-request PipelineRuns
@@ -45,9 +47,10 @@ invariants a change must not break silently.
   `tasks/build-rpm-package.yaml` defaults `CACHE_PUBLISH` to `0`; the push
   PipelineRuns pass `CACHE_PUBLISH=1`.
 - **One PipelineRun per package, on `push` to `main`.**
-  Triggers are on-path-change: `packages/<name>/**`, `tools/**`,
-  the `config/` files in `BUILD_CONFIG_PATHS`, `.tekton/**`. When a build
-  starts to read another `config/` file, add it there. Dropping a shared path makes Konflux
+  Triggers are on-path-change: `packages/<name>/**`,
+  the tools in `BUILD_TOOLS` (`tools/package_cache_key.py`), the `config/`
+  files in `BUILD_CONFIG_PATHS`, `.tekton/**`. When a build starts to run
+  another tool or read another `config/` file, add it there. Dropping a shared path makes Konflux
   silently skip rebuilds GitHub CI performs. Do not add
   `on-path-change-ignore` to dodge a cohort: Pipelines-as-Code skips the
   run when *any* changed file matches it, even alongside a package change.
@@ -60,8 +63,8 @@ invariants a change must not break silently.
   packages each) and run `python3 tools/gen_tekton.py`; never hand-edit a
   generated PipelineRun. `python3 tools/gen_tekton.py --check` is the
   drift gate.
-- **Cache keys include tooling and pipeline inputs.** `tools/` and
-  `.tekton/` hash into `tools/package_cache_key.py` schema 3, so a tooling
+- **Cache keys include tooling and pipeline inputs.** `BUILD_TOOLS`
+  and `.tekton/` hash into `tools/package_cache_key.py` schema 4, so a tooling
   or pipeline change rebuilds rather than reusing a cache entry built by
   different tooling.
 - **Step images are `config/konflux-tools-image`, built on
