@@ -81,6 +81,12 @@ RESOURCE_OVERRIDES = {
     },
 }
 
+# Build and pipeline time limits: a build of three hours or more needs its own.
+# webkitgtk compiles with four jobs to stay inside its memory limit. It passed
+# twice in just under 3 h and was stopped at 3 h four times (2026-12-24).
+TIMEOUTS = ("3h0m0s", "4h0m0s")
+TIMEOUT_OVERRIDES = {"webkitgtk": ("5h0m0s", "6h0m0s")}
+
 # The config/ files a package build reads: its source locks, the build root, the
 # Hummingbird repository, signing keys and the step image. The rest of config/
 # (Dakota pins, bump holds, backlog, contracts) is read by other workflows; a
@@ -161,7 +167,7 @@ metadata:
     appstudio.openshift.io/component: @SLUG@-main
 spec:
   timeouts:
-    pipeline: 4h0m0s
+    pipeline: @PIPELINE_TIMEOUT@
   params:
     - name: git-url
       value: "{{ repo_url }}"
@@ -189,7 +195,7 @@ spec:
         value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
     tasks:
 @CLONE@      - name: build-rpm
-        timeout: 3h0m0s
+        timeout: @BUILD_TIMEOUT@
         runAfter: [clone]
         workspaces:
           - name: source
@@ -283,6 +289,8 @@ def render_block(template: str, package: str, pin: str) -> str:
         .replace("@CONFIG_PATHS@", ", ".join(BUILD_CONFIG_PATHS))
         .replace("@OUTPUT_REPO@", package.lower())
         .replace("@PACKAGE@", package)
+        .replace("@BUILD_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[0])
+        .replace("@PIPELINE_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[1])
         .replace("@EXTRA@", resource_params(package))
         .replace("@CLONE@", CLONE_TASK.replace("@STEP_IMAGE@", pin))
         .replace("@SOURCE@", SOURCE_WORKSPACE)
