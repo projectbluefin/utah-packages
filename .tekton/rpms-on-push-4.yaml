@@ -3734,7 +3734,7 @@ metadata:
     appstudio.openshift.io/component: webkitgtk-main
 spec:
   timeouts:
-    pipeline: 4h0m0s
+    pipeline: 6h0m0s
   params:
     - name: git-url
       value: "{{ repo_url }}"
@@ -3790,7 +3790,7 @@ spec:
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
       - name: build-rpm
-        timeout: 3h0m0s
+        timeout: 5h0m0s
         runAfter: [clone]
         workspaces:
           - name: source
