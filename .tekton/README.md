@@ -49,13 +49,16 @@ The generator also removes (and `--check` reports) any
 pull-request shard cannot linger.
 
 Every PipelineRun triggers on-path-change for its own package plus the
-shared inputs: `packages/<name>/**`, `tools/**`, the
+shared inputs: `packages/<name>/**`, the tools a build runs
+(`BUILD_TOOLS` in `tools/package_cache_key.py`), the
 `config/` files builds read (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`),
 and `.tekton/**`. A change to any of those therefore
 rebuilds the whole cohort — that is intentional, and the content-hash
-cache makes unchanged packages cheap — except that `tools/` and
-`.tekton/` are part of the cache key, so such a change misses the cache
-for every package. Push runs do not cancel in progress.
+cache makes unchanged packages cheap — except that those tools
+and `.tekton/` are part of the cache key, so such a change misses the cache
+for every package. Packages in `SLOW_PACKAGES` (`tools/gen_tekton.py`) ignore
+the tools and all of `config/` except the build root image. Push runs do not
+cancel in progress.
 
 ## Operating notes
 

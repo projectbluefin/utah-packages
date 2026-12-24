@@ -27,6 +27,13 @@ def test_gomaxprocs_patch_is_declared_and_applied_by_goprep():
     assert "runtime.NumCPU()" in patch_text
 
 
+def test_oom_score_patch_is_declared_and_the_test_still_runs():
+    name = "0003-sys-test-raise-inherited-oom-score.patch"
+    assert re.search(rf"^Patch1:\s+{re.escape(name)}$", SPEC, re.MULTILINE)
+    assert "pkg/sys/oom_linux_test.go" in (PKG / name).read_text()
+    assert "TestSetPositiveOomScoreAdjustment" not in SPEC.split("\n%check\n", 1)[1]
+
+
 def test_utah_comment_escapes_rpm_macros():
     # RPM expands macros inside comments; an unescaped %check injects script text.
     comments = [line for line in SPEC.splitlines() if line.startswith("#")]
