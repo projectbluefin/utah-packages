@@ -9,6 +9,15 @@ diff --git a/glycin-loaders/meson.build b/glycin-loaders/meson.build
 index b8ae6d3..bef5026 100644
 --- a/glycin-loaders/meson.build
 +++ b/glycin-loaders/meson.build
+@@ -74,7 +74,7 @@ cargo_env_module.set('GIT_DESCRIBE', git_version)
+ 
+ test_args = []
+ foreach loader : get_option('loaders')
+-  test_args += ['-p', loader]
++  test_args += ['-p', 'path+file://' + meson.project_source_root() / 'glycin-loaders' / loader]
+ 
+   cargo_build = custom_target(
+     loader,
 @@ -88,7 +88,7 @@ foreach loader : get_option('loaders')
        'build',
        '--target-dir', cargo_target_dir,

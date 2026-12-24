@@ -26,11 +26,24 @@ invariants a change must not break silently.
   waiting-period gate, and do not publish unsigned artifacts to GHCR. The
   decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
+- **A run builds only a package that changed since its published build.**
+  `tools/konflux_changed.py` compares the package with the state label on
+  `ghcr.io/projectbluefin/utah-packages:latest`, the record GitHub CI selects
+  its rebuilds with (`tools/factory_state.py`). It covers the recipe, the
+  inventory entry, the build root pin and `hummingbird.repo`. If the label
+  cannot be read, the package builds. Three things follow:
+  - A change to a build tool or `.tekton/**` alone builds nothing, so Konflux
+    does not test it until a package changes. GitHub CI behaves the same.
+  - Konflux does not rebuild a package because a library it links moved.
+    GitHub CI rebuilds direct dependents; add that before Konflux publishes.
+  - If GitHub CI publishes a change before its Konflux run starts, Konflux
+    skips it.
 - **Touching `.tekton/**`, a tool that builds run (`BUILD_TOOLS` in
   `tools/package_cache_key.py`) or a `config/` file that builds read
-  (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`) rebuilds the whole cohort**
-  on its push to `main`, and — because those tools and `.tekton/` are in the
-  cache key — every package misses the cache. Keep documentation about Konflux in `docs/`, not
+  (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`) starts a run for the whole
+  cohort** on its push to `main`. A run that skips its package still takes a
+  queue slot for the checkout. Those tools and `.tekton/` are in the cache
+  key, so a package that does build then misses the cache. Keep documentation about Konflux in `docs/`, not
   in `.tekton/README.md`, unless the change needs to touch `.tekton/`
   anyway.
 - **Konflux runs publishing builds only — no pull-request PipelineRuns
@@ -51,7 +64,12 @@ invariants a change must not break silently.
   the tools in `BUILD_TOOLS` (`tools/package_cache_key.py`), the `config/`
   files in `BUILD_CONFIG_PATHS`, `.tekton/**`. When a build starts to run
   another tool or read another `config/` file, add it there. Dropping a shared path makes Konflux
-  silently skip rebuilds GitHub CI performs. Do not add
+  silently skip rebuilds GitHub CI performs. The one exception is
+  `SLOW_PACKAGES` in `tools/gen_tekton.py` (webkitgtk, about three hours):
+  those build only when their recipe, `config/buildroot-image` or `.tekton/**`
+  changes. Konflux therefore does not test a tool change on them, and does not
+  rebuild them when a library they link moves; GitHub CI does. Empty the set
+  before Konflux becomes the publisher. Do not add
   `on-path-change-ignore` to dodge a cohort: Pipelines-as-Code skips the
   run when *any* changed file matches it, even alongside a package change.
 - **Keep each `rpms-*.yaml` file under ~512 KB.** Pipelines-as-Code

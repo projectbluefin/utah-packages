@@ -14,6 +14,9 @@ from pathlib import Path
 
 import yaml
 
+from tools.gen_tekton import BUILD_CONFIG_PATHS, SLOW_PACKAGES
+from tools.package_cache_key import BUILD_TOOLS
+
 ROOT = Path(__file__).resolve().parents[1]
 TEKTON = ROOT / ".tekton"
 PIN = (ROOT / "config" / "konflux-tools-image").read_text().strip()
@@ -128,6 +131,32 @@ class PushDualRunTests(unittest.TestCase):
                 params["output-image"],
                 f"{{{{ registry }}}}/default-tenant/{built.lower()}--main",
             )
+
+    def test_every_run_asks_whether_its_own_package_changed(self):
+        for doc in self.docs:
+            clone, build = doc["spec"]["pipelineSpec"]["tasks"]
+            package = build_params(build)["PACKAGE"]
+            script = clone["taskSpec"]["steps"][0]["script"]
+            self.assertEqual(clone["taskSpec"]["results"], [{"name": "changed"}])
+            self.assertTrue(script.endswith(
+                f"python3 tools/konflux_changed.py '{package}' > \"$(results.changed.path)\"\n"), package)
+            # `notin false`, so any other value builds.
+            self.assertEqual(build["when"], [{
+                "input": "$(tasks.clone.results.changed)", "operator": "notin", "values": ["false"]}])
+
+    def test_only_slow_packages_ignore_the_shared_build_files(self):
+        shared = [*BUILD_TOOLS, *BUILD_CONFIG_PATHS]
+        slow = set()
+        for doc in self.docs:
+            built = build_params(doc["spec"]["pipelineSpec"]["tasks"][1])["PACKAGE"]
+            listed = doc["metadata"]["annotations"][
+                "pipelinesascode.tekton.dev/on-path-change"].strip("[]").split(", ")
+            if listed == [f"packages/{built}/**", "config/buildroot-image", ".tekton/**"]:
+                slow.add(built)
+            else:
+                self.assertEqual(listed, [f"packages/{built}/**", *shared, ".tekton/**"], built)
+        self.assertEqual(slow, SLOW_PACKAGES)
+        self.assertEqual(slow, {"webkitgtk"})
 
     def test_push_runs_enable_cache_publish_and_mount_the_shared_cache(self):
         for doc in self.docs:

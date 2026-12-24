@@ -52,11 +52,13 @@ Every PipelineRun triggers on-path-change for its own package plus the
 shared inputs: `packages/<name>/**`, the tools a build runs
 (`BUILD_TOOLS` in `tools/package_cache_key.py`), the
 `config/` files builds read (`BUILD_CONFIG_PATHS` in `tools/gen_tekton.py`),
-and `.tekton/**`. A change to any of those therefore
-rebuilds the whole cohort — that is intentional, and the content-hash
-cache makes unchanged packages cheap — except that those tools
-and `.tekton/` are part of the cache key, so such a change misses the cache
-for every package. Push runs do not cancel in progress.
+and `.tekton/**`. A change to any of those starts a run for the whole
+cohort, but a run builds only a package that changed since its published
+build: the `clone` task asks `tools/konflux_changed.py`, and `build-rpm` is
+skipped on `false`. A skipped run ends as `Completed` and pushes no image.
+Packages in `SLOW_PACKAGES` (`tools/gen_tekton.py`) ignore
+the tools and all of `config/` except the build root image. Push runs do not
+cancel in progress.
 
 ## Operating notes
 

@@ -199,6 +199,11 @@ the reference when Fedora has one. Seen so far:
   `sources`, and drop `%gpgverify` and its Sources from the spec (fish
   4.9.3, libdisplay-info 0.4.0). `forge_planned_entry()` moves
   `signature_url` with the tarball, so later bumps stay automatic.
+  When upstream rotates its signing key, keep the old key in the same file
+  until the locked version is signed by the new one. Import both keys into a
+  temporary `GNUPGHOME` and export them together; gpg reads only the first
+  block of two armored files joined with `cat`. fish 4.10.0 failed the daily
+  bump this way.
 
 - A new test can need a new build tool too. sso-mib 0.10.2's `client-app`
   test runs a private bus with GTestDBus, which spawns `dbus-daemon`, so
