@@ -865,3 +865,9 @@ which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
 (projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
 redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
 Hummingbird publishes ostree >= 2026.7.
+
+## Tests must not pin versions
+
+The bump tool rewrites the version inside non-Fedora fallback URLs. A test that
+hard-codes a versioned URL (as `tests/test_xorg_source_fallbacks.py` once did)
+fails on the next bump PR. Derive the expected URL from the lock's `filename`.
