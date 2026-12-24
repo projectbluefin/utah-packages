@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "dakota_revision": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
+ "dakota_revision": "dcae7897bf16ca33297771fdc08a421a30d4e9a8",
  "refs": {
-  "dakota": "4e72c01c2fa12198221a2f5e501c7e6545efec84",
-  "gnome-build-meta": "ec1fa27342c4f5ae018fe2f06b20d6756ff98a13",
+  "dakota": "dcae7897bf16ca33297771fdc08a421a30d4e9a8",
+  "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
-  "freedesktop-sdk-extra": "1c3778a286f87e2202d9af7b92542e5d49d50929"
+  "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
  },
  "junction_patches": {
   "gnome-build-meta": [
@@ -19,6 +19,12 @@
     "patch": "patches/gnome-build-meta/0006-drop-sushi.patch",
     "files": [
      "elements/core/meta-gnome-core-shell.bst"
+    ]
+   },
+   {
+    "patch": "patches/gnome-build-meta/0007-drop-duplicate-nm-openvpn-sysusers.patch",
+    "files": [
+     "elements/gnomeos-deps/NetworkManager-openvpn.bst"
     ]
    }
   ],
@@ -45,6 +51,13 @@
     "patch": "patches/freedesktop-sdk-dakota/0005-oci-builder-index-lower-layer-members.patch",
     "files": [
      "files/oci/oci_builder/layer_builder.py"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0006-libcupsfilters-skip-annotations-without-appearance.patch",
+    "files": [
+     "elements/components/libcupsfilters.bst",
+     "patches/libcupsfilters/no-appearance-annotations.patch"
     ]
    }
   ]
@@ -87,11 +100,6 @@
    "kind": "manual",
    "patches": [
     {
-     "path": "patches/common/0002-ghostty-dual-theme.patch",
-     "subject": "",
-     "hunks": "6840ada1a1615810"
-    },
-    {
      "path": "patches/common/0004-policy-drop-redhat-gpg-entries.patch",
      "subject": "",
      "hunks": "760e29b041beafb5"
@@ -112,6 +120,12 @@
   },
   "bluefin/efibootmgr.bst": {
    "kind": "make"
+  },
+  "bluefin/evolution-ews.bst": {
+   "kind": "cmake",
+   "options": {
+    "cmake-local": "-DLIB_INSTALL_DIR=%{libdir} -DSYSCONF_INSTALL_DIR=%{sysconfdir} -DWITH_EVOLUTION=OFF -DWITH_MSPACK=ON -DENABLE_TESTS=OFF"
+   }
   },
   "bluefin/fastfetch.bst": {
    "kind": "cmake"
@@ -175,14 +189,7 @@
    "kind": "autotools"
   },
   "bluefin/incus-deps/cowsql.bst": {
-   "kind": "autotools",
-   "patches": [
-    {
-     "path": "patches/cowsql/0001-server-fix-memchr-const-qualifiers.patch",
-     "subject": "server: keep buf cursor non-const for memchr under C23",
-     "hunks": "fb44859fb0d5abb5"
-    }
-   ]
+   "kind": "autotools"
   },
   "bluefin/incus-deps/libuv.bst": {
    "kind": "cmake",
@@ -227,6 +234,12 @@
    "kind": "cmake",
    "options": {
     "cmake-local": "-DBUILD_SHARED_LIBS=ON -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF"
+   }
+  },
+  "bluefin/libmspack.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--disable-static"
    }
   },
   "bluefin/librime.bst": {
@@ -321,6 +334,9 @@
     "cmake-local": "-DUSE_SYSTEM_MARISA=ON -DLIB_INSTALL_DIR=%{libdir} -DENABLE_GTEST=OFF -DBUILD_DOCUMENTATION=OFF"
    }
   },
+  "bluefin/p11-kit-server-units.bst": {
+   "kind": "manual"
+  },
   "bluefin/pam-u2f.bst": {
    "kind": "autotools",
    "options": {
@@ -400,7 +416,7 @@
     {
      "path": "patches/shell-extensions/tailscale-setup.patch",
      "subject": "Provide Tailscale setup and recover from unavailable or unauthorized daemon",
-     "hunks": "3e74750b7104b6fd"
+     "hunks": "1a3212bc01eafda4"
     }
    ]
   },
@@ -431,6 +447,9 @@
    "options": {
     "conf-local": "--disable-file-attr --disable-stripping --disable-documentation --disable-nls --disable-pcp --disable-sensors --enable-install-cron --enable-copy-only --with-systemdsystemunitdir=%{indep-libdir}/systemd/system --with-systemdsleepdir=%{indep-libdir}/systemd/system-sleep sa_lib_dir=%{indep-libdir}/sa sa_dir=%{localstatedir}/log/sa"
    }
+  },
+  "bluefin/systemd-presets.bst": {
+   "kind": "manual"
   },
   "bluefin/tailscale-setup.bst": {
    "kind": "manual"
@@ -486,14 +505,20 @@
     "meson-local": "-Dgtk3=true -Dgtk4=true -Ddocs=false -Dvapi=false -Dglade=false"
    }
   },
-  "bluefin/wallpaper-month.bst": {
+  "bluefin/wallpapers.bst": {
    "kind": "manual"
   },
-  "bluefin/wallpapers.bst": {
+  "bluefin/waypipe.bst": {
    "kind": "manual"
   },
   "bluefin/wireplumber-pcsp.bst": {
    "kind": "manual"
+  },
+  "bluefin/xdg-native-messaging-proxy.bst": {
+   "kind": "meson",
+   "options": {
+    "meson-local": "-Dsystemd-user-unit-dir=/usr/lib/systemd/user"
+   }
   },
   "bluefin/xdg-terminal-exec.bst": {
    "kind": "manual"
@@ -804,13 +829,6 @@
     }
    ]
   },
-  "freedesktop-sdk.bst:components/apparmor-profiles.bst": {
-   "kind": "filter",
-   "build": {
-    "element": "freedesktop-sdk.bst:components/_private/apparmor-base.bst",
-    "kind": "autotools"
-   }
-  },
   "freedesktop-sdk.bst:components/apparmor.bst": {
    "kind": "filter",
    "build": {
@@ -986,21 +1004,6 @@
    "kind": "meson",
    "options": {
     "meson-local": "-Dtests=false"
-   }
-  },
-  "freedesktop-sdk.bst:components/buildbox.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DBUILD_TESTING=OFF -DCASD=ON -DCASD_BUILD_BENCHMARK=OFF -DOCI=OFF -DCAS_HTTP=ON -DRUN_USERCHROOT=OFF -DRUN_OCI=OFF -DCASD_WRAP=OFF -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
-   }
-  },
-  "freedesktop-sdk.bst:components/buildstream2.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/c-ares.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DCARES_SYMBOL_HIDING=ON -DCARES_BUILD_TOOLS=OFF"
    }
   },
   "freedesktop-sdk.bst:components/ca-certificates.bst": {
@@ -1452,12 +1455,6 @@
     "conf-local": "ac_cv_func_posix_spawn_file_actions_addchdir=yes"
    }
   },
-  "freedesktop-sdk.bst:components/gflags.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DLIB_INSTALL_DIR:STRING=\"%{lib}\""
-   }
-  },
   "freedesktop-sdk.bst:components/ghostscript.bst": {
    "kind": "autotools",
    "options": {
@@ -1592,29 +1589,6 @@
   },
   "freedesktop-sdk.bst:components/groff.bst": {
    "kind": "autotools"
-  },
-  "freedesktop-sdk.bst:components/grpc.bst": {
-   "kind": "cmake",
-   "options": {
-    "cmake-local": "-DBUILD_SHARED_LIBS=ON -DgRPC_SSL_PROVIDER=package -DgRPC_PROTOBUF_PROVIDER=package -DgRPC_ZLIB_PROVIDER=package -DgRPC_GFLAGS_PROVIDER=package -DgRPC_CARES_PROVIDER=package -DgRPC_ABSL_PROVIDER=package -DgRPC_INSTALL_LIBDIR=\"%{lib}\""
-   },
-   "patches": [
-    {
-     "path": "patches/grpc/absl.patch",
-     "subject": "",
-     "hunks": "f0cc6e2f31b0ef5f"
-    },
-    {
-     "path": "patches/grpc/unpin_cython.patch",
-     "subject": "Unpin Cython",
-     "hunks": "f05daaecbb10ca2d"
-    },
-    {
-     "path": "patches/grpc/unvendor_absl.patch",
-     "subject": "",
-     "hunks": "ce2af10557a1965f"
-    }
-   ]
   },
   "freedesktop-sdk.bst:components/gstreamer-libav.bst": {
    "kind": "meson",
@@ -1939,7 +1913,15 @@
      "path": "patches/libcupsfilters/close-output-stream.patch",
      "subject": "",
      "hunks": "8dfca744d94b43a8"
+    },
+    {
+     "path": "patches/libcupsfilters/no-appearance-annotations.patch",
+     "subject": "pdftopdf: keep annotations without an appearance from aborting the job",
+     "hunks": "10d61283e91ecade"
     }
+   ],
+   "dakota_junction_patches": [
+    "0006-libcupsfilters-skip-annotations-without-appearance.patch"
    ]
   },
   "freedesktop-sdk.bst:components/libdaemon.bst": {
@@ -2776,13 +2758,7 @@
   "freedesktop-sdk.bst:components/pycairo.bst": {
    "kind": "meson"
   },
-  "freedesktop-sdk.bst:components/python3-arpy.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-attrs.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-blessings.bst": {
    "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-certifi.bst": {
@@ -2801,37 +2777,11 @@
   "freedesktop-sdk.bst:components/python3-charset-normalizer.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-click.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-dbus.bst": {
    "kind": "meson",
    "options": {
     "meson-local": "-Dtests=false"
    }
-  },
-  "freedesktop-sdk.bst:components/python3-dulwich.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-grpcio.bst": {
-   "kind": "pyproject",
-   "patches": [
-    {
-     "path": "patches/grpc/absl.patch",
-     "subject": "",
-     "hunks": "f0cc6e2f31b0ef5f"
-    },
-    {
-     "path": "patches/grpc/unpin_cython.patch",
-     "subject": "Unpin Cython",
-     "hunks": "f05daaecbb10ca2d"
-    },
-    {
-     "path": "patches/grpc/unvendor_absl.patch",
-     "subject": "",
-     "hunks": "ce2af10557a1965f"
-    }
-   ]
   },
   "freedesktop-sdk.bst:components/python3-idna.bst": {
    "kind": "pyproject"
@@ -2864,20 +2814,7 @@
   "freedesktop-sdk.bst:components/python3-pil.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-pluginbase.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-ply.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-protobuf.bst": {
-   "kind": "pyproject",
-   "conditional_variables": true
-  },
-  "freedesktop-sdk.bst:components/python3-psutil.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-pyroaring.bst": {
    "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-pyyaml.bst": {
@@ -2886,24 +2823,12 @@
   "freedesktop-sdk.bst:components/python3-requests.bst": {
    "kind": "pyproject"
   },
-  "freedesktop-sdk.bst:components/python3-ruamel-yaml-clib.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-ruamel-yaml.bst": {
-   "kind": "pyproject"
-  },
   "freedesktop-sdk.bst:components/python3-setuptools.bst": {
    "kind": "filter",
    "build": {
     "element": "freedesktop-sdk.bst:components/_private/python3-setuptools.bst",
     "kind": "pyproject"
    }
-  },
-  "freedesktop-sdk.bst:components/python3-typing-extensions.bst": {
-   "kind": "pyproject"
-  },
-  "freedesktop-sdk.bst:components/python3-ujson.bst": {
-   "kind": "pyproject"
   },
   "freedesktop-sdk.bst:components/python3-urllib3.bst": {
    "kind": "pyproject",
@@ -3098,9 +3023,6 @@
   },
   "freedesktop-sdk.bst:components/tex-gyre-fonts.bst": {
    "kind": "manual"
-  },
-  "freedesktop-sdk.bst:components/tomlplusplus.bst": {
-   "kind": "meson"
   },
   "freedesktop-sdk.bst:components/tpm2-tss.bst": {
    "kind": "autotools",
@@ -4141,14 +4063,7 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-openssl --with-tpm2"
-   },
-   "patches": [
-    {
-     "path": "patches/libtpms/libtpms-gcc16.patch",
-     "subject": "Fix a compilation error in TPMLIB_GetPlaintext",
-     "hunks": "19a0f8a0e04713cf"
-    }
-   ]
+   }
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/mokutil.bst": {
    "kind": "autotools"
@@ -4182,6 +4097,14 @@
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/ppp.bst": {
    "kind": "autotools"
+  },
+  "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu-user.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--target-list=%{targets} --disable-download --disable-werror --disable-system --enable-user --static --disable-install-blobs",
+    "conf-args": "--prefix=%{prefix} --bindir=%{bindir} --sbindir=%{sbindir} --sysconfdir=%{sysconfdir} --datadir=%{datadir} --includedir=%{includedir} --libdir=%{libdir} --libexecdir=%{libexecdir} --localstatedir=%{localstatedir} --sharedstatedir=%{sharedstatedir} --mandir=%{mandir} --infodir=%{infodir} --host=%{triplet} --build=%{triplet} --disable-dependency-tracking --target-list=%{targets} --disable-download --disable-werror --disable-system --enable-user --static --disable-install-blobs"
+   },
+   "conditional_variables": true
   },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu.bst": {
    "kind": "autotools",
@@ -4293,7 +4216,10 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-gtk4"
-   }
+   },
+   "dakota_junction_patches": [
+    "0007-drop-duplicate-nm-openvpn-sysusers.patch"
+   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/NetworkManager-vpnc.bst": {
    "kind": "autotools",
@@ -4447,19 +4373,6 @@
   },
   "gnome-build-meta.bst:gnomeos-deps/preset-all.bst": {
    "kind": "import"
-  },
-  "gnome-build-meta.bst:gnomeos-deps/snapd.bst": {
-   "kind": "autotools",
-   "options": {
-    "conf-local": "--enable-merged-usr --enable-apparmor --disable-selinux --enable-nvidia-biarch --with-snap-mount-dir=\"/snap\" --without-unit-tests"
-   },
-   "patches": [
-    {
-     "path": "patches/snapd/gnomeos-nvidia-gl-default.patch",
-     "subject": "",
-     "hunks": "db3d06d72d6ab2e9"
-    }
-   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/switcheroo-control.bst": {
    "kind": "meson",

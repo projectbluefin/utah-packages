@@ -17,6 +17,7 @@
 # Source0 in config/upstream-sources.json and sources, rebuild, and diff every
 # element below against the new tree. An element whose files changed name or
 # count fails the build (bst-heredoc.awk, or rpmbuild's unpackaged-file check).
+# Drop the systemd presets backport once the archive includes both presets.
 %global commit 4e72c01c2fa12198221a2f5e501c7e6545efec84
 %global shortcommit %(printf '%s\\n' %{commit} | cut -c1-7)
 %global gitdate 20261207
@@ -30,6 +31,7 @@ License:        MIT
 URL:            https://github.com/projectbluefin/dakota
 Source0:        %{url}/archive/%{commit}/dakota-%{shortcommit}.tar.gz
 Source1:        bst-heredoc.awk
+Patch0:         dakota-systemd-presets.patch
 
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
@@ -43,6 +45,7 @@ Requires:       %{name}-network = %{version}-%{release}
 Requires:       %{name}-ntsync-modules-load = %{version}-%{release}
 Requires:       %{name}-rpcbind-preset = %{version}-%{release}
 Requires:       %{name}-sudo-linuxbrew-path = %{version}-%{release}
+Requires:       %{name}-systemd-presets = %{version}-%{release}
 Requires:       %{name}-tailscale-preset = %{version}-%{release}
 Requires:       %{name}-tailscale-setup = %{version}-%{release}
 Requires:       %{name}-udev-groups = %{version}-%{release}
@@ -129,6 +132,13 @@ Requires:       sudo
 A sudoers drop-in that appends the Homebrew prefix to secure_path, after the
 system directories, so `sudo <brew tool>` resolves.
 
+%package systemd-presets
+Summary:        Dakota service defaults for bootc and CUPS (Dakota bluefin/systemd-presets.bst)
+
+%description systemd-presets
+Systemd presets that keep unused bootc units and the legacy CUPS LPD socket
+disabled by default.
+
 %package tailscale-preset
 Summary:        Dakota preset for tailscaled (Dakota bluefin/tailscale.bst)
 
@@ -185,7 +195,7 @@ so it never becomes the default sink after resume. The kernel driver stays
 loaded for console beeps.
 
 %prep
-%autosetup -n dakota-%{commit}
+%autosetup -n dakota-%{commit} -p1
 
 %build
 # Print the heredoc an element writes for a target file name.
@@ -241,6 +251,9 @@ install -Dpm 0644 bluefin-network.conf %{buildroot}%{_tmpfilesdir}/bluefin-netwo
 install -Dpm 0644 ntsync.conf %{buildroot}%{_modulesloaddir}/ntsync.conf
 install -Dpm 0644 -t %{buildroot}%{_presetdir} 80-rpcbind.preset 80-tailscale.preset
 install -Dpm 0440 linuxbrew %{buildroot}%{_sysconfdir}/sudoers.d/linuxbrew
+
+# bluefin/systemd-presets.bst
+install -Dpm 0644 -t %{buildroot}%{_presetdir} files/systemd-presets/*.preset
 
 # bluefin/tailscale-setup.bst
 install -Dpm 0755 -t %{buildroot}%{_libexecdir} \
@@ -342,6 +355,11 @@ dconf update &>/dev/null || :
 %license LICENSE
 %config(noreplace) %attr(0440,root,root) %{_sysconfdir}/sudoers.d/linuxbrew
 
+%files systemd-presets
+%license LICENSE
+%{_presetdir}/80-bootc.preset
+%{_presetdir}/80-cups-lpd.preset
+
 %files tailscale-preset
 %license LICENSE
 %{_presetdir}/80-tailscale.preset
@@ -372,12 +390,15 @@ dconf update &>/dev/null || :
 %{_datadir}/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf
 
 %changelog
-* Tue Dec 08 2026 Utah Packages <packages@projectbluefin.io> - 0^20261207git4e72c01-1
+* Thu Dec 24 2026 Utah Packages <packages@projectbluefin.io> - 0^20261207git4e72c01-1
 - Add the boot-splash-kargs subpackage (Dakota bluefin/boot-splash-kargs.bst),
   which the Dakota element map already named
 - Move to projectbluefin/dakota@4e72c01, which has the element
 - Drop uupd.timer and /etc/uupd/config.json from the uupd subpackage: Dakota's
   bluefin/uupd.bst no longer writes them (they come from bluefin/common.bst)
+
+* Wed Dec 23 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-3
+- Package Dakota's bootc and CUPS systemd presets
 
 * Mon Dec 07 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-2
 - Drop the flatpak-apps subpackage: Dakota removed bluefin/flatpak-apps.bst

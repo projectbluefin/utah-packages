@@ -107,6 +107,9 @@ skopeo copy --preserve-digests docker://ghcr.io/projectbluefin/dakota@<digest> \
     oci:/tmp/dakota-oci:testing
 python3 tools/audit_dakota.py --import-sbom /tmp/sbom/dakota.sbom.json \
     --image-layout /tmp/dakota-oci --refresh
+# Drop reviewer decisions naming elements the new snapshot lacks; the file
+# lists them for the pull request body.
+python3 tools/dakota_repin.py prune --out /tmp/pruned.json
 ```
 
 `--import-sbom` refuses an SBOM whose `documentNamespace` is not the pinned
@@ -124,14 +127,25 @@ digest come from `digest-default`'s `digest.json` (`variant: default`,
 `image: ghcr.io/projectbluefin/dakota`, `sha` equal to the run's), and the
 junction refs from `elements/{gnome-build-meta,freedesktop-sdk}.bst` at that
 commit, in the committed shape (`<track> <ref>`, or the ref alone when it
-already names the track). When revision and digest equal the pin, the job
-stops. Otherwise it writes the source, copies the image with
+already names the track). A run whose `digest.json` names another commit is
+skipped for the next newest one (`publish.yml` is triggered by `workflow_run`,
+so the run's `head_sha` can be later than the commit it built); the fallback
+never moves the pin to a run older than the pinned one. When revision and
+digest equal the pin, the job stops. Otherwise it writes the source, copies
+the image with
 `skopeo copy --preserve-digests` (about 3.6 GB), runs `--import-sbom ...
 --refresh`, fetches the four projects with `dakota_repin.py checkout` and
-runs `--import-build-facts`, and opens or force-updates one pull request on
+runs `--import-build-facts`, then runs `dakota_repin.py prune`: every
+`overrides`, `aliases` and `config_subpackages` entry naming an element the
+new snapshot lacks is removed and listed under "Reviewer decisions removed"
+in the body with its old value, so a reviewer can add a renamed element back
+under its new name and the audit does not fail on the pull request. The job
+does not edit `docs/skills/config-packages.md`; remove a removed override's
+row there by hand. It then opens or force-updates one pull request on
 `chore/dakota-repin` with only `config/dakota.json`,
 `config/dakota-elements.tsv` and `config/dakota-build-facts.json`. The body has the disposition counts before and
-after, the drift totals, the `needs_review` rows, the patch and option
+after, each recorded disposition the refresh moved (the counts are live-classified,
+so a moved element shows +0 there), the drift totals, the `needs_review` rows, the patch and option
 classification counts before and after, and any `contract_problems`
 (an override or alias naming an element the new snapshot dropped makes
 `just dakota-audit` fail until it is fixed on that branch). It never merges or

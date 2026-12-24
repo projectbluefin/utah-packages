@@ -74,6 +74,13 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
     workarounds for backslash-continued lines unified diff cannot touch.
 - A lane that fails only on recipes outside your wave is someone else's
   signal — do not re-run the whole lane to chase it; narrow `lane_packages`.
+- `unclear (build None, restore None)` from `verify-hermetic`, `verify-lane`,
+  `verify-cache` or `verify-flaky` while every `build` job is green is not a
+  build failure: GitHub concludes a job before it reports that job's step
+  results, so a read taken then shows the build steps with no conclusion and
+  the check calls a passing build unclear (#1397). Every verify step reads the
+  jobs through `tools/canary.py fetch-jobs`, which reads again until those
+  steps settle; never read the jobs API directly in a new verify step.
 
 ## Fork limits
 

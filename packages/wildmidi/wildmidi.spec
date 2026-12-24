@@ -4,7 +4,7 @@ Release:        1%{?dist}
 Summary:        Softsynth midi player
 License:        GPL-3.0-or-later
 URL:            https://github.com/Mindwerks/wildmidi
-Source0:        https://github.com/Mindwerks/%{name}/archive/%{name}-%{version}.tar.gz
+Source0:        %{url}/releases/download/%{name}-%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires:  gcc
 BuildRequires:  alsa-lib-devel cmake
@@ -38,7 +38,7 @@ developing applications that use %{name}.
 
 
 %prep
-%autosetup -p1 -n %{name}-%{name}-%{version}
+%autosetup -p1
 
 
 %build

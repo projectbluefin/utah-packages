@@ -28,6 +28,13 @@ runner is part of this path.
 Copr, Packit-as-a-Service, Koji, Bodhi, Testing Farm, Kubernetes, local Zot,
 lab nodes, and self-hosted runners are not dependencies.
 
+One exception is being built in alongside this path. `.tekton/` also builds
+every package on a self-hosted Konflux instance, publishing only to that
+cluster's own registry, and the maintainers have decided Konflux becomes the
+publisher. Until that switch lands, the diagram above is still the path that
+publishes. See [Konflux trial and decision](#konflux-trial-and-decision-2026-12)
+and [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md).
+
 ## Tooling
 
 The target runner is GitHub-hosted `ubuntu-26.04`. The x64 and arm images
@@ -263,6 +270,12 @@ The full rationale and invariants are in
 | weekly, Sunday `01:23 UTC` | everything, against the cache |
 | dispatch | the same as daily, or everything with `full` |
 
+`refresh-buildroot.yml` opens the build-root pin PR on Saturday 04:23 UTC.
+The rule is to merge it on Saturday, early enough for the merge's push run to
+finish before the Sunday full run. That push run is the week's one cold rebuild,
+and it writes the cache the full run then reads (#1213). Holding the PR for the
+rest of the week is deliberate (#1207).
+
 What changed is read from the `org.projectbluefin.factory.state` label on the
 published image: the input digest of every build in it -- recipe files,
 inventory entry, build-root pin and Hummingbird repository. A git diff from
@@ -432,3 +445,83 @@ and that difference decides the build container and the fate of roughly 1,445
 lines of Packit configuration and tooling. It is
 [#43](https://github.com/projectbluefin/utah-packages/issues/43), and nothing
 here acts on it.
+
+## Konflux trial and decision (2026-12)
+
+[#1481](https://github.com/projectbluefin/utah-packages/issues/1481) asked
+whether to keep building on a self-hosted Konflux (the karnataka k3s cluster)
+next to GitHub Actions, and to decide from the evidence. The trial built a
+400-package cohort with Pipelines-as-Code from a fork, publishing only to the
+cluster's own registry. The detailed tallies and logs are in the maintainers'
+comments on #1481. This section keeps what a later reader needs to see why
+the choice was made.
+
+### Decision
+
+- **Keep Konflux and make it the publisher.** James decided on 2026-12-19:
+  switch now, with no week-long dual-run waiting period. Utah is alpha, so
+  the risk of breaking things is accepted and problems are fixed forward. The
+  "stop" branch of #1481 was not taken, so its teardown checklist does not
+  apply. The trial-only parts (smee forwarding, the trial signing key, the
+  GitHub schedule Konflux replaces) are removed at cutover instead.
+- **Supporting calls (2026-12-18):** a repository webhook through a
+  Cloudflare Tunnel (`konflux.reilly.asia`) instead of smee, dex with GitHub
+  OIDC for maintainer login, and keyless cosign signing from the start.
+- **What remains is technical, not a waiting period.** The webhook route is
+  live, and #1566 merged the `.tekton/` configuration together with the
+  pull-request isolation fix (#1565): the first main push created 399 push
+  PipelineRuns. Keyless signing is still open. Public Fulcio does not accept
+  a dex or k3s issuer, so the recommended route is a private Sigstore (Fulcio
+  and Rekor) on the cluster, trusting the Tekton Chains service account.
+  Until signing and the GHCR promotion path exist, GitHub Actions is still
+  the publisher (see [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md)).
+
+### Evidence
+
+Success rate, deduped to the latest PipelineRun per package:
+
+| Run | Succeeded / 400 | Notes |
+| --- | --- | --- |
+| 2026-12-12 trial | 355 | Most failures were trial wiring: no factory repository, so stage ≥3 packages could not resolve in-set BuildRequires (15 lock-resolve exit 30), and BestEffort pods at concurrency 16 got killed (24 exit 255) |
+| 2026-12-13 single cohort | 296 | 13h49m wall time, inflated by a missing `konflux-scratch` StorageClass and a Pipelines-as-Code v0.55.0 queue stall |
+| 2026-12-14 cohort | 381 | |
+| 2026-12-18 cohort, after retriggering transient failures | 390 | The remaining 10 were real package failures, each with its own issue (#1538–#1540, #1547–#1552, #1554), not infrastructure |
+
+- **Throughput:** 28 packages an hour at concurrency 8, up from 19.5 an hour
+  before tuning. Concurrency 12 reached 34 an hour but pushed `/var` to 91%,
+  so it stays at 8 until pod pruning is automated.
+- **Cache:** a content-hash hit was verified on the in-cluster zot cache
+  (miss, publish, then `CACHE_HIT=true`), and the cache grew past 400 tags.
+  The time a hit saves on a heavy package was not measured. That cache is not
+  shared with GitHub-hosted CI.
+- **GitHub runners, for context:** successful `rebuild-rpms.yml` runs on
+  `main` between 2026-12-02 and 2026-12-19 took from about 4 minutes to 15h27m
+  end to end. Each one rebuilds only what changed, so these are not the same
+  workload as a full Konflux cohort.
+- **Not measured:** the per-package time from opening a pull request to a
+  signed artifact, on either system. Konflux had no signing in the trial, and
+  GitHub's incremental runs give no full-cohort figure on the same commit.
+  Measure it once keyless signing is in place.
+
+### Upkeep log
+
+Breakages the trial hit, so the same ones are recognised next time. Operator
+hours were not recorded.
+
+- Pipelines-as-Code reads only about the first 512 KB of a `.tekton` file.
+  The single 1.3 MB file silently triggered 166 of 400 packages, so the
+  PipelineRuns are now split at most 100 per file.
+- A missing StorageClass stalled the start of a cohort for about 40 minutes.
+- A Pipelines-as-Code v0.55.0 queue stall froze promotion for about 1h45m,
+  until a state-annotation fix.
+- Failed pods were pruned before their logs could be read, which left some
+  exit-255 failures unclassified.
+- Succeeded pods piling up took `/var` from 85% to 91% in about two hours,
+  so pruning on a schedule is needed before production.
+- A trailing newline in the in-cluster webhook secret made webhook delivery
+  fail until the secret was fixed and the main push was redelivered.
+- Single-package retriggers need the full PipelineRun name:
+  `/test <pkg>-on-pull-request`, not `/test <pkg>`. Pull-request
+  PipelineRuns were removed on 2026-12-21: a single `config/` PR fanned out
+  399 builds that published nothing, so Konflux now runs push-to-main only
+  and GitHub Actions validates pull requests.

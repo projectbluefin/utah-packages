@@ -2,7 +2,7 @@
   "package": "shared-mime-info",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/shared-mime-info.git",
-  "commit": "e41d2750ed6ac86895daff1580cab370995e9add",
-  "tree": "12a115c449f419dd28cf51aaa5c3884a5c6a8b11",
-  "imported_at": "2026-08-30T15:48:52.592255+00:00"
+  "commit": "96ebda61fa2e390f493c4065693a2c3fcb292539",
+  "tree": "9fdd703d22a64ec5f3dc7c84c08e7a9fa0365e50",
+  "imported_at": "2026-12-21T05:24:25.649275+00:00"
 }

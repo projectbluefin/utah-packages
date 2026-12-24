@@ -15,12 +15,27 @@ name: Refresh the build-root mirror
 # Nothing prunes that repository, so a pin written here stays pullable, every
 # job of every run builds on the same bytes until the pin moves on purpose,
 # and the cache chain survives from one run to the next.
+#
+# The same run builds the Konflux step image (containers/konflux-tools) on the
+# new root and pins it in config/konflux-tools-image, so .tekton/ steps start
+# with their tools installed instead of dnf-installing them on every build.
+# Dispatch with konflux-tools-only to rebuild just that image on the current
+# pin; it opens no pull request and prints the pin in the run summary.
 
 on:
   workflow_dispatch:
+    inputs:
+      konflux-tools-only:
+        description: Build only the Konflux step image on the current build-root pin
+        type: boolean
+        default: false
   schedule:
-    # Monday 04:23 UTC: before the daily 06:41 rebuild, off the top of the hour.
-    - cron: '23 4 * * 1'
+    # Saturday 04:23 UTC, early in the day. Merging the pin starts a push run
+    # (config/** is a trigger path) that is the week's one cold rebuild and
+    # writes the cache (#1213). Merge later on Saturday, once that run has
+    # finished: merging just before Sunday 01:23 UTC queues the full run
+    # behind the push run, where the 03:17 daily cron replaces it (#1207).
+    - cron: '23 4 * * 6'
 
 permissions:
   contents: read
@@ -41,12 +56,15 @@ jobs:
     env:
       UPSTREAM: quay.io/fedora/fedora:44
       MIRROR: ghcr.io/projectbluefin/utah-buildroot
+      KONFLUX_TOOLS: ghcr.io/projectbluefin/utah-konflux-tools
+      TOOLS_ONLY: ${{ inputs.konflux-tools-only == true }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - name: Copy fedora:44 to the mirror under a dated tag
         id: mirror
+        if: env.TOOLS_ONLY != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -77,16 +95,48 @@ jobs:
             echo "upstream=$UPSTREAM@$upstream_digest"
             echo "tag=$tag"
           } >> "$GITHUB_OUTPUT"
+      - name: Build the Konflux step image on the build root
+        id: konflux-tools
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MIRROR_PIN: ${{ steps.mirror.outputs.pin }}
+        run: |
+          set -euo pipefail
+          buildroot="${MIRROR_PIN:-$(python3 tools/buildroot_pin.py get)}"
+          # The build-root tag: strip the digest first, its sha256: holds a colon.
+          tag="${buildroot%%@*}"
+          tag="${tag##*:}"
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --pull \
+            --build-arg "BUILDROOT=$buildroot" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.projectbluefin.buildroot=$buildroot" \
+            --tag "$KONFLUX_TOOLS:$tag" \
+            --file containers/konflux-tools/Containerfile containers/konflux-tools
+          docker run --rm "$KONFLUX_TOOLS:$tag" \
+            rpm -q git mock createrepo_c rpm-build python3 iproute golang-oras
+          docker push "$KONFLUX_TOOLS:$tag"
+          digest=$(docker image inspect "$KONFLUX_TOOLS:$tag" \
+            --format '{{index .RepoDigests 0}}' | sed 's/.*@//')
+          test -n "$digest"
+          echo "pin=$KONFLUX_TOOLS:$tag@$digest" >> "$GITHUB_OUTPUT"
+          echo "Konflux step image: \`$KONFLUX_TOOLS:$tag@$digest\` on \`$buildroot\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Move the build-root pin
+        if: env.TOOLS_ONLY != 'true'
         env:
           PIN: ${{ steps.mirror.outputs.pin }}
+          TOOLS_PIN: ${{ steps.konflux-tools.outputs.pin }}
         run: |
           set -euo pipefail
           python3 tools/buildroot_pin.py set "$PIN"
+          printf '%s\n' "$TOOLS_PIN" > config/konflux-tools-image
+          # Regenerates the .tekton/ step image pins from the two pins.
+          python3 tools/gen_tekton.py
           git diff --stat
       - name: Get repository-scoped mergeraptor token
+        if: env.TOOLS_ONLY != 'true'
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           client-id: ${{ secrets.MERGERAPTOR_APP_ID }}
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
@@ -95,13 +145,20 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Open a pull request for the new pin
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        if: env.TOOLS_ONLY != 'true'
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
         with:
           # App-authenticated writes trigger real PR CI, including Canary.
           token: ${{ steps.app-token.outputs.token }}
+          # Credit the commit to the bot that opens the pull request, not to
+          # whoever started the run; the hive otherwise reads it as a
+          # person's work on the bot's branch and will not ask for a refresh.
+          author: 'mergeraptor[bot] <267480593+mergeraptor[bot]@users.noreply.github.com>'
           add-paths: |
             config/buildroot-image
             config/buildroot-lock.json
+            config/konflux-tools-image
+            .tekton
           branch: chore/buildroot-mirror
           delete-branch: true
           title: 'chore(buildroot): move the build root to ${{ steps.mirror.outputs.tag }}'
@@ -111,7 +168,11 @@ jobs:
 
             - upstream: `${{ steps.mirror.outputs.upstream }}`
             - mirror: `${{ steps.mirror.outputs.pin }}`
+            - Konflux step image: `${{ steps.konflux-tools.outputs.pin }}`
 
             Merging this moves every factory build to the new root, which
-            changes every package cache key, so the next run rebuilds cold
-            once. Batch it with other root-wide changes where possible.
+            changes every package cache key. The push run the merge starts
+            rebuilds every package cold once and writes the cache (#1213).
+            Merge on Saturday, early enough for that run to finish before
+            the Sunday 01:23 UTC full run, which then reads the cache
+            instead of compiling. Do not merge it earlier in the week.

@@ -147,7 +147,7 @@ Name:           ffmpeg
 %global pkg_name %{name}%{?pkg_suffix}
 
 Version:        9.0.1
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        A complete solution to record, convert and stream audio and video
 License:        GPL-3.0-or-later
 URL:            https://ffmpeg.org/
@@ -156,14 +156,9 @@ Source1:        https://ffmpeg.org/releases/ffmpeg-%{version}.tar.xz.asc
 # https://ffmpeg.org/ffmpeg-devel.asc
 # gpg2 --import --import-options import-export,import-minimal ffmpeg-devel.asc > ./ffmpeg.keyring
 Source2:        ffmpeg.keyring
-Source20:       enable_decoders
-Source21:       enable_encoders
 
 # Fixes for reduced codec selection on free build
 Patch1:         ffmpeg-codec-choice.patch
-# Allow to build with fdk-aac-free
-# See https://bugzilla.redhat.com/show_bug.cgi?id=1501522#c112
-Patch2:         ffmpeg-allow-fdk-aac-free.patch
 # Allow to build with decklink
 Patch3:         ffmpeg-allow-decklink.patch
 # VapourSynth R79 renamed libvapoursynth-script to libvsscript
@@ -185,7 +180,6 @@ Requires:       libswscale%{?pkg_suffix}%{_isa} = %{version}-%{release}
 
 BuildRequires:  AMF-devel
 BuildRequires:  decklink-static
-BuildRequires:  fdk-aac-free-devel
 %if %{with flite}
 BuildRequires:  flite-devel >= 2.2
 %endif
@@ -283,7 +277,6 @@ BuildRequires:  pkgconfig(ogg)
 # below; OpenAL capture was never in the Utah contract.
 BuildRequires:  pkgconfig(opencore-amrnb)
 BuildRequires:  pkgconfig(OpenCL)
-BuildRequires:  pkgconfig(openh264)
 BuildRequires:  pkgconfig(opus)
 BuildRequires:  pkgconfig(rav1e)
 BuildRequires:  pkgconfig(rubberband)
@@ -357,10 +350,6 @@ machines have created. It supports the most obscure ancient formats up to the
 cutting edge. No matter if they were designed by some standards committee, the
 community or a corporation.
 
-%if %{without all_codecs}
-This build of ffmpeg is limited in the number of codecs supported.
-%endif
-
 %dnl --------------------------------------------------------------------------------
 
 %if ! %{with freeworld_lavc}
@@ -383,10 +372,6 @@ mux, demux, stream, filter and play pretty much anything that humans and
 machines have created. It supports the most obscure ancient formats up to the
 cutting edge. No matter if they were designed by some standards committee, the
 community or a corporation.
-
-%if %{without all_codecs}
-This build of ffmpeg is limited in the number of codecs supported.
-%endif
 
 #/ "x%%{?pkg_suffix}" != "x"
 %endif
@@ -431,9 +416,6 @@ community or a corporation.
 Summary:        FFmpeg codec library
 Requires:       libavutil%{?pkg_suffix}%{_isa} = %{version}-%{release}
 Requires:       libswresample%{?pkg_suffix}%{_isa} = %{version}-%{release}
-# We require libopenh264 library, which has a dummy implementation and a real one
-# In the event that this is being installed, we want to prefer openh264 if available
-Suggests:       openh264%{_isa}
 # Avoid installing mismatched -free and -freeworld builds
 Conflicts:      libavcodec-freeworld%{_isa} < %{version}
 
@@ -441,10 +423,6 @@ Conflicts:      libavcodec-freeworld%{_isa} < %{version}
 The libavcodec library provides a generic encoding/decoding framework
 and contains multiple decoders and encoders for audio, video and
 subtitle streams, and several bitstream filters.
-
-%if %{without all_codecs}
-This build of ffmpeg is limited in the number of codecs supported.
-%endif
 
 %files -n libavcodec%{?pkg_suffix}
 %license COPYING.GPLv2 LICENSE.md
@@ -571,10 +549,6 @@ The libavformat library provides a generic framework for multiplexing
 and demultiplexing (muxing and demuxing) audio, video and subtitle
 streams. It encompasses multiple muxers and demuxers for multimedia
 container formats.
-
-%if %{without all_codecs}
-This build of ffmpeg is limited in the number of codecs supported.
-%endif
 
 %files -n libavformat%{?pkg_suffix}
 %license COPYING.GPLv2 LICENSE.md
@@ -753,8 +727,6 @@ This build includes the full range of codecs offered by ffmpeg.
 %{gpgverify} --keyring='%{SOURCE2}' --signature='%{SOURCE1}' --data='%{SOURCE0}'
 
 %autosetup -S git_am
-install -m 0644 %{SOURCE20} enable_decoders
-install -m 0644 %{SOURCE21} enable_encoders
 # fix -O3 -g in host_cflags
 sed -i "s|check_host_cflags -O3|check_host_cflags %{optflags}|" configure
 install -m0755 -d _doc/examples
@@ -763,6 +735,11 @@ cp -a doc/examples/{*.c,Makefile,README} _doc/examples/
 %conf
 %set_build_flags
 
+# Every native encoder and decoder, as Dakota builds it (patch 0002,
+# projectbluefin/utah-packages#1448). No external x264, x265, fdk-aac or
+# openh264 library is linked; the paranoia check below
+# enforces both halves.
+#
 # This is not a normal configure script, don't use %%configure
 ./configure \
     --prefix=%{_prefix} \
@@ -831,7 +808,6 @@ cp -a doc/examples/{*.c,Makefile,README} _doc/examples/
 %endif
     --enable-libdvdnav \
     --enable-libdvdread \
-    --enable-libfdk-aac \
 %if %{with flite}
     --enable-libflite \
 %endif
@@ -859,7 +835,6 @@ cp -a doc/examples/{*.c,Makefile,README} _doc/examples/
     --enable-libopencore-amrwb \
     --disable-libopencv \
     --enable-liboapv \
-    --enable-libopenh264 \
     --enable-libopenjpeg \
     --enable-libopenmpt \
     --enable-libopus \
@@ -959,11 +934,8 @@ cp -a doc/examples/{*.c,Makefile,README} _doc/examples/
     --enable-muxers \
     --enable-demuxers \
     --enable-hwaccels \
-    --disable-encoders \
-    --disable-decoders \
-    --disable-decoder="h264,hevc,vc1,vvc" \
-    --enable-encoder="$(perl -pe 's{^(\w*).*}{$1,}gs' <enable_encoders)" \
-    --enable-decoder="$(perl -pe 's{^(\w*).*}{$1,}gs' <enable_decoders)" \
+    --enable-encoders \
+    --enable-decoders \
 %endif
 %ifarch %{power64}
 %ifarch ppc64
@@ -1001,14 +973,18 @@ cat config_components.h
 
 # Paranoia check
 %if %{without all_codecs}
-# DECODER
-for i in H264 HEVC HEVC_RKMPP VC1 VVC; do
-    grep -q "#define CONFIG_${i}_DECODER 0" config_components.h
+# DECODER: every native decoder is on (Dakota patch 0002), including the
+# ones Fedora's allowlist used to exclude.
+for i in H264 HEVC VC1 VVC; do
+    grep -q "#define CONFIG_${i}_DECODER 1" config_components.h
 done
 
-# ENCODER
-for i in LIBX264 LIBX264RGB LIBX265; do
+# ENCODER: no external patent-encumbered encoder library is linked.
+for i in LIBX264 LIBX264RGB LIBX265 LIBFDK_AAC LIBOPENH264; do
     grep -q "#define CONFIG_${i}_ENCODER 0" config_components.h
+done
+for i in LIBFDK_AAC LIBOPENH264; do
+    grep -q "#define CONFIG_${i}_DECODER 0" config_components.h
 done
 for i in H264 HEVC; do
     for j in MF VIDEOTOOLBOX; do
@@ -1046,6 +1022,11 @@ rm -rf %{buildroot}%{_datadir}
 
 
 %changelog
+* Wed Dec 09 2026 Utah package factory <noreply@projectbluefin.io> - 9.0.1-3
+- enable every native encoder and decoder (Dakota patch 0002): drop the
+  Fedora codec allowlists and the h264/hevc/vc1/vvc decoder exclusion
+- drop libfdk-aac and libopenh264; native decoders replace both
+
 * Sat Sep 19 2026 Utah package factory <noreply@projectbluefin.io> - 9.0.1-2
 - build without libplacebo: it is in neither runtime repository, so the
   resulting libplacebo.so.360 dependency was unsatisfiable for consumers

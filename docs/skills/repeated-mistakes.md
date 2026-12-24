@@ -267,6 +267,16 @@ both.
 or environment fix goes in both, with a test that counts occurrences, or the
 next run finds the lane you forgot.
 
+Network retries agree the same way. `with_backoff` in `tools/dnf_backoff.sh`
+escalates its waits 5, 15, 45 seconds because librepo's own four retries land
+inside one bad minute; `online()` in `tools/hermetic_build.sh` now takes four
+attempts and escalates on the same schedule (#1208). It came from #288 with a
+fixed 15-second pause and three tries, which waited 30 seconds in total; five
+and fifteen wait only 20. Keep four tries so the last one still lands after the
+long pause. `online()` keeps its own cleanup between attempts, because a
+half-fetched root must not count as a whole one. `HERMETIC_NET_RETRY_BASE`
+changes the first delay only.
+
 ## 12. Two tools reading one field have to agree on its empty value
 
 **What happened.** `3b8d574` made `dist_bump.spec_release` return `""` for a
@@ -714,6 +724,31 @@ dependant of it has built, decided from the build graph alone. On run
 44224171778 it defers 225 of wave 0's 416 sources, 129 of them to the final
 publication, whether or not anything's ABI moved. It also does nothing for
 the final publication, and that is where gdm broke.
+
+## 25. A superseded Hummingbird build under one package name still counts as provided
+
+**What happened.** Hummingbird keeps superseded releases of a library under
+the package's current name, so dnf installs exactly one of them. When the
+stale model counts the superseded build's capabilities, a published factory
+package linked against the old soname looks satisfiable, is skipped as fresh,
+and fails the consumer transaction the model exists to predict. libicu 77.1
+beside 78.3 did it once (run 35413902261 lost its publication after 331
+green builds); jbigkit-libs 2.1 beside 2.2 did it again (#1463): splix and
+c2esp, still linked against libjbig85.so.2.1, failed every Utah factory bump
+with "cannot install both jbigkit-libs-2.2 and jbigkit-libs-2.1" while
+foo2zjs and ImageMagick-libs had already moved to libjbig.so.2.2.
+
+**Rule.** When Hummingbird migrates a soname under one package name, add the
+superseded version to `EXCLUDED_EXTERNAL` in `tools/rebuild_plan.py` so its
+capabilities stop counting as provided: the packages still linked against it
+then read as stale and rebuild against the current build root, which is the
+only cure. The entry is a (binary package name, version prefix) pair matched
+against the package's `Name:` and `Version:` -- not the source name, and not
+`GLOBAL_EXCLUDE`, which mistake 5 shows is for stale duplicates of a
+Hummingbird package by exact release, never for a library at large. Ship a
+closure test in `tests/test_rebuild_plan.py` that pins both halves: the
+excluded build provides nothing, and a published package linked against it is
+stale while one linked against the kept build is not.
 
 ## Validate imported metadata without reformatting it
 

@@ -7,7 +7,7 @@
 # Documentation entry opens that path with Papers.
 
 Name:           bluefin-docs
-Version:        26.11.5
+Version:        26.12.3
 Release:        1%{?dist}
 Summary:        Offline Bluefin documentation
 
@@ -37,6 +37,15 @@ test "$(head -c 5 %{buildroot}%{_datadir}/doc/bluefin/bluefin.pdf)" = "%%PDF-"
 %{_datadir}/doc/bluefin/bluefin.pdf
 
 %changelog
+* Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.3-1
+- Update to 26.12.3
+
+* Sun Dec 13 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.2-1
+- Update to 26.12.2
+
+* Thu Dec 10 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.12.1-1
+- Update to 26.12.1
+
 * Sun Nov 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 26.11.5-1
 - Update to 26.11.5
 

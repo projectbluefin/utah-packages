@@ -49,6 +49,7 @@ from tools.upstream_bump import (
     check_bumpable,
     held,
     version_bound,
+    swap_mirror_version,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -357,6 +358,17 @@ class EntryRewriteTests(unittest.TestCase):
         rendered = json.dumps(new)
         self.assertNotIn("51.beta", rendered)
         self.assertNotIn("old" * 42, rendered)
+
+    def test_moves_a_gentoo_mirror_to_the_directory_of_the_new_file_name(self) -> None:
+        base = "https://distfiles.gentoo.org/distfiles"
+        self.assertEqual(
+            swap_mirror_version(f"{base}/aa/libmbim-1.32.0.tar.bz2", "1.32.0", "1.34.0"),
+            f"{base}/b4/libmbim-1.34.0.tar.bz2",
+        )
+        self.assertEqual(
+            swap_mirror_version("https://mirror.example/3e/a-1.0.tar.xz", "1.0", "1.1"),
+            "https://mirror.example/3e/a-1.1.tar.xz",
+        )
 
     def test_drops_the_unverified_lookaside_fallback(self) -> None:
         new = planned_entry(self.entry, "51.0", "f" * 128)
@@ -1850,6 +1862,20 @@ class ForgeEntryRewriteTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             forge_planned_entry(entry, "1.1", "y" * 8)
+
+    def test_a_new_version_with_the_old_digest_refuses_to_relabel(self):
+        # The archive endpoint ignores the file name, so swapping the version
+        # there leaves the pinned commit, and the digest, as they were.
+        commit = "3f371a2fd2e8b7ba3c0793381e1a1df0d561f961"
+        entry = {
+            "name": "antiword",
+            "version": "0.37",
+            "url": f"https://github.com/grobian/antiword/archive/{commit}/antiword-0.37.tar.gz",
+            "filename": "antiword-0.37.tar.gz",
+            "sha512": "A" * 128,
+        }
+        with self.assertRaisesRegex(ValueError, "same bytes"):
+            forge_planned_entry(entry, "0.38.1", "a" * 128)
 
     def test_swap_version_handles_strings_and_lists(self):
         self.assertEqual(swap_version("a-1.0", "1.0", "2.0"), "a-2.0")

@@ -558,6 +558,67 @@ class ExcludedExternalTests(unittest.TestCase):
         self.assertIn(("libicu", "77."), EXCLUDED_EXTERNAL)
 
 
+def jbigkit_primary() -> bytes:
+    """Hummingbird as it really is: jbigkit-libs 2.1 beside 2.2, one package name."""
+    body = ""
+    for ver, rel in (("2.1", "34.1.hum1"), ("2.2", "1.hum1")):
+        body += (
+            "<package type=\"rpm\"><name>jbigkit-libs</name>"
+            f"<version epoch=\"0\" ver=\"{ver}\" rel=\"{rel}\"/><format>"
+            f"<rpm:sourcerpm>jbigkit-{ver}-{rel}.src.rpm</rpm:sourcerpm>"
+            "<rpm:provides>"
+            f"<rpm:entry name=\"libjbig.so.{ver}()(64bit)\"/>"
+            f"<rpm:entry name=\"libjbig85.so.{ver}()(64bit)\"/>"
+            "</rpm:provides><rpm:requires></rpm:requires></format></package>"
+        )
+    return (
+        "<metadata xmlns=\"http://linux.duke.edu/metadata/common\" "
+        "xmlns:rpm=\"http://linux.duke.edu/metadata/rpm\">" + body + "</metadata>"
+    ).encode()
+
+
+class JbigkitConflictTests(unittest.TestCase):
+    """This model must refuse what the consumer transaction refuses: jbigkit 2.1.
+
+    Hummingbird carries four superseded jbigkit-libs 2.1 releases beside the
+    current 2.2 under one package name, so dnf installs exactly one, and the
+    published tree has migrated: foo2zjs and ImageMagick-libs link
+    libjbig.so.2.2, which only 2.2 provides. splix and c2esp, still linked
+    against libjbig85.so.2.1, failed every Utah factory bump with "cannot
+    install both jbigkit-libs-2.2 and jbigkit-libs-2.1" (#1463). Counting 2.1
+    as provided made them look satisfiable -- skipped as fresh -- exactly the
+    libicu 77 mistake.
+    """
+
+    def test_an_excluded_build_provides_nothing(self) -> None:
+        provided = provides_from_primary(jbigkit_primary())
+        self.assertIn("libjbig85.so.2.2()(64bit)", provided)
+        self.assertNotIn("libjbig85.so.2.1()(64bit)", provided)
+        self.assertNotIn("libjbig.so.2.1()(64bit)", provided)
+
+    def test_the_conflict_flags_only_the_packages_linked_against_it(self) -> None:
+        # splix and c2esp as the factory published them -- BuildRequires
+        # jbigkit-devel, so the binaries demand the soname of whichever
+        # jbigkit-libs the build root resolved, 2.1 back then -- beside
+        # foo2zjs after its rebuild onto the kept 2.2.
+        external = provides_from_primary(jbigkit_primary())
+        published = full_primary(
+            ("splix", "splix", ["splix"], ["libjbig85.so.2.1()(64bit)"]),
+            ("c2esp", "c2esp", ["c2esp"], ["libjbig85.so.2.1()(64bit)"]),
+            ("foo2zjs", "foo2zjs", ["foo2zjs"], ["libjbig.so.2.2()(64bit)"]),
+        )
+        stale = stale_from_primary(published, external)
+        self.assertEqual(
+            stale,
+            {"splix": {"libjbig85.so.2.1()(64bit)"}, "c2esp": {"libjbig85.so.2.1()(64bit)"}},
+            "the packages the consumer transaction rejects must rebuild, not be skipped",
+        )
+
+    def test_the_exclusion_is_declared_once_and_names_jbigkit_libs_2_1(self) -> None:
+        from tools.rebuild_plan import EXCLUDED_EXTERNAL
+        self.assertIn(("jbigkit-libs", "2.1"), EXCLUDED_EXTERNAL)
+
+
 class ClosureDepthTests(unittest.TestCase):
     DEPENDENTS = {"git": {"fish", "mutter"}, "mutter": {"gnome-shell"}}
 

@@ -54,7 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Bumped when the meaning of the key changes, so an old cache entry computed
 # under different rules can never be mistaken for a current one.
-SCHEMA = "2"
+SCHEMA = "4"
 
 # The tag is the key and nothing else. A 32-character hex digest always matches
 # the OCI tag grammar ([a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}), so the tag can never
@@ -104,6 +104,55 @@ def recipe_digest(package_dir: Path) -> str:
     return digest.hexdigest()
 
 
+# The files under tools/ that a package build runs, on Konflux or on GitHub.
+# recipe_digest does not see them, but they decide what a built RPM contains.
+# The rest of tools/ (Dakota pins, bump gates, canary, publishing) never runs in
+# a build; hashing it made every edit there recompile all packages.
+#
+# tools/gen_tekton.py writes this same list into the Konflux triggers. When a
+# build starts to run another tool, add it here: tests/test_build_tools.py
+# follows what the build lanes run and fails if one is missing.
+BUILD_TOOLS = (
+    "tools/build_container.sh",
+    "tools/check_rpm_source.sh",
+    "tools/dist_bump.py",
+    "tools/dnf_backoff.sh",
+    "tools/generated_sources.py",
+    "tools/generated_sources_archives.py",
+    "tools/generated_sources_common.py",
+    "tools/generated_sources_vendored.py",
+    "tools/hermetic_build.sh",
+    "tools/mock_config.py",
+    "tools/package_cache_key.py",
+    "tools/package_inventory.py",
+    "tools/packit_workflow.py",
+    "tools/source_pipeline.py",
+    "tools/verify_hermetic_repo.py",
+)
+PIPELINE_TREE = ".tekton"
+
+
+def tooling_digest(root: Path = ROOT) -> str:
+    """BUILD_TOOLS and every file under .tekton/, by repository-relative path.
+
+    The pipeline and the build scripts are as much a build input as the recipe:
+    a change to tools/hermetic_build.sh or to the Tekton task can alter the RPMs
+    without touching packages/<name>/. Hashing them into the cache key means
+    such a change can only miss the cache, never restore an RPM built by
+    different tooling. Missing files are allowed so this also works on a
+    checkout predating .tekton/.
+    """
+    paths = [root / name for name in BUILD_TOOLS]
+    paths += (root / PIPELINE_TREE).rglob("*")
+    digest = hashlib.sha256()
+    for path in sorted(path for path in paths if path.is_file()):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
 def normalise_root(nevras: list[str]) -> list[str]:
     """The resolved build root as a stable, order-independent list.
 
@@ -121,6 +170,7 @@ def cache_key(
     buildroot_digest: str,
     resolved_root: list[str],
     disttag: str,
+    tooling: str,
     salt: str = "",
 ) -> str:
     """The cache tag for one package built under one exact set of inputs.
@@ -131,6 +181,7 @@ def cache_key(
       buildroot_digest  -- a different compiler produces a different binary
       resolved_root     -- what it actually installed, post-resolution
       disttag           -- .humN.bfin[.N], which lands in the Release
+      tooling           -- digest of BUILD_TOOLS and .tekton/, which drive the build
 
     The published factory image's digest is deliberately NOT an input
     (schema 2). resolved_root is the post-builddep rpm -qa, so it already
@@ -152,6 +203,7 @@ def cache_key(
         "buildroot": buildroot_digest,
         "root": normalise_root(resolved_root),
         "disttag": disttag,
+        "tooling": tooling,
     }
     if salt:
         fields["salt"] = salt
@@ -205,6 +257,7 @@ def main() -> int:
         buildroot_digest=args.buildroot_digest,
         resolved_root=nevras,
         disttag=args.disttag,
+        tooling=tooling_digest(ROOT),
         salt=args.salt,
     )
     print(key)

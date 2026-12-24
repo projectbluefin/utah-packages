@@ -30,19 +30,21 @@ name: Bump gate
 #     App token (or merges it once if main has no queue). The eventual push
 #     to main starts rebuild-rpms.yml only after that head actually lands.
 #
-# Partial failure: when the only thing wrong is that some bumped packages
-# failed to build, the gate does not leave the whole bump open. It takes the
-# failed packages' lock entries and recipes back to the merge base, records
-# each in config/bump-holds.json with the version that failed and this run,
-# commits that on top of the commit it built (a fast-forward push, so a
-# branch that moved meanwhile refuses it), and dispatches itself on the new
-# head. That second run builds only what is left -- restored from the
-# package cache this run pushed -- and merges it like any other bump, holds
-# included; upstream_bump.py then does not propose a held version again. If
-# every bumped package failed, what is left is the holds file alone, which
-# merges after Canary with nothing to build. The dispatched run cancels this
-# one through the concurrency group once it starts, so this run can end as
-# cancelled after its last step.
+# Partial failure (bump/upstream-sources only): when the only thing wrong is
+# that some bumped packages failed to build, the gate does not leave the whole
+# bump open. It takes the failed packages' lock entries and recipes back to
+# the merge base, records each in config/bump-holds.json with the version that
+# failed and this run, commits that on top of the commit it built (a
+# fast-forward push, so a branch that moved meanwhile refuses it), and
+# dispatches itself on the new head. That second run builds only what is left
+# -- restored from the package cache this run pushed -- and merges it like any
+# other bump, holds included; upstream_bump.py then does not propose a held
+# version again. If every bumped package failed, what is left is the holds
+# file alone, which merges after Canary with nothing to build. The dispatched
+# run cancels this one through the concurrency group once it starts, so this
+# run can end as cancelled after its last step. Rawhide recipe re-imports
+# (bump/rawhide-imports) do not read config/bump-holds.json, so a failed build
+# there leaves the pull request open with a comment naming the packages.
 #
 # Concurrency: a newer daily bump force-updates the branch and dispatches a
 # newer gate, which cancels this one. Even uncancelled, nothing stale merges:
@@ -171,6 +173,7 @@ jobs:
           FAILED: ${{ needs.build.outputs.failed }}
           INFRA_FAILED: ${{ needs.build.outputs.infra_failed }}
           RESULT: ${{ needs.build.result }}
+          BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -180,7 +183,7 @@ jobs:
           if [ "$HOLDS_ONLY" = true ]; then flags+=(--holds-only); fi
           if python3 tools/bump_gate.py decide --bumped "$BUMPED" "${flags[@]}" \
               --build-list "$BUILD_LIST" --failed "$FAILED" --infra-failed "$INFRA_FAILED" \
-              --result "$RESULT" \
+              --result "$RESULT" --branch "$BRANCH" \
               --sha "$SHA" --run-url "$RUN_URL" \
               --comment comment.md --failed-output failed.json --hold-output hold.json; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -210,9 +213,10 @@ jobs:
       # Some bumped packages failed and nothing else went wrong: hold those,
       # and gate what is left on a new commit instead of leaving every bump
       # behind them. Runs after the step above reported and failed, and only
-      # for this exact verdict.
+      # for this exact verdict on bump/upstream-sources (Rawhide re-imports
+      # do not read config/bump-holds.json; a failed Rawhide build stays open).
       - name: Hold the failed packages and gate the rest
-        if: failure() && steps.verdict.outputs.ok == 'false' && steps.verdict.outputs.hold != '[]'
+        if: failure() && github.ref == 'refs/heads/bump/upstream-sources' && steps.verdict.outputs.ok == 'false' && steps.verdict.outputs.hold != '[]'
         env:
           GH_TOKEN: ${{ github.token }}
           HOLD: ${{ steps.verdict.outputs.hold }}

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import shutil
@@ -132,6 +133,17 @@ def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> No
                 shutil.copyfileobj(response, output)
             if destination.stat().st_size == 0:
                 raise EmptyDownload(f"{url} returned an empty body")
+            # copyfileobj reads in blocks, so a reply cut off before its
+            # Content-Length does not raise by itself: what arrived would pass
+            # the archive-magic check and fail later as a SHA-512 mismatch,
+            # which reads like a re-rolled tarball. A compressed body is
+            # skipped because its Content-Length is the encoded size. The short
+            # body is the outage it is: retried, then the next URL is tried.
+            declared = headers.get("Content-Length") if headers is not None else None
+            if declared is not None and declared.isdigit() and not headers.get("Content-Encoding"):
+                missing = int(declared) - destination.stat().st_size
+                if missing > 0:
+                    raise http.client.IncompleteRead(b"", missing)
             path = urllib.parse.urlsplit(url).path
             if content_type == "text/html" and not path.endswith((".html", ".htm")):
                 raise ChallengePage(f"{url} returned an HTML page instead of the file ({describe_body(destination, content_type)})")
@@ -142,7 +154,7 @@ def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> No
                     f"{url} returned bytes that are not the expected archive type ({describe_body(destination, content_type)})"
                 )
             return
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
             if not is_transport_failure(error):
                 # The server answered (404/410) or the request itself is wrong
                 # (bad certificate, unknown scheme): retrying cannot help, and
@@ -169,13 +181,19 @@ def fetch_required(url: str, destination: Path, what: str, expected_sha512: str 
         raise RuntimeError(f"{what} could not be fetched: {error}") from error
 
 
-def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: str | None = None) -> str:
+def fetch_with_fallbacks(
+    urls: list[str], destination: Path, expected_sha512: str | None = None, mismatches: list[dict] | None = None
+) -> str:
     """Fetch the upstream source first, falling back on any fetch failure.
 
     A fallback is an availability mirror, never a replacement for integrity:
     the caller still validates the configured SHA-512 (and, where present, the
-    upstream signature/checksum manifest).  A fetched file whose digest is
-    wrong must fail closed rather than quietly trying another source.
+    upstream signature/checksum manifest).
+
+    With ``expected_sha512``, a file with another digest is never returned:
+    the next URL is tried, so only the locked bytes can be accepted. Each one
+    is added to ``mismatches``, because a mismatch can also mean a tampered
+    upstream and a green build must not hide it (utah-packages#1604).
 
     Every URL is tried. The entry is only "unavailable" when every URL failed
     with an outage; if any of them failed permanently (a 404 on the primary,
@@ -186,6 +204,10 @@ def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: st
     for url in urls:
         try:
             fetch(url, destination, expected_sha512=expected_sha512)
+            if expected_sha512 and (actual := digest(destination, "sha512")) != expected_sha512:
+                if mismatches is not None:
+                    mismatches.append({"url": url, "expected": expected_sha512, "actual": actual})
+                raise RuntimeError(f"SHA-512 mismatch: expected {expected_sha512}, got {actual}")
             return url
         except RuntimeError as error:
             all_unavailable = all_unavailable and isinstance(error, UnavailableSource)
@@ -444,13 +466,14 @@ def main() -> int:
         report: dict[str, object] = {"package": name, "checked_at": datetime.now(UTC).isoformat()}
         if url is not None:
             report["url"] = url
+        mismatches: list[dict] = []
         try:
             if generate is not None:
                 produced = generate_source(package, target_dir)
                 produced.replace(candidate)
                 resolved_url = f"generated:{generate['script']}"
             else:
-                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected_sha512=expected)
+                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected, mismatches)
             actual = digest(candidate, "sha512")
             if actual != expected:
                 raise ValueError(f"SHA-512 mismatch: expected {expected}, got {actual}")
@@ -500,6 +523,8 @@ def main() -> int:
             candidate.unlink(missing_ok=True)
             succeeded = False
             report.update({"result": "rejected", "error": str(error)})
+        if mismatches:
+            report["mismatches"] = mismatches
         args.report_dir.mkdir(parents=True, exist_ok=True)
         (args.report_dir / f"{name}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
         print(json.dumps(report, sort_keys=True))

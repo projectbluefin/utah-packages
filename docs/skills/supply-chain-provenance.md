@@ -297,6 +297,21 @@ name order an import edits only the lines between its alphabetical neighbours.
   rebase conflicts in the lock, keep every entry from both sides, then run
   `just sort-source-locks` rather than ordering them by hand.
 
+## Updating URLs after a GitHub repository transfer
+
+When an old repository URL redirects to a new owner, compare the numeric
+repository IDs returned by `gh api repos/OWNER/REPO` for both paths. Matching
+IDs confirm the same repository moved. Download the pinned archive from the
+current address and compare its SHA-512 with the committed lock. If it
+matches, update the lock `url`, keeping the version, filename, and digest.
+
+For Fedora-imported recipes, leave the spec as Fedora shipped it. The source
+pipeline fetches from the lock, and local spec edits make the recipe ineligible
+for automated Rawhide re-imports (rule 4 in
+[Rawhide recipe re-imports](rawhide-recipe-reimports.md#the-safety-rules-classify-all-must-hold)).
+Dash to Dock's move from `micheleg/dash-to-dock` to `ubuntu/dash-to-dock`
+is one example.
+
 ## Moving a lookaside lock to an upstream release
 
 A `feed` discovers versions; it does not change the payload fetched from `url`.
@@ -312,8 +327,8 @@ Use the archive's upstream name and version spelling, not the recipe name or
 RPM version: `gcr3` downloads `gcr`, `rest` downloads `librest`, and an RPM
 `~alpha` version can correspond to a `.alpha` archive. Do not generalize a
 verified GNOME release URL into a blanket promotion of all feeds: forge tag
-archives can differ from Fedora's pinned bytes. A digest mismatch must fail
-closed; Fedora fallbacks cover transport failures, not integrity failures.
+archives can differ from Fedora's pinned bytes. Bytes that do not match the
+lock are never accepted; a fallback is used only when it serves the locked ones.
 
 The generator guidance above applies when upstream source can be transformed
 into the locked bytes. For Fedora-maintained metadata and build macros with no
@@ -472,16 +487,22 @@ When a primary host dies:
 - Find the project's new release-asset URL, download it, and compare the
   SHA-512 with the committed lock. Keep the digest; never relock to new bytes
   to get green.
-- Give every lock a Fedora lookaside entry in `fallback_urls`
-  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`),
-  verified to serve the same digest. A lock without one turns a host outage
-  into a red pipeline. A host does not have to die for this to bite: on
-  2026-10-27/28 the scheduled source check went red eight times on brief
-  timeouts or 503s from `www.argyllcms.com`, `download.drobilla.net`,
-  `download.samba.org`, and `download.savannah.nongnu.org`, all on locks
-  with no fallback (utah-packages#805). When a rejection reads
-  `all source URLs failed:` with a single URL, add the lookaside fallback;
-  do not re-run until it is green.
+- Give direct-download locks a working backup in `fallback_urls`. Fetch the
+  Fedora lookaside URL
+  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`)
+  when Fedora carries the exact archive. If Fedora lacks it or the file differs,
+  use an independent upstream release mirror. Download the candidate archive
+  and compare its SHA-512 with the committed lock before adding the URL.
+  For example, `www.x.org` can back up `xorg.freedesktop.org` for libXfixes
+  6.0.2 and libxkbfile 1.2.0, whose Fedora lookaside URLs returned 404. The
+  same pair can be used in reverse for font-util 1.4.2 (the source archive
+  for xorg-x11-font-utils 7.5).
+- If `all source URLs failed:` lists only the primary or includes a dead
+  backup, look for a verified fallback before retrying. In October 2026,
+  brief timeouts and 503s caused eight scheduled source-check failures for
+  locks without backups (#805). For a backup-only repair, keep the primary
+  URL, version, filename and digest unchanged. A SHA-512 mismatch stops
+  verification before it tries another URL.
 - Leave the recipe's `Source:` line alone: the spec is Fedora's, and the build
   stages sources from the lock, not from the spec URL.
 
@@ -684,6 +705,19 @@ because its git fetch or pinned-input download hit the same kind of outage
 (utah-packages#875). Nothing was verified for that package, and nothing was
 staged.
 
+A reply cut off part-way is the same outage (`http.client.IncompleteRead`).
+It is not an `OSError`, so it escaped every handler, and with a `Content-Length`
+the short body was hashed as the archive and reported as a `SHA-512 mismatch`,
+which reads like a re-rolled tarball. `fetch` in `tools/source_pipeline.py`
+now raises `IncompleteRead` when the body is shorter than an integer
+`Content-Length` and no `Content-Encoding` applies, and `is_transport_failure`
+classifies it with the other transport failures, so it is retried and the next
+configured URL is tried; every URL cut off leaves the package `unavailable`,
+not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
+`EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
+is still hashed, and bytes that do not match the lock are never accepted
+(utah-packages#1360).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty
@@ -693,7 +727,8 @@ back, or add a verified mirror to `fallback_urls`. A named-package run (a
 build) fails on `unavailable`, because the build cannot proceed without the
 source.
 
-Everything else stays `rejected` and fails the run: a digest mismatch, a moved
+Everything else stays `rejected` and fails the run: a digest mismatch on every
+configured URL (see "A mismatch uses a backup"), a moved
 tag, a pinned input archive mismatch, a 404/410, a certificate failure, an
 unknown generator or git error, and an unfetchable signature, SHA-256
 manifest or bundled source. An anti-bot HTML page served for an archive URL
@@ -715,6 +750,18 @@ needs one or more fixed mirrors in `fallback_urls`, each checked against the
 pinned digest before it is added: one pool mirror with a bad certificate
 rejected `tex-gyre-fonts` and stopped the daily bump (#1280).
 
+GitLab builds `/-/archive/` files on request, so a GitLab host can change the
+bytes of many locks at once without any tag moving. On 2026-12-22
+gitlab.freedesktop.org began to send gzip data under `.tar.bz2` names and
+re-packed `.tar.gz` files. The set of affected packages changed within the
+hour, and plymouth and libinput went back to the locked bytes. Do not re-pin
+during such an episode: the new digest breaks when the host settles. Compare
+the extracted trees with the tag to rule out a changed source, then give the
+lock a mirror that serves the locked bytes. When Fedora's lookaside never had
+the file, try `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where
+`<xx>` is the first two hex digits of the BLAKE2b-512 of the file name (the
+daily bump recomputes it).
+
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
 against the project's own signature or checksum and what other distributions
@@ -724,6 +771,38 @@ Gregor Jasny signed (`05D0169C26E41593418129DF199A64FADFB500FF`, signature in
 Debian's `v4l-utils_1.32.0.orig.tar.xz.asc`) and the digest Gentoo, Alpine
 and Arch pin, while linuxtv.org answers with an Anubis page, so the lookaside
 fallback serves it. Leave such a lock alone (#1280).
+
+A moved tag is the other half of that paragraph. When a GitHub `archive/`
+lock starts mismatching with a stable "got", check whether upstream re-cut
+the tag after the lock was written: clone the upstream repo, compare the
+tarball's extracted tree with `git archive <tag>` from the fresh clone, and
+look at the tag's tagger date against the lock's commit date. `wildmidi`
+0.5.1 (#1425) was locked at 11:52 UTC on 2026-12-05 against a tag that still
+pointed at the pre-release commit; upstream moved the tag to the release
+commit at 13:22 UTC the same day, so the archive bytes changed under the
+lock. When the tarball matches the current tag's tree and the content diff
+is only the release itself (version strings, changelog), the new bytes are
+a re-pin candidate. Prefer switching the lock to the upstream release asset
+when one exists (its bytes do not depend on GitHub's archive generation; adjust
+`Source0` and the `%autosetup` directory to match); otherwise change the lock's
+`sha512` and the package's `sources` manifest together, in one commit. Put
+the evidence in the pull request body and leave the merge to a human
+(AGENTS.md, Escalate). When the tarball does *not*
+match the current tag, or the diff carries unrelated changes, stop and
+escalate — that is a substituted source, not a re-cut.
+
+### A mismatch uses a backup and raises an issue
+
+When a URL serves a complete file with another digest, `fetch_with_fallbacks`
+tries the next URL, and accepts a file only if it has the locked SHA-512. So a
+re-packed archive no longer stops a build that has a good backup, and changed
+bytes still cannot enter one. The report keeps every such URL under
+`mismatches`, with the expected and actual digest. The `report` job of
+`source-pipeline.yml` lists them in one issue through `tools/source_alert.py`,
+and closes it after a complete run without problems (utah-packages#1604). A
+mismatch can be a tampered upstream, so do not close that issue by hand and do
+not re-pin before comparing the unpacked files with the tag. A failed signature
+or SHA-256 manifest check still rejects the package without another try.
 
 ## The scheduled verification run is never cancelled
 
@@ -806,3 +885,13 @@ own digest resolution failed — nothing can be judged and nothing is discarded;
 that case is covered by the prune, not by the tool.
 
 A fork source migration must also pass the native Canary on a maintainer-owned branch. Independently stream and hash every promoted primary archive; a preserved feed or a fallback download alone does not prove the new primary URL serves the locked bytes.
+
+## Keyless cosign signing retries transient Sigstore outages
+
+Both keyless signing calls in [`.github/workflows/publish-repository.yml`](../../.github/workflows/publish-repository.yml) — `cosign sign-blob` over `repository/repodata/repomd.xml` and `cosign sign` over the published OCI digest — run through [`tools/cosign_backoff.sh`](../../tools/cosign_backoff.sh).
+
+`cosign` v2.4.1 uploads each signature to Sigstore's Rekor v1 transparency log (`POST https://rekor.sigstore.dev/api/v1/log/entries`) through `go-retryablehttp`, which exhausts its four internal attempts in roughly 7.5 seconds. During intermittent Rekor 5xx degradation (issue #1470), both signing steps fail inside the same bad window — and a `cosign sign` failure after `podman push` leaves the published tag pointing at an unsigned digest, which fails the next run's `cosign verify` seed check with `no signatures found`.
+
+`cosign_with_backoff` spreads up to five outer attempts across 10s / 20s / 40s / 80s backoff (~2.5 minutes) only when cosign fails on a transient signing-service or transport error (retry exhaustion, HTTP 429/500/502/503/504, timeouts, connection resets, unexpected EOF). Permanent failures — bad flags, missing files, denied credentials, or verification mismatches — fail immediately on attempt 1 with cosign's own exit status. Keep `cosign` pinned at v2.4.1 and keep every signing invocation wrapped by `tools/cosign_backoff.sh` (`tests/test_cosign_backoff.py` pins the wiring).
+
+If all retries fail after a Canary image was pushed, its publish tag can point at an unsigned digest. `tools/verify_factory_seed.sh` treats only the exact `no signatures found` result on Canary publish tags matching `^canary-[[:alnum:]._-]+$` as an absent seed and returns a discard status; this includes both `canary-pr<number>` and the dispatched `canary-bump-upstream-sources` tag. The publish step then starts with an empty repository and copies nothing from the unsigned image. Missing signatures on production or ordinary branch tags, invalid signatures, signer mismatches, and other verification errors remain fatal. `tests/test_verify_factory_seed.py` pins this boundary.

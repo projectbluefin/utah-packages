@@ -33,6 +33,7 @@ BASE = dict(
     buildroot_digest="sha256:buildroot",
     resolved_root=["gcc-15.2.1-1.fc44.x86_64", "glibc-2.42-1.fc44.x86_64"],
     disttag=".hum1.bfin",
+    tooling="tooling-digest",
 )
 
 
@@ -46,7 +47,7 @@ class KeySensitivityTests(unittest.TestCase):
         self.assertEqual(pck.cache_key(**BASE), pck.cache_key(**reversed_root))
 
     def test_a_new_factory_publish_alone_does_not_change_the_key(self):
-        """Schema 2: the factory image digest is not an input.
+        """Schema 3: the factory image digest is not an input.
 
         The same package, recipe, build root and resolved root must give the
         same key whatever the published factory image is -- a publish changes
@@ -80,6 +81,7 @@ class KeySensitivityTests(unittest.TestCase):
                 "buildroot": BASE["buildroot_digest"],
                 "root": pck.normalise_root(BASE["resolved_root"]),
                 "disttag": BASE["disttag"],
+                "tooling": BASE["tooling"],
             },
             sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest()[:32]
@@ -99,6 +101,7 @@ class KeySensitivityTests(unittest.TestCase):
             "recipe": dict(BASE, recipe="other-digest"),
             "buildroot": dict(BASE, buildroot_digest="sha256:other"),
             "disttag": dict(BASE, disttag=".hum1.bfin.2"),
+            "tooling": dict(BASE, tooling="other-tooling-digest"),
             "resolved_root": dict(
                 BASE, resolved_root=["gcc-15.2.2-1.fc44.x86_64",
                                      "glibc-2.42-1.fc44.x86_64"]
@@ -122,6 +125,77 @@ class KeySensitivityTests(unittest.TestCase):
             self.assertNotEqual(base, pck.cache_key(**BASE))
         finally:
             pck.SCHEMA = original
+
+
+class ToolingDigestTests(unittest.TestCase):
+    """The tooling and pipeline files change what the RPMs contain.
+
+    A PR that changes tools/hermetic_build.sh or a Tekton task can produce a
+    different binary from the same recipe; the key must miss instead of
+    serving the old build. Local generated artifacts must not move it.
+    """
+
+    def digest(self, files: dict[str, bytes]) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, content in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            return pck.tooling_digest(root)
+
+    def test_a_recipe_only_tree_has_a_stable_digest(self):
+        files = {"tools/hermetic_build.sh": b"one", ".tekton/task.yaml": b"two"}
+        self.assertEqual(self.digest(files), self.digest(files))
+
+    def test_changing_a_tool_changes_the_key(self):
+        self.assertNotEqual(
+            self.digest({"tools/hermetic_build.sh": b"one"}),
+            self.digest({"tools/hermetic_build.sh": b"two"}),
+        )
+
+    def test_changing_a_pipeline_file_changes_the_key(self):
+        self.assertNotEqual(
+            self.digest({"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"one"}),
+            self.digest({"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"two"}),
+        )
+
+    def test_adding_or_renaming_a_file_changes_the_key(self):
+        self.assertNotEqual(
+            self.digest({"tools/hermetic_build.sh": b"x"}),
+            self.digest({"tools/hermetic_build.sh": b"x", "tools/dnf_backoff.sh": b""}),
+        )
+        self.assertNotEqual(
+            self.digest({"tools/dist_bump.py": b"x"}),
+            self.digest({"tools/mock_config.py": b"x"}),
+        )
+
+    def test_a_missing_pipeline_tree_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "tools").mkdir()
+            (root / "tools/hermetic_build.sh").write_bytes(b"x")
+            self.assertRegex(pck.tooling_digest(root), r"^[0-9a-f]{64}$")
+
+    def test_generated_local_artifacts_do_not_change_the_key(self):
+        base = {"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"y"}
+        generated = dict(base)
+        generated["tools/__pycache__/build.cpython-313.pyc"] = b"bytecode"
+        generated["tools/fetch-artifacts/node_modules/pkg/index.js"] = b"js"
+        generated["tools/.pytest_cache/README.md"] = b"cache"
+        self.assertEqual(self.digest(base), self.digest(generated))
+
+    def test_a_tool_no_build_runs_does_not_change_the_key(self):
+        base = {"tools/hermetic_build.sh": b"x"}
+        self.assertEqual(
+            self.digest(base),
+            self.digest({**base, "tools/dakota_repin.py": b"y"}),
+        )
+
+    def test_the_real_repository_hashes(self):
+        first = pck.tooling_digest(ROOT)
+        self.assertRegex(first, r"^[0-9a-f]{64}$")
+        self.assertEqual(first, pck.tooling_digest(ROOT))
 
 
 class RecipeDigestTests(unittest.TestCase):

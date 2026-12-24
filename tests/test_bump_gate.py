@@ -38,6 +38,7 @@ from tools.bump_gate import (
     load_review_only,
     locks_by_name,
     marker,
+    merge_holds,
     parse_holds,
     parse_review_only,
     requeue,
@@ -206,6 +207,22 @@ class HoldableTests(unittest.TestCase):
     def test_an_unreported_network_list_holds_nothing(self) -> None:
         self.assertEqual(holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]', "failure", ""), [])
 
+    def test_rawhide_reimports_and_other_branches_hold_nothing(self) -> None:
+        # Rawhide recipe re-imports do not read config/bump-holds.json; a failed
+        # build leaves the PR open with a comment instead of holding (#1358).
+        for branch in ("bump/rawhide-imports", "main", ""):
+            with self.subTest(branch=branch):
+                self.assertEqual(
+                    holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]',
+                             "failure", "[]", branch=branch),
+                    [],
+                )
+        self.assertEqual(
+            holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]',
+                     "failure", "[]", branch="bump/upstream-sources"),
+            ["gtk4"],
+        )
+
 
 class HoldsFileTests(unittest.TestCase):
     def test_missing_or_empty_is_no_holds(self) -> None:
@@ -270,6 +287,13 @@ class CommentTests(unittest.TestCase):
         self.assertIn("holding `gtk4`", text)
         self.assertIn(HOLDS, text)
         self.assertIn(marker(SHA, ["gtk4"]), text)
+
+    def test_non_holding_comment_names_the_gated_branch(self) -> None:
+        result = verdict('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]', "failure")
+        text = comment(result, SHA, "u", held=[], branch="bump/rawhide-imports")
+        self.assertIn("`bump/rawhide-imports`", text)
+        self.assertNotIn("`bump/upstream-sources`", text)
+        self.assertNotIn("holding", text)
 
     def test_the_same_verdict_on_the_same_commit_is_posted_once(self) -> None:
         earlier = "first\n" + marker(SHA, ["gtk4", "glib2"]) + "\nsecond"
@@ -442,6 +466,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
 
+    def test_decide_holds_nothing_and_names_branch_for_rawhide_imports(self) -> None:
+        code, _ = self.decide("--bumped", '["glib2","gtk4"]', "--build-list", '["glib2","gtk4"]',
+                              "--failed", '["gtk4"]', "--result", "failure",
+                              "--branch", "bump/rawhide-imports")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
+        text = (self.tmp / "c.md").read_text()
+        self.assertIn("`gtk4`", text)
+        self.assertIn("`bump/rawhide-imports`", text)
+        self.assertNotIn("`bump/upstream-sources`", text)
+        self.assertNotIn(HOLDS, text)
+
     def test_decide_passes_a_holds_only_change_that_built_nothing(self) -> None:
         code, _ = self.decide("--bumped", "[]", "--holds-only", "--result", "skipped")
         self.assertEqual(code, 0)
@@ -582,8 +618,13 @@ class GateWorkflowTests(unittest.TestCase):
 
     def test_a_partial_failure_holds_and_regates_without_merging(self) -> None:
         steps = self.jobs["merge"]["steps"]
+        verdict_step = next(s for s in steps if s.get("name") == "Every bumped package built")
+        self.assertEqual(verdict_step["env"]["BRANCH"], "${{ github.ref_name }}")
+        self.assertIn('--branch "$BRANCH"', verdict_step["run"])
         hold = next(s for s in steps if s.get("name") == "Hold the failed packages and gate the rest")
         self.assertIn("failure()", hold["if"])
+        self.assertIn("github.ref == 'refs/heads/bump/upstream-sources'", hold["if"])
+        self.assertNotIn("bump/rawhide-imports", hold["if"])
         self.assertIn("steps.verdict.outputs.hold != '[]'", hold["if"])
         run = hold["run"]
         self.assertIn("tools/bump_gate.py trim", run)
@@ -663,6 +704,13 @@ class EnqueueBehaviorTests(unittest.TestCase):
             "if args[:2] == ['pr', 'list']:\n"
             "    name = 'prs.json'\n"
             "elif any('/jobs?' in arg for arg in args):\n"
+            "    sequence = root / 'jobs-sequence.json'\n"
+            "    if sequence.exists():\n"
+            "        queued = json.loads(sequence.read_text())\n"
+            "        data = queued.pop(0) if len(queued) > 1 else queued[0]\n"
+            "        sequence.write_text(json.dumps(queued))\n"
+            "        print(json.dumps(data))\n"
+            "        sys.exit(0)\n"
             "    name = 'jobs.json'\n"
             "elif args[:2] == ['api', 'graphql']:\n"
             "    if any('enqueuePullRequest' in arg for arg in args):\n"
@@ -918,6 +966,30 @@ class EnqueueBehaviorTests(unittest.TestCase):
                 self.assert_rejected()
                 job[key] = original
 
+    def test_jobs_steps_arriving_late_still_enqueue(self) -> None:
+        late = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([late, self.jobs]))
+        result = self.run_validation()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.root / "outputs").read_text(), f"pr=42\nsha={self.sha}\n")
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 2)
+
+    def test_jobs_steps_that_never_arrive_reject_after_a_bounded_wait(self) -> None:
+        empty = [{"jobs": []}, {"jobs": [{
+            "name": "merge", "head_sha": self.sha, "conclusion": "success",
+            "steps": [],
+        }]}]
+        (self.root / "jobs-sequence.json").write_text(json.dumps([empty]))
+        self.assert_rejected()
+        jobs_calls = [call for call in self.calls()
+                      if any("/jobs?" in arg for arg in call["args"])]
+        self.assertEqual(len(jobs_calls), 6)
+
     def test_changed_branch_tools_are_rejected_without_execution(self) -> None:
         self.put("tools/bump_gate.py", "raise SystemExit('UNTRUSTED TOOL EXECUTED')\n")
         self.refresh_head()
@@ -979,6 +1051,267 @@ class BumpWorkflowTests(unittest.TestCase):
         self.assertTrue(lists[0].endswith(")"), lists[0])
         carried = lists[0][len("paths=("):-1].split()
         self.assertEqual(sorted(carried), sorted(cpr["with"]["add-paths"].split()))
+
+    def test_the_bump_carries_unmerged_holds_before_planning(self) -> None:
+        workflow = yaml.safe_load((WORKFLOWS / "bump-upstream-sources.yml").read_text())
+        steps = workflow["jobs"]["bump"]["steps"]
+        self.assertEqual(steps[0]["with"]["fetch-depth"], 0)
+        names = [s.get("name", "") for s in steps]
+        carry_idx = names.index("Carry unmerged holds from the open bump pull request")
+        report_idx = names.index("Report what upstream has released")
+        apply_idx = names.index("Rewrite the locks, specs and source manifests")
+        drop_idx = names.index("Drop carried holds on a relock branch")
+        self.assertLess(carry_idx, report_idx)
+        self.assertLess(report_idx, apply_idx)
+        self.assertLess(apply_idx, drop_idx)
+        carry = steps[carry_idx]
+        self.assertEqual(carry["id"], "carry")
+        self.assertIn("inputs.target-cycle == ''", carry["if"])
+        self.assertIn("tools/bump_gate.py carry-holds", carry["run"])
+        self.assertIn("isCrossRepository | not", carry["run"])
+        drop = steps[drop_idx]
+        self.assertIn("steps.bump.outputs.relock == 'true'", drop["if"])
+        self.assertIn("steps.carry.outputs.carried == 'true'", drop["if"])
+        self.assertIn("config/bump-holds.json", drop["run"])
+
+
+class CarryHoldsTests(unittest.TestCase):
+    """Unmerged holds on bump/upstream-sources survive the next daily run (#1509)."""
+
+    locks = {
+        "weston": {"name": "weston", "version": "16.0.0"},
+        "glib2": {"name": "glib2", "version": "2.86.0"},
+        "gtk4": {"name": "gtk4", "version": "4.20.0"},
+    }
+
+    def test_carries_new_and_updated_branch_holds(self) -> None:
+        base_holds = {"glib2": {"version": "2.86.1", "run": "old"}}
+        main_holds = dict(base_holds)
+        branch_holds = {
+            "glib2": {"version": "2.86.2", "run": "new-glib"},
+            "weston": {"version": "16.0.92", "run": "new-weston"},
+        }
+        merged, carried = merge_holds(base_holds, main_holds, branch_holds, self.locks, self.locks)
+        self.assertEqual(carried, ["glib2", "weston"])
+        self.assertEqual(merged, branch_holds)
+
+    def test_does_not_resurrect_a_hold_deleted_on_main(self) -> None:
+        base_holds = {"glib2": {"version": "2.86.1", "run": "old"}}
+        main_holds = {}
+        branch_holds = {
+            "glib2": {"version": "2.86.1", "run": "old"},
+            "weston": {"version": "16.0.92", "run": "new"},
+        }
+        merged, carried = merge_holds(base_holds, main_holds, branch_holds, self.locks, self.locks)
+        self.assertEqual(carried, ["weston"])
+        self.assertEqual(merged, {"weston": {"version": "16.0.92", "run": "new"}})
+
+    def test_main_hold_change_wins_over_branch_hold_change(self) -> None:
+        base_holds = {"glib2": {"version": "2.86.1", "run": "old"}}
+        main_holds = {"glib2": {"version": "2.86.3", "run": "main-new"}}
+        branch_holds = {"glib2": {"version": "2.86.2", "run": "branch-new"}}
+        merged, carried = merge_holds(base_holds, main_holds, branch_holds, self.locks, self.locks)
+        self.assertEqual(carried, [])
+        self.assertEqual(merged, main_holds)
+
+    def test_skips_removed_or_moved_packages_on_main(self) -> None:
+        branch_holds = {
+            "weston": {"version": "16.0.92", "run": "r1"},
+            "glib2": {"version": "2.86.1", "run": "r2"},
+            "gtk4": {"version": "4.20.1", "run": "r3"},
+        }
+        main_locks = {
+            # weston moved on main (e.g. human fixed and bumped it)
+            "weston": {"name": "weston", "version": "16.0.92"},
+            # glib2 removed from main
+            # gtk4 unchanged on main
+            "gtk4": {"name": "gtk4", "version": "4.20.0"},
+        }
+        merged, carried = merge_holds({}, {}, branch_holds, self.locks, main_locks)
+        self.assertEqual(carried, ["gtk4"])
+        self.assertEqual(merged, {"gtk4": {"version": "4.20.1", "run": "r3"}})
+
+    def test_skips_a_hold_on_the_version_main_already_ships(self) -> None:
+        # A hold names a version to keep out. When main's lock already sits on
+        # that version, carrying the hold would only block a version that is
+        # live, so it stays off main. That holds both for a package whose lock
+        # is unchanged since the merge base and for one added on main since.
+        branch_holds = {
+            "gtk4": {"version": "4.20.0", "run": "r1"},
+            "mesa": {"version": "25.3.0", "run": "r2"},
+            "pango": {"version": "1.57.1", "run": "r3"},
+        }
+        main_locks = dict(self.locks)
+        main_locks["mesa"] = {"name": "mesa", "version": "25.3.0"}
+        main_locks["pango"] = {"name": "pango", "version": "1.57.0"}
+        merged, carried = merge_holds({}, {}, branch_holds, self.locks, main_locks)
+        self.assertEqual(carried, ["pango"])
+        self.assertEqual(merged, {"pango": {"version": "1.57.1", "run": "r3"}})
+
+    def test_cli_carry_holds_writes_only_when_changed_and_fails_closed_on_malformed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git = lambda *a: subprocess.run(
+                ["git", *a], cwd=root, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            git("init", "-q", "-b", "main")
+            git("config", "user.email", "gate@example.invalid")
+            git("config", "user.name", "gate")
+            (root / "config").mkdir()
+            (root / LOCK).write_text(json.dumps({
+                "packages": [{"name": "weston", "version": "16.0.0"}]
+            }))
+            (root / HOLDS).write_text(dump_holds({}))
+            git("add", "-A")
+            git("commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+
+            git("checkout", "-qb", "bump/upstream-sources")
+            (root / HOLDS).write_text(dump_holds({"weston": {"version": "16.0.92", "run": "r"}}))
+            git("add", "-A")
+            git("commit", "-qm", "hold weston")
+            branch = git("rev-parse", "HEAD")
+
+            git("checkout", "-q", "main")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(bump_gate, "ROOT", root), \
+                    redirect_stdout(out), redirect_stderr(err):
+                code = bump_gate.main(["carry-holds", "--base", base, "--main", "HEAD", "--branch", branch])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertEqual(out.getvalue().strip(), "weston")
+            self.assertEqual(
+                parse_holds((root / HOLDS).read_text()),
+                {"weston": {"version": "16.0.92", "run": "r"}},
+            )
+
+            # No new holds on base -> no output, file stays as-is
+            (root / HOLDS).write_text(dump_holds({}))
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(bump_gate, "ROOT", root), \
+                    redirect_stdout(out), redirect_stderr(err):
+                code = bump_gate.main(["carry-holds", "--base", base, "--main", "HEAD", "--branch", base])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertEqual(out.getvalue().strip(), "")
+            self.assertEqual(parse_holds((root / HOLDS).read_text()), {})
+
+            # Malformed branch holds file -> fails closed
+            git("checkout", "-q", "bump/upstream-sources")
+            (root / HOLDS).write_text('{"holds": "bad"}\n')
+            git("add", "-A")
+            git("commit", "-qm", "corrupt holds")
+            bad_branch = git("rev-parse", "HEAD")
+            git("checkout", "-q", "main")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(bump_gate, "ROOT", root), \
+                    redirect_stdout(out), redirect_stderr(err):
+                code = bump_gate.main(["carry-holds", "--base", base, "--main", "HEAD", "--branch", bad_branch])
+            self.assertEqual(code, 1)
+            self.assertIn("holds", err.getvalue())
+
+
+class CarryHoldsBehaviorTests(unittest.TestCase):
+    """Run the actual workflow carry step against real Git history and a stubbed gh."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.origin = self.root / "origin"
+        self.origin.mkdir()
+        self.git(self.origin, "init", "-q", "-b", "main")
+        self.git(self.origin, "config", "user.email", "gate@example.invalid")
+        self.git(self.origin, "config", "user.name", "gate")
+        (self.origin / "config").mkdir()
+        (self.origin / "tools").mkdir()
+        (self.origin / "tools" / "bump_gate.py").write_text((ROOT / "tools" / "bump_gate.py").read_text())
+        (self.origin / LOCK).write_text(json.dumps({
+            "packages": [
+                {"name": "glib2", "version": "2.86.0"},
+                {"name": "weston", "version": "16.0.0"},
+            ]
+        }))
+        (self.origin / HOLDS).write_text(dump_holds({"glib2": {"version": "2.86.1", "run": "old"}}))
+        self.git(self.origin, "add", "-A")
+        self.git(self.origin, "commit", "-qm", "base")
+
+        # Open bump PR branch records a weston hold while still carrying old glib2 hold.
+        self.git(self.origin, "checkout", "-qb", "bump/upstream-sources")
+        (self.origin / HOLDS).write_text(dump_holds({
+            "glib2": {"version": "2.86.1", "run": "old"},
+            "weston": {"version": "16.0.92", "run": "https://example.invalid/run/1"},
+        }))
+        self.git(self.origin, "add", "-A")
+        self.git(self.origin, "commit", "-qm", "hold weston")
+        self.branch_sha = self.git(self.origin, "rev-parse", "HEAD")
+
+        # Meanwhile main deleted the old glib2 hold.
+        self.git(self.origin, "checkout", "-q", "main")
+        (self.origin / HOLDS).write_text(dump_holds({}))
+        self.git(self.origin, "add", "-A")
+        self.git(self.origin, "commit", "-qm", "drop glib2 hold")
+
+        self.workspace = self.root / "workspace"
+        subprocess.run(["git", "clone", "-q", "--branch", "main",
+                        str(self.origin), str(self.workspace)], check=True)
+
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        gh = self.bin / "gh"
+        gh.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, os, pathlib, subprocess, sys\n"
+            "args = sys.argv[1:]\n"
+            "if args[:2] == ['pr', 'list']:\n"
+            "    data = pathlib.Path(os.environ['PRS_FILE']).read_text()\n"
+            "    jq_idx = args.index('--jq') + 1\n"
+            "    res = subprocess.run(['jq', '-r', args[jq_idx]], input=data, text=True, check=True)\n"
+            "    sys.exit(res.returncode)\n"
+            "sys.exit('unexpected gh command: ' + repr(args))\n"
+        )
+        gh.chmod(0o755)
+
+        workflow = yaml.safe_load((WORKFLOWS / "bump-upstream-sources.yml").read_text())
+        step = next(s for s in workflow["jobs"]["bump"]["steps"] if s.get("id") == "carry")
+        self.script = step["run"]
+        self.prs_file = self.root / "prs.json"
+        self.outputs = self.root / "outputs"
+        self.outputs.write_text("")
+        self.env = {
+            **os.environ,
+            "PATH": f"{self.bin}:{os.environ['PATH']}",
+            "GH_TOKEN": "github-token",
+            "REPOSITORY": "projectbluefin/utah-packages",
+            "PRS_FILE": str(self.prs_file),
+            "GITHUB_OUTPUT": str(self.outputs),
+        }
+
+    @staticmethod
+    def git(root: Path, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def run_step(self, prs: list[dict]) -> subprocess.CompletedProcess:
+        self.prs_file.write_text(json.dumps(prs))
+        self.outputs.write_text("")
+        return subprocess.run(["bash", "-c", self.script], cwd=self.workspace,
+                              env=self.env, capture_output=True, text=True)
+
+    def test_carries_open_pr_hold_without_resurrecting_deleted_main_hold(self) -> None:
+        result = self.run_step([{"headRefOid": self.branch_sha, "isCrossRepository": False}])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("carried=true", self.outputs.read_text())
+        self.assertEqual(
+            parse_holds((self.workspace / HOLDS).read_text()),
+            {"weston": {"version": "16.0.92", "run": "https://example.invalid/run/1"}},
+        )
+
+    def test_no_open_pr_or_cross_repo_pr_touches_nothing(self) -> None:
+        for prs in ([], [{"headRefOid": self.branch_sha, "isCrossRepository": True}]):
+            with self.subTest(prs=prs):
+                result = self.run_step(prs)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(self.outputs.read_text(), "")
+                self.assertEqual(parse_holds((self.workspace / HOLDS).read_text()), {})
 
 
 class ParkedRunTests(unittest.TestCase):

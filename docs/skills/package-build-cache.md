@@ -56,12 +56,20 @@ An entry that pulls but contains no RPM is not a hit and must fail loudly.
 The key is the first 32 hexadecimal characters of a SHA-256 over canonical
 JSON containing:
 
-- cache schema version;
+- cache schema version (current: 3);
 - source-package name;
 - digest of every file and relative path in `packages/<name>/`;
 - prepared build-root image digest;
 - sorted, de-duplicated resolved build-root NEVRAs;
-- complete disttag, including any local rebuild suffix.
+- complete disttag, including any local rebuild suffix;
+- digest of the tools a build runs (`BUILD_TOOLS` in
+  `tools/package_cache_key.py`) and of every file in `.tekton/`.
+
+Hashing those (schema 4) keeps tooling and pipeline changes from reusing an RPM
+built by different tooling, including the Konflux task and the cache-key script
+itself. Schema 3 hashed all of `tools/`, so an edit to a script no build runs
+recompiled every package. `tests/test_build_tools.py` follows what the build
+lanes run and fails when `BUILD_TOOLS` misses a file.
 
 The published factory image digest is deliberately not a field (schema 2). The
 resolved root already records the exact NEVR of every package the build took
@@ -125,8 +133,9 @@ dependency actually changed.
   it is a directly changed recipe.
 - Never restore stale or directly changed packages.
 - Never compute a key before dependency resolution or from an empty root.
-- Never omit recipe paths, the build-root digest, resolved NEVRAs, or disttag
-  from the key. Do not add the factory image digest back (see above).
+- Never omit recipe paths, the build-root digest, resolved NEVRAs, disttag, or
+  the `BUILD_TOOLS` + `.tekton/` tooling digest from the key. Do not add the factory
+  image digest back (see above).
 - Never treat a cache outage as a package-build failure.
 - Never delay cache publication until the final publish job.
 - Never remove the final precedence and Hummingbird-only transaction gates for
@@ -199,6 +208,14 @@ in planner and build checkouts. A retried run reuses its run ID; an identical
 perturbation correctly hits the previous cache, contradicting the test that the
 perturbed recipe must compile. Keep baseline cache namespaces stable, change
 only the deliberate perturbation, and execute both workflow bodies in tests.
+
+Batch the root move with the weekly full run. `refresh-buildroot.yml` opens
+its pin PR on Saturday 04:23 UTC, and the rule is to merge it on Saturday,
+early enough for the merge's push run to finish before the Sunday 01:23 UTC
+full run (#1207). The push run compiles every package cold once and writes the
+cache (#1213), so the full run reads it instead of compiling again.
+`tests/test_buildroot_schedule.py` holds the ordering. The key already carries
+the new root digest, so this batches work without weakening identity.
 
 Canary multi-pass cache verification (`canary.py verify-cache`) expects cache
 hits for unchanged packages in pass 2 and pass 3. When upstream Hummingbird RPM

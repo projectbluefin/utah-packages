@@ -9,18 +9,19 @@ They're Boost-licensed.
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/configure b/configure
-index 6cf4f08..5342e86 100755
+index 374bd5c..a54b19b 100755
 --- a/configure
 +++ b/configure
-@@ -2002,7 +2002,6 @@ EXTERNAL_LIBRARY_GPL_LIST="
+@@ -2043,8 +2043,7 @@ EXTERNAL_LIBRARY_GPL_LIST="
  "
  
  EXTERNAL_LIBRARY_NONFREE_LIST="
 -    decklink
+     libfdk_aac
      libmpeghdec
  "
  
-@@ -2028,6 +2027,7 @@ EXTERNAL_LIBRARY_LIST="
+@@ -2070,6 +2069,7 @@ EXTERNAL_LIBRARY_LIST="
      $EXTERNAL_LIBRARY_GPLV3_LIST
      cairo
      chromaprint

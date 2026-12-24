@@ -1,5 +1,5 @@
 Name:           libgtop2
-Version:        2.41.4
+Version:        2.41.5
 Release:        %autorelease
 Summary:        LibGTop library (version 2)
 
