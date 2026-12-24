@@ -30,6 +30,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from tools.package_cache_key import BUILD_TOOLS  # noqa: E402
+
 COHORT = ROOT / "config" / "konflux-cohort.txt"
 TEKTON = ROOT / ".tekton"
 MAX_PER_FILE = 100
@@ -81,6 +85,12 @@ RESOURCE_OVERRIDES = {
     },
 }
 
+# Build and pipeline time limits: a build of three hours or more needs its own.
+# webkitgtk compiles with four jobs to stay inside its memory limit. It passed
+# twice in just under 3 h and was stopped at 3 h four times (2026-12-24).
+TIMEOUTS = ("3h0m0s", "4h0m0s")
+TIMEOUT_OVERRIDES = {"webkitgtk": ("5h0m0s", "6h0m0s")}
+
 # The config/ files a package build reads: its source locks, the build root, the
 # Hummingbird repository, signing keys and the step image. The rest of config/
 # (Dakota pins, bump holds, backlog, contracts) is read by other workflows; a
@@ -97,7 +107,7 @@ BUILD_CONFIG_PATHS = (
 PUSH_HEADER = """# Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file {index} of {total} (PaC reads only the first
 # ~512KB of a file, so the cohort is split {sizes}).
-# on-path-change: the package, tools/, the config/ files a build reads, or
+# on-path-change: the package, the tools/ and config/ files a build reads, or
 # .tekton/**.
 # Output goes to the internal registry only ({{{{ registry }}}}); the shared
 # cache may publish there. GitHub CI remains the authoritative publisher
@@ -153,7 +163,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, tools/**, @CONFIG_PATHS@, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, @BUILD_TOOLS@, @CONFIG_PATHS@, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -161,7 +171,7 @@ metadata:
     appstudio.openshift.io/component: @SLUG@-main
 spec:
   timeouts:
-    pipeline: 4h0m0s
+    pipeline: @PIPELINE_TIMEOUT@
   params:
     - name: git-url
       value: "{{ repo_url }}"
@@ -189,7 +199,7 @@ spec:
         value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
     tasks:
 @CLONE@      - name: build-rpm
-        timeout: 3h0m0s
+        timeout: @BUILD_TIMEOUT@
         runAfter: [clone]
         workspaces:
           - name: source
@@ -280,9 +290,12 @@ def resource_params(package: str) -> str:
 def render_block(template: str, package: str, pin: str) -> str:
     return (
         template.replace("@SLUG@", repo_slug(package))
+        .replace("@BUILD_TOOLS@", ", ".join(BUILD_TOOLS))
         .replace("@CONFIG_PATHS@", ", ".join(BUILD_CONFIG_PATHS))
         .replace("@OUTPUT_REPO@", package.lower())
         .replace("@PACKAGE@", package)
+        .replace("@BUILD_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[0])
+        .replace("@PIPELINE_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[1])
         .replace("@EXTRA@", resource_params(package))
         .replace("@CLONE@", CLONE_TASK.replace("@STEP_IMAGE@", pin))
         .replace("@SOURCE@", SOURCE_WORKSPACE)

@@ -1,7 +1,7 @@
 # Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file 2 of 4 (PaC reads only the first
 # ~512KB of a file, so the cohort is split 100/99/100/100).
-# on-path-change: the package, tools/, the config/ files a build reads, or
+# on-path-change: the package, the tools/ and config/ files a build reads, or
 # .tekton/**.
 # Output goes to the internal registry only ({{ registry }}); the shared
 # cache may publish there. GitHub CI remains the authoritative publisher
@@ -16,7 +16,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk2/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -122,7 +122,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk3/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk3/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -228,7 +228,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk4/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk4/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -342,7 +342,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtksourceview4/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtksourceview4/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -448,7 +448,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gum/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gum/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -554,7 +554,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -660,7 +660,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp-igd/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp-igd/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -766,7 +766,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gvfs/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gvfs/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -872,7 +872,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gweather-locations/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gweather-locations/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -978,7 +978,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hicolor-icon-theme/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hicolor-icon-theme/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1084,7 +1084,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hidapi/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hidapi/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1190,7 +1190,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/highway/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/highway/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1300,7 +1300,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1406,7 +1406,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell-en/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell-en/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1512,7 +1512,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hwdata/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hwdata/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1618,7 +1618,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hwinfo/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hwinfo/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1724,7 +1724,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hyphen/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hyphen/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1830,7 +1830,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/i2c-tools/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/i2c-tools/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1936,7 +1936,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2042,7 +2042,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus-unikey/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus-unikey/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2148,7 +2148,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/igt-gpu-tools/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/igt-gpu-tools/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2254,7 +2254,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iio-sensor-proxy/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iio-sensor-proxy/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2360,7 +2360,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ilbc/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ilbc/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2466,7 +2466,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/inih/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/inih/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2572,7 +2572,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/input-remapper/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/input-remapper/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2678,7 +2678,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-gmmlib/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-gmmlib/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2784,7 +2784,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-media-driver-free/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-media-driver-free/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2890,7 +2890,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-mediasdk/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-mediasdk/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2996,7 +2996,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-vpl-gpu-rt/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-vpl-gpu-rt/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3102,7 +3102,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iputils/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iputils/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3208,7 +3208,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iso-codes/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iso-codes/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3314,7 +3314,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/isomd5sum/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/isomd5sum/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3420,7 +3420,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iw/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iw/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3526,7 +3526,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/jpegxl/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/jpegxl/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3636,7 +3636,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/json-glib/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/json-glib/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3742,7 +3742,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-filesystem/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-filesystem/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3848,7 +3848,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-settings/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-settings/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3954,7 +3954,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kf5/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kf5/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4060,7 +4060,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/lame/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/lame/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4166,7 +4166,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/lcms2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/lcms2/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4272,7 +4272,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libICE/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libICE/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4378,7 +4378,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libSM/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libSM/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4484,7 +4484,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXcursor/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXcursor/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4590,7 +4590,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdamage/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdamage/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4696,7 +4696,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdmcp/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdmcp/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4802,7 +4802,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfixes/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfixes/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4908,7 +4908,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfont2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfont2/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5014,7 +5014,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXinerama/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXinerama/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5120,7 +5120,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXmu/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXmu/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5226,7 +5226,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXrandr/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXrandr/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5332,7 +5332,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXt/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXt/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5438,7 +5438,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXv/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXv/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5544,7 +5544,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXxf86vm/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXxf86vm/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5650,7 +5650,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libadwaita/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libadwaita/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5756,7 +5756,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libappindicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libappindicator/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5862,7 +5862,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libaribcaption/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libaribcaption/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5968,7 +5968,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libasyncns/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libasyncns/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6074,7 +6074,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libatasmart/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libatasmart/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6180,7 +6180,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-appindicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-appindicator/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6286,7 +6286,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-ido/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-ido/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6392,7 +6392,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-indicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-indicator/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6498,7 +6498,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libblockdev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libblockdev/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6604,7 +6604,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libburn/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libburn/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6710,7 +6710,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libbytesize/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libbytesize/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6816,7 +6816,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcamera/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcamera/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6922,7 +6922,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcanberra/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcanberra/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7028,7 +7028,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7134,7 +7134,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio-paranoia/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio-paranoia/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7240,7 +7240,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcloudproviders/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcloudproviders/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7346,7 +7346,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcupsfilters/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcupsfilters/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7452,7 +7452,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdaemon/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdaemon/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7558,7 +7558,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdatrie/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdatrie/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7664,7 +7664,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdbusmenu/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdbusmenu/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7770,7 +7770,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdecor/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdecor/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7876,7 +7876,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdisplay-info/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdisplay-info/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7982,7 +7982,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdrm/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdrm/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8088,7 +8088,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libebur128/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libebur128/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8194,7 +8194,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libei/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libei/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8300,7 +8300,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libepoxy/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libepoxy/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8406,7 +8406,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libevdev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libevdev/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8512,7 +8512,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfprint/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfprint/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8618,7 +8618,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfreeaptx/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfreeaptx/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8724,7 +8724,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfyaml/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfyaml/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8830,7 +8830,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgda/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgda/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8936,7 +8936,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgexiv2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgexiv2/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9042,7 +9042,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libglvnd/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libglvnd/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9148,7 +9148,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgtop2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgtop2/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9254,7 +9254,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgudev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgudev/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9360,7 +9360,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgusb/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgusb/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9466,7 +9466,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgweather/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgweather/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9572,7 +9572,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libheif/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libheif/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9678,7 +9678,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libical/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libical/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9784,7 +9784,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9890,7 +9890,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice-glue/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice-glue/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9996,7 +9996,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libinput/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libinput/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10102,7 +10102,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libisoburn/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libisoburn/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10208,7 +10208,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libisofs/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libisofs/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10314,7 +10314,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10420,7 +10420,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3plus/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3plus/**, tools/build_container.sh, tools/check_rpm_source.sh, tools/dist_bump.py, tools/dnf_backoff.sh, tools/generated_sources.py, tools/generated_sources_archives.py, tools/generated_sources_common.py, tools/generated_sources_vendored.py, tools/hermetic_build.sh, tools/mock_config.py, tools/package_cache_key.py, tools/package_inventory.py, tools/packit_workflow.py, tools/source_pipeline.py, tools/verify_hermetic_repo.py, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
