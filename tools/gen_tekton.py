@@ -85,6 +85,12 @@ RESOURCE_OVERRIDES = {
     },
 }
 
+# Build and pipeline time limits: a build of three hours or more needs its own.
+# webkitgtk compiles with four jobs to stay inside its memory limit. It passed
+# twice in just under 3 h and was stopped at 3 h four times (2026-12-24).
+TIMEOUTS = ("3h0m0s", "4h0m0s")
+TIMEOUT_OVERRIDES = {"webkitgtk": ("5h0m0s", "6h0m0s")}
+
 # The config/ files a package build reads: its source locks, the build root, the
 # Hummingbird repository, signing keys and the step image. The rest of config/
 # (Dakota pins, bump holds, backlog, contracts) is read by other workflows; a
@@ -98,11 +104,19 @@ BUILD_CONFIG_PATHS = (
     "config/konflux-tools-image",
 )
 
+# Packages too slow to rebuild on every change to a shared build file. They build
+# when their recipe, the build root image or .tekton/ changes, not when a tool or
+# another package's source entry does. webkitgtk takes about three hours.
+# The cost: Konflux also skips it when a library it links moves. GitHub CI does
+# rebuild direct dependents, so empty this set before Konflux publishes.
+SLOW_PACKAGES = frozenset({"webkitgtk"})
+SLOW_PACKAGE_PATHS = ("config/buildroot-image",)
+
 PUSH_HEADER = """# Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file {index} of {total} (PaC reads only the first
 # ~512KB of a file, so the cohort is split {sizes}).
 # on-path-change: the package, the tools/ and config/ files a build reads, or
-# .tekton/**.
+# .tekton/** (fewer shared files for SLOW_PACKAGES in tools/gen_tekton.py).
 # Output goes to the internal registry only ({{{{ registry }}}}); the shared
 # cache may publish there. GitHub CI remains the authoritative publisher
 # during dual-run.
@@ -157,7 +171,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, @BUILD_TOOLS@, @CONFIG_PATHS@, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/@PACKAGE@/**, @SHARED_PATHS@, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -165,7 +179,7 @@ metadata:
     appstudio.openshift.io/component: @SLUG@-main
 spec:
   timeouts:
-    pipeline: 4h0m0s
+    pipeline: @PIPELINE_TIMEOUT@
   params:
     - name: git-url
       value: "{{ repo_url }}"
@@ -193,7 +207,7 @@ spec:
         value: $(tasks.build-rpm.results.CHAINS-GIT_COMMIT)
     tasks:
 @CLONE@      - name: build-rpm
-        timeout: 3h0m0s
+        timeout: @BUILD_TIMEOUT@
         runAfter: [clone]
         workspaces:
           - name: source
@@ -281,13 +295,21 @@ def resource_params(package: str) -> str:
     )
 
 
+def shared_paths(package: str) -> tuple[str, ...]:
+    """The files outside its recipe and .tekton/ whose change rebuilds a package."""
+    if package in SLOW_PACKAGES:
+        return SLOW_PACKAGE_PATHS
+    return (*BUILD_TOOLS, *BUILD_CONFIG_PATHS)
+
+
 def render_block(template: str, package: str, pin: str) -> str:
     return (
         template.replace("@SLUG@", repo_slug(package))
-        .replace("@BUILD_TOOLS@", ", ".join(BUILD_TOOLS))
-        .replace("@CONFIG_PATHS@", ", ".join(BUILD_CONFIG_PATHS))
+        .replace("@SHARED_PATHS@", ", ".join(shared_paths(package)))
         .replace("@OUTPUT_REPO@", package.lower())
         .replace("@PACKAGE@", package)
+        .replace("@BUILD_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[0])
+        .replace("@PIPELINE_TIMEOUT@", TIMEOUT_OVERRIDES.get(package, TIMEOUTS)[1])
         .replace("@EXTRA@", resource_params(package))
         .replace("@CLONE@", CLONE_TASK.replace("@STEP_IMAGE@", pin))
         .replace("@SOURCE@", SOURCE_WORKSPACE)
