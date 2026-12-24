@@ -80,7 +80,7 @@ FACTORY_FILES = frozenset({".hummingbird-upstream.json"})
 # factory's shape and leaves out whatever of these the recipe already lacked.
 INERT_FILES = frozenset({
     ".gitignore", ".mailmap", ".packit.yaml", "README.packit", "README.md",
-    "monitoring.toml", "gating.yaml", "rpminspect.yaml", "ci.fmf", "plans.fmf",
+    "monitoring.toml", "gating.yaml", "rpminspect.yaml", "rpmlint.toml", "ci.fmf", "plans.fmf",
 })
 INERT_DIRECTORIES = (".fmf/", "plans/", "tests/")
 
