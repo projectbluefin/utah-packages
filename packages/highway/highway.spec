@@ -4,6 +4,10 @@ applying the same operation to 'lanes'.}
 
 %global toolchain clang
 
+# Utah: the tests compile with ThinLTO, one job per CPU, and run out of memory
+# in a 32 GB build container (projectbluefin/utah-packages#1550).
+%global _smp_build_ncpus 4
+
 Name:           highway
 Version:        1.4.0
 Release:        %autorelease
