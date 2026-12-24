@@ -1,7 +1,8 @@
 # Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file 2 of 4 (PaC reads only the first
 # ~512KB of a file, so the cohort is split 100/99/100/100).
-# on-path-change: the package, shared tools/config, or .tekton/**.
+# on-path-change: the package, tools/, the config/ files a build reads, or
+# .tekton/**.
 # Output goes to the internal registry only ({{ registry }}); the shared
 # cache may publish there. GitHub CI remains the authoritative publisher
 # during dual-run.
@@ -15,7 +16,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk2/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -71,11 +72,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -122,7 +122,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk3/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk3/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -178,11 +178,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -229,7 +228,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk4/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtk4/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -285,11 +284,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -344,7 +342,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gtksourceview4/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gtksourceview4/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -400,11 +398,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -451,7 +448,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gum/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gum/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -507,11 +504,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -558,7 +554,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -614,11 +610,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -665,7 +660,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp-igd/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gupnp-igd/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -721,11 +716,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -772,7 +766,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gvfs/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gvfs/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -828,11 +822,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -879,7 +872,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/gweather-locations/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/gweather-locations/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -935,11 +928,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -986,7 +978,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hicolor-icon-theme/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hicolor-icon-theme/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1042,11 +1034,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1093,7 +1084,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hidapi/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hidapi/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1149,11 +1140,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1200,7 +1190,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/highway/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/highway/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1256,11 +1246,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1311,7 +1300,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1367,11 +1356,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1418,7 +1406,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell-en/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hunspell-en/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1474,11 +1462,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1525,7 +1512,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hwdata/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hwdata/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1581,11 +1568,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1632,7 +1618,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hwinfo/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hwinfo/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1688,11 +1674,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1739,7 +1724,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/hyphen/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/hyphen/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1795,11 +1780,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1846,7 +1830,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/i2c-tools/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/i2c-tools/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -1902,11 +1886,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -1953,7 +1936,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2009,11 +1992,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2060,7 +2042,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus-unikey/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ibus-unikey/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2116,11 +2098,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2167,7 +2148,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/igt-gpu-tools/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/igt-gpu-tools/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2223,11 +2204,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2274,7 +2254,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iio-sensor-proxy/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iio-sensor-proxy/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2330,11 +2310,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2381,7 +2360,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/ilbc/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/ilbc/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2437,11 +2416,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2488,7 +2466,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/inih/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/inih/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2544,11 +2522,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2595,7 +2572,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/input-remapper/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/input-remapper/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2651,11 +2628,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2702,7 +2678,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-gmmlib/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-gmmlib/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2758,11 +2734,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2809,7 +2784,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-media-driver-free/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-media-driver-free/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2865,11 +2840,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -2916,7 +2890,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-mediasdk/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-mediasdk/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -2972,11 +2946,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3023,7 +2996,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-vpl-gpu-rt/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/intel-vpl-gpu-rt/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3079,11 +3052,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3130,7 +3102,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iputils/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iputils/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3186,11 +3158,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3237,7 +3208,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iso-codes/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iso-codes/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3293,11 +3264,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3344,7 +3314,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/isomd5sum/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/isomd5sum/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3400,11 +3370,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3451,7 +3420,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/iw/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/iw/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3507,11 +3476,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3558,7 +3526,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/jpegxl/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/jpegxl/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3614,11 +3582,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3669,7 +3636,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/json-glib/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/json-glib/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3725,11 +3692,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3776,7 +3742,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-filesystem/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-filesystem/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3832,11 +3798,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3883,7 +3848,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-settings/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kde-settings/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -3939,11 +3904,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -3990,7 +3954,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/kf5/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/kf5/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4046,11 +4010,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4097,7 +4060,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/lame/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/lame/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4153,11 +4116,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4204,7 +4166,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/lcms2/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/lcms2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4260,11 +4222,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4311,7 +4272,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libICE/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libICE/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4367,11 +4328,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4418,7 +4378,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libSM/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libSM/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4474,11 +4434,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4525,7 +4484,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXcursor/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXcursor/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4581,11 +4540,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4632,7 +4590,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdamage/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdamage/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4688,11 +4646,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4739,7 +4696,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdmcp/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXdmcp/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4795,11 +4752,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4846,7 +4802,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfixes/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfixes/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -4902,11 +4858,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -4953,7 +4908,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfont2/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXfont2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5009,11 +4964,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5060,7 +5014,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXinerama/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXinerama/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5116,11 +5070,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5167,7 +5120,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXmu/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXmu/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5223,11 +5176,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5274,7 +5226,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXrandr/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXrandr/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5330,11 +5282,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5381,7 +5332,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXt/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXt/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5437,11 +5388,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5488,7 +5438,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXv/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXv/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5544,11 +5494,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5595,7 +5544,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libXxf86vm/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libXxf86vm/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5651,11 +5600,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5702,7 +5650,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libadwaita/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libadwaita/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5758,11 +5706,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5809,7 +5756,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libappindicator/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libappindicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5865,11 +5812,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -5916,7 +5862,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libaribcaption/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libaribcaption/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -5972,11 +5918,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6023,7 +5968,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libasyncns/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libasyncns/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6079,11 +6024,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6130,7 +6074,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libatasmart/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libatasmart/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6186,11 +6130,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6237,7 +6180,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-appindicator/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-appindicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6293,11 +6236,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6344,7 +6286,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-ido/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-ido/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6400,11 +6342,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6451,7 +6392,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-indicator/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libayatana-indicator/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6507,11 +6448,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6558,7 +6498,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libblockdev/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libblockdev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6614,11 +6554,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6665,7 +6604,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libburn/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libburn/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6721,11 +6660,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6772,7 +6710,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libbytesize/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libbytesize/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6828,11 +6766,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6879,7 +6816,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcamera/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcamera/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -6935,11 +6872,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -6986,7 +6922,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcanberra/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcanberra/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7042,11 +6978,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7093,7 +7028,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7149,11 +7084,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7200,7 +7134,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio-paranoia/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcdio-paranoia/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7256,11 +7190,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7307,7 +7240,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcloudproviders/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcloudproviders/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7363,11 +7296,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7414,7 +7346,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libcupsfilters/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libcupsfilters/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7470,11 +7402,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7521,7 +7452,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdaemon/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdaemon/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7577,11 +7508,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7628,7 +7558,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdatrie/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdatrie/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7684,11 +7614,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7735,7 +7664,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdbusmenu/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdbusmenu/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7791,11 +7720,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7842,7 +7770,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdecor/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdecor/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -7898,11 +7826,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -7949,7 +7876,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdisplay-info/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdisplay-info/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8005,11 +7932,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8056,7 +7982,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libdrm/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libdrm/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8112,11 +8038,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8163,7 +8088,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libebur128/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libebur128/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8219,11 +8144,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8270,7 +8194,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libei/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libei/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8326,11 +8250,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8377,7 +8300,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libepoxy/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libepoxy/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8433,11 +8356,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8484,7 +8406,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libevdev/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libevdev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8540,11 +8462,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8591,7 +8512,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfprint/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfprint/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8647,11 +8568,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8698,7 +8618,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfreeaptx/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfreeaptx/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8754,11 +8674,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8805,7 +8724,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libfyaml/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libfyaml/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8861,11 +8780,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -8912,7 +8830,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgda/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgda/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -8968,11 +8886,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9019,7 +8936,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgexiv2/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgexiv2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9075,11 +8992,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9126,7 +9042,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libglvnd/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libglvnd/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9182,11 +9098,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9233,7 +9148,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgtop2/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgtop2/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9289,11 +9204,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9340,7 +9254,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgudev/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgudev/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9396,11 +9310,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9447,7 +9360,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgusb/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgusb/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9503,11 +9416,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9554,7 +9466,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libgweather/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libgweather/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9610,11 +9522,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9661,7 +9572,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libheif/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libheif/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9717,11 +9628,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9768,7 +9678,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libical/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libical/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9824,11 +9734,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9875,7 +9784,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -9931,11 +9840,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -9982,7 +9890,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice-glue/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libimobiledevice-glue/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10038,11 +9946,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10089,7 +9996,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libinput/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libinput/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10145,11 +10052,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10196,7 +10102,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libisoburn/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libisoburn/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10252,11 +10158,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10303,7 +10208,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/libisofs/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/libisofs/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10359,11 +10264,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10410,7 +10314,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10466,11 +10370,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"
@@ -10517,7 +10420,7 @@ metadata:
   annotations:
     pipelinesascode.tekton.dev/on-event: "[push]"
     pipelinesascode.tekton.dev/on-target-branch: "[main]"
-    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3plus/**, tools/**, config/**, .tekton/**]"
+    pipelinesascode.tekton.dev/on-path-change: "[packages/liblc3plus/**, tools/**, config/upstream-sources.json, config/buildroot*, config/hummingbird*, config/keys/**, config/konflux-tools-image, .tekton/**]"
     pipelinesascode.tekton.dev/cancel-in-progress: "false"
     pipelinesascode.tekton.dev/task: ".tekton/tasks/build-rpm-package.yaml"
   labels:
@@ -10573,11 +10476,10 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-buildroot:44-20261219-a72f477f7aab@sha256:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3
+              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
               script: |
                 #!/bin/bash
                 set -euo pipefail
-                dnf -y -q install git >/dev/null
                 for attempt in 1 2 3; do git clone "$(params.url)" /tmp/src && break; [ "$attempt" = 3 ] && exit 1; rm -rf /tmp/src; sleep 15; done
                 cd /tmp/src && git checkout "$(params.revision)"
                 cp -a /tmp/src/. "$(workspaces.output.path)/"

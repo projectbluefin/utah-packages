@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "cc7e7966dacd97a6761d00dee3c84d6f8a75e0c4",
+ "dakota_revision": "570bae98f0ddae45a3f60955581df767a94c9a88",
  "refs": {
-  "dakota": "cc7e7966dacd97a6761d00dee3c84d6f8a75e0c4",
+  "dakota": "570bae98f0ddae45a3f60955581df767a94c9a88",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
@@ -19,6 +19,12 @@
     "patch": "patches/gnome-build-meta/0006-drop-sushi.patch",
     "files": [
      "elements/core/meta-gnome-core-shell.bst"
+    ]
+   },
+   {
+    "patch": "patches/gnome-build-meta/0007-drop-duplicate-nm-openvpn-sysusers.patch",
+    "files": [
+     "elements/gnomeos-deps/NetworkManager-openvpn.bst"
     ]
    }
   ],
@@ -45,6 +51,13 @@
     "patch": "patches/freedesktop-sdk-dakota/0005-oci-builder-index-lower-layer-members.patch",
     "files": [
      "files/oci/oci_builder/layer_builder.py"
+    ]
+   },
+   {
+    "patch": "patches/freedesktop-sdk-dakota/0006-libcupsfilters-skip-annotations-without-appearance.patch",
+    "files": [
+     "elements/components/libcupsfilters.bst",
+     "patches/libcupsfilters/no-appearance-annotations.patch"
     ]
    }
   ]
@@ -435,6 +448,9 @@
     "conf-local": "--disable-file-attr --disable-stripping --disable-documentation --disable-nls --disable-pcp --disable-sensors --enable-install-cron --enable-copy-only --with-systemdsystemunitdir=%{indep-libdir}/systemd/system --with-systemdsleepdir=%{indep-libdir}/systemd/system-sleep sa_lib_dir=%{indep-libdir}/sa sa_dir=%{localstatedir}/log/sa"
    }
   },
+  "bluefin/systemd-presets.bst": {
+   "kind": "manual"
+  },
   "bluefin/tailscale-setup.bst": {
    "kind": "manual"
   },
@@ -490,6 +506,9 @@
    }
   },
   "bluefin/wallpapers.bst": {
+   "kind": "manual"
+  },
+  "bluefin/waypipe.bst": {
    "kind": "manual"
   },
   "bluefin/wireplumber-pcsp.bst": {
@@ -1894,7 +1913,15 @@
      "path": "patches/libcupsfilters/close-output-stream.patch",
      "subject": "",
      "hunks": "8dfca744d94b43a8"
+    },
+    {
+     "path": "patches/libcupsfilters/no-appearance-annotations.patch",
+     "subject": "pdftopdf: keep annotations without an appearance from aborting the job",
+     "hunks": "10d61283e91ecade"
     }
+   ],
+   "dakota_junction_patches": [
+    "0006-libcupsfilters-skip-annotations-without-appearance.patch"
    ]
   },
   "freedesktop-sdk.bst:components/libdaemon.bst": {
@@ -4071,6 +4098,14 @@
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/ppp.bst": {
    "kind": "autotools"
   },
+  "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu-user.bst": {
+   "kind": "autotools",
+   "options": {
+    "conf-local": "--target-list=%{targets} --disable-download --disable-werror --disable-system --enable-user --static --disable-install-blobs",
+    "conf-args": "--prefix=%{prefix} --bindir=%{bindir} --sbindir=%{sbindir} --sysconfdir=%{sysconfdir} --datadir=%{datadir} --includedir=%{includedir} --libdir=%{libdir} --libexecdir=%{libexecdir} --localstatedir=%{localstatedir} --sharedstatedir=%{sharedstatedir} --mandir=%{mandir} --infodir=%{infodir} --host=%{triplet} --build=%{triplet} --disable-dependency-tracking --target-list=%{targets} --disable-download --disable-werror --disable-system --enable-user --static --disable-install-blobs"
+   },
+   "conditional_variables": true
+  },
   "gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu.bst": {
    "kind": "autotools",
    "options": {
@@ -4181,7 +4216,10 @@
    "kind": "autotools",
    "options": {
     "conf-local": "--with-gtk4"
-   }
+   },
+   "dakota_junction_patches": [
+    "0007-drop-duplicate-nm-openvpn-sysusers.patch"
+   ]
   },
   "gnome-build-meta.bst:gnomeos-deps/NetworkManager-vpnc.bst": {
    "kind": "autotools",
