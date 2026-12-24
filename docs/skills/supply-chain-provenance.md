@@ -768,9 +768,11 @@ with MacPorts (`https://distfiles.macports.org/<port>/<file>`) as the backup.
 Compare the two trees first: every file they share must be identical, and the
 release may add only generated build files and omit only files the build does
 not use. Keep the GitLab archive URL as `feed`, or the daily bump stops
-seeing new versions. The top-level directory can change too: on 2026-12-24
-`xdg-utils` v1.2.1 unpacked to `xdg-utils-<tag commit>/` with identical
-contents, so compare inside that directory. Its backup works; leave it alone.
+seeing new versions. Do not bump such a package with `--package`: that relocks
+the primary back onto the `feed` archive and drops `feed`. The top-level
+directory can change too: on 2026-12-24 `xdg-utils` v1.2.1 unpacked to
+`xdg-utils-<tag commit>/` with identical contents, so compare inside that
+directory. Its backup works; leave it alone.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
