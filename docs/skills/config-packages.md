@@ -58,7 +58,7 @@ SHA-512 locked in `config/upstream-sources.json`.
    or the whole element is left out when that path is the element. Examples:
    `/etc/hosts` (`setup`) is dropped from `dakota-config-network`; the PAM
    overrides are left out because `authselect-libs` and `shadow-utils` own
-   `/etc/pam.d/{system-auth,fingerprint-auth,passwd}`; firewalld's
+   `/etc/pam.d/{system-auth,fingerprint-auth,password-auth,passwd}`; firewalld's
    `firewalld.conf` is a variant symlink firewalld owns, so
    `gnome-os-config-firewalld` ships only the lax zone and the image applies
    gnome-build-meta's two `firewalld.conf` edits with
@@ -163,6 +163,7 @@ issues are projectbluefin/utah.
 | `bluefin/lockdown-kargs`, `bluefin/secure-boot*`, `bluefin/signed-*`, `bluefin/unsigned-modules`, `bluefin/fedora-shim`, `core/linux-module-cert`, `bluefin/bootc-install-config` (`bootloader = "systemd"`), `bluefin/firstboot-services` (`bootctl set-timeout`) | systemd-boot chain and module signing (utah#1225) |
 | `bluefin/oo7-passwd-pam` | oo7 instead of gnome-keyring (utah#1227); `/etc/pam.d/passwd` is owned by `shadow-utils` |
 | `bluefin/fprintd-system-auth`, `bluefin/fprintd-fingerprint-auth` | Written for freedesktop-sdk's authselect-free PAM stack; `authselect-libs` owns both paths and Utah selects `with-fingerprint` |
+| `bluefin/password-auth` | Written for freedesktop-sdk's authselect-free PAM stack (replaces `nullok_secure` with `nullresetok` on `/etc/pam.d/password-auth`); `authselect-libs` owns `/etc/pam.d/password-auth` |
 | `bluefin/just-overrides` | Dakota's ujust recipe set (utah#1231) |
 | `bluefin/qemu-guest-agent`, `bluefin/hyperv-daemons`/`open-vm-tools` presets, gbm `core-deps/libvirt` preset | Virtualization and guest agents (utah#1232); Fedora packages carry their own units |
 | `bluefin/sysstat`, `bluefin/lm-sensors`, `bluefin/nfs-utils` presets; gbm `gnomeos-deps/disable-iscsi` | Each contradicts `85-utah-desktop.preset` or Hummingbird's `90-default.preset` and would win by sort order (utah#1233) |
