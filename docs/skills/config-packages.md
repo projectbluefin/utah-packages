@@ -139,6 +139,7 @@ issues are projectbluefin/utah.
 | `core/ntsync-modules-load` | `dakota-config-ntsync-modules-load` | `/usr/lib/modules-load.d/ntsync.conf` |
 | `bluefin/rpcbind` (preset) | `dakota-config-rpcbind-preset` | `/usr/lib/systemd/system-preset/80-rpcbind.preset` |
 | `bluefin/sudo-linuxbrew-path` | `dakota-config-sudo-linuxbrew-path` | `/etc/sudoers.d/linuxbrew` |
+| `bluefin/systemd-presets` | `dakota-config-systemd-presets` | `/usr/lib/systemd/system-preset/{80-bootc.preset,80-cups-lpd.preset}` |
 | `bluefin/tailscale` (preset) | `dakota-config-tailscale-preset` | `/usr/lib/systemd/system-preset/80-tailscale.preset` |
 | `bluefin/tailscale-setup` | `dakota-config-tailscale-setup` | `/usr/libexec/dakota-tailscale-{setup,authorize}`, desktop file, polkit action |
 | `bluefin/udev-groups` | `dakota-config-udev-groups` | `/usr/lib/sysusers.d/bluefin-udev-groups.conf` |
