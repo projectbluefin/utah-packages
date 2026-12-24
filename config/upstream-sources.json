@@ -5903,7 +5903,10 @@
       "version": "1.11.0",
       "url": "https://www.ivarch.com/programs/sources/pv-1.11.0.tar.gz",
       "filename": "pv-1.11.0.tar.gz",
-      "sha512": "d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671"
+      "sha512": "d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/pv/pv-1.11.0.tar.gz/sha512/d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671/pv-1.11.0.tar.gz"
+      ]
     },
     {
       "name": "pyatspi",

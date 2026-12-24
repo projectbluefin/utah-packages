@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ("liburing", "soundtouch")
+NAMES = ("liburing", "pv", "soundtouch")
 
 def _locks():
     data = json.loads((ROOT / "config/upstream-sources.json").read_text())
