@@ -36,6 +36,9 @@ Source3:        containerd.toml
 # (projectbluefin/utah-packages#1539). Check that setRuntime() preserves the
 # pre-call GOMAXPROCS value when the environment variable is non-empty instead.
 Patch0:         0002-shim-test-handle-cgroup-aware-GOMAXPROCS.patch
+# Utah: lowering oom_score_adj needs privileges, and a Kubernetes build
+# container starts at 985. Raise the inherited value in the test instead.
+Patch1:         0003-sys-test-raise-inherited-oom-score.patch
 
 BuildRequires:  /usr/bin/go-md2man
 BuildRequires:  btrfs-progs-devel

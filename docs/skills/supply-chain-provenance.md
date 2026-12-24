@@ -297,6 +297,21 @@ name order an import edits only the lines between its alphabetical neighbours.
   rebase conflicts in the lock, keep every entry from both sides, then run
   `just sort-source-locks` rather than ordering them by hand.
 
+## Updating URLs after a GitHub repository transfer
+
+When an old repository URL redirects to a new owner, compare the numeric
+repository IDs returned by `gh api repos/OWNER/REPO` for both paths. Matching
+IDs confirm the same repository moved. Download the pinned archive from the
+current address and compare its SHA-512 with the committed lock. If it
+matches, update the lock `url`, keeping the version, filename, and digest.
+
+For Fedora-imported recipes, leave the spec as Fedora shipped it. The source
+pipeline fetches from the lock, and local spec edits make the recipe ineligible
+for automated Rawhide re-imports (rule 4 in
+[Rawhide recipe re-imports](rawhide-recipe-reimports.md#the-safety-rules-classify-all-must-hold)).
+Dash to Dock's move from `micheleg/dash-to-dock` to `ubuntu/dash-to-dock`
+is one example.
+
 ## Moving a lookaside lock to an upstream release
 
 A `feed` discovers versions; it does not change the payload fetched from `url`.
