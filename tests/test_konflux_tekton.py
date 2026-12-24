@@ -132,6 +132,18 @@ class PushDualRunTests(unittest.TestCase):
                 f"{{{{ registry }}}}/default-tenant/{built.lower()}--main",
             )
 
+    def test_every_run_asks_whether_its_own_package_changed(self):
+        for doc in self.docs:
+            clone, build = doc["spec"]["pipelineSpec"]["tasks"]
+            package = build_params(build)["PACKAGE"]
+            script = clone["taskSpec"]["steps"][0]["script"]
+            self.assertEqual(clone["taskSpec"]["results"], [{"name": "changed"}])
+            self.assertTrue(script.endswith(
+                f"python3 tools/konflux_changed.py '{package}' > \"$(results.changed.path)\"\n"), package)
+            # `notin false`, so any other value builds.
+            self.assertEqual(build["when"], [{
+                "input": "$(tasks.clone.results.changed)", "operator": "notin", "values": ["false"]}])
+
     def test_only_slow_packages_ignore_the_shared_build_files(self):
         shared = [*BUILD_TOOLS, *BUILD_CONFIG_PATHS]
         slow = set()
