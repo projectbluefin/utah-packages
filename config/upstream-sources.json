@@ -2929,7 +2929,7 @@
       "feed": "https://release-monitoring.org/project/1775",
       "sha512": "87542927ba9839fdd83282b0fba1bd2afae853ffe4e0f5f548915de22432bbc34a064578ba8527ba6041a993ee27390ba6ee2f1a957cb961717d45026e40ec75",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXfixes/libXfixes-6.0.2.tar.xz/sha512/87542927ba9839fdd83282b0fba1bd2afae853ffe4e0f5f548915de22432bbc34a064578ba8527ba6041a993ee27390ba6ee2f1a957cb961717d45026e40ec75/libXfixes-6.0.2.tar.xz"
+        "https://www.x.org/releases/individual/lib/libXfixes-6.0.2.tar.xz"
       ]
     },
     {
@@ -4721,7 +4721,7 @@
       "feed": "https://release-monitoring.org/project/1781",
       "sha512": "772035b6bc1d692e8141e095fc2a8cf2ba7daed1d7148def862103160e0d7706f46865367befbbe4c777e7311b224d2cd4474f399d747b122dd395deac3e7cb7",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libxkbfile/libxkbfile-1.2.0.tar.xz/sha512/772035b6bc1d692e8141e095fc2a8cf2ba7daed1d7148def862103160e0d7706f46865367befbbe4c777e7311b224d2cd4474f399d747b122dd395deac3e7cb7/libxkbfile-1.2.0.tar.xz"
+        "https://www.x.org/releases/individual/lib/libxkbfile-1.2.0.tar.xz"
       ]
     },
     {
@@ -8068,7 +8068,10 @@
       "version": "7.5",
       "url": "https://www.x.org/pub/individual/font/font-util-1.4.2.tar.xz",
       "filename": "font-util-1.4.2.tar.xz",
-      "sha512": "3def5f08bcb30ec3e0008f648478ebe1f65127d03e821613de550e95247812751b4ff31383739ad120123b2f69c87d819c18d44d1edee2ca51075a3c031e3a6f"
+      "sha512": "3def5f08bcb30ec3e0008f648478ebe1f65127d03e821613de550e95247812751b4ff31383739ad120123b2f69c87d819c18d44d1edee2ca51075a3c031e3a6f",
+      "fallback_urls": [
+        "https://xorg.freedesktop.org/archive/individual/font/font-util-1.4.2.tar.xz"
+      ]
     },
     {
       "name": "xorg-x11-server-Xwayland",
