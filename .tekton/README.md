@@ -56,7 +56,9 @@ and `.tekton/**`. A change to any of those therefore
 rebuilds the whole cohort — that is intentional, and the content-hash
 cache makes unchanged packages cheap — except that those tools
 and `.tekton/` are part of the cache key, so such a change misses the cache
-for every package. Push runs do not cancel in progress.
+for every package. Packages in `SLOW_PACKAGES` (`tools/gen_tekton.py`) ignore
+the tools and all of `config/` except the build root image. Push runs do not
+cancel in progress.
 
 ## Operating notes
 
