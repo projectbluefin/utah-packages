@@ -753,14 +753,18 @@ rejected `tex-gyre-fonts` and stopped the daily bump (#1280).
 GitLab builds `/-/archive/` files on request, so a GitLab host can change the
 bytes of many locks at once without any tag moving. On 2026-12-22
 gitlab.freedesktop.org began to send gzip data under `.tar.bz2` names and
-re-packed `.tar.gz` files. The set of affected packages changed within the
+re-packed `.tar.gz` files, and on 2026-12-24 it served `libfprint` v1.94.100
+with a `<name>-<commit>-<commit>/` top-level directory instead of
+`libfprint-v1.94.100/` (#1621). The set of affected packages changed within the
 hour, and plymouth and libinput went back to the locked bytes. Do not re-pin
-during such an episode: the new digest breaks when the host settles. Compare
-the extracted trees with the tag to rule out a changed source, then give the
-lock a mirror that serves the locked bytes. When Fedora's lookaside never had
-the file, try `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where
-`<xx>` is the first two hex digits of the BLAKE2b-512 of the file name (the
-daily bump recomputes it).
+during such an episode: the new digest breaks when the host settles, and a
+renamed top-level directory also breaks `%autosetup -n`. Compare the contents
+inside the unpacked top-level directory (not the extraction parent directory)
+with the tag to rule out a changed source, then give the lock a mirror that
+serves the locked bytes. When Fedora's lookaside never had the file, try
+`https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where `<xx>` is the first
+two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
+it).
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
