@@ -501,8 +501,9 @@ When a primary host dies:
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
   locks without backups (#805). For a backup-only repair, keep the primary
-  URL, version, filename and digest unchanged. A SHA-512 mismatch stops
-  verification before it tries another URL.
+  URL, version, filename and digest unchanged. A SHA-512 mismatch is
+  recorded and the next URL is tried; see "A mismatch uses a backup and
+  raises an issue" below.
 - Leave the recipe's `Source:` line alone: the spec is Fedora's, and the build
   stages sources from the lock, not from the spec URL.
 
