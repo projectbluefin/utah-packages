@@ -1,0 +1,20 @@
+From: Utah Package Factory <packages@projectbluefin.io>
+Subject: [PATCH] loaders: name the workspace's own loader when building it
+
+glycin-core depends on the glycin-image-rs release from crates.io, which has
+the same name and version as the loader in this workspace. Cargo then stops
+with "specification `glycin-image-rs` is ambiguous". Pass the local path.
+---
+diff --git a/glycin-loaders/meson.build b/glycin-loaders/meson.build
+index b8ae6d3..bef5026 100644
+--- a/glycin-loaders/meson.build
++++ b/glycin-loaders/meson.build
+@@ -88,7 +88,7 @@ foreach loader : get_option('loaders')
+       'build',
+       '--target-dir', cargo_target_dir,
+       cargo_options,
+-      '--package', loader,
++      '--package', 'path+file://' + meson.project_source_root() / 'glycin-loaders' / loader,
+     ],
+   )
+ 
