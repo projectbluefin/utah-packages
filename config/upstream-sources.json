@@ -379,7 +379,10 @@
       "url": "https://git.kernel.org/pub/scm/linux/kernel/git/colyli/bcache-tools.git/snapshot/bcache-tools-1.1.tar.gz",
       "filename": "bcache-tools-1.1.tar.gz",
       "feed": "https://release-monitoring.org/project/21397",
-      "sha512": "4ccbef47255bf3644a50242a79951b1f3720e71a55eb1e07dc6b8486df0245da99a77bba751b50197d489b4c5d738e5284aabc014c2f7f44816ddf6a1bb807ca"
+      "sha512": "4ccbef47255bf3644a50242a79951b1f3720e71a55eb1e07dc6b8486df0245da99a77bba751b50197d489b4c5d738e5284aabc014c2f7f44816ddf6a1bb807ca",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bcache-tools/bcache-tools-1.1.tar.gz/sha512/4ccbef47255bf3644a50242a79951b1f3720e71a55eb1e07dc6b8486df0245da99a77bba751b50197d489b4c5d738e5284aabc014c2f7f44816ddf6a1bb807ca/bcache-tools-1.1.tar.gz"
+      ]
     },
     {
       "name": "bindfs",
@@ -917,7 +920,10 @@
       "url": "https://git.kernel.org/pub/scm/linux/kernel/git/xiang/erofs-utils.git/snapshot/erofs-utils-1.9.4.tar.gz",
       "filename": "erofs-utils-1.9.4.tar.gz",
       "feed": "https://release-monitoring.org/project/63188",
-      "sha512": "c78fb83a206fa1a313eae3c54134f892a6eafc6839ee689457c5d4b1f5a7d399f9475a160a9c9173221944e8823e665eecfc0d72b2b2a1563250646d091a9176"
+      "sha512": "c78fb83a206fa1a313eae3c54134f892a6eafc6839ee689457c5d4b1f5a7d399f9475a160a9c9173221944e8823e665eecfc0d72b2b2a1563250646d091a9176",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/erofs-utils/erofs-utils-1.9.4.tar.gz/sha512/c78fb83a206fa1a313eae3c54134f892a6eafc6839ee689457c5d4b1f5a7d399f9475a160a9c9173221944e8823e665eecfc0d72b2b2a1563250646d091a9176/erofs-utils-1.9.4.tar.gz"
+      ]
     },
     {
       "name": "espeak-ng",
@@ -4485,14 +4491,20 @@
       "version": "1.9.0",
       "url": "https://git.kernel.org/pub/scm/libs/libtrace/libtraceevent.git/snapshot/libtraceevent-1.9.0.tar.gz",
       "filename": "libtraceevent-1.9.0.tar.gz",
-      "sha512": "9afb3c20ec1161f38ae8ad507dd1bf5841861f76c567e0cd4a195044eddf72b790301e7f628db40597bae34822eb15ceb57de4eb5bb34758931a4a994991f6ee"
+      "sha512": "9afb3c20ec1161f38ae8ad507dd1bf5841861f76c567e0cd4a195044eddf72b790301e7f628db40597bae34822eb15ceb57de4eb5bb34758931a4a994991f6ee",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libtraceevent/libtraceevent-1.9.0.tar.gz/sha512/9afb3c20ec1161f38ae8ad507dd1bf5841861f76c567e0cd4a195044eddf72b790301e7f628db40597bae34822eb15ceb57de4eb5bb34758931a4a994991f6ee/libtraceevent-1.9.0.tar.gz"
+      ]
     },
     {
       "name": "libtracefs",
       "version": "1.8.3",
       "url": "https://git.kernel.org/pub/scm/libs/libtrace/libtracefs.git/snapshot/libtracefs-1.8.3.tar.gz",
       "filename": "libtracefs-1.8.3.tar.gz",
-      "sha512": "4b24bf2b0543c16781be798387cfe5227f150c37304971ac5bd11c2715df22ba03e5909b05c97422b69102113279b3b4a606d0babe4b97000120e458755f9b7c"
+      "sha512": "4b24bf2b0543c16781be798387cfe5227f150c37304971ac5bd11c2715df22ba03e5909b05c97422b69102113279b3b4a606d0babe4b97000120e458755f9b7c",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libtracefs/libtracefs-1.8.3.tar.gz/sha512/4b24bf2b0543c16781be798387cfe5227f150c37304971ac5bd11c2715df22ba03e5909b05c97422b69102113279b3b4a606d0babe4b97000120e458755f9b7c/libtracefs-1.8.3.tar.gz"
+      ]
     },
     {
       "name": "libtsm",
@@ -7320,7 +7332,10 @@
       "url": "https://git.kernel.org/pub/scm/utils/trace-cmd/trace-cmd.git/snapshot/trace-cmd-v3.4.tar.gz",
       "filename": "trace-cmd-v3.4.tar.gz",
       "feed": "https://release-monitoring.org/project/7873",
-      "sha512": "b237a5e60e71a882b7fd559d130cbf6e076c51f548292f3226d30a50591c5306de60ac5f664268b7d8f9f104353bc509b5bd4d7903a5db2e020570674b7712e7"
+      "sha512": "b237a5e60e71a882b7fd559d130cbf6e076c51f548292f3226d30a50591c5306de60ac5f664268b7d8f9f104353bc509b5bd4d7903a5db2e020570674b7712e7",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/trace-cmd/trace-cmd-v3.4.tar.gz/sha512/b237a5e60e71a882b7fd559d130cbf6e076c51f548292f3226d30a50591c5306de60ac5f664268b7d8f9f104353bc509b5bd4d7903a5db2e020570674b7712e7/trace-cmd-v3.4.tar.gz"
+      ]
     },
     {
       "name": "traceroute",
