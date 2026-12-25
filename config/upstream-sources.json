@@ -763,7 +763,7 @@
       "filename": "ddcutil-2.2.7.tar.gz",
       "sha512": "3e56ce48ac11381b71b223ea205d165e0ef568a3494ca6147ccebd48ed4c0cb49fc80a4eca2ce39913c549f0b2c63cc85336bc15e99d27231391b8b89d32ba20",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ddcutil/ddcutil-2.2.7.tar.gz/sha512/3e56ce48ac11381b71b223ea205d165e0ef568a3494ca6147ccebd48ed4c0cb49fc80a4eca2ce39913c549f0b2c63cc85336bc15e99d27231391b8b89d32ba20/ddcutil-2.2.7.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/e4/ddcutil-2.2.7.tar.gz"
       ]
     },
     {
@@ -1290,7 +1290,7 @@
       "feed": "https://download.gnome.org/sources/gcr/3.41/gcr-3.41.1.tar.xz",
       "sha512": "056c6c6a3910dae6997cef34fc95d22510ddea37be0ccc329996575a95e20582fa428bd491389aa77f8b6ffbd8674a2b3ba444cb83bdf3a2be5fd7aed276606d",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gcr3/gcr-3.41.2.tar.xz/sha512/056c6c6a3910dae6997cef34fc95d22510ddea37be0ccc329996575a95e20582fa428bd491389aa77f8b6ffbd8674a2b3ba444cb83bdf3a2be5fd7aed276606d/gcr-3.41.2.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/01/gcr-3.41.2.tar.xz"
       ]
     },
     {
@@ -2833,7 +2833,7 @@
       "feed": "https://release-monitoring.org/project/9815",
       "sha512": "693ddcdc8096a74c5d531e792269003271106de001ab7c7ee91b8c60daa1828ddb94ef2c6b062a82f3d64e486d1ef9a0f64a7b0034fc9aacf640a47b7490ecab",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/lcms2/lcms2-2.20.tar.gz/sha512/693ddcdc8096a74c5d531e792269003271106de001ab7c7ee91b8c60daa1828ddb94ef2c6b062a82f3d64e486d1ef9a0f64a7b0034fc9aacf640a47b7490ecab/lcms2-2.20.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/50/lcms2-2.20.tar.gz"
       ]
     },
     {
@@ -2869,7 +2869,7 @@
       "feed": "https://release-monitoring.org/project/1726",
       "sha512": "e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libSM/libSM-1.2.6.tar.xz/sha512/e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7/libSM-1.2.6.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/6a/libSM-1.2.6.tar.xz"
       ]
     },
     {
@@ -2907,7 +2907,7 @@
       "feed": "https://release-monitoring.org/project/1771",
       "sha512": "9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXdamage/libXdamage-1.1.7.tar.xz/sha512/9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2/libXdamage-1.1.7.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/ef/libXdamage-1.1.7.tar.xz"
       ]
     },
     {
@@ -2951,7 +2951,7 @@
       "feed": "https://release-monitoring.org/project/1779",
       "sha512": "64bff837941625120da43b8876db4204bc5740bcf3147997fc4df1475f90d6d9e3f9caa8748c7ebbf69d681be8e5ab4bc40f82c56c367dddcec3ab27d1c71573",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXinerama/libXinerama-1.1.6.tar.xz/sha512/64bff837941625120da43b8876db4204bc5740bcf3147997fc4df1475f90d6d9e3f9caa8748c7ebbf69d681be8e5ab4bc40f82c56c367dddcec3ab27d1c71573/libXinerama-1.1.6.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/13/libXinerama-1.1.6.tar.xz"
       ]
     },
     {
@@ -2973,7 +2973,7 @@
       "feed": "https://release-monitoring.org/project/1788",
       "sha512": "3cae1d2eb425dd3d3bd89f514a8e4bd9c696170ab6f3882f6db1936c30674b48277f2e485a8e3e47b3093fb1d9a32d2b054b064bd781db039e833b397aeeda9b",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXrandr/libXrandr-1.5.5.tar.xz/sha512/3cae1d2eb425dd3d3bd89f514a8e4bd9c696170ab6f3882f6db1936c30674b48277f2e485a8e3e47b3093fb1d9a32d2b054b064bd781db039e833b397aeeda9b/libXrandr-1.5.5.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/85/libXrandr-1.5.5.tar.xz"
       ]
     },
     {
@@ -3013,7 +3013,7 @@
       "version": "1.1.7",
       "url": "https://www.x.org/archive/individual/lib/libXxf86vm-1.1.7.tar.xz",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXxf86vm/libXxf86vm-1.1.7.tar.xz/sha512/d1051c9698a884d86e5beb00d5ee148d2b5ded7fd05168861f722b89643ad9b7f7d220f0cbb64b290a69faf9a6630181533aaddb01c9c68b46f1e5625030f094/libXxf86vm-1.1.7.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/17/libXxf86vm-1.1.7.tar.xz"
       ],
       "filename": "libXxf86vm-1.1.7.tar.xz",
       "feed": "https://release-monitoring.org/project/1799",
@@ -4784,7 +4784,7 @@
       "feed": "https://release-monitoring.org/project/12599",
       "sha512": "0a50e91513e4e1f882dc6f4792dc032e89497ff745c0eaea0c0c848b0f84e40d19e038e4ab5aa70c1f915c28a9f845340c332ac5c3ae838b8f539466e10a0a08",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/linux-atm/linux-atm-2.5.2.tar.gz/sha512/0a50e91513e4e1f882dc6f4792dc032e89497ff745c0eaea0c0c848b0f84e40d19e038e4ab5aa70c1f915c28a9f845340c332ac5c3ae838b8f539466e10a0a08/linux-atm-2.5.2.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/91/linux-atm-2.5.2.tar.gz"
       ]
     },
     {
@@ -5461,7 +5461,7 @@
       "feed": "https://release-monitoring.org/project/11081",
       "sha512": "93742e86b2eb222808a5055e62627d142e6e7347b3d5aebb4d39b45df78ed7d437746c51eb24d724a7c865d064e9d16f4541a4ce6a82fcf7dcc23427d2252e16",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/opus/opus-1.6.1.tar.gz/sha512/93742e86b2eb222808a5055e62627d142e6e7347b3d5aebb4d39b45df78ed7d437746c51eb24d724a7c865d064e9d16f4541a4ce6a82fcf7dcc23427d2252e16/opus-1.6.1.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/cb/opus-1.6.1.tar.gz"
       ]
     },
     {
@@ -5927,7 +5927,7 @@
       "feed": "https://github.com/pygobject/pycairo/releases/download/v1.28.0/pycairo-1.28.0.tar.gz",
       "sha512": "53a796e5ed97aeacc98575380a8f4c0be8a1ee4a2b2ecf688ad3f5026ed0da34fa11e8605d0f88395d7e6ee2c1d8766f6c0d98877ebfee5af1df85b6e7491926",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/pycairo/pycairo-1.29.2.tar.gz/sha512/53a796e5ed97aeacc98575380a8f4c0be8a1ee4a2b2ecf688ad3f5026ed0da34fa11e8605d0f88395d7e6ee2c1d8766f6c0d98877ebfee5af1df85b6e7491926/pycairo-1.29.2.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/49/pycairo-1.29.2.tar.gz"
       ]
     },
     {
@@ -6772,7 +6772,7 @@
       "filename": "simdutf-9.3.3.tar.gz",
       "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/85/simdutf-9.3.3.tar.gz"
       ]
     },
     {
