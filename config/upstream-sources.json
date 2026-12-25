@@ -455,7 +455,10 @@
       "version": "0.9.11",
       "url": "https://gitlab.freedesktop.org/bolt/bolt/-/archive/0.9.11/bolt-0.9.11.tar.gz",
       "filename": "bolt-0.9.11.tar.gz",
-      "sha512": "96e4cbb6a2fda4e0d22e8fcdd37678422bf1dad011ad79774a9bd7697629b82402d36a40873cb99bf290fe6e44e3f9183b05bb621e51da1ce545a4f0180a8fc7"
+      "sha512": "96e4cbb6a2fda4e0d22e8fcdd37678422bf1dad011ad79774a9bd7697629b82402d36a40873cb99bf290fe6e44e3f9183b05bb621e51da1ce545a4f0180a8fc7",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bolt/bolt-0.9.11.tar.gz/sha512/96e4cbb6a2fda4e0d22e8fcdd37678422bf1dad011ad79774a9bd7697629b82402d36a40873cb99bf290fe6e44e3f9183b05bb621e51da1ce545a4f0180a8fc7/bolt-0.9.11.tar.gz"
+      ]
     },
     {
       "name": "borgbackup",
