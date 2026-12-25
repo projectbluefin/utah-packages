@@ -497,6 +497,9 @@ When a primary host dies:
   6.0.2 and libxkbfile 1.2.0, whose Fedora lookaside URLs returned 404. The
   same pair can be used in reverse for font-util 1.4.2 (the source archive
   for xorg-x11-font-utils 7.5).
+  A git.kernel.org snapshot URL can answer HTTP 403 to a CI runner for every
+  package on that host at once, so a lock whose primary is such a URL needs a
+  backup on another host.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
