@@ -7425,7 +7425,10 @@
       "version": "0.5.6",
       "url": "https://gitlab.freedesktop.org/benzea/uresourced/-/archive/v0.5.6/uresourced-v0.5.6.tar.bz2",
       "filename": "uresourced-v0.5.6.tar.bz2",
-      "sha512": "321175273fa483352a0aec0db8a76bcc26a40bac762353faa8165dc2f980062b593f446e46ea1bab773af36eb07d9678dc9ca2bde847cdc90f9f6336c9e1c12a"
+      "sha512": "321175273fa483352a0aec0db8a76bcc26a40bac762353faa8165dc2f980062b593f446e46ea1bab773af36eb07d9678dc9ca2bde847cdc90f9f6336c9e1c12a",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/uresourced/uresourced-v0.5.6.tar.bz2/sha512/321175273fa483352a0aec0db8a76bcc26a40bac762353faa8165dc2f980062b593f446e46ea1bab773af36eb07d9678dc9ca2bde847cdc90f9f6336c9e1c12a/uresourced-v0.5.6.tar.bz2"
+      ]
     },
     {
       "name": "urw-base35-fonts",
