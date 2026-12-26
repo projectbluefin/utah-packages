@@ -208,8 +208,8 @@ def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
     outage = sorted(set(infra or []))
     if outage:
         reasons.append(
-            "packages failed downloading their build root, before any build ran -- "
-            "a package-server outage, not a recipe failure: "
+            "packages failed downloading their source or build root, before any build ran "
+            "(an outage, or a source file that does not match its lock): "
             + ", ".join(f"`{n}`" for n in outage)
         )
     names = sorted((set(failed or []) - set(outage)) & set(wanted or [])) if failed else []
@@ -295,10 +295,11 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
         )
     elif result.outage:
         after = (
-            "Nothing was merged, published or held. The package server was not "
-            "answering, so the packages above never got a build and nothing is "
-            "known about their new versions. The next daily bump retries them; "
-            "nothing needs fixing in their recipes for that."
+            "Nothing was merged, published or held. The packages above could not "
+            "download what they need, so they never got a build and nothing is "
+            "known about their new versions. The next daily bump retries them. "
+            "If a build log shows `SHA-512 mismatch`, compare the file with the "
+            "upstream tag before re-pinning: it can be a tampered upstream."
         )
     else:
         target = branch or HOLD_BRANCH
