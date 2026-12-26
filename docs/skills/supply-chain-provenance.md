@@ -767,6 +767,20 @@ serves the locked bytes. When Fedora's lookaside never had the file, try
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
 it).
 
+You can identify a re-packed file from the digest in the issue, even after the
+host settles: clone the project and hash
+`git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
+directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
+`<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
+source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
+and was served as `libglvnd-v1.7.0/` (#1650).
+
+`git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
+runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
+every lock that used it without a backup (#1650). A 403 is not an outage, so
+the package is `rejected`; the lock itself is good. Give every
+`git.kernel.org` snapshot a verified backup, and do not change its digest.
+
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
 against the project's own signature or checksum and what other distributions
