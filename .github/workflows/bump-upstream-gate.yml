@@ -31,20 +31,25 @@ name: Bump gate
 #     to main starts rebuild-rpms.yml only after that head actually lands.
 #
 # Partial failure (bump/upstream-sources only): when the only thing wrong is
-# that some bumped packages failed to build, the gate does not leave the whole
-# bump open. It takes the failed packages' lock entries and recipes back to
-# the merge base, records each in config/bump-holds.json with the version that
-# failed and this run, commits that on top of the commit it built (a
+# that some bumped packages failed to build or download their primary source,
+# the gate does not leave the whole bump open. It takes those packages' lock
+# entries and recipes back to the merge base, records each build failure in
+# config/bump-holds.json with the version that failed and this run (packages
+# whose primary source download failed are dropped without holding so the next
+# daily bump retries them), commits that on top of the commit it built (a
 # fast-forward push, so a branch that moved meanwhile refuses it), and
 # dispatches itself on the new head. That second run builds only what is left
 # -- restored from the package cache this run pushed -- and merges it like any
 # other bump, holds included; upstream_bump.py then does not propose a held
-# version again. If every bumped package failed, what is left is the holds
-# file alone, which merges after Canary with nothing to build. The dispatched
-# run cancels this one through the concurrency group once it starts, so this
-# run can end as cancelled after its last step. Rawhide recipe re-imports
-# (bump/rawhide-imports) do not read config/bump-holds.json, so a failed build
-# there leaves the pull request open with a comment naming the packages.
+# version again. If every bumped package failed to build, what is left is the
+# holds file alone, which merges after Canary with nothing to build. If every
+# bumped package failed its source download with nothing held, nothing is
+# trimmed and the pull request stays open for the next daily bump. The
+# dispatched run cancels this one through the concurrency group once it starts,
+# so this run can end as cancelled after its last step. Rawhide recipe
+# re-imports (bump/rawhide-imports) do not read config/bump-holds.json, so a
+# failed build there leaves the pull request open with a comment naming the
+# packages.
 #
 # Concurrency: a newer daily bump force-updates the branch and dispatches a
 # newer gate, which cancels this one. Even uncancelled, nothing stale merges:
@@ -172,6 +177,7 @@ jobs:
           BUILD_LIST: ${{ needs.build.outputs.build_list }}
           FAILED: ${{ needs.build.outputs.failed }}
           INFRA_FAILED: ${{ needs.build.outputs.infra_failed }}
+          SOURCE_FAILED: ${{ needs.build.outputs.source_failed }}
           RESULT: ${{ needs.build.result }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
@@ -179,18 +185,22 @@ jobs:
         run: |
           set -euo pipefail
           echo "[]" > hold.json
+          echo "[]" > drop.json
           flags=()
           if [ "$HOLDS_ONLY" = true ]; then flags+=(--holds-only); fi
           if python3 tools/bump_gate.py decide --bumped "$BUMPED" "${flags[@]}" \
-              --build-list "$BUILD_LIST" --failed "$FAILED" --infra-failed "$INFRA_FAILED" \
+              --build-list "$BUILD_LIST" --failed "$FAILED" \
+              --infra-failed "$INFRA_FAILED" --source-failed "$SOURCE_FAILED" \
               --result "$RESULT" --branch "$BRANCH" \
               --sha "$SHA" --run-url "$RUN_URL" \
-              --comment comment.md --failed-output failed.json --hold-output hold.json; then
+              --comment comment.md --failed-output failed.json \
+              --hold-output hold.json --drop-output drop.json; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
           echo "hold=$(jq -c . hold.json)" >> "$GITHUB_OUTPUT"
+          echo "drop=$(jq -c . drop.json)" >> "$GITHUB_OUTPUT"
       # Left open, never merged. One comment per verdict per commit: the
       # daily re-gate of an unchanged branch does not repeat itself.
       - name: Say why on the pull request
@@ -210,16 +220,18 @@ jobs:
             gh pr comment "$PR" -R "$REPOSITORY" --body-file comment.md
           fi
           exit 1
-      # Some bumped packages failed and nothing else went wrong: hold those,
-      # and gate what is left on a new commit instead of leaving every bump
-      # behind them. Runs after the step above reported and failed, and only
-      # for this exact verdict on bump/upstream-sources (Rawhide re-imports
-      # do not read config/bump-holds.json; a failed Rawhide build stays open).
+      # Some bumped packages failed and nothing else went wrong: hold real build
+      # failures, drop primary source download failures without holding, and
+      # gate what is left on a new commit instead of leaving every bump behind
+      # them. Runs after the step above reported and failed, and only for this
+      # exact verdict on bump/upstream-sources (Rawhide re-imports do not read
+      # config/bump-holds.json; a failed Rawhide build stays open).
       - name: Hold the failed packages and gate the rest
-        if: failure() && github.ref == 'refs/heads/bump/upstream-sources' && steps.verdict.outputs.ok == 'false' && steps.verdict.outputs.hold != '[]'
+        if: failure() && github.ref == 'refs/heads/bump/upstream-sources' && steps.verdict.outputs.ok == 'false' && (steps.verdict.outputs.hold != '[]' || steps.verdict.outputs.drop != '[]')
         env:
           GH_TOKEN: ${{ github.token }}
           HOLD: ${{ steps.verdict.outputs.hold }}
+          DROP: ${{ steps.verdict.outputs.drop }}
           PR: ${{ inputs.pr }}
           SHA: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
@@ -233,18 +245,27 @@ jobs:
           fi
           git fetch --quiet origin main
           base=$(git merge-base origin/main "$SHA")
-          python3 tools/bump_gate.py trim --base "$base" --head "$SHA" --hold "$HOLD" --run-url "$RUN_URL"
+          python3 tools/bump_gate.py trim --base "$base" --head "$SHA" --hold "$HOLD" --drop "$DROP" --run-url "$RUN_URL"
           git add -A -- config/upstream-sources.json config/bump-holds.json packages/
+          hold_list=$(jq -r 'join(", ")' <<< "$HOLD")
+          drop_list=$(jq -r 'join(", ")' <<< "$DROP")
+          if [ -n "$hold_list" ] && [ -n "$drop_list" ]; then
+            msg="chore(sources): hold failed bumps ($hold_list) and drop source-failed bumps ($drop_list)"
+          elif [ -n "$hold_list" ]; then
+            msg="chore(sources): hold bumps that failed the gate: $hold_list"
+          else
+            msg="chore(sources): drop bumps whose source download failed: $drop_list"
+          fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "chore(sources): hold bumps that failed the gate: $(jq -r 'join(", ")' <<< "$HOLD")" \
-              -m "Held by $RUN_URL"
+              commit -q -m "$msg" \
+              -m "Trimmed by $RUN_URL"
           # A fast-forward of the commit that built: if the branch moved,
           # GitHub refuses the push and the newer gate owns it.
           git push origin "HEAD:refs/heads/bump/upstream-sources"
           gh workflow run bump-upstream-gate.yml -R "$REPOSITORY" \
             --ref bump/upstream-sources -f pr="$PR"
-          echo "::warning title=bump gate::held $HOLD; gating the rest at $(git rev-parse HEAD)"
+          echo "::warning title=bump gate::held $HOLD, dropped $DROP; gating the rest at $(git rev-parse HEAD)"
       # GitHub does create pull_request runs for the bot-opened PR, but parks
       # them in action_required (a bot triggered them). A parked run's pending
       # Canary check on the head commit blocks the merge -- "the base branch

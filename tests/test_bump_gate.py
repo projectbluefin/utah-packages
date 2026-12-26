@@ -42,6 +42,7 @@ from tools.bump_gate import (
     parse_holds,
     parse_review_only,
     requeue,
+    trimmable,
     verdict,
 )
 
@@ -145,6 +146,28 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(any("other packages" in reason for reason in result.reasons))
 
+    def test_a_source_download_failure_is_named_separately(self) -> None:
+        result = verdict(
+            '["glib2","gtk4","waypipe"]',
+            '["glib2","gtk4","waypipe"]',
+            '["gtk4","waypipe"]',
+            "failure",
+            "[]",
+            '["waypipe"]',
+        )
+        self.assertFalse(result.ok)
+        self.assertEqual(result.source_failed, ["waypipe"])
+        self.assertEqual(result.outage, [])
+        self.assertTrue(any("downloading their source" in reason and "`waypipe`" in reason
+                            for reason in result.reasons))
+        self.assertTrue(any("bumped packages failed to build: `gtk4`" in reason
+                            for reason in result.reasons))
+
+    def test_missing_source_failed_output_blocks(self) -> None:
+        result = verdict('["glib2"]', '["glib2"]', "[]", "success", "[]", "")
+        self.assertFalse(result.ok)
+        self.assertTrue(any("downloading their source" in reason for reason in result.reasons))
+
 
 class HoldableTests(unittest.TestCase):
     """Which failures may be held so the rest of the bump merges.
@@ -221,6 +244,118 @@ class HoldableTests(unittest.TestCase):
             holdable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]',
                      "failure", "[]", branch="bump/upstream-sources"),
             ["gtk4"],
+        )
+
+    def test_source_download_failure_drops_only_that_package_and_holds_broken_recipes(self) -> None:
+        # One re-packed archive or unreachable upstream must not stop the gate
+        # from holding genuinely broken packages or merging the good ones (#1663).
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4","waypipe"]',
+                '["glib2","gtk4","waypipe"]',
+                '["gtk4","waypipe"]',
+                "failure",
+                "[]",
+                '["waypipe"]',
+            ),
+            (["gtk4"], ["waypipe"]),
+        )
+        self.assertEqual(
+            holdable(
+                '["glib2","gtk4","waypipe"]',
+                '["glib2","gtk4","waypipe"]',
+                '["gtk4","waypipe"]',
+                "failure",
+                "[]",
+                source_failed_raw='["waypipe"]',
+            ),
+            ["gtk4"],
+        )
+
+    def test_source_download_failure_beside_good_updates_drops_without_holding(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","waypipe"]',
+                '["glib2","waypipe"]',
+                '["waypipe"]',
+                "failure",
+                "[]",
+                '["waypipe"]',
+            ),
+            ([], ["waypipe"]),
+        )
+
+    def test_source_download_failure_beside_only_broken_recipes_still_holds_them(self) -> None:
+        # Dropping waypipe and holding gtk4 leaves a holds-only diff that can merge.
+        self.assertEqual(
+            trimmable(
+                '["gtk4","waypipe"]',
+                '["gtk4","waypipe"]',
+                '["gtk4","waypipe"]',
+                "failure",
+                "[]",
+                '["waypipe"]',
+            ),
+            (["gtk4"], ["waypipe"]),
+        )
+
+    def test_every_bumped_package_failing_source_download_trims_nothing(self) -> None:
+        # Nothing built and nothing to hold: dropping every bumped package would
+        # leave an empty diff, so leave the PR open for the next daily run.
+        self.assertEqual(
+            trimmable(
+                '["waypipe"]',
+                '["waypipe"]',
+                '["waypipe"]',
+                "failure",
+                "[]",
+                '["waypipe"]',
+            ),
+            ([], []),
+        )
+
+    def test_package_server_outage_still_vetoes_trimming_even_with_source_failure(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["fish","glib2","gtk4","waypipe"]',
+                '["fish","glib2","gtk4","waypipe"]',
+                '["fish","gtk4","waypipe"]',
+                "failure",
+                '["fish"]',
+                '["waypipe"]',
+            ),
+            ([], []),
+        )
+
+    def test_unreported_or_stray_source_failure_trims_nothing(self) -> None:
+        self.assertEqual(
+            trimmable('["glib2","gtk4"]', '["glib2","gtk4"]', '["gtk4"]', "failure", "[]", ""),
+            ([], []),
+        )
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4"]',
+                '["glib2","gtk4"]',
+                '["gtk4"]',
+                "failure",
+                "[]",
+                '["glib2"]',
+            ),
+            ([], []),
+        )
+
+    def test_rawhide_reimports_never_drop_source_failures(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","waypipe"]',
+                '["glib2","waypipe"]',
+                '["waypipe"]',
+                "failure",
+                "[]",
+                '["waypipe"]',
+                branch="bump/rawhide-imports",
+            ),
+            ([], []),
         )
 
 
@@ -301,6 +436,63 @@ class CommentTests(unittest.TestCase):
         self.assertFalse(already_posted(earlier, SHA, ["gtk4"]))
         self.assertFalse(already_posted(earlier, "f" * 40, ["glib2", "gtk4"]))
         self.assertFalse(already_posted("", SHA, []))
+
+    def test_holding_and_dropping_comment_names_both_and_warns_about_sha512(self) -> None:
+        result = verdict(
+            '["glib2","gtk4","waypipe"]',
+            '["glib2","gtk4","waypipe"]',
+            '["gtk4","waypipe"]',
+            "failure",
+            "[]",
+            '["waypipe"]',
+        )
+        text = comment(result, SHA, "u", held=["gtk4"], dropped=["waypipe"])
+        self.assertIn("holding `gtk4`", text)
+        self.assertIn("dropping `waypipe`", text)
+        self.assertIn("without holding them", text)
+        self.assertIn("SHA-512 mismatch", text)
+        self.assertIn(marker(SHA, ["gtk4", "waypipe"]), text)
+
+    def test_dropping_only_comment_does_not_claim_anything_was_held(self) -> None:
+        result = verdict(
+            '["glib2","waypipe"]',
+            '["glib2","waypipe"]',
+            '["waypipe"]',
+            "failure",
+            "[]",
+            '["waypipe"]',
+        )
+        text = comment(result, SHA, "u", held=[], dropped=["waypipe"])
+        self.assertIn("Nothing was merged, published or held", text)
+        self.assertIn("dropping `waypipe`", text)
+        self.assertIn("SHA-512 mismatch", text)
+
+    def test_untrimmed_source_failure_comment_warns_about_sha512(self) -> None:
+        result = verdict(
+            '["waypipe"]',
+            '["waypipe"]',
+            '["waypipe"]',
+            "failure",
+            "[]",
+            '["waypipe"]',
+        )
+        text = comment(result, SHA, "u", held=[], dropped=[])
+        self.assertIn("could not download their sources", text)
+        self.assertIn("SHA-512 mismatch", text)
+        self.assertNotIn("package server was not answering", text)
+
+    def test_outage_plus_source_failure_comment_covers_both(self) -> None:
+        result = verdict(
+            '["fish","waypipe"]',
+            '["fish","waypipe"]',
+            '["fish","waypipe"]',
+            "failure",
+            '["fish"]',
+            '["waypipe"]',
+        )
+        text = comment(result, SHA, "u", held=[], dropped=[])
+        self.assertIn("could not download what they need", text)
+        self.assertIn("SHA-512 mismatch", text)
 
 
 class CommandLineTests(unittest.TestCase):
@@ -441,6 +633,7 @@ class CommandLineTests(unittest.TestCase):
                 "--comment", str(self.tmp / "c.md"),
                 "--failed-output", str(self.tmp / "f.json"),
                 "--hold-output", str(self.tmp / "h.json"),
+                "--drop-output", str(self.tmp / "d.json"),
             ])
         return code, out.getvalue()
 
@@ -506,12 +699,52 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("package-server outage, not a recipe failure: `fish`", text)
         self.assertIn("bumped packages failed to build: `gtk4`", text)
 
-    def trim(self, head: str, hold: str) -> tuple[int, str, str]:
+    def test_decide_splits_source_failures_to_drop_and_build_failures_to_hold(self) -> None:
+        code, _ = self.decide("--bumped", '["fish","glib2","gtk4"]',
+                              "--build-list", '["fish","glib2","gtk4"]',
+                              "--failed", '["fish","gtk4"]',
+                              "--infra-failed", "[]",
+                              "--source-failed", '["fish"]',
+                              "--result", "failure")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), ["gtk4"])
+        self.assertEqual(json.loads((self.tmp / "d.json").read_text()), ["fish"])
+        text = (self.tmp / "c.md").read_text()
+        self.assertIn("downloading their source", text)
+        self.assertIn("holding `gtk4`", text)
+        self.assertIn("dropping `fish`", text)
+
+    def test_decide_drops_source_failure_only_when_other_packages_built(self) -> None:
+        code, _ = self.decide("--bumped", '["fish","glib2"]',
+                              "--build-list", '["fish","glib2"]',
+                              "--failed", '["fish"]',
+                              "--infra-failed", "[]",
+                              "--source-failed", '["fish"]',
+                              "--result", "failure")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
+        self.assertEqual(json.loads((self.tmp / "d.json").read_text()), ["fish"])
+        self.assertIn("dropping `fish`", (self.tmp / "c.md").read_text())
+
+    def test_decide_drops_nothing_when_only_bumped_package_failed_source_download(self) -> None:
+        code, _ = self.decide("--bumped", '["fish"]',
+                              "--build-list", '["fish"]',
+                              "--failed", '["fish"]',
+                              "--infra-failed", "[]",
+                              "--source-failed", '["fish"]',
+                              "--result", "failure")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
+        self.assertEqual(json.loads((self.tmp / "d.json").read_text()), [])
+        self.assertIn("could not download their sources", (self.tmp / "c.md").read_text())
+
+    def trim(self, head: str, hold: str = "[]", drop: str = "[]") -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(bump_gate, "ROOT", self.tmp), \
                 redirect_stdout(out), redirect_stderr(err):
             code = bump_gate.main(["trim", "--base", self.base, "--head", head,
-                                   "--hold", hold, "--run-url", "https://example.invalid/run/9"])
+                                   "--hold", hold, "--drop", drop,
+                                   "--run-url", "https://example.invalid/run/9"])
         return code, out.getvalue(), err.getvalue()
 
     def test_trim_takes_held_packages_back_to_base_and_records_them(self) -> None:
@@ -563,6 +796,43 @@ class CommandLineTests(unittest.TestCase):
         code, _, err = self.trim(self.base, '["stray"]')
         self.assertEqual(code, 1)
         self.assertIn("stray", err)
+        code, _, err = self.trim(self.base, '["glib2"]', '["glib2"]')
+        self.assertEqual(code, 1)
+        self.assertIn("both hold and drop", err)
+
+    def test_trim_drops_without_holding_and_keeps_good_packages(self) -> None:
+        self.write_lock({"glib2": "2.86.1", "gtk4": "4.20.1"})
+        (self.tmp / "packages" / "glib2" / "glib2.spec").write_text("Version: 2.86.1\n")
+        (self.tmp / "packages" / "gtk4").mkdir()
+        (self.tmp / "packages" / "gtk4" / "gtk4.spec").write_text("Version: 4.20.1\n")
+        head = self.commit()
+        code, out, err = self.trim(head, "[]", '["glib2"]')
+        self.assertEqual(code, 0, err)
+        self.assertIn("dropped glib2", out)
+        self.assertEqual(
+            {e["name"]: e["version"] for e in json.loads((self.tmp / bump_gate.LOCK).read_text())["packages"]},
+            {"glib2": "2.86.0", "gtk4": "4.20.1"},
+        )
+        self.assertEqual((self.tmp / "packages" / "glib2" / "glib2.spec").read_text(), "Version: 2.86.0\n")
+        self.assertFalse((self.tmp / HOLDS).exists())
+        code, planned, _ = self.plan(self.commit())
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(planned), {"packages": ["gtk4"], "holds_only": False})
+
+    def test_trim_holds_broken_and_drops_source_failed_together(self) -> None:
+        self.write_lock({"glib2": "2.86.1", "gtk4": "4.20.1"})
+        (self.tmp / "packages" / "glib2" / "glib2.spec").write_text("Version: 2.86.1\n")
+        head = self.commit()
+        code, out, err = self.trim(head, '["gtk4"]', '["glib2"]')
+        self.assertEqual(code, 0, err)
+        self.assertIn("held gtk4 at 4.20.1", out)
+        self.assertIn("dropped glib2", out)
+        holds = parse_holds((self.tmp / HOLDS).read_text())
+        self.assertEqual(list(holds), ["gtk4"])
+        # Both packages returned to base; only the hold for gtk4 remains.
+        code, planned, _ = self.plan(self.commit())
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(planned), {"packages": [], "holds_only": True})
 
     def test_seen_reads_comment_bodies_from_stdin(self) -> None:
         for text, expected in ((marker(SHA, ["glib2"]), 0), ("nothing", 1)):
@@ -626,8 +896,14 @@ class GateWorkflowTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/bump/upstream-sources'", hold["if"])
         self.assertNotIn("bump/rawhide-imports", hold["if"])
         self.assertIn("steps.verdict.outputs.hold != '[]'", hold["if"])
+        self.assertIn("steps.verdict.outputs.drop != '[]'", hold["if"])
+        self.assertEqual(verdict_step["env"]["SOURCE_FAILED"], "${{ needs.build.outputs.source_failed }}")
+        self.assertIn('--source-failed "$SOURCE_FAILED"', verdict_step["run"])
+        self.assertIn("--drop-output drop.json", verdict_step["run"])
+        self.assertEqual(hold["env"]["DROP"], "${{ steps.verdict.outputs.drop }}")
         run = hold["run"]
         self.assertIn("tools/bump_gate.py trim", run)
+        self.assertIn('--drop "$DROP"', run)
         # Fast-forward only: never a force push over a branch that moved.
         self.assertIn('git push origin "HEAD:refs/heads/bump/upstream-sources"', run)
         self.assertNotIn("--force", run)
@@ -648,6 +924,30 @@ class GateWorkflowTests(unittest.TestCase):
         self.assertIn('-f pr="$PR"', run)
         canary = yaml.safe_load((WORKFLOWS / "canary.yml").read_text())
         self.assertIn("pr", on(canary)["workflow_dispatch"]["inputs"])
+
+    def test_source_download_failures_are_separated_from_network_outages(self) -> None:
+        stage = yaml.safe_load((WORKFLOWS / "build-stage.yml").read_text())
+        steps = stage["jobs"]["build"]["steps"]
+        fetch = next(s for s in steps if s.get("name") == "Fetch and verify direct upstream source")
+        self.assertEqual(fetch.get("id"), "fetch_source")
+        source_upload = next(s for s in steps if s.get("name") == "Record a failed source download")
+        infra_upload = next(s for s in steps if s.get("name") == "Record a failure on the network")
+        self.assertIn("steps.fetch_source.outcome == 'failure'", source_upload["if"])
+        self.assertIn("source-s${{ inputs.stage }}-${{ matrix.package }}", source_upload["with"]["name"])
+        self.assertEqual(source_upload["with"]["path"], "work/reports/infra-failure")
+        self.assertIn("steps.fetch_source.outcome != 'failure'", infra_upload["if"])
+        self.assertIn("infra-s${{ inputs.stage }}-${{ matrix.package }}", infra_upload["with"]["name"])
+
+        rebuild = yaml.safe_load((WORKFLOWS / "rebuild-rpms.yml").read_text())
+        self.assertEqual(
+            on(rebuild)["workflow_call"]["outputs"]["source_failed"]["value"],
+            "${{ jobs.report.outputs.source_failed }}",
+        )
+        report_job = rebuild["jobs"]["report"]
+        self.assertEqual(report_job["outputs"]["source_failed"], "${{ steps.name.outputs.source_failed }}")
+        name_step = next(s for s in report_job["steps"] if s.get("id") == "name")
+        self.assertIn("--source-failed-output source-failed.json", name_step["run"])
+        self.assertIn('source_failed=$(jq -c . source-failed.json)', name_step["run"])
 
 
 class EnqueueBehaviorTests(unittest.TestCase):
@@ -1407,12 +1707,13 @@ glib2 = "glib2"
         self.git("commit", "-q", "-m", "bump")
         return self.git("rev-parse", "HEAD").strip()
 
-    def trim(self, head: str, hold: str) -> tuple[int, str, str]:
+    def trim(self, head: str, hold: str = "[]", drop: str = "[]") -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(bump_gate, "ROOT", self.tmp), \
                 redirect_stdout(out), redirect_stderr(err):
             code = bump_gate.main(["trim", "--base", self.base, "--head", head,
-                                   "--hold", hold, "--run-url", "https://example.invalid/run/9"])
+                                   "--hold", hold, "--drop", drop,
+                                   "--run-url", "https://example.invalid/run/9"])
         return code, out.getvalue(), err.getvalue()
 
     def test_trim_regenerates_and_stages_the_multimedia_closure_report(self) -> None:
@@ -1432,6 +1733,22 @@ glib2 = "glib2"
                      if e["requirement"] == "glib2")
         self.assertEqual(entry["version"], "2.86.0")
         # The report is staged with the trim, so the hold commit carries it.
+        staged = self.git("status", "--porcelain", "--",
+                          "reports/multimedia-closure.json").strip()
+        self.assertEqual(staged, "A  reports/multimedia-closure.json")
+
+    def test_trim_drop_regenerates_and_stages_the_multimedia_closure_report(self) -> None:
+        self.write_lock({"glib2": "2.86.1"})
+        (self.tmp / "packages" / "glib2" / "glib2.spec").write_text(
+            "Name: glib2\nVersion: 2.86.1\n")
+        head = self.commit()
+        code, _, err = self.trim(head, "[]", '["glib2"]')
+        self.assertEqual(code, 0, err)
+        report = self.tmp / "reports" / "multimedia-closure.json"
+        entry = next(e for e in json.loads(report.read_text())["requirements"]
+                     if e["requirement"] == "glib2")
+        self.assertEqual(entry["version"], "2.86.0")
+        self.assertFalse((self.tmp / HOLDS).exists())
         staged = self.git("status", "--porcelain", "--",
                           "reports/multimedia-closure.json").strip()
         self.assertEqual(staged, "A  reports/multimedia-closure.json")
