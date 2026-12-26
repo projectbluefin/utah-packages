@@ -958,9 +958,13 @@
     {
       "name": "exempi",
       "version": "2.6.6",
-      "url": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "url": "https://libopenraw.freedesktop.org/download/exempi-2.6.6.tar.bz2",
       "filename": "exempi-2.6.6.tar.bz2",
-      "sha512": "96490809fdf6dc9ca20e98b2057ab249ab7b0f907d1d5ce63d28e7f52f0c8607e0cab4336f1e174558ac1b06c610e5ed9760aa632cd655b06b4d184efd0dd6e5"
+      "feed": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "sha512": "cf045561ae9e65371665924bf50b9f6f1ac2cb3027e28cc9ecb08447afae1d27d70e6d0d68bf60eb21c3fe3c601c5e489cbd7395d9d5ac5cd8f02cf10c840834",
+      "fallback_urls": [
+        "https://distfiles.macports.org/exempi/exempi-2.6.6.tar.bz2"
+      ]
     },
     {
       "name": "exfatprogs",
