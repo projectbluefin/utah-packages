@@ -5,11 +5,11 @@
     "url": "https://github.com/projectbluefin/dakota",
     "docs": "Utah's parity target: GNOME OS built with BuildStream on gnome-build-meta and freedesktop-sdk. The element snapshot (config/dakota-elements.tsv) is the SBOM of this revision's publish run, joined with file ownership measured in the image below.",
     "branch": "testing",
-    "revision": "dcae7897bf16ca33297771fdc08a421a30d4e9a8",
-    "publish_run": 51359718899,
-    "sbom": "projectbluefin/dakota publish.yml run 51359718899, artifact sbom-dakota",
+    "revision": "cfaf29618d3bb7e656b07366e267f9f9dbccc42e",
+    "publish_run": 51833562817,
+    "sbom": "projectbluefin/dakota publish.yml run 51833562817, artifact sbom-dakota",
     "image": "ghcr.io/projectbluefin/dakota:testing",
-    "image_digest": "sha256:bcd5f90fac9f64c007d6f4efcff7f575b89e33e77ad914651327eae2b8a24fa4",
+    "image_digest": "sha256:5e325e1e99f679c088238680e1cf3103253607925c6f2609755790c1f28a5b15",
     "junctions": {
       "gnome-build-meta.bst": "gnome-51 51.2-2-g8e34f984977d9dc8843b407649ea6dcc8b881c3c",
       "freedesktop-sdk.bst": "freedesktop-sdk-26.08.6-0-gc5c56bafc5ffd18a979e91622533d0b6bc1b9406"
@@ -918,6 +918,14 @@
       "fedora": "gnome-shell-extensions",
       "hummingbird": false,
       "evidence": "rawhide source; dist-git rpms/gnome-shell-extensions exists"
+    },
+    "bluefin/gnome-software-shim.bst": {
+      "disposition": "dakota-config",
+      "rpm": "dakota-config",
+      "fedora": null,
+      "hummingbird": false,
+      "evidence": null,
+      "subpackage": "dakota-config-gnome-software-shim"
     },
     "bluefin/gtk4-layer-shell.bst": {
       "disposition": "factory",
