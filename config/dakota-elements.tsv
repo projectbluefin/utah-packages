@@ -9,7 +9,7 @@ bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:9f9c790be806940be501d8d1
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
 bluefin/chairlift.bst	chairlift	yes	tar	26.12.11	https://github.com/projectbluefin/chairlift/releases/download/v26.12.11/chairlift_26.12.11_linux_amd64.tar.gz	0	5	0	0	1
-bluefin/common.bst	common	yes	git_module+git_repo+local+patch+remote	26.12.2	https://github.com/projectbluefin/common.git	1	298	4	21	10
+bluefin/common.bst	common	yes	git_module+git_repo+patch+remote	26.12.2	https://github.com/projectbluefin/common.git	1	297	4	20	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
 bluefin/ddcutil.bst	ddcutil	yes	git_repo	3.0.2	https://github.com/rockowitz/ddcutil.git	0	10	0	0	1
 bluefin/deps.bst	deps	no				0	0	0	0	0
@@ -22,11 +22,12 @@ bluefin/firstboot-date.bst	firstboot-date	yes	local			0	6	0	4	2
 bluefin/firstboot-services.bst	firstboot-services	yes	local			0	3	0	1	0
 bluefin/fprintd-fingerprint-auth.bst	fprintd-fingerprint-auth	yes				0	1	0	0	0
 bluefin/fprintd-system-auth.bst	fprintd-system-auth	yes				0	1	0	0	0
-bluefin/ghostty.bst	ghostty	yes	local+patch+remote+tar	1.4.0	https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz	1	895	1	0	1
+bluefin/ghostty.bst	ghostty	yes	local+patch+remote+tar	1.4.0	https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz	1	894	1	0	1
 bluefin/glog.bst	glog	yes	git_repo	0.7.1	https://github.com/google/glog.git	0	6	0	0	0
 bluefin/gnome-epub-thumbnailer.bst	gnome-epub-thumbnailer	yes	git_repo	1.8	https://gitlab.gnome.org/GNOME/gnome-epub-thumbnailer.git	0	4	0	0	2
 bluefin/gnome-ponytail-daemon.bst	gnome-ponytail-daemon	yes	git_repo	0.0.12	https://gitlab.gnome.org/ofourdan/gnome-ponytail-daemon.git	0	5	0	1	0
 bluefin/gnome-shell-extensions.bst	gnome-shell-extensions	no				0	0	0	0	0
+bluefin/gnome-software-shim.bst	gnome-software-shim	yes	local			0	1	0	0	1
 bluefin/gtk4-layer-shell.bst	gtk4-layer-shell	yes	tar	1.3.0	https://github.com/wmww/gtk4-layer-shell/archive/refs/tags/v1.3.0.tar.gz	0	3	0	0	0
 bluefin/gum.bst	gum	yes	tar	2.0.2	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz	0	6	0	0	1
 bluefin/hyperv-daemons.bst	hyperv-daemons	yes	git_repo+local	7.3.11	https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git	0	14	0	3	4
@@ -39,7 +40,7 @@ bluefin/incus-deps/lxcfs.bst	lxcfs	yes	git_repo	6.0.6	https://github.com/lxc/lxc
 bluefin/incus-deps/raft.bst	raft	yes	git_repo	0.22.1	https://github.com/cowsql/raft.git	0	1	0	0	0
 bluefin/incus.bst	incus	yes	local+tar	7.8.0	https://github.com/lxc/incus/releases/download/v7.8.0/incus-7.8.0.tar.gz	0	90	0	5	2
 bluefin/intel-media-driver.bst	intel-media-driver	yes				0	1	0	0	0
-bluefin/just-overrides.bst	just-overrides	yes	local			0	4	0	0	0
+bluefin/just-overrides.bst	just-overrides	yes	local			0	3	0	0	0
 bluefin/kanata.bst	kanata	yes	cargo2+git_repo	1.13.0	https://github.com/jtroo/kanata.git	0	10	0	1	1
 bluefin/kexec-disable.bst	kexec-disable	yes				0	1	0	0	0
 bluefin/leveldb.bst	leveldb	yes	git_repo	1.23	https://github.com/google/leveldb.git	0	5	0	0	0

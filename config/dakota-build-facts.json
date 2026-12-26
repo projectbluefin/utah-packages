@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "529170f5282295ebe60a0d876935bac9fb8bdce3",
+ "dakota_revision": "cfaf29618d3bb7e656b07366e267f9f9dbccc42e",
  "refs": {
-  "dakota": "529170f5282295ebe60a0d876935bac9fb8bdce3",
+  "dakota": "cfaf29618d3bb7e656b07366e267f9f9dbccc42e",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
@@ -166,6 +166,9 @@
   },
   "bluefin/gnome-ponytail-daemon.bst": {
    "kind": "meson"
+  },
+  "bluefin/gnome-software-shim.bst": {
+   "kind": "manual"
   },
   "bluefin/gtk4-layer-shell.bst": {
    "kind": "meson",
