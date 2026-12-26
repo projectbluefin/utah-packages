@@ -818,7 +818,11 @@ package selection, digest/signature checks, or rejected-source reporting.
 Keep `cancel-in-progress: false` and the job's `timeout-minutes`: with
 cancellation on, a slow-upstream day made each run outlast the old 30-minute
 cron tick and be cancelled by the next, so for hours no run reported a mismatch
-at all (#445). GitHub keeps only one pending run per group, so nothing piles up.
+at all (#445). Set the timeout above the observed full-lock scan runtime with
+headroom: the scheduled job uses 100 minutes because recent successful scans
+took up to 51 minutes and the previous 60-minute ceiling silently cancelled
+the slow tail (#1512). GitHub keeps only one pending run per group, so nothing
+piles up.
 
 ## FIPS-mode OpenSSL refuses `hashlib.new('md5')`
 
