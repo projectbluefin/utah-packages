@@ -28,6 +28,7 @@ from tools.upstream_bump import (
     gnome_module,
     is_gnome_prerelease,
     is_prerelease,
+    is_prerelease_for,
     major,
     newest_stable,
     plan,
@@ -75,6 +76,15 @@ class VersionSpellingTests(unittest.TestCase):
     def test_a_final_release_is_not_a_prerelease(self) -> None:
         for version in ("51.0", "4.23.3", "1.58.2", "49.0"):
             self.assertFalse(is_prerelease(version), version)
+
+    def test_numeric_snapshots_are_prereleases_only_for_weston(self) -> None:
+        # Weston publishes development snapshots as x.y.9x with no marker;
+        # libdrm and libfprint ship stables with large micros on forge feeds.
+        for version in ("16.0.91", "16.0.92", "16.0.93"):
+            self.assertTrue(is_prerelease_for("weston", version), version)
+        self.assertFalse(is_prerelease_for("weston", "16.0.2"))
+        self.assertFalse(is_prerelease_for("libdrm", "2.4.134"))
+        self.assertFalse(is_prerelease_for("libfprint", "1.94.100"))
 
     def test_does_not_mistake_a_digit_run_for_a_prerelease(self) -> None:
         # "rc" inside a word is not a prerelease marker; the separator matters.
@@ -1756,6 +1766,45 @@ class ForgeProposalTests(unittest.TestCase):
     def test_prereleases_are_never_proposed(self):
         p = self.propose(["v2.3.0-rc1", "v2.2.1"])
         self.assertIsNone(p["latest"])
+
+    def test_weston_development_snapshots_are_not_proposed(self):
+        # The GitLab releases feed lists 16.0.91-93 with no alpha/beta/rc
+        # marker; each snapshot was proposed and held one at a time.
+        entry = {
+            "name": "weston",
+            "version": "16.0.2",
+            "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/"
+                   "16.0.2/downloads/weston-16.0.2.tar.xz",
+        }
+        feed = {"forge": "gitlab", "endpoint": "releases",
+                "host": "gitlab.freedesktop.org", "path": "wayland/weston"}
+        opener = fake_opener({
+            "https://gitlab.freedesktop.org/api/v4/projects/wayland%2Fweston/"
+            "releases?per_page=100": json.dumps(
+                [{"tag_name": tag} for tag in
+                 ("16.0.93", "16.0.92", "16.0.91", "16.0.2", "15.0.2")]
+            ).encode()
+        })
+        p = forge_proposal("weston", entry, feed, opener=opener)
+        self.assertIsNone(p["latest"])
+
+    def test_weston_takes_a_new_stable_over_a_newer_snapshot(self):
+        entry = {
+            "name": "weston",
+            "version": "16.0.2",
+            "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/"
+                   "16.0.2/downloads/weston-16.0.2.tar.xz",
+        }
+        feed = {"forge": "gitlab", "endpoint": "releases",
+                "host": "gitlab.freedesktop.org", "path": "wayland/weston"}
+        opener = fake_opener({
+            "https://gitlab.freedesktop.org/api/v4/projects/wayland%2Fweston/"
+            "releases?per_page=100": json.dumps(
+                [{"tag_name": tag} for tag in ("16.0.94", "16.0.3", "16.0.2")]
+            ).encode()
+        })
+        p = forge_proposal("weston", entry, feed, opener=opener)
+        self.assertEqual((p["kind"], p["latest"]), ("update", "16.0.3"))
 
     def test_nothing_newer_proposes_nothing(self):
         p = self.propose(["v2.2.1", "v2.1.0"])
