@@ -767,6 +767,12 @@ serves the locked bytes. When Fedora's lookaside never had the file, try
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
 it).
 
+When two recipes share an archive, check their source locks for matching
+filenames and SHA-512 digests. Each lock needs its own `fallback_urls` entry.
+For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
+Fedora lookaside copy. Download and hash that copy before reusing its URL in
+the second lock.
+
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
 against the project's own signature or checksum and what other distributions

@@ -1183,10 +1183,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.9.1",
-      "url": "https://github.com/dyne/frei0r/archive/v3.9.1/frei0r-plugins-3.9.1.tar.gz",
-      "filename": "frei0r-plugins-3.9.1.tar.gz",
-      "sha512": "4974dac82e7408524e3bc31b4741b3aacef3a1be6c246f21d2a5cdf6caebd377bc8df6d79d4ef2a282de93df01250cf9795c1a79fc0fe6deb66755f6096c6399"
+      "version": "3.9.2",
+      "url": "https://github.com/dyne/frei0r/archive/v3.9.2/frei0r-plugins-3.9.2.tar.gz",
+      "filename": "frei0r-plugins-3.9.2.tar.gz",
+      "sha512": "f625417127e837ed201d5bef75a12a61b273394893842e0a6f93a194b42bbdb374bcd3b5939bc94d3d92c8f5ae6c0e54cc16754664ffb07c42e1132550578f2b"
     },
     {
       "name": "fribidi",
@@ -3601,10 +3601,10 @@
     },
     {
       "name": "libgsf",
-      "version": "1.14.61",
-      "url": "https://download.gnome.org/sources/libgsf/1.14/libgsf-1.14.61.tar.xz",
-      "filename": "libgsf-1.14.61.tar.xz",
-      "sha512": "cd055f4d55c775ef95555bf603181dd9ea97bba55f9258130a23ed5e69b84efb9479c96f49d9b2151aa8adb5717093d7e1243288805da674bbef4498e665dd8a"
+      "version": "1.14.62",
+      "url": "https://download.gnome.org/sources/libgsf/1.14/libgsf-1.14.62.tar.xz",
+      "filename": "libgsf-1.14.62.tar.xz",
+      "sha512": "07a6f536d9c89f67a02e13a4b227caf60f0df7953d377c41d3bed0eec74155baa1090316f5ab8ccc270d8781c9aaf0cf828aa80436b07d65d2876b508dc22d60"
     },
     {
       "name": "libgsystemservice",
@@ -4224,10 +4224,10 @@
     },
     {
       "name": "librabbitmq",
-      "version": "0.18.1",
-      "url": "https://github.com/alanxz/rabbitmq-c/archive/v0.18.1/rabbitmq-c-0.18.1.tar.gz",
-      "filename": "rabbitmq-c-0.18.1.tar.gz",
-      "sha512": "73321a8eaf66654d87de6075b77feb13bda5d11b5402c31d9f9316acf4b880781323ecb3ce89606805817fa2115b3fd602f3e86204069610b4473496bc7d25e5"
+      "version": "0.18.2",
+      "url": "https://github.com/alanxz/rabbitmq-c/archive/v0.18.2/rabbitmq-c-0.18.2.tar.gz",
+      "filename": "rabbitmq-c-0.18.2.tar.gz",
+      "sha512": "9f1a0fbefa509bfc76d3980409f8f48550a283bba336729949e604b06d81957d0a98cf441fcfc8c5716d370a548477d951c66c3b403880204fa7e3f5dd962c0a"
     },
     {
       "name": "libraqm",
@@ -5516,10 +5516,10 @@
     },
     {
       "name": "ostree",
-      "version": "2026.7",
-      "url": "https://github.com/ostreedev/ostree/releases/download/v2026.7/libostree-2026.7.tar.xz",
-      "filename": "libostree-2026.7.tar.xz",
-      "sha512": "950f8efb61e3a2031ab2695c01890b2cbfb022c4c32d88a1d76a7d57dc9bcb331cd2ac7b9c000895ada44fe558aa5ea64d92b30e5fa7f61e2e13b7af8d04f381"
+      "version": "2026.8",
+      "url": "https://github.com/ostreedev/ostree/releases/download/v2026.8/libostree-2026.8.tar.xz",
+      "filename": "libostree-2026.8.tar.xz",
+      "sha512": "3c1bc90db9316d62ddd887fb3bd4b5c804e3e16c16e49ba56f2a0132e00a5daebae22baa8ed87096aac581a9209a33c38656a4293fe2a84edbd4b1512bf030c6"
     },
     {
       "name": "pam-u2f",
@@ -5717,7 +5717,10 @@
       "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
       "filename": "pipewire-1.6.12.tar.gz",
       "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
-      "stage": 6
+      "stage": 6,
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/pipewire/pipewire-1.6.12.tar.gz/sha512/4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533/pipewire-1.6.12.tar.gz"
+      ]
     },
     {
       "name": "pixman",
@@ -6202,10 +6205,10 @@
     },
     {
       "name": "python-pam",
-      "version": "2.1.2",
-      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.2/python-pam-2.1.2.tar.gz",
-      "filename": "python-pam-2.1.2.tar.gz",
-      "sha512": "40a0ca2ecb1488fc86a32f1ce94576f0f27cff8cfd52dea80b93fa099ac0c2d1a7c2aa99fbc2a968195e1e49b55bb2fa1d72248b285eefcc072c82469f8b9b02",
+      "version": "2.1.3",
+      "url": "https://github.com/FirefighterBlu3/python-pam/archive/v2.1.3/python-pam-2.1.3.tar.gz",
+      "filename": "python-pam-2.1.3.tar.gz",
+      "sha512": "724eda052d7c8a2618052267fd1b919e0ac93337cb819baf8d55bea2e849fc6c33dca1dad567dc63dc74c1e7d24077f2f0e6a7e28f103c8f33a517b5d2df1c48",
       "fallback_urls": []
     },
     {
@@ -7065,13 +7068,13 @@
     },
     {
       "name": "strace",
-      "version": "7.3",
-      "url": "https://strace.io/files/7.3/strace-7.3.tar.xz",
-      "filename": "strace-7.3.tar.xz",
+      "version": "7.4",
+      "url": "https://strace.io/files/7.4/strace-7.4.tar.xz",
+      "filename": "strace-7.4.tar.xz",
       "feed": "https://release-monitoring.org/project/4897",
-      "sha512": "177f6de73ba731cba4e71ea8407e663d8f96a4bd59b6aeba4db9b57c55b438d4b764b5f694ec4011e867ba70c55f75cecf6747b0afd0311aa4f23fc51a5351f6",
+      "sha512": "8dafeca8d74b119aed092a1048fd9f3d3a1b186874f3c2fc50cac446ce06a23f80b7fbc65d2edb453ef8707d3fb15d25ab2c9d2aae86f1d19b2f3b94c7c6fd4a",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/strace/strace-7.3.tar.xz/sha512/177f6de73ba731cba4e71ea8407e663d8f96a4bd59b6aeba4db9b57c55b438d4b764b5f694ec4011e867ba70c55f75cecf6747b0afd0311aa4f23fc51a5351f6/strace-7.3.tar.xz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/strace/strace-7.4.tar.xz/sha512/8dafeca8d74b119aed092a1048fd9f3d3a1b186874f3c2fc50cac446ce06a23f80b7fbc65d2edb453ef8707d3fb15d25ab2c9d2aae86f1d19b2f3b94c7c6fd4a/strace-7.4.tar.xz"
       ]
     },
     {
@@ -7747,10 +7750,10 @@
     },
     {
       "name": "wildmidi",
-      "version": "0.5.1",
-      "url": "https://github.com/Mindwerks/wildmidi/releases/download/wildmidi-0.5.1/wildmidi-0.5.1.tar.gz",
-      "filename": "wildmidi-0.5.1.tar.gz",
-      "sha512": "1b1950b766e9f59403f97cb8e6c046d3a862a44f9ce338e4648eec00bb6a8964a0042b32b6a27e73cf5bb77d46c5025c716e81188b2dd5b93bf6dc7fab6f8347"
+      "version": "0.5.2",
+      "url": "https://github.com/Mindwerks/wildmidi/releases/download/wildmidi-0.5.2/wildmidi-0.5.2.tar.gz",
+      "filename": "wildmidi-0.5.2.tar.gz",
+      "sha512": "f2307e67af8d23c7268bc58423327d89d86d7334fe0cf3deb5cec366aeeefdfb91a03868d9bfe725d93a1bb19fd2178205180e506b28721e771e001bc27ae61b"
     },
     {
       "name": "wireguard-tools",
