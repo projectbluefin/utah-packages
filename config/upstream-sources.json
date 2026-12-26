@@ -6767,13 +6767,10 @@
     },
     {
       "name": "simdutf",
-      "version": "9.3.3",
-      "url": "https://github.com/simdutf/simdutf/archive/v9.3.3/simdutf-9.3.3.tar.gz",
-      "filename": "simdutf-9.3.3.tar.gz",
-      "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
-      ]
+      "version": "9.6.0",
+      "url": "https://github.com/simdutf/simdutf/archive/v9.6.0/simdutf-9.6.0.tar.gz",
+      "filename": "simdutf-9.6.0.tar.gz",
+      "sha512": "37fc0cd9f58cf5a1dab769cb8d7521ac59d3ed10fce2333a6b20147e6602a24e6f430cd91869f67cdfcc87658aeb053a60de64182bb051ef244eb7fa8e22ad4f"
     },
     {
       "name": "slang",
