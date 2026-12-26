@@ -6,6 +6,10 @@
 #   hermetic_build.sh lock    online: render the mock config, let mock
 #                             resolve every BuildRequires (dynamic ones
 #                             included) and write buildroot_lock.json
+#   hermetic_build.sh preflight  optional, before lock: render the mock config
+#                             and record the state of the package
+#                             repositories in hermetic/snapshot; leaves
+#                             no snapshot when one cannot be read
 #   hermetic_build.sh build   materialize the lock into a local repository,
 #                             then build with no network at all
 #
@@ -16,6 +20,8 @@
 #
 # Environment: PACKAGE, FACTORY_REPO, DIST_BUMP, BUILDROOT_ICU77,
 # BOOTSTRAP_IMAGE (the pinned build root, from config/buildroot-image),
+# ROOT_CACHE_DIR (a directory shared between builds; when set, builds that see
+# the same repositories share mock's minimal root instead of each installing it),
 # HERMETIC_NET_ATTEMPTS (how many times each online step may run, default 4),
 # HERMETIC_NET_RETRY_BASE (first retry delay in seconds, default 5; each
 # later attempt triples it, as tools/dnf_backoff.sh does on the other lane).
@@ -140,9 +146,69 @@ render_config() {
   sha256sum "$H/mock.cfg" | tee "$H/mock.cfg.sha256"
 }
 
+# In the run's own directory: /work/cache outlives a run on Konflux, and a
+# snapshot left there would describe the wrong moment.
+SNAPSHOT=$H/snapshot
+preflight() {
+  install_tools
+  render_config
+  rm -f "$SNAPSHOT" "$SNAPSHOT.stable"
+  if python3 /tools/repo_snapshot.py "$H/mock.cfg" > "$SNAPSHOT.new"; then
+    mv "$SNAPSHOT.new" "$SNAPSHOT"
+  else
+    rm -f "$SNAPSHOT.new"
+  fi
+}
+
+# mock keeps the root it installs before any BuildRequires as one tarball. It
+# is the same for every package that renders the same mock.cfg against the same
+# repositories, and installing it is most of a lock (2 of 3 minutes, 2026-12-22).
+# The name covers all of that, so a tarball is only ever reused for a root mock
+# would have installed identically; anything else misses and installs afresh.
+MOCK_ROOT_CACHE=${MOCK_ROOT_CACHE:-/var/cache/mock/utah-hummingbird-x86_64/root_cache}
+shared_root() {
+  [ -n "${ROOT_CACHE_DIR:-}" ] && [ -s "$SNAPSHOT" ] || return 1
+  printf '%s/%s.tar.gz\n' "$ROOT_CACHE_DIR" "$( { cat "$SNAPSHOT"; cut -d' ' -f1 "$H/mock.cfg.sha256"
+    echo "$BOOTSTRAP_IMAGE"; rpm -q mock; } | sha256sum | cut -d' ' -f1)"
+}
+restore_root() {
+  shared=$(shared_root) && [ -s "$shared" ] || return 0
+  mkdir -p "$MOCK_ROOT_CACHE"
+  if cp "$shared" "$MOCK_ROOT_CACHE/cache.tar.gz" && gzip -t "$MOCK_ROOT_CACHE/cache.tar.gz"; then
+    # mock discards a root cache older than its configuration.
+    touch "$MOCK_ROOT_CACHE/cache.tar.gz"
+    chown -R mockbuilder:mock "$(dirname "$MOCK_ROOT_CACHE")"
+    echo "minimal root: shared copy $(basename "$shared")"
+  else
+    rm -f "$MOCK_ROOT_CACHE/cache.tar.gz"
+  fi
+}
+# Reuse is only sound when the repositories did not move while mock resolved.
+save_root() {
+  [ -s "$SNAPSHOT" ] || return 0
+  if [ "$(python3 /tools/repo_snapshot.py "$H/mock.cfg")" != "$(cat "$SNAPSHOT")" ]; then
+    echo "repositories changed during the lock; nothing shared"
+    return 0
+  fi
+  touch "$SNAPSHOT.stable"
+  shared=$(shared_root) || return 0
+  if [ -s "$shared" ] || [ ! -s "$MOCK_ROOT_CACHE/cache.tar.gz" ]; then
+    return 0
+  fi
+  mkdir -p "$ROOT_CACHE_DIR"
+  find "$ROOT_CACHE_DIR" -maxdepth 1 -name '*.tar.gz*' -mtime +7 -delete || true
+  part=$(mktemp "$shared.XXXXXX")
+  if cp "$MOCK_ROOT_CACHE/cache.tar.gz" "$part" && mv "$part" "$shared"; then
+    echo "minimal root: shared as $(basename "$shared")"
+  else
+    rm -f "$part"
+  fi
+}
+
 lock() {
   install_tools
   render_config
+  restore_root
   staged=/work/staged/$PACKAGE
   rm -rf "$staged" "$H/lock"
   mkdir -p "$staged"
@@ -184,6 +250,7 @@ open("/work/cache/humtag", "w").write(tags[0] + "\n")
 PY
   printf ".%s.bfin%s\n" "$(cat /work/cache/humtag)" "${DIST_BUMP:-}" > /work/cache/disttag
   ls "$H"/lock/*.src.rpm
+  save_root
 }
 
 # Rewrite every Fedora mirror URL in a lock to Fedora's redirector. Any path
@@ -435,6 +502,7 @@ build() {
 }
 
 case "$phase" in
+  preflight) preflight ;;
   lock) lock ;;
   build) build ;;
   *) echo "unknown phase $phase" >&2; exit 2 ;;
