@@ -17,14 +17,14 @@
 # Source0 in config/upstream-sources.json and sources, rebuild, and diff every
 # element below against the new tree. An element whose files changed name or
 # count fails the build (bst-heredoc.awk, or rpmbuild's unpackaged-file check).
-# Drop the systemd presets backport once the archive includes both presets.
+# Drop each backport once the archive includes its files.
 %global commit bf271777da1808627f775f1d8816db2a89a931ea
 %global shortcommit %(printf '%s\\n' %{commit} | cut -c1-7)
 %global gitdate 20261113
 
 Name:           dakota-config
 Version:        0^%{gitdate}git%{shortcommit}
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Project Bluefin Dakota configuration elements
 
 License:        MIT
@@ -32,6 +32,7 @@ URL:            https://github.com/projectbluefin/dakota
 Source0:        %{url}/archive/%{commit}/dakota-%{shortcommit}.tar.gz
 Source1:        bst-heredoc.awk
 Patch0:         dakota-systemd-presets.patch
+Patch1:         dakota-gnome-software-shim.patch
 
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
@@ -39,6 +40,7 @@ BuildRequires:  systemd-rpm-macros
 Requires:       %{name}-composefs-loop-udisks-ignore = %{version}-%{release}
 Requires:       %{name}-custom-command-menu-dconf = %{version}-%{release}
 Requires:       %{name}-firstboot-date = %{version}-%{release}
+Requires:       %{name}-gnome-software-shim = %{version}-%{release}
 Requires:       %{name}-kexec-disable = %{version}-%{release}
 Requires:       %{name}-network = %{version}-%{release}
 Requires:       %{name}-ntsync-modules-load = %{version}-%{release}
@@ -85,6 +87,15 @@ Records the installation date once the clock is synchronized, records the
 booted bootc image for unprivileged readers, and removes the bootc installer
 Flatpak from an installed system. The units are enabled by static
 multi-user.target.wants links, as in Dakota.
+
+%package gnome-software-shim
+Summary:        Open Bazaar from the GNOME app chooser (Dakota bluefin/gnome-software-shim.bst)
+Requires:       flatpak
+Conflicts:      gnome-software
+
+%description gnome-software-shim
+The GNOME app chooser runs gnome-software when users select Find More in
+Software. This helper opens the Bazaar Flatpak and forwards the search.
 
 %package kexec-disable
 Summary:        Disable kexec at boot (Dakota bluefin/kexec-disable.bst)
@@ -229,6 +240,10 @@ for unit in ublue-firstboot-date.path bluefin-remove-installer.service ublue-boo
   ln -s ../$unit %{buildroot}%{_unitdir}/multi-user.target.wants/$unit
 done
 
+# bluefin/gnome-software-shim.bst
+install -Dpm 0755 files/gnome-software-shim/gnome-software \
+  %{buildroot}%{_bindir}/gnome-software
+
 install -Dpm 0644 60-kexec-disable.conf %{buildroot}%{_sysctldir}/60-kexec-disable.conf
 install -Dpm 0644 bluefin-network.conf %{buildroot}%{_tmpfilesdir}/bluefin-network.conf
 install -Dpm 0644 ntsync.conf %{buildroot}%{_modulesloaddir}/ntsync.conf
@@ -312,6 +327,10 @@ dconf update &>/dev/null || :
 %{_unitdir}/multi-user.target.wants/ublue-booted-image.service
 %{_unitdir}/multi-user.target.wants/ublue-firstboot-date.path
 
+%files gnome-software-shim
+%license LICENSE
+%{_bindir}/gnome-software
+
 %files kexec-disable
 %license LICENSE
 %{_sysctldir}/60-kexec-disable.conf
@@ -370,6 +389,9 @@ dconf update &>/dev/null || :
 %{_datadir}/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf
 
 %changelog
+* Sat Dec 26 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-4
+- Backport Dakota's GNOME app chooser helper for Bazaar
+
 * Wed Dec 23 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-3
 - Package Dakota's bootc and CUPS systemd presets
 

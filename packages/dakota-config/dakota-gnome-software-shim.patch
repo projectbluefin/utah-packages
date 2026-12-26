@@ -1,0 +1,31 @@
+Backport the GNOME app chooser helper from projectbluefin/dakota@cfaf29618d3bb7e656b07366e267f9f9dbccc42e.
+
+diff --git a/files/gnome-software-shim/gnome-software b/files/gnome-software-shim/gnome-software
+new file mode 100755
+index 0000000..22193eb
+--- /dev/null
++++ b/files/gnome-software-shim/gnome-software
+@@ -0,0 +1,23 @@
++#!/bin/sh
++set -eu
++
++if ! flatpak info io.github.kolunmi.Bazaar >/dev/null 2>&1; then
++    echo "gnome-software: io.github.kolunmi.Bazaar is not installed" >&2
++    exit 1
++fi
++
++query=""
++for arg in "$@"; do
++    case "$arg" in
++        --search=*)
++            query="${arg#--search=}"
++            query="${query#*/}"
++            query="${query#x-}"
++            ;;
++    esac
++done
++
++if [ -n "$query" ]; then
++    exec flatpak run --command=bazaar-daemon io.github.kolunmi.Bazaar "--search-for=${query}"
++fi
++exec flatpak run --command=bazaar-daemon io.github.kolunmi.Bazaar
