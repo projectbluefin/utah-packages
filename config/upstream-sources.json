@@ -7681,12 +7681,13 @@
     {
       "name": "waypipe",
       "version": "0.11.3",
-      "url": "https://gitlab.freedesktop.org/mstoeckl/waypipe/-/archive/v0.11.3/waypipe-v0.11.3.tar.gz",
       "filename": "waypipe-v0.11.3.tar.gz",
       "sha512": "7edda08a0310d6552f588f66b0fe78b81fc2eaeef9884b084994cdfc350998456c371f6c547790c659311dedd30b23cee6510fb4d3b64fb0192c39a1fac18c77",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/waypipe/waypipe-v0.11.3.tar.gz/sha512/7edda08a0310d6552f588f66b0fe78b81fc2eaeef9884b084994cdfc350998456c371f6c547790c659311dedd30b23cee6510fb4d3b64fb0192c39a1fac18c77/waypipe-v0.11.3.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/mstoeckl/waypipe.git tag v0.11.3 (commit 3ea049b2d33cbf1000714c28b9668f8c244f70bd)",
+        "method": "git archive --format=tar --prefix=waypipe-v0.11.3/ of the pinned commit, compressed deterministically as waypipe-v0.11.3.tar.gz"
+      }
     },
     {
       "name": "webkitgtk",
