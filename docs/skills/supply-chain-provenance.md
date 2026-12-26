@@ -776,11 +776,32 @@ replace `url` and `fallback_urls` with a `generate` block; the digest, `sources`
 and spec do not change. The cost: the daily bump does not follow a `generate`
 entry, so a new version needs its commit pinned by hand.
 
+You can identify a re-packed file from the digest in the issue, even after the
+host settles: clone the project and hash
+`git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
+directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
+`<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
+source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
+and was served as `libglvnd-v1.7.0/` (#1650).
+
+`git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
+runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
+every lock that used it without a backup (#1650). A 403 is not an outage, so
+the package is `rejected`; the lock itself is good. Give every
+`git.kernel.org` snapshot a verified backup, and do not change its digest.
+
 When two recipes share an archive, check their source locks for matching
 filenames and SHA-512 digests. Each lock needs its own `fallback_urls` entry.
 For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
 Fedora lookaside copy. Download and hash that copy before reusing its URL in
 the second lock.
+
+Do not wait for each lock to fail in turn. When one host re-packs its archives,
+list every `/-/archive/` lock on that host without `fallback_urls`, and add a
+verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
+(#1666) got its Fedora copy that way. Files a project uploaded itself
+(`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
+this re-packing does not affect them.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
