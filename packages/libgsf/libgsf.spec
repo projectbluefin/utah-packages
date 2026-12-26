@@ -5,7 +5,7 @@
 %endif
 
 Name: libgsf
-Version: 1.14.61
+Version: 1.14.62
 Release: %autorelease
 Summary: GNOME Structured File library
 
