@@ -62,13 +62,14 @@ JSON containing:
 - prepared build-root image digest;
 - sorted, de-duplicated resolved build-root NEVRAs;
 - complete disttag, including any local rebuild suffix;
-- digest of every file and relative path in `tools/` and `.tekton/` (generated
-  local artifacts such as `__pycache__`, `.pyc` files and
-  `tools/fetch-artifacts/node_modules` are ignored).
+- digest of the tools a build runs (`BUILD_TOOLS` in
+  `tools/package_cache_key.py`) and of every file in `.tekton/`.
 
-Hashing `tools/` and `.tekton/` (schema 3) keeps tooling and pipeline changes
-from reusing an RPM built by different tooling, including the Konflux task and
-the cache-key script itself.
+Hashing those (schema 4) keeps tooling and pipeline changes from reusing an RPM
+built by different tooling, including the Konflux task and the cache-key script
+itself. Schema 3 hashed all of `tools/`, so an edit to a script no build runs
+recompiled every package. `tests/test_build_tools.py` follows what the build
+lanes run and fails when `BUILD_TOOLS` misses a file.
 
 The published factory image digest is deliberately not a field (schema 2). The
 resolved root already records the exact NEVR of every package the build took
@@ -133,7 +134,7 @@ dependency actually changed.
 - Never restore stale or directly changed packages.
 - Never compute a key before dependency resolution or from an empty root.
 - Never omit recipe paths, the build-root digest, resolved NEVRAs, disttag, or
-  the `tools/` + `.tekton/` tooling digest from the key. Do not add the factory
+  the `BUILD_TOOLS` + `.tekton/` tooling digest from the key. Do not add the factory
   image digest back (see above).
 - Never treat a cache outage as a package-build failure.
 - Never delay cache publication until the final publish job.

@@ -199,6 +199,11 @@ the reference when Fedora has one. Seen so far:
   `sources`, and drop `%gpgverify` and its Sources from the spec (fish
   4.9.3, libdisplay-info 0.4.0). `forge_planned_entry()` moves
   `signature_url` with the tarball, so later bumps stay automatic.
+  When upstream rotates its signing key, keep the old key in the same file
+  until the locked version is signed by the new one. Import both keys into a
+  temporary `GNUPGHOME` and export them together; gpg reads only the first
+  block of two armored files joined with `cat`. fish 4.10.0 failed the daily
+  bump this way.
 
 - A new test can need a new build tool too. sso-mib 0.10.2's `client-app`
   test runs a private bus with GTestDBus, which spawns `dbus-daemon`, so
@@ -523,13 +528,22 @@ Constraints that shaped it, so they are not rediscovered:
   43825333649 held 16 good bumps while the Hummingbird package server was
   down (#1179). When a lane's online step (hermetic `online`, container
   `with_backoff` in `tools/dnf_backoff.sh`) runs out of retries with a
-  download error in its output,
+  download error in its output, or when `tools/source_pipeline.py` cannot
+  fetch a named package's main source from any configured address (including
+  a host outage, challenge page, HTTP/TLS error, or SHA-512 mismatch such as
+  GitLab re-packing `/-/archive/` bytes, #1661),
   it writes `work/reports/infra-failure`; `build-stage.yml` uploads it as
   `infra-s<stage>-<package>`, `publish_gate.py report
   --infra-failed-output` names those packages, and `rebuild-rpms.yml`
   exposes them as `infra_failed`. If that list is non-empty or missing,
-  `holdable` holds nothing and the comment names the outage; the next
-  daily bump retries. The container helper marks only terminal download
+  `holdable` holds nothing and the comment names the affected packages
+  (and warns to compare any `SHA-512 mismatch` against the upstream tag
+  before re-pinning); the next daily bump retries. In `source_pipeline.py`,
+  the build still fails and blocks the merge, while a failed signature, a
+  file absent from the upstream SHA-256 manifest, a failed bundled extra
+  source, a non-outage generator failure, or a full-inventory audit never
+  writes `infra-failure`.
+  The container helper marks only terminal download
   errors. The hermetic helper checks the combined log from every attempt
   in the same step, so it still sees an early outage if the remaining
   attempts fail on a corrupt download. Dependency errors take precedence

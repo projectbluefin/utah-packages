@@ -491,7 +491,11 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
         text = (self.tmp / "c.md").read_text()
-        self.assertIn("package-server outage", text)
+        self.assertIn("could not download what they need", text)
+        self.assertIn("SHA-512 mismatch", text)
+        self.assertIn("tampered upstream", text)
+        self.assertNotIn("package-server outage", text)
+        self.assertNotIn("nothing needs fixing", text)
         self.assertIn("held", text)
         self.assertNotIn("bumped packages failed to build", text)
 
@@ -503,7 +507,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(json.loads((self.tmp / "h.json").read_text()), [])
         text = (self.tmp / "c.md").read_text()
-        self.assertIn("package-server outage, not a recipe failure: `fish`", text)
+        self.assertIn("does not match its lock): `fish`", text)
         self.assertIn("bumped packages failed to build: `gtk4`", text)
 
     def trim(self, head: str, hold: str) -> tuple[int, str, str]:

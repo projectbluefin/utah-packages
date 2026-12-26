@@ -145,45 +145,52 @@ class ToolingDigestTests(unittest.TestCase):
             return pck.tooling_digest(root)
 
     def test_a_recipe_only_tree_has_a_stable_digest(self):
-        files = {"tools/build.sh": b"one", ".tekton/task.yaml": b"two"}
+        files = {"tools/hermetic_build.sh": b"one", ".tekton/task.yaml": b"two"}
         self.assertEqual(self.digest(files), self.digest(files))
 
     def test_changing_a_tool_changes_the_key(self):
         self.assertNotEqual(
-            self.digest({"tools/build.sh": b"one"}),
-            self.digest({"tools/build.sh": b"two"}),
+            self.digest({"tools/hermetic_build.sh": b"one"}),
+            self.digest({"tools/hermetic_build.sh": b"two"}),
         )
 
     def test_changing_a_pipeline_file_changes_the_key(self):
         self.assertNotEqual(
-            self.digest({"tools/build.sh": b"x", ".tekton/task.yaml": b"one"}),
-            self.digest({"tools/build.sh": b"x", ".tekton/task.yaml": b"two"}),
+            self.digest({"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"one"}),
+            self.digest({"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"two"}),
         )
 
     def test_adding_or_renaming_a_file_changes_the_key(self):
         self.assertNotEqual(
-            self.digest({"tools/build.sh": b"x"}),
-            self.digest({"tools/build.sh": b"x", "tools/extra.sh": b""}),
+            self.digest({"tools/hermetic_build.sh": b"x"}),
+            self.digest({"tools/hermetic_build.sh": b"x", "tools/dnf_backoff.sh": b""}),
         )
         self.assertNotEqual(
-            self.digest({"tools/one.sh": b"x"}),
-            self.digest({"tools/two.sh": b"x"}),
+            self.digest({"tools/dist_bump.py": b"x"}),
+            self.digest({"tools/mock_config.py": b"x"}),
         )
 
     def test_a_missing_pipeline_tree_is_allowed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tools").mkdir()
-            (root / "tools/build.sh").write_bytes(b"x")
+            (root / "tools/hermetic_build.sh").write_bytes(b"x")
             self.assertRegex(pck.tooling_digest(root), r"^[0-9a-f]{64}$")
 
     def test_generated_local_artifacts_do_not_change_the_key(self):
-        base = {"tools/build.sh": b"x", ".tekton/task.yaml": b"y"}
+        base = {"tools/hermetic_build.sh": b"x", ".tekton/task.yaml": b"y"}
         generated = dict(base)
         generated["tools/__pycache__/build.cpython-313.pyc"] = b"bytecode"
         generated["tools/fetch-artifacts/node_modules/pkg/index.js"] = b"js"
         generated["tools/.pytest_cache/README.md"] = b"cache"
         self.assertEqual(self.digest(base), self.digest(generated))
+
+    def test_a_tool_no_build_runs_does_not_change_the_key(self):
+        base = {"tools/hermetic_build.sh": b"x"}
+        self.assertEqual(
+            self.digest(base),
+            self.digest({**base, "tools/dakota_repin.py": b"y"}),
+        )
 
     def test_the_real_repository_hashes(self):
         first = pck.tooling_digest(ROOT)
