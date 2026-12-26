@@ -787,6 +787,13 @@ For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
 Fedora lookaside copy. Download and hash that copy before reusing its URL in
 the second lock.
 
+Do not wait for each lock to fail in turn. When one host re-packs its archives,
+list every `/-/archive/` lock on that host without `fallback_urls`, and add a
+verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
+(#1666) got its Fedora copy that way. Files a project uploaded itself
+(`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
+this re-packing does not affect them.
+
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
 against the project's own signature or checksum and what other distributions
