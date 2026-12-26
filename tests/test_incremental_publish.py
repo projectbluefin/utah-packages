@@ -21,6 +21,7 @@ one Fedora and Hummingbird follow, and this proves it:
 import copy
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -498,7 +499,7 @@ class SeedImageVerificationTests(unittest.TestCase):
     def test_seed_step_verifies_cosign_signature(self):
         script = self._step_script("Verify and seed repository")
         self.assertIn(
-            'bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp"',
+            'bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp" any',
             script,
         )
         verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
@@ -536,14 +537,16 @@ class SeedImageVerificationTests(unittest.TestCase):
 
     def test_seed_step_verifies_the_pulled_digest_not_the_tag(self):
         script = self._step_script("Verify and seed repository")
-        verify_line = next(
-            line for line in script.splitlines()
-            if "tools/verify_factory_seed.sh" in line
-        )
-        # Must verify the resolved ref@digest variable, never a bare
+        # Both candidate seeds are ref@digest variables, never a bare
         # "image:tag" -- the tag can move again after the check.
-        self.assertIn("$current", verify_line)
-        self.assertNotIn(":$tag", verify_line)
+        verify_calls = [
+            line.strip() for line in script.splitlines()
+            if "tools/verify_factory_seed.sh" in line
+        ]
+        self.assertEqual(verify_calls, [
+            'bash tools/verify_factory_seed.sh "$current" "$PUBLISH_TAG" "$identity_regexp" any \\',
+            '&& bash tools/verify_factory_seed.sh "$EXPECTED_IMAGE" "" "$identity_regexp"; then',
+        ])
 
     def test_cosign_verify_precedes_container_copy(self):
         script = self._step_script("Verify and seed repository")
@@ -553,13 +556,14 @@ class SeedImageVerificationTests(unittest.TestCase):
             "the image must be verified before anything is copied out of it",
         )
 
-    def test_only_unsigned_canary_seeds_are_discarded(self):
+    def test_only_a_missing_signature_is_discarded(self):
         script = self._step_script("Verify and seed repository")
         self.assertIn('if [ "$verify_status" -eq 20 ]; then', script)
         self.assertIn("current=", script)
         self.assertIn('elif [ "$verify_status" -ne 0 ]; then', script)
         verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
         self.assertIn('[[ "$publish_tag" =~ ^canary-[[:alnum:]._-]+$ ]]', verifier)
+        self.assertIn('recover_any_unsigned=${4:-}', verifier)
         self.assertIn("grep -Fq 'Error: no signatures found'", verifier)
 
     def test_cosign_is_installed_before_the_seed_step(self):
@@ -581,6 +585,168 @@ class SeedImageVerificationTests(unittest.TestCase):
         # any credentials the pull used.
         self.assertIn("DOCKER_CONFIG", step.get("env", {}))
         self.assertIn("--authfile", step["run"])
+
+
+class UnsignedSeedRecoveryTests(unittest.TestCase):
+    """An unsigned tag must unblock publication, never be carried forward.
+
+    ``cosign sign`` fails after ``podman push`` when Sigstore is briefly
+    down (utah-packages#1470). The tag then points at an unsigned image and
+    every later seed check died on "no signatures found" -- the shared `pass1
+    / publish / publish` failure in #1476. The step runs here against stubbed
+    ``podman`` and ``cosign`` to prove what it does next: fall back to the
+    signed image prepare witnessed, publish a fresh repository for a branch
+    tag, and refuse only when the consumer tag has no signed seed left. No
+    case copies bytes out of the unsigned image.
+    """
+
+    IMAGE = "ghcr.io/projectbluefin/utah-packages"
+    A = IMAGE + "@sha256:aaa"
+    B = IMAGE + "@sha256:bbb"
+
+    @classmethod
+    def setUpClass(cls):
+        workflow = load_workflow(PUBLISH_WORKFLOW)
+        steps = workflow["jobs"]["publish"]["steps"]
+        cls.script = next(
+            step["run"] for step in steps
+            if "Verify and seed repository" in str(step.get("name", ""))
+        )
+
+    def _run(self, *, signed, expected="", publish_tag="", ref="refs/heads/chore/dakota-repin",
+             label_run="", cosign_error="", digest="sha256:aaa"):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            bin_dir = tmp / "bin"
+            bin_dir.mkdir()
+            calls = tmp / "calls.log"
+            created = tmp / "created"
+            run_dir = tmp / "run"
+            run_dir.mkdir()
+            # The step invokes tools/verify_factory_seed.sh by a workspace
+            # path, so the sandbox needs the real tools directory.
+            (run_dir / "tools").symlink_to(Path(__file__).resolve().parent.parent / "tools")
+
+            (bin_dir / "podman").write_text(
+                "#!/usr/bin/env bash\n"
+                "set -u\n"
+                'echo "podman $*" >> "$CALLS"\n'
+                'case "$1" in\n'
+                "  login) exit 0 ;;\n"
+                "  pull) exit 0 ;;\n"
+                "  image)\n"
+                '    fmt="${5:-}"\n'
+                '    case "$fmt" in\n'
+                '      *RepoDigests*) printf \'%s\\n\' "' + self.IMAGE + '@${PODMAN_DIGEST}" ;;\n'
+                '      *factory.run*) printf \'%s\' "${LABEL_RUN:-}" ;;\n'
+                '      *json*) printf \'{}\\n\' ;;\n'
+                "      *) printf '\\n' ;;\n"
+                "    esac ;;\n"
+                '  create) printf \'%s\' "$2" > "$CREATED"; printf \'cid\\n\' ;;\n'
+                '  cp) cat "$CREATED" > "${PWD}/repository/seed-source" ;;\n'
+                "  rm) exit 0 ;;\n"
+                "  *) exit 0 ;;\n"
+                "esac\n"
+            )
+            (bin_dir / "cosign").write_text(
+                "#!/usr/bin/env bash\n"
+                "set -u\n"
+                'echo "cosign $*" >> "$CALLS"\n'
+                'if [ -n "${COSIGN_ERROR:-}" ]; then\n'
+                '  printf \'%s\\n\' "$COSIGN_ERROR" >&2\n'
+                "  exit 10\n"
+                "fi\n"
+                'case ",${SIGNED:-}," in\n'
+                '  *",${2:-},"*) printf \'Verified OK\\n\'; exit 0 ;;\n'
+                "esac\n"
+                'printf \'Error: no signatures found\\n\' >&2\n'
+                "exit 10\n"
+            )
+            for stub in (bin_dir / "podman", bin_dir / "cosign"):
+                stub.chmod(0o755)
+
+            env = {
+                "PATH": f"{bin_dir}:/usr/bin:/bin",
+                "CALLS": str(calls),
+                "CREATED": str(created),
+                "GITHUB_TOKEN": "token",
+                "ACTOR": "someone",
+                "REPOSITORY": "projectbluefin/utah-packages",
+                "REPOSITORY_OWNER": "projectbluefin",
+                "REF_NAME": ref.removeprefix("refs/heads/"),
+                "REF": ref,
+                "DOCKER_CONFIG": str(tmp / "docker"),
+                "EXPECTED_IMAGE": expected,
+                "PUBLISH_TAG": publish_tag,
+                "GITHUB_RUN_ID": "4242",
+                "PODMAN_DIGEST": digest,
+                "SIGNED": ",".join(signed),
+                "LABEL_RUN": label_run,
+                "COSIGN_ERROR": cosign_error,
+            }
+            result = subprocess.run(
+                ["bash", "-c", self.script],
+                cwd=run_dir, env=env, capture_output=True, text=True, timeout=60,
+            )
+            seed = None
+            if created.exists():
+                seed = created.read_text()
+            return result, seed
+
+    def test_a_signed_seed_is_copied_from_its_digest(self):
+        result, seed = self._run(signed=[self.A], expected=self.A)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(seed, self.A)
+
+    def test_an_unsigned_seed_falls_back_to_the_signed_prepare_time_image(self):
+        result, seed = self._run(
+            signed=[self.B], expected=self.B, label_run="4242",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(seed, self.B, "must seed from prepare's signed digest, not the unsigned tag")
+        self.assertIn(self.B, result.stdout)
+
+    def test_an_unsigned_branch_tag_publishes_a_fresh_repository(self):
+        result, seed = self._run(
+            signed=[], expected=self.A, publish_tag="canary-pr1465",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(seed, "nothing verified, so nothing may be copied")
+        self.assertIn("publishing a new repository", result.stdout)
+
+    def test_an_unsigned_plain_branch_tag_publishes_fresh_after_prepare_drops_the_witness(self):
+        # prepare resolves the unsigned branch tag, finds it unsigned, and
+        # hands publish the same digest as its seed with no publish_tag.
+        # The freshness guard must see them equal (not "advanced") and the
+        # recovery must write a fresh repository, which is #1476's plain
+        # branch run.
+        result, seed = self._run(signed=[], expected=self.A)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(seed, "nothing verified, so nothing may be copied")
+        self.assertIn("publishing a new repository", result.stdout)
+        self.assertNotIn("factory image advanced", result.stdout + result.stderr)
+
+    def test_an_unsigned_consumer_tag_is_refused(self):
+        result, seed = self._run(signed=[], expected=self.A, ref="refs/heads/main")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIsNone(seed)
+        self.assertIn("refusing to publish over it", result.stderr)
+
+    def test_a_canary_on_main_is_not_the_consumer_tag(self):
+        result, seed = self._run(
+            signed=[], expected=self.A, ref="refs/heads/main", publish_tag="canary-main",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(seed)
+
+    def test_a_foreign_signature_is_not_worked_around(self):
+        result, seed = self._run(
+            signed=[self.A], expected=self.B, label_run="4242",
+            cosign_error="Error: no matching signatures: none of the expected identities matched",
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIsNone(seed)
+        self.assertIn("did not verify", result.stderr)
 
 
 if __name__ == "__main__":

@@ -276,6 +276,15 @@ jobs:
           python3 -m unittest discover -s tests -v
       - name: Install zstandard
         run: pip install --disable-pip-version-check --quiet 'zstandard==0.25.0'
+      # The factory image is verified below before it is handed to any
+      # load-factory-repo call, so an unsigned tag is classified once here
+      # instead of failing the first action that touches it.
+      - name: Install cosign
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
+          echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
+          sudo install -m 0755 cosign /usr/local/bin/cosign
       # Pulled once for the whole run, then handed to every job as an
       # artifact. Two things this fixes that a digest pin cannot: the image
       # cannot rot between the pin being written and the run starting, and it
@@ -363,6 +372,7 @@ jobs:
         id: factory_image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
           REPOSITORY_OWNER: ${{ github.repository_owner }}
           REF_NAME: ${{ github.ref_name }}
           REF: ${{ github.ref }}
@@ -389,6 +399,7 @@ jobs:
           fi
           echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "$ACTOR" --password-stdin \
             || echo "::warning title=ghcr login failed::resolving the factory image anonymously"
+          mkdir -p work
           # A tag, or a digest (sha256:...) -- the canary pins one run's
           # published image by digest so another pass cannot move it.
           resolve() {
@@ -423,11 +434,61 @@ jobs:
           if [ -z "$resolved" ] && [ -z "$NO_FACTORY" ]; then
             echo "::warning title=no factory image::nothing is published for this ref or main, so nothing can be skipped as already built"
           fi
+          # The seed is what publish will start from, and publish verifies it
+          # itself before copying anything. Keep the digest prepare witnessed
+          # even when the check below finds it unsigned: publish's freshness
+          # guard compares it against the tag it sees, so "prepare saw this
+          # digest" is the fact it needs, trusted or not. Clearing it would
+          # read as "prepare witnessed nothing" and skip that guard.
           if [ -n "$PUBLISH_TAG" ]; then
             test "$PUBLISH_TAG" != latest
             read -r seed _ <<<"$(resolve "$PUBLISH_TAG")" || true
           else
             seed="$resolved"
+          fi
+          # An existing tag is not a witness until this repository's publish
+          # has signed it (repeated mistake 19). Every load-factory-repo call
+          # enforces that, but prepare runs first: an unsigned tag -- a
+          # `cosign sign` that failed after `podman push` in a Sigstore
+          # outage (#1470), or a foreign push -- failed prepare itself with
+          # "no signatures found", so publish's own seed recovery never ran
+          # and a new run on a plain branch still wedged (#1476). Classify
+          # the image here exactly as the publish seed check does, and hand
+          # the rest of the run the same decision:
+          #   * only "no signatures found" is unsigned; a signature by an
+          #     unexpected identity, or a registry error, is not ours to
+          #     work around;
+          #   * an unsigned branch tag, canary tag, or factory_tag digest
+          #     resolves no factory image at all, so nothing is skipped and
+          #     publish writes a fresh repository from this run's artifacts;
+          #   * `latest` with no publish_tag on main is the consumer tag.
+          #     With no signed seed left there is no trusted state to extend,
+          #     so refuse now instead of after hours of builds.
+          if [ -n "$resolved" ]; then
+            repository_pattern=$(printf '%s' "$REPOSITORY" | sed 's/[.]/[.]/g')
+            signer_pattern=$(printf '%s' "$signer_ref" | sed 's/[.]/[.]/g')
+            if cosign verify "$resolved" \
+                --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+                --certificate-identity-regexp "^https://github[.]com/${repository_pattern}/[.]github/workflows/(rebuild-rpms|publish-repository)[.]yml@${signer_pattern}\$" \
+                2>work/factory-verify.err; then
+              :
+            elif grep -q 'no signatures found' work/factory-verify.err; then
+              if [ -z "$PUBLISH_TAG" ] && [ "$REF" = "refs/heads/main" ] \
+                  && [ "$matched_tag" = latest ]; then
+                echo "::error title=unsigned consumer tag::${resolved} has no cosign signature, and no signed image from this run can replace it; the consumer tag will not be overwritten from untrusted bytes"
+                echo "the consumer tag is unsigned; refusing to publish over it" >&2
+                echo "  seen at: ${resolved}" >&2
+                echo "re-sign or delete the unsigned tag (a human must decide), then rerun" >&2
+                exit 1
+              fi
+              echo "::warning title=unsigned factory image::${resolved} has no cosign signature (a signing outage after push, or a foreign push); nothing is skipped as already built, and publish will write a fresh repository"
+              resolved=
+              signer_ref=
+            else
+              cat work/factory-verify.err >&2
+              echo "the factory image did not verify; refusing to build against it" >&2
+              exit 1
+            fi
           fi
           echo "factory repository: ${resolved:-<none>}"
           echo "publish seed:       ${seed:-<none>}"
@@ -439,7 +500,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           # The state label (tools/factory_state.py) is what prepare selects
           # against: the inputs every published build was made from.
-          mkdir -p work
           if [ -n "$resolved" ]; then
             docker image inspect "$resolved" --format '{{json .Config.Labels}}' > work/factory-labels.json
           else
