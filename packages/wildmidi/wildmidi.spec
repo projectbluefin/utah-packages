@@ -1,5 +1,5 @@
 Name:           wildmidi
-Version:        0.5.1
+Version:        0.5.2
 Release:        1%{?dist}
 Summary:        Softsynth midi player
 License:        GPL-3.0-or-later
@@ -75,6 +75,9 @@ ln -s ../timidity.cfg $RPM_BUILD_ROOT%{_sysconfdir}/%{name}/%{name}.cfg
 
 
 %changelog
+* Sat Dec 26 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.5.2-1
+- Update to 0.5.2
+
 * Sat Dec 05 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.5.1-1
 - Update to 0.5.1
 - Drop patches for upstream PRs 293 and 294, merged in this release
