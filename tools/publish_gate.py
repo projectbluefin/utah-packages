@@ -72,6 +72,10 @@ RPM_ARTIFACT = re.compile(r"^rpm-s(?P<stage>\d+)-(?P<package>.+)$")
 # be downloaded after every retry: no build ran, so its failure says nothing
 # about the recipe.
 INFRA_ARTIFACT = re.compile(r"^infra-s(?P<stage>\d+)-(?P<package>.+)$")
+# The marker build-stage.yml uploads when a package's primary upstream source
+# could not be downloaded from any configured address: per-package, before any
+# build ran, unlike a shared package-server outage (#1663).
+SOURCE_ARTIFACT = re.compile(r"^source-s(?P<stage>\d+)-(?P<package>.+)$")
 
 
 def rebuild_stages(workflow: dict) -> tuple[str, ...]:
@@ -226,6 +230,19 @@ def failures_from_artifacts(
     return sorted((set(build_list) - built) | (losers & set(build_list)))
 
 
+def _marked_failures_from_artifacts(
+    failed: list[str], artifact_names: list[str], prefix: str, pattern: re.Pattern[str]
+) -> list[str]:
+    marked = set()
+    for name in artifact_names:
+        if not name.startswith(prefix):
+            continue
+        match = pattern.match(name[len(prefix):])
+        if match:
+            marked.add(match["package"])
+    return sorted(marked & set(failed))
+
+
 def infra_failures_from_artifacts(
     failed: list[str], artifact_names: list[str], prefix: str
 ) -> list[str]:
@@ -235,14 +252,20 @@ def infra_failures_from_artifacts(
     so ``failed`` alone cannot tell them apart (#1179). The build lanes upload
     ``infra-s<stage>-<package>`` when an online step exhausts its retries.
     """
-    infra = set()
-    for name in artifact_names:
-        if not name.startswith(prefix):
-            continue
-        match = INFRA_ARTIFACT.match(name[len(prefix):])
-        if match:
-            infra.add(match["package"])
-    return sorted(infra & set(failed))
+    return _marked_failures_from_artifacts(failed, artifact_names, prefix, INFRA_ARTIFACT)
+
+
+def source_failures_from_artifacts(
+    failed: list[str], artifact_names: list[str], prefix: str
+) -> list[str]:
+    """The failed packages whose primary upstream source could not be fetched.
+
+    Unlike ``infra_failures_from_artifacts`` (a shared package-server outage),
+    a source download failure belongs to that package alone (#1663). The build
+    stage uploads ``source-s<stage>-<package>`` when ``source_pipeline.py``
+    fails to fetch the main source from any configured address.
+    """
+    return _marked_failures_from_artifacts(failed, artifact_names, prefix, SOURCE_ARTIFACT)
 
 
 def undownloaded(
@@ -723,6 +746,9 @@ def _cli_report(args: argparse.Namespace) -> int:
     if args.infra_failed_output:
         infra = infra_failures_from_artifacts(failed, names, args.prefix)
         args.infra_failed_output.write_text(json.dumps(infra) + "\n")
+    if args.source_failed_output:
+        source = source_failures_from_artifacts(failed, names, args.prefix)
+        args.source_failed_output.write_text(json.dumps(source) + "\n")
     if args.verdict_output:
         args.verdict_output.write_text(json.dumps(
             verdict_marker(body), separators=(",", ":")) + "\n")
@@ -778,6 +804,7 @@ def main(argv: list[str] | None = None) -> int:
     report_cmd.add_argument("--output", type=Path, required=True)
     report_cmd.add_argument("--failed-output", type=Path, required=True)
     report_cmd.add_argument("--infra-failed-output", type=Path)
+    report_cmd.add_argument("--source-failed-output", type=Path)
     report_cmd.add_argument("--verdict-output", type=Path,
                             help="the failed and withheld lists, as `verdict` prints them")
     marker_cmd = commands.add_parser("marker")

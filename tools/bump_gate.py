@@ -20,23 +20,28 @@ are tested rather than restated in shell:
         what stops the next daily bump re-proposing the held versions.
 
     bump_gate.py decide --bumped JSON --build-list JSON --failed JSON
+                        [--infra-failed JSON] [--source-failed JSON]
                         --result RESULT --sha SHA --run-url URL --comment FILE
-                        --failed-output FILE --hold-output FILE [--holds-only]
-                        [--branch BRANCH]
+                        --failed-output FILE --hold-output FILE
+                        [--drop-output FILE] [--holds-only] [--branch BRANCH]
         exit 0 only when the build job succeeded, every bumped package was
         selected, and none failed (or, with --holds-only, when nothing was
         bumped and nothing was built). Otherwise exit 1 and write the pull
         request comment naming why, with a marker so a repeat of the same
         verdict on the same commit is not posted twice. --hold-output gets
-        the bumped packages to hold, non-empty only on bump/upstream-sources
-        and only when the failure is nothing but some bumped packages failing
-        to build (see holdable).
+        the bumped packages to hold and --drop-output gets the bumped packages
+        whose primary source download failed to drop without holding, non-empty
+        only on bump/upstream-sources and only when the failure is nothing but
+        bumped packages failing to build or download their source (see
+        trimmable).
 
-    bump_gate.py trim --head SHA --base REV --hold JSON --run-url URL
-        in a checkout of SHA, take the held packages' lock entries and
-        recipe directories back to REV and record each in
-        config/bump-holds.json with the version that failed. The result is a
-        strict subset of the bump plus the holds, for the caller to commit,
+    bump_gate.py trim --head SHA --base REV [--hold JSON] [--drop JSON]
+                      --run-url URL
+        in a checkout of SHA, take the held and dropped packages' lock entries
+        and recipe directories back to REV, and record each held package in
+        config/bump-holds.json with the version that failed (dropped packages
+        are not held, so the next daily bump retries them). The result is a
+        strict subset of the bump plus any holds, for the caller to commit,
         push on top of SHA, and gate again.
 
     bump_gate.py carry-holds --base REV --main REV --branch REV
@@ -174,6 +179,7 @@ class Verdict:
     failed: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
     outage: list[str] = field(default_factory=list)
+    source_failed: list[str] = field(default_factory=list)
 
 
 def _names(raw: str) -> list[str] | None:
@@ -188,12 +194,13 @@ def _names(raw: str) -> list[str] | None:
 
 
 def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
-            infra_failed_raw: str = "[]") -> Verdict:
+            infra_failed_raw: str = "[]", source_failed_raw: str = "[]") -> Verdict:
     """Merge only when every bumped package was built by a successful run."""
     wanted = _names(bumped_raw)
     build_list = _names(build_list_raw)
     failed = _names(failed_raw)
     infra = _names(infra_failed_raw)
+    source = _names(source_failed_raw)
     reasons = []
     if not wanted:
         reasons.append("no bumped packages were named, so there is nothing the build proved")
@@ -205,6 +212,8 @@ def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
         reasons.append("the build did not report which packages failed")
     if infra is None:
         reasons.append("the build did not report which packages failed on the network")
+    if source is None:
+        reasons.append("the build did not report which packages failed downloading their source")
     outage = sorted(set(infra or []))
     if outage:
         reasons.append(
@@ -212,11 +221,19 @@ def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
             "a package-server outage, not a recipe failure: "
             + ", ".join(f"`{n}`" for n in outage)
         )
-    names = sorted((set(failed or []) - set(outage)) & set(wanted or [])) if failed else []
+    source_outage = sorted(set(source or []) - set(outage))
+    if source_outage:
+        reasons.append(
+            "packages failed downloading their source, before any build ran "
+            "(an upstream outage, or a source file that does not match its lock): "
+            + ", ".join(f"`{n}`" for n in source_outage)
+        )
+    non_build = set(outage) | set(source_outage)
+    names = sorted((set(failed or []) - non_build) & set(wanted or [])) if failed else []
     if names:
         reasons.append("bumped packages failed to build: " + ", ".join(f"`{n}`" for n in names))
     if failed:
-        other = sorted(set(failed) - set(wanted or []) - set(outage))
+        other = sorted(set(failed) - set(wanted or []) - non_build)
         if other:
             reasons.append("other packages failed in the same run: " + ", ".join(f"`{n}`" for n in other))
     if wanted and build_list is not None:
@@ -226,7 +243,13 @@ def verdict(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
                 "bumped packages were not selected, so nothing built them: "
                 + ", ".join(f"`{n}`" for n in missing)
             )
-    return Verdict(ok=not reasons, failed=sorted(failed or []), reasons=reasons, outage=outage)
+    return Verdict(
+        ok=not reasons,
+        failed=sorted(failed or []),
+        reasons=reasons,
+        outage=outage,
+        source_failed=source_outage,
+    )
 
 
 def holds_only_verdict(bumped_raw: str, result: str) -> Verdict:
@@ -239,33 +262,62 @@ def holds_only_verdict(bumped_raw: str, result: str) -> Verdict:
     return Verdict(ok=not reasons, reasons=reasons)
 
 
-def holdable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
-             infra_failed_raw: str = "[]", branch: str = HOLD_BRANCH) -> list[str]:
-    """The bumped packages to hold so the rest can merge, or [] to hold none.
+def trimmable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
+              infra_failed_raw: str = "[]", source_failed_raw: str = "[]",
+              branch: str = HOLD_BRANCH) -> tuple[list[str], list[str]]:
+    """Return ``(hold, drop)`` for trimming a failed bump, or ``([], [])`` to trim nothing.
 
     Only on bump/upstream-sources (Rawhide recipe re-imports do not read
     config/bump-holds.json, so a failed Rawhide build leaves its PR open with
     a comment), and only when the failure is fully accounted for: the build
     ran to a verdict (success or failure, not cancelled or skipped), reported
     every output, selected every bumped package, and every failure is a bumped
-    package. A package that failed on the network never got a build, so its
-    version proved nothing: if any did, hold nothing and let the next daily
-    bump retry (#1179). Anything else stays the old fail-closed verdict, with
-    no trimming, for a human.
+    package.
+
+    A shared package-server outage (``infra_failed``) affects every build root,
+    so if any package failed that way, hold and drop nothing and let the next
+    daily bump retry (#1179). A primary source download failure
+    (``source_failed``) belongs to that package alone (#1663): it is returned
+    in ``drop`` (reverted without holding so tomorrow's bump retries it), while
+    real build failures stay in ``hold``. When every bumped package failed its
+    source download and nothing is held, trimming would leave an empty diff, so
+    return ``([], [])`` and leave the pull request open.
     """
     if branch != HOLD_BRANCH:
-        return []
+        return [], []
     wanted = _names(bumped_raw)
     build_list = _names(build_list_raw)
     failed = _names(failed_raw)
     infra = _names(infra_failed_raw)
-    if not wanted or build_list is None or failed is None or infra is None or infra:
-        return []
+    source = _names(source_failed_raw)
+    if not wanted or build_list is None or failed is None or infra is None or source is None or infra:
+        return [], []
     if result not in ("success", "failure"):
-        return []
-    if set(wanted) - set(build_list) or not failed or set(failed) - set(wanted):
-        return []
-    return sorted(set(failed))
+        return [], []
+    wanted_set = set(wanted)
+    failed_set = set(failed)
+    source_set = set(source)
+    if wanted_set - set(build_list) or not failed_set or failed_set - wanted_set:
+        return [], []
+    if source_set - failed_set:
+        return [], []
+    hold = sorted(failed_set - source_set)
+    drop = sorted(source_set)
+    if not hold and set(drop) == wanted_set:
+        return [], []
+    return hold, drop
+
+
+def holdable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str,
+             infra_failed_raw: str = "[]", branch: str = HOLD_BRANCH,
+             source_failed_raw: str = "[]") -> list[str]:
+    """The bumped packages to hold so the rest can merge, or [] to hold none."""
+    return trimmable(
+        bumped_raw, build_list_raw, failed_raw, result,
+        infra_failed_raw=infra_failed_raw,
+        source_failed_raw=source_failed_raw,
+        branch=branch,
+    )[0]
 
 
 def marker(sha: str, failed: list[str]) -> str:
@@ -281,9 +333,29 @@ def already_posted(text: str, sha: str, failed: list[str]) -> bool:
     )
 
 
+SHA512_MISMATCH_WARNING = (
+    " If a build log shows `SHA-512 mismatch`, compare the file with the "
+    "upstream tag before re-pinning: it can be a tampered upstream."
+)
+
+
 def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = None,
-            branch: str = HOLD_BRANCH) -> str:
-    if held:
+            branch: str = HOLD_BRANCH, dropped: list[str] | None = None) -> str:
+    if held and dropped:
+        after = (
+            "Nothing was merged or published. The gate is holding "
+            + ", ".join(f"`{n}`" for n in held)
+            + f" in `{HOLDS}` at the version that failed, dropping "
+            + ", ".join(f"`{n}`" for n in dropped)
+            + " from this pull request without holding them (their sources "
+            "could not be downloaded, so the next daily bump will retry "
+            "them), and gating the rest again on a new commit. A held version "
+            "is not proposed again; a newer upstream release retries it, and "
+            "deleting its entry (in a pull request that also fixes the "
+            "recipe) releases it sooner."
+            + SHA512_MISMATCH_WARNING
+        )
+    elif held:
         after = (
             "Nothing was merged or published. The gate is holding "
             + ", ".join(f"`{n}`" for n in held)
@@ -293,12 +365,38 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
             "retries it, and deleting its entry (in a pull request that also "
             "fixes the recipe) releases it sooner."
         )
+    elif dropped:
+        after = (
+            "Nothing was merged, published or held. The gate is dropping "
+            + ", ".join(f"`{n}`" for n in dropped)
+            + " from this pull request without holding them (their sources "
+            "could not be downloaded, so nothing is known about their new "
+            "versions and the next daily bump will retry them) and gating the "
+            "rest again on a new commit."
+            + SHA512_MISMATCH_WARNING
+        )
+    elif result.outage and result.source_failed:
+        after = (
+            "Nothing was merged, published or held. The packages above could "
+            "not download what they need, so they never got a build and "
+            "nothing is known about their new versions. The next daily bump "
+            "retries them."
+            + SHA512_MISMATCH_WARNING
+        )
     elif result.outage:
         after = (
             "Nothing was merged, published or held. The package server was not "
             "answering, so the packages above never got a build and nothing is "
             "known about their new versions. The next daily bump retries them; "
             "nothing needs fixing in their recipes for that."
+        )
+    elif result.source_failed:
+        after = (
+            "Nothing was merged, published or held. The packages above could "
+            "not download their sources, so they never got a build and "
+            "nothing is known about their new versions. The next daily bump "
+            "retries them."
+            + SHA512_MISMATCH_WARNING
         )
     else:
         target = branch or HOLD_BRANCH
@@ -401,40 +499,52 @@ def _lock_at(rev: str) -> dict | None:
     return json.loads(text) if text is not None else None
 
 
-def trim(base: str, head: str, held: list[str], run_url: str) -> dict[str, dict]:
-    """Take the held packages out of the checkout of `head`; record their holds.
+def trim(base: str, head: str, held: list[str], run_url: str,
+         dropped: list[str] | None = None) -> dict[str, dict]:
+    """Take held and dropped packages out of the checkout of `head`; record holds.
 
-    Their lock entries and recipe directories return to `base` exactly, so
-    what is left is a subset of what the gate already judged. Returns the
-    holds written.
+    Every package in `held` or `dropped` returns to `base` exactly (its lock
+    entry and recipe directory), so what is left is a subset of what the gate
+    already judged. Only `held` packages are written to config/bump-holds.json;
+    `dropped` packages stay unheld so the next daily bump retries them. Returns
+    the holds mapping.
     """
+    held_set = set(held)
+    dropped_set = set(dropped or [])
+    overlap = sorted(held_set & dropped_set)
+    if overlap:
+        raise ValueError(f"cannot both hold and drop: {', '.join(overlap)}")
+    removed = sorted(held_set | dropped_set)
+    if not removed:
+        raise ValueError("nothing to hold or drop")
     head_lock = _lock_at(head)
     if head_lock is None:
         raise ValueError(f"{head} has no {LOCK}")
     base_entries = locks_by_name(_lock_at(base))
     head_entries = locks_by_name(head_lock)
-    unknown = sorted(set(held) - set(head_entries))
+    unknown = sorted(set(removed) - set(head_entries))
     if unknown:
-        raise ValueError(f"cannot hold what the head lock does not carry: {', '.join(unknown)}")
+        raise ValueError(f"cannot trim what the head lock does not carry: {', '.join(unknown)}")
     packages = []
     for entry in head_lock.get("packages", []):
-        if entry["name"] not in held:
+        if entry["name"] not in removed:
             packages.append(entry)
         elif entry["name"] in base_entries:
             packages.append(base_entries[entry["name"]])
     head_lock["packages"] = packages
     (ROOT / LOCK).write_text(json.dumps(head_lock, indent=2) + "\n")
-    for name in held:
+    for name in removed:
         directory = f"packages/{name}"
         _git("rm", "-r", "-q", "--ignore-unmatch", "--", directory)
         if _git("ls-tree", "-d", "--name-only", base, "--", directory).strip():
             _git("checkout", base, "--", directory)
 
     holds = parse_holds((ROOT / HOLDS).read_text() if (ROOT / HOLDS).is_file() else None)
-    for name in held:
-        holds[name] = {"version": head_entries[name]["version"], "run": run_url}
-    (ROOT / HOLDS).write_text(dump_holds(holds))
-    # A held package returns to its base version, so the committed
+    if held:
+        for name in held:
+            holds[name] = {"version": head_entries[name]["version"], "run": run_url}
+        (ROOT / HOLDS).write_text(dump_holds(holds))
+    # A trimmed package returns to its base version, so the committed
     # multimedia-closure report (one locked version per recipe) would go stale
     # and fail the report check on the next gate. Regenerate it and stage it
     # with the trim, exactly as the initial-bump workflow does.
@@ -546,35 +656,43 @@ def _cli_decide(args: argparse.Namespace) -> int:
     if args.holds_only:
         result = holds_only_verdict(args.bumped, args.result)
         held: list[str] = []
+        dropped: list[str] = []
     else:
         result = verdict(args.bumped, args.build_list, args.failed, args.result,
-                         args.infra_failed)
-        held = holdable(args.bumped, args.build_list, args.failed, args.result,
-                        args.infra_failed, branch=args.branch)
+                         args.infra_failed, args.source_failed)
+        held, dropped = trimmable(args.bumped, args.build_list, args.failed, args.result,
+                                  args.infra_failed, args.source_failed, branch=args.branch)
     if result.ok:
         print("only holds changed; nothing to build" if args.holds_only
               else f"every bumped package built: {args.bumped}")
         return 0
     for reason in result.reasons:
         print(f"::error title=bump gate::{reason}")
-    args.comment.write_text(comment(result, args.sha, args.run_url, held, branch=args.branch))
+    args.comment.write_text(
+        comment(result, args.sha, args.run_url, held, branch=args.branch, dropped=dropped)
+    )
     args.failed_output.write_text(json.dumps(result.failed))
     args.hold_output.write_text(json.dumps(held))
+    if args.drop_output is not None:
+        args.drop_output.write_text(json.dumps(dropped))
     return 1
 
 
 def _cli_trim(args: argparse.Namespace) -> int:
     held = _names(args.hold)
-    if not held:
-        print("nothing to hold", file=sys.stderr)
+    dropped = _names(args.drop)
+    if held is None or dropped is None or (not held and not dropped):
+        print("nothing to hold or drop", file=sys.stderr)
         return 1
     try:
-        holds = trim(args.base, args.head, held, args.run_url)
+        holds = trim(args.base, args.head, held, args.run_url, dropped=dropped)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 1
     for name in held:
         print(f"held {name} at {holds[name]['version']}")
+    for name in dropped:
+        print(f"dropped {name}")
     return 0
 
 
@@ -612,18 +730,21 @@ def main(argv: list[str] | None = None) -> int:
     decide_cmd.add_argument("--build-list", default="")
     decide_cmd.add_argument("--failed", default="")
     decide_cmd.add_argument("--infra-failed", default="[]")
+    decide_cmd.add_argument("--source-failed", default="[]")
     decide_cmd.add_argument("--result", default="")
     decide_cmd.add_argument("--sha", required=True)
     decide_cmd.add_argument("--run-url", required=True)
     decide_cmd.add_argument("--comment", type=Path, required=True)
     decide_cmd.add_argument("--failed-output", type=Path, required=True)
     decide_cmd.add_argument("--hold-output", type=Path, required=True)
+    decide_cmd.add_argument("--drop-output", type=Path)
     decide_cmd.add_argument("--holds-only", action="store_true")
     decide_cmd.add_argument("--branch", default=HOLD_BRANCH)
     trim_cmd = commands.add_parser("trim")
     trim_cmd.add_argument("--base", required=True)
     trim_cmd.add_argument("--head", required=True)
-    trim_cmd.add_argument("--hold", required=True)
+    trim_cmd.add_argument("--hold", default="[]")
+    trim_cmd.add_argument("--drop", default="[]")
     trim_cmd.add_argument("--run-url", required=True)
     carry_cmd = commands.add_parser("carry-holds")
     carry_cmd.add_argument("--base", required=True)

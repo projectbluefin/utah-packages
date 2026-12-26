@@ -530,15 +530,37 @@ Constraints that shaped it, so they are not rediscovered:
   `with_backoff` in `tools/dnf_backoff.sh`) runs out of retries with a
   download error in its output,
   it writes `work/reports/infra-failure`; `build-stage.yml` uploads it as
-  `infra-s<stage>-<package>`, `publish_gate.py report
-  --infra-failed-output` names those packages, and `rebuild-rpms.yml`
-  exposes them as `infra_failed`. If that list is non-empty or missing,
-  `holdable` holds nothing and the comment names the outage; the next
-  daily bump retries. The container helper marks only terminal download
-  errors. The hermetic helper checks the combined log from every attempt
-  in the same step, so it still sees an early outage if the remaining
-  attempts fail on a corrupt download. Dependency errors take precedence
-  over transfer warnings, so a recovered download does not prevent a hold.
+  `infra-s<stage>-<package>` (only when `steps.fetch_source.outcome !=
+  'failure'`), `publish_gate.py report --infra-failed-output` names those
+  packages, and `rebuild-rpms.yml` exposes them as `infra_failed`. If that
+  list is non-empty or missing, `trimmable` / `holdable` holds and drops
+  nothing and the comment names the outage; the next daily bump retries.
+  The container helper marks only terminal download errors. The hermetic
+  helper checks the combined log from every attempt in the same step, so it
+  still sees an early outage if the remaining attempts fail on a corrupt
+  download. Dependency errors take precedence over transfer warnings, so a
+  recovered download does not prevent a hold.
+- Per-package source download failures are dropped without holding, rather
+  than stopping the gate for the whole night (#1663). When the
+  `fetch_source` step (`tools/source_pipeline.py`) fails and leaves
+  `work/reports/infra-failure`, `build-stage.yml` uploads it as
+  `source-s<stage>-<package>` instead of `infra-s<stage>-<package>`,
+  `publish_gate.py report --source-failed-output` names those packages, and
+  `rebuild-rpms.yml` exposes them as `source_failed`. Because a primary
+  source fetch failure (such as a single forge outage or a re-packed GitLab
+  `/-/archive/` tarball) belongs to that package rather than the shared
+  package server, `bump_gate.py trimmable` puts `source_failed` packages in
+  `drop` and keeps genuine build failures (`failed - source_failed`) in
+  `hold`. `bump_gate.py trim --hold ... --drop ...` reverts both to the
+  merge base, writes only `hold` to `config/bump-holds.json`, and gates the
+  rest again so good updates still merge and broken recipes are still held
+  while the dropped packages retry on the next daily bump (and the comment
+  warns to compare any `SHA-512 mismatch` against the upstream tag before
+  re-pinning). If every bumped package failed its source download with
+  nothing held, nothing is left to merge, so `trimmable` returns empty
+  lists and leaves the pull request open. If `infra_failed` is also
+  non-empty, the shared package-server outage veto still wins and trims
+  nothing.
 - `upstream_bump.py` skips a proposal whose exact version is held and
   logs `held <name>`. A newer upstream release is proposed as usual, and
   applying it deletes the hold, which is why `bump-upstream-sources.yml`
