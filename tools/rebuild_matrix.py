@@ -135,9 +135,22 @@ def fetch_published(base_url: str) -> dict[str, tuple[str, str]]:
     return published_from_primary(fetch_primary(base_url))
 
 
-def load_graph(rows_dir: str, primary: bytes) -> dict[str, set[str]] | None:
-    """BuildRequires edges from the rpmspec extraction prepare ran, or None."""
+def load_graph(
+    rows_dir: str,
+    primary: bytes,
+    *,
+    require_complete: bool = False,
+    expected: set[str] | None = None,
+) -> dict[str, set[str]] | None:
+    """BuildRequires edges from the rpmspec extraction prepare ran, or None.
+
+    A caller that promises to rebuild consumers needs every recipe's edges:
+    an unparsed or missing spec could hide a direct consumer. That caller can
+    require a complete graph and fail closed instead of silently omitting it.
+    """
     if not rows_dir or not Path(rows_dir).is_dir():
+        if require_complete:
+            raise ValueError("cannot select direct BuildRequires consumers without the build graph")
         return None
     published = provides_by_source(primary) if primary else None
     recipes, edges = build_graph.load(Path(rows_dir), published)
@@ -147,7 +160,42 @@ def load_graph(rows_dir: str, primary: bytes) -> dict[str, set[str]] | None:
               "its BuildRequires are missing from the graph", file=sys.stderr)
     print(f"build graph: {len(recipes)} recipes, "
           f"{sum(len(v) for v in edges.values())} factory BuildRequires edges")
+    missing = sorted((expected or set()) - set(recipes))
+    if require_complete and (missing or unparsed):
+        details = []
+        if missing:
+            details.append("missing recipe rows: " + ", ".join(missing))
+        if unparsed:
+            details.append("unparsed recipes: " + ", ".join(unparsed))
+        raise ValueError(
+            "cannot select direct BuildRequires consumers from an incomplete build graph ("
+            + "; ".join(details)
+            + ")"
+        )
     return edges
+
+
+def include_direct_buildrequires_consumers(
+    config: dict, packages: list[str], edges: dict[str, set[str]]
+) -> dict:
+    """Add the immediate BuildRequires consumers of the requested packages."""
+    dependents = build_graph.dependents(edges)
+    selected = set(packages)
+    for package in packages:
+        selected.update(dependents.get(package, set()))
+    return restrict(config, sorted(selected))
+
+
+def direct_provider_map(
+    packages: list[str], edges: dict[str, set[str]]
+) -> dict[str, list[str]]:
+    """Map each direct consumer to the selected packages it BuildRequires."""
+    selected = set(packages)
+    return {
+        consumer: sorted(providers & selected)
+        for consumer, providers in sorted(edges.items())
+        if providers & selected
+    }
 
 
 def load_state(labels_file: str) -> dict | None:
@@ -160,6 +208,7 @@ def load_state(labels_file: str) -> dict | None:
 def main() -> int:
     locks = source_locks(ROOT)
     config = {"packages": list(locks.values())}
+    inventory = config
     # The canary names its fixed package set; every other run leaves it empty.
     only = json.loads(os.environ.get("ONLY_PACKAGES") or "[]")
     if only:
@@ -217,7 +266,13 @@ def main() -> int:
         print(f"hold {name}: its last build at these exact inputs failed; "
               "the scheduled run retries it")
 
-    edges = load_graph(os.environ.get("GRAPH_ROWS", ""), primary)
+    include_direct = os.environ.get("INCLUDE_DIRECT_BUILDREQUIRES_DEPENDENTS") == "1"
+    edges = load_graph(
+        os.environ.get("GRAPH_ROWS", ""),
+        primary,
+        require_complete=include_direct,
+        expected={entry["name"] for entry in inventory["packages"]},
+    )
     dependents: dict[str, set[str]] = {}
     if not full:
         # Reverse dependencies come from real BuildRequires: rpmspec in the
@@ -245,6 +300,14 @@ def main() -> int:
                     f"so stale published builds cannot be detected: {error}",
                     file=sys.stderr,
                 )
+    if include_direct and only:
+        if edges is None:
+            raise ValueError("cannot select direct BuildRequires consumers without the build graph")
+        config = include_direct_buildrequires_consumers(inventory, only, edges)
+        print(
+            "including direct BuildRequires consumers: "
+            + ", ".join(entry["name"] for entry in config["packages"])
+        )
     if not factory_repo:
         print(
             "WARNING: no factory repository for the build root; "
@@ -308,6 +371,10 @@ def main() -> int:
 
     outputs = stage_outputs(build, solved)
     outputs["cacheable"] = json.dumps(cacheable(build, changed - root_only, set(stale)))
+    outputs["consumer_providers"] = json.dumps(
+        direct_provider_map(only, edges or {}) if include_direct and only else {},
+        separators=(",", ":"),
+    )
     outputs["prune_sources"] = json.dumps(
         prunable_sources(published, hummingbird_owned)
     )
