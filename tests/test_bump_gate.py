@@ -13,6 +13,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -1072,7 +1073,8 @@ class BumpWorkflowTests(unittest.TestCase):
         drop = steps[drop_idx]
         self.assertIn("steps.bump.outputs.relock == 'true'", drop["if"])
         self.assertIn("steps.carry.outputs.carried == 'true'", drop["if"])
-        self.assertIn("config/bump-holds.json", drop["run"])
+        self.assertIn("tools/bump_gate.py drop-carried-holds --main HEAD", drop["run"])
+        self.assertNotIn("git checkout HEAD -- config/bump-holds.json", drop["run"])
 
 
 class CarryHoldsTests(unittest.TestCase):
@@ -1113,6 +1115,27 @@ class CarryHoldsTests(unittest.TestCase):
         merged, carried = merge_holds(base_holds, main_holds, branch_holds, self.locks, self.locks)
         self.assertEqual(carried, [])
         self.assertEqual(merged, main_holds)
+
+    def test_dropping_carried_holds_keeps_retirements_and_main_values(self) -> None:
+        main_holds = {
+            "glib2": {"version": "2.86.1", "run": "old-glib"},
+            "pango": {"version": "1.60.0", "run": "pango"},
+        }
+        # glib2 was retired by --apply; weston was added by the carry step.
+        current_holds = {
+            "pango": {"version": "1.60.0", "run": "pango"},
+            "weston": {"version": "16.0.92", "run": "weston"},
+        }
+        cleaned, dropped = bump_gate.without_carried_holds(main_holds, current_holds)
+        self.assertEqual(dropped, ["weston"])
+        self.assertEqual(cleaned, {"pango": {"version": "1.60.0", "run": "pango"}})
+
+    def test_dropping_a_carried_update_restores_the_main_hold(self) -> None:
+        main_holds = {"glib2": {"version": "2.86.1", "run": "old"}}
+        current_holds = {"glib2": {"version": "2.86.2", "run": "carried"}}
+        cleaned, dropped = bump_gate.without_carried_holds(main_holds, current_holds)
+        self.assertEqual(dropped, ["glib2"])
+        self.assertEqual(cleaned, main_holds)
 
     def test_skips_removed_or_moved_packages_on_main(self) -> None:
         branch_holds = {
@@ -1159,15 +1182,23 @@ class CarryHoldsTests(unittest.TestCase):
             git("config", "user.name", "gate")
             (root / "config").mkdir()
             (root / LOCK).write_text(json.dumps({
-                "packages": [{"name": "weston", "version": "16.0.0"}]
+                "packages": [
+                    {"name": "glib2", "version": "2.86.0"},
+                    {"name": "weston", "version": "16.0.0"},
+                ]
             }))
-            (root / HOLDS).write_text(dump_holds({}))
+            (root / HOLDS).write_text(dump_holds({
+                "glib2": {"version": "2.86.1", "run": "old-glib"}
+            }))
             git("add", "-A")
             git("commit", "-qm", "base")
             base = git("rev-parse", "HEAD")
 
             git("checkout", "-qb", "bump/upstream-sources")
-            (root / HOLDS).write_text(dump_holds({"weston": {"version": "16.0.92", "run": "r"}}))
+            (root / HOLDS).write_text(dump_holds({
+                "glib2": {"version": "2.86.1", "run": "old-glib"},
+                "weston": {"version": "16.0.92", "run": "r"},
+            }))
             git("add", "-A")
             git("commit", "-qm", "hold weston")
             branch = git("rev-parse", "HEAD")
@@ -1181,8 +1212,22 @@ class CarryHoldsTests(unittest.TestCase):
             self.assertEqual(out.getvalue().strip(), "weston")
             self.assertEqual(
                 parse_holds((root / HOLDS).read_text()),
-                {"weston": {"version": "16.0.92", "run": "r"}},
+                {
+                    "glib2": {"version": "2.86.1", "run": "old-glib"},
+                    "weston": {"version": "16.0.92", "run": "r"},
+                },
             )
+
+            # Applying a single-package relock retires glib2's hold. The
+            # relock cleanup must drop only the carried weston hold.
+            (root / HOLDS).write_text(dump_holds({"weston": {"version": "16.0.92", "run": "r"}}))
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(bump_gate, "ROOT", root), \
+                    redirect_stdout(out), redirect_stderr(err):
+                code = bump_gate.main(["drop-carried-holds", "--main", "HEAD"])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertEqual(out.getvalue().strip(), "weston")
+            self.assertEqual(parse_holds((root / HOLDS).read_text()), {})
 
             # No new holds on base -> no output, file stays as-is
             (root / HOLDS).write_text(dump_holds({}))
@@ -1195,6 +1240,7 @@ class CarryHoldsTests(unittest.TestCase):
             self.assertEqual(parse_holds((root / HOLDS).read_text()), {})
 
             # Malformed branch holds file -> fails closed
+            git("checkout", "-q", "--", HOLDS)
             git("checkout", "-q", "bump/upstream-sources")
             (root / HOLDS).write_text('{"holds": "bad"}\n')
             git("add", "-A")
@@ -1209,6 +1255,7 @@ class CarryHoldsTests(unittest.TestCase):
             self.assertIn("holds", err.getvalue())
 
 
+@unittest.skipUnless(shutil.which("jq"), "jq is required by the gh stub")
 class CarryHoldsBehaviorTests(unittest.TestCase):
     """Run the actual workflow carry step against real Git history and a stubbed gh."""
 
