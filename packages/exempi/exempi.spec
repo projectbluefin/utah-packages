@@ -4,7 +4,9 @@ Version:	2.6.6
 Release:	1%{?dist}
 License:	BSD-3-Clause
 URL:		http://libopenraw.freedesktop.org/wiki/Exempi
-Source0:	https://gitlab.freedesktop.org/libopenraw/%{name}/-/archive/%{version}/%{name}-%{version}.tar.bz2
+# Utah: the signed release archive. GitLab builds its /-/archive/ files on
+# request, and their bytes change without the tag moving (#1666).
+Source0:	https://libopenraw.freedesktop.org/download/%{name}-%{version}.tar.xz
 BuildRequires:	gcc-c++
 BuildRequires:	boost-devel expat-devel zlib-devel pkgconfig
 # Work around for aarch64 support (https://bugzilla.redhat.com/show_bug.cgi?id=925327)
