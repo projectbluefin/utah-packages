@@ -114,7 +114,16 @@ audit gains a file-only element before the recipe can move, a backport can
 bring in the files from the exact audit revision. The `bluefin/systemd-presets`
 backport from `570bae98f0dd` adds `80-bootc.preset` and `80-cups-lpd.preset`
 under `/usr/lib/systemd/system-preset`. Drop the backport when Source0 already
-contains both files. Check the live audit's config-package gaps to confirm the
+contains both files.
+
+The `bluefin/gnome-software-shim` backport from `cfaf29618d3b` gives GNOME's
+app chooser a way to open Bazaar. Utah excludes GNOME Software and preinstalls
+Bazaar as a Flatpak, so the helper requires the Flatpak command and checks for
+Bazaar at runtime. Before moving the pin, verify that no other package
+owns `/usr/bin/gnome-software` in Utah and drop the patch once Source0
+contains the helper.
+
+Check the live audit's config-package gaps to confirm the
 subpackage exists. The audit's `--check` can pass while a subpackage is missing.
 
 `tools/upstream_bump.py` reads both locks as GitHub/GitLab tag feeds. Dakota's
@@ -134,6 +143,7 @@ issues are projectbluefin/utah.
 | `bluefin/composefs-loop-udisks-ignore` | `dakota-config-composefs-loop-udisks-ignore` | `/usr/lib/udev/rules.d/90-hide-composefs-loop.rules` |
 | `bluefin/shell-extensions/custom-command-menu` (dconf part) | `dakota-config-custom-command-menu-dconf` | `/etc/dconf/db/distro.d/{06-dakota-keybindings,08-dakota-extension-defaults}` |
 | `bluefin/firstboot-date` | `dakota-config-firstboot-date` | `ublue-firstboot-date.{service,path}`, `bluefin-remove-installer.service`, `ublue-booted-image.service`, their `multi-user.target.wants` links, `/usr/bin/{ublue-firstboot-date,ublue-booted-image-sync}` |
+| `bluefin/gnome-software-shim` | `dakota-config-gnome-software-shim` | `/usr/bin/gnome-software` |
 | `bluefin/kexec-disable` | `dakota-config-kexec-disable` | `/usr/lib/sysctl.d/60-kexec-disable.conf` |
 | `bluefin/network` | `dakota-config-network` | `/usr/lib/tmpfiles.d/bluefin-network.conf` (not `/etc/hosts`) |
 | `core/ntsync-modules-load` | `dakota-config-ntsync-modules-load` | `/usr/lib/modules-load.d/ntsync.conf` |
