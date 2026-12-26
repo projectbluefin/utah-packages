@@ -323,6 +323,30 @@ class CommandLineTests(unittest.TestCase):
         # fish built, so a stray marker for it is not a failure at all.
         self.assertEqual(infra, ["umotd"])
 
+    def test_report_separates_source_download_failures_from_infra_and_build_failures(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            infra_output = Path(tmp) / "infra.json"
+            source_output = Path(tmp) / "source.json"
+            _, failed = self.run_report(
+                Path(tmp),
+                build_list=["fish", "gtk4", "umotd", "waypipe"],
+                artifacts=[
+                    "utah-rpm-s0-fish",
+                    "utah-infra-s0-umotd",
+                    "utah-source-s0-waypipe",
+                    "utah-source-s0-fish",
+                ],
+                prefix="utah-",
+                infra_failed_output=str(infra_output),
+                source_failed_output=str(source_output),
+            )
+            infra = json.loads(infra_output.read_text())
+            source = json.loads(source_output.read_text())
+        self.assertEqual(failed, ["gtk4", "umotd", "waypipe"])
+        self.assertEqual(infra, ["umotd"])
+        # fish built, so a stray source marker for it is ignored.
+        self.assertEqual(source, ["waypipe"])
+
     def test_report_uses_the_publish_report_to_say_what_consumers_get(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             body, _ = self.run_report(
