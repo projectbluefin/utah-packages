@@ -29,10 +29,18 @@ from tools import canary  # noqa: E402
 
 BRANCH_PREFIX = "canary/pr-"
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
-# What a push with GITHUB_TOKEN cannot carry, and what must never come from a
-# fork through this path: the workflows themselves. canary.yml and the workflows
-# it calls run with packages: write, so they stay the maintainer's own.
+# What a push with GITHUB_TOKEN cannot carry: the workflows themselves.
+# canary.yml and the workflows it calls run with packages: write, so a fork's
+# change to them is copied only after a maintainer manually starts this workflow
+# with the exact reviewed commit. An Approve never starts a fork workflow copy;
+# manual copies use a token that may write workflow files (canary-fork-pr.yml).
 PROTECTED_PREFIX = ".github/"
+# canary-read-only.yml's pull_request runs date each push of a fork branch
+# (canary-fork-on-approve.yml), and a pull request controls that file for its own
+# runs. One that changes it is started only by a maintainer pressing the button.
+PUSH_CLOCK_WORKFLOW = ".github/workflows/canary-read-only.yml"
+# GET compare lists at most this many files.
+COMPARE_FILES_LIMIT = 300
 # The pulls/N/files API lists at most this many files, so a larger pull request
 # could hide a .github/ change from the check below.
 FILES_API_LIMIT = 3000
@@ -80,8 +88,19 @@ def refused_workflow(stderr: str) -> str | None:
     return None
 
 
-def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> str:
-    """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise."""
+def workflow_changes(files: Collection[str]) -> list[str]:
+    """The pull request's own paths under .github/ (renames list both names)."""
+    return sorted({name for name in files if name.startswith(PROTECTED_PREFIX)})
+
+
+def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str,
+           approved_head: str = "") -> str:
+    """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise.
+
+    ``approved_head`` is set when canary-fork-on-approve.yml started the run;
+    it is empty when a maintainer pressed the button with ``reviewed_sha``.
+    Fork changes under .github/ require that manual start.
+    """
     if not FULL_SHA.fullmatch(reviewed_sha):
         raise Refused(
             "head_sha must be the full 40-character commit you reviewed, "
@@ -110,14 +129,44 @@ def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> st
             f"{FILES_API_LIMIT}, so its .github/ changes cannot all be "
             "checked. A maintainer must review it and push the branch by hand"
         )
-    protected = sorted({name for name in files if name.startswith(PROTECTED_PREFIX)})
-    if protected:
+    protected = workflow_changes(files)
+    if protected and approved_head:
         raise Refused(
-            f"the pull request changes {', '.join(protected)}. Workflow changes "
-            "never run with this repository's credentials from a fork; a "
-            "maintainer must review them and push the branch by hand"
+            f"the pull request changes {', '.join(protected)}; an Approve cannot "
+            "start a fork workflow change with this repository's credentials. A "
+            "maintainer who reviewed the current head must run this workflow with it"
+        )
+    if approved_head and PUSH_CLOCK_WORKFLOW in files:
+        raise Refused(
+            f"the pull request changes {PUSH_CLOCK_WORKFLOW}, whose runs are how "
+            "an Approve is dated against the head's push, so an Approve cannot "
+            "start it. A maintainer who reviewed the head runs this workflow with it"
         )
     return "copy"
+
+
+def stale_workflows(compare: dict) -> list[str]:
+    """What ``main`` changed under .github/ since the pull request's merge base.
+
+    ``compare`` is ``GET repos/{repo}/compare/{head}...{main}``: the files main
+    changed after the point the branch last took from it. A copy pushed with a
+    token that may write workflow files gets no "older workflow" refusal from
+    GitHub (refused_workflow), and the Canary would run the branch's copy of a
+    file main has changed since, including one the pull request also edits
+    (the reviewer saw only the pull request's own hunk, not main's change being
+    undone). So any such path refuses the copy. GitHub lists at most
+    COMPARE_FILES_LIMIT files; at that size the answer cannot be trusted and the
+    copy is refused too.
+    """
+    files = compare.get("files") or []
+    if len(files) >= COMPARE_FILES_LIMIT:
+        return [f"{PROTECTED_PREFIX} (main changed {len(files)} or more files; not all can be checked)"]
+    names = set()
+    for entry in files:
+        for name in (entry.get("filename"), entry.get("previous_filename")):
+            if name and name.startswith(PROTECTED_PREFIX):
+                names.add(name)
+    return sorted(names)
 
 
 # Who may start a fork Canary by approving: the people who may press the button,
@@ -554,17 +603,21 @@ def main(argv: list[str] | None = None) -> int:
         return approved_main(argv[1:])
     if argv and argv[0] == "refresh":
         return refresh_main(argv[1:])
+    if argv and argv[0] == "stale-workflows":
+        return stale_workflows_main(argv[1:])
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr-json", required=True, type=Path)
     parser.add_argument("--files", required=True, type=Path)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--head-sha", required=True)
+    parser.add_argument("--approved-head", default="",
+                        help="the commit the Approve that started this run covered; empty for a maintainer's press")
     args = parser.parse_args(argv)
 
     pr = json.loads(args.pr_json.read_text())
     files = [line for line in args.files.read_text().splitlines() if line]
     try:
-        action = decide(pr, files, args.repository, args.head_sha)
+        action = decide(pr, files, args.repository, args.head_sha, args.approved_head)
     except Refused as refusal:
         print(f"::error title=fork canary::{refusal}")
         return 1
@@ -573,7 +626,29 @@ def main(argv: list[str] | None = None) -> int:
             "::notice title=fork canary::this pull request is from this "
             "repository, so Canary already runs on it; nothing to copy"
         )
+    workflows = action == "copy" and bool(workflow_changes(files))
+    if workflows:
+        print(
+            "::notice title=fork canary::this pull request changes .github/ and "
+            "this exact commit was reviewed; the copy is pushed with a token that "
+            "may write workflow files"
+        )
     print(f"action={action}")
+    print(f"workflows={'true' if workflows else 'false'}")
+    return 0
+
+
+def stale_workflows_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="fork_canary.py stale-workflows")
+    parser.add_argument("--compare-json", required=True, type=Path,
+                        help="GET repos/{repo}/compare/{head}...{main}")
+    args = parser.parse_args(argv)
+    compare = json.loads(args.compare_json.read_text())
+    if not isinstance(compare, dict) or not isinstance(compare.get("files", []), list):
+        print("::error title=fork canary::the compare answer has no file list")
+        return 2
+    for name in stale_workflows(compare):
+        print(name)
     return 0
 
 

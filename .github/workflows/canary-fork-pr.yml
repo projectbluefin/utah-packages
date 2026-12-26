@@ -32,11 +32,21 @@
 # recipes and docs needs no new run (#862). Any other commit, a resolved
 # conflict, an edited merge, or a pipeline change on main needs a new run.
 #
-# Pull requests that change .github/ are refused: a push with GITHUB_TOKEN may
-# not carry workflow changes, and those workflows hold this repository's
-# credentials, so a maintainer must push those by hand.
+# Pull requests that change .github/ are copied only when a maintainer who
+# reviewed the exact head presses this button with it. A run started by an
+# Approve (approved_head set) is refused, because those workflows hold this
+# repository's credentials. A push
+# with GITHUB_TOKEN may not carry workflow changes, so that copy alone is pushed
+# with a repository-scoped mergeraptor token that may write workflow files. The
+# push is the same one a maintainer used to make by hand, and like theirs it
+# triggers the copy's own push workflows (main's only listen on main).
 # Even without a .github/ change, GitHub can refuse a copy carrying an older
 # workflow than main. Tell the author to merge main; do not dispatch that head.
+# The workflow-file token would not be refused, so for a .github/ change the
+# copy refuses on its own when main changed anything under .github/ since the
+# branch last took from it (tools/fork_canary.py stale-workflows), including a
+# file the pull request edits too. An Approve never starts a pull request that
+# changes canary-read-only.yml, whose runs date each push for the Approve check.
 name: Canary for a fork pull request
 # canary-fork-on-approve.yml reads this to see which heads already have a run.
 run-name: "Canary for fork pull request #${{ inputs.pr }} at ${{ inputs.head_sha }}"
@@ -75,6 +85,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       action: ${{ steps.check.outputs.action }}
+      workflows: ${{ steps.check.outputs.workflows }}
       since: ${{ steps.dispatch.outputs.since }}
     steps:
       # Trusted code only: this workflow's own ref, which is main's tooling.
@@ -85,18 +96,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
           HEAD_SHA: ${{ inputs.head_sha }}
+          APPROVED_HEAD: ${{ inputs.approved_head }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
+          if [ -n "$APPROVED_HEAD" ]; then
+            [[ "$APPROVED_HEAD" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected approved_head"; exit 1; }
+          fi
           gh api "repos/$REPOSITORY/pulls/$PR" > pr.json
           gh api --paginate "repos/$REPOSITORY/pulls/$PR/files" \
             --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
           python3 tools/fork_canary.py \
             --pr-json pr.json --files files.txt \
             --repository "$REPOSITORY" --head-sha "$HEAD_SHA" \
+            --approved-head "$APPROVED_HEAD" \
             | tee decision.txt
           action=$(sed -n 's/^action=//p' decision.txt)
+          workflows=$(sed -n 's/^workflows=//p' decision.txt)
           # A change that cannot affect what Canary proves passes it on its own;
           # the same rule canary.yml applies (tools/canary.py pipeline_relevant),
           # with the set read from the trusted canary.yml on main.
@@ -115,12 +132,29 @@ jobs:
             fi
           fi
           echo "action=$action" >> "$GITHUB_OUTPUT"
+          echo "workflows=${workflows:-false}" >> "$GITHUB_OUTPUT"
+      # Only for a reviewed head that changes .github/: GITHUB_TOKEN may not
+      # push workflow files. Scoped to this repository, contents and workflows.
+      - name: Get a token that may push workflow files
+        id: workflow-token
+        if: steps.check.outputs.action == 'copy' && steps.check.outputs.workflows == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          client-id: ${{ secrets.MERGERAPTOR_APP_ID }}
+          private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
+          # No owner: the action defaults to the current repository only.
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
       - name: Copy the reviewed commit into this repository
         if: steps.check.outputs.action == 'copy'
         env:
           PR: ${{ inputs.pr }}
           HEAD_SHA: ${{ inputs.head_sha }}
           GH_TOKEN: ${{ github.token }}
+          WORKFLOWS: ${{ steps.check.outputs.workflows }}
+          WORKFLOW_TOKEN: ${{ steps.workflow-token.outputs.token }}
+          MAIN_SHA: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -130,19 +164,50 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/pull/${PR}/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
           rc=0
-          git push --force origin "${HEAD_SHA}:refs/heads/canary/pr-${PR}" 2> push-stderr.txt || rc=$?
-          cat push-stderr.txt >&2
-          if [ "$rc" -eq 0 ]; then
-            exit 0
+          remote=origin
+          stale=""
+          message=""
+          if [ "$WORKFLOWS" = true ]; then
+            # GitHub would not refuse an older workflow copy with this token,
+            # so refuse it here: anything main changed under .github/ since the
+            # branch last took from it, including files the pull request edits.
+            gh api "repos/$REPOSITORY/compare/${HEAD_SHA}...${MAIN_SHA}" > compare.json
+            python3 tools/fork_canary.py stale-workflows --compare-json compare.json > stale.txt
+            stale=$(head -n 1 stale.txt)
+            if [ -z "$stale" ]; then
+              test -n "$WORKFLOW_TOKEN"
+              # Drop checkout's GITHUB_TOKEN header wherever it is configured
+              # (an empty value resets the list; environment config wins), so
+              # the push authenticates with the workflow-file token alone. The
+              # token goes on the push itself, never into .git/config.
+              export GIT_CONFIG_COUNT=1
+              export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+              export GIT_CONFIG_VALUE_0=
+              remote="https://x-access-token:${WORKFLOW_TOKEN}@github.com/${REPOSITORY}.git"
+            fi
           fi
-          path=$(python3 -c 'import sys; from tools.fork_canary import refused_workflow; print(refused_workflow(sys.stdin.read()) or "")' < push-stderr.txt)
-          if [ -n "$path" ]; then
-            echo "::error title=fork canary::GitHub refused the workflow copy; merge main into the branch"
+          if [ -n "$stale" ]; then
+            rc=1
+            echo "::error title=fork canary::main changed ${stale} since this branch last merged it; merge main into the branch"
+            message="The copy for head \`${HEAD_SHA}\` was not made. This pull request changes \`.github/\`, and \`main\` changed \`${stale}\` since this branch last took from it, so the copy would run an older version of it. Please merge \`main\` into your branch. After the merge a maintainer must review the new head and start the Canary workflow for it by hand; an Approve does not start it."
+          else
+            git push --force "$remote" "${HEAD_SHA}:refs/heads/canary/pr-${PR}" 2> push-stderr.txt || rc=$?
+            cat push-stderr.txt >&2
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            path=$(python3 -c 'import sys; from tools.fork_canary import refused_workflow; print(refused_workflow(sys.stdin.read()) or "")' < push-stderr.txt)
+            if [ -n "$path" ]; then
+              echo "::error title=fork canary::GitHub refused the workflow copy; merge main into the branch"
+              message="The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. A clean merge needs no new review, and Canary will start by itself within 15 minutes."
+            fi
+          fi
+          if [ -n "$message" ]; then
             marker="<!-- fork-canary-workflow-refusal:${HEAD_SHA} -->"
             gh api --paginate "repos/$REPOSITORY/issues/$PR/comments?per_page=100" \
               --jq '.[] | .body' > comments.txt
             if ! grep -Fq "$marker" comments.txt; then
-              printf -v body '%s\n\n%s' "$marker" "The copy for head \`${HEAD_SHA}\` was refused. \`main\` changed \`${path}\` after this branch was last updated, and GitHub does not let this workflow copy a branch with an older copy of a workflow file. Please merge \`main\` into your branch. A clean merge needs no new review, and Canary will start by itself within 15 minutes."
+              printf -v body '%s\n\n%s' "$marker" "$message"
               gh pr comment "$PR" -R "$REPOSITORY" --body "$body"
             fi
           fi
