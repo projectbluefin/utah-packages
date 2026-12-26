@@ -78,7 +78,11 @@ class ChallengePage(RuntimeError):
     """The server answered an archive URL with an HTML page instead of the file."""
 
 
-class UnavailableSource(RuntimeError):
+class SourceFetchError(RuntimeError):
+    """The primary source could not be fetched from any configured address."""
+
+
+class UnavailableSource(SourceFetchError):
     """The upstream never served an answer: down, timed out, or throttled.
 
     Only a transport-level outage of the primary source is raised as this type
@@ -213,7 +217,7 @@ def fetch_with_fallbacks(
             all_unavailable = all_unavailable and isinstance(error, UnavailableSource)
             errors.append(f"{url}: {error}")
     message = "all source URLs failed: " + "; ".join(errors)
-    raise UnavailableSource(message) if all_unavailable else RuntimeError(message)
+    raise UnavailableSource(message) if all_unavailable else SourceFetchError(message)
 
 
 def verify_signature(package: dict, target: Path, directory: Path) -> None:
@@ -467,6 +471,7 @@ def main() -> int:
         if url is not None:
             report["url"] = url
         mismatches: list[dict] = []
+        infra_failure = False
         try:
             if generate is not None:
                 produced = generate_source(package, target_dir)
@@ -519,14 +524,23 @@ def main() -> int:
             report.update({"result": "unavailable", "error": str(error)})
             if not full_inventory:
                 succeeded = False
+                infra_failure = True
         except Exception as error:  # Do not replace an accepted source.
             candidate.unlink(missing_ok=True)
             succeeded = False
             report.update({"result": "rejected", "error": str(error)})
+            if not full_inventory and isinstance(error, SourceFetchError):
+                infra_failure = True
         if mismatches:
             report["mismatches"] = mismatches
         args.report_dir.mkdir(parents=True, exist_ok=True)
         (args.report_dir / f"{name}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        if infra_failure:
+            # The build never started, so mark the source fetch failure for
+            # build-stage.yml and bump_gate.py holdable (#1661). A checksum
+            # mismatch on the main source still fails the build and blocks the
+            # merge; the marker only stops the version from being held.
+            (args.report_dir / "infra-failure").write_text("source fetch\n")
         print(json.dumps(report, sort_keys=True))
     if full_inventory:
         report_unavailable(unavailable, args.report_dir)

@@ -808,6 +808,11 @@ and closes it after a complete run without problems (utah-packages#1604). A
 mismatch can be a tampered upstream, so do not close that issue by hand and do
 not re-pin before comparing the unpacked files with the tag. A failed signature
 or SHA-256 manifest check still rejects the package without another try.
+In a named-package build run, failing to fetch the main source from any address
+(including an unreachable host or a SHA-512 mismatch) also writes `infra-failure`
+into the report directory so the bump gate does not hold the version (#1661);
+failed signatures, upstream checksum manifests, and bundled extra sources stay
+normal failures and do not write that marker.
 
 ## The scheduled verification run is never cancelled
 
