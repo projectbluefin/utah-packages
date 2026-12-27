@@ -58,7 +58,7 @@ SHA-512 locked in `config/upstream-sources.json`.
    or the whole element is left out when that path is the element. Examples:
    `/etc/hosts` (`setup`) is dropped from `dakota-config-network`; the PAM
    overrides are left out because `authselect-libs` and `shadow-utils` own
-   `/etc/pam.d/{system-auth,fingerprint-auth,passwd}`; firewalld's
+   `/etc/pam.d/{system-auth,fingerprint-auth,password-auth,passwd}`; firewalld's
    `firewalld.conf` is a variant symlink firewalld owns, so
    `gnome-os-config-firewalld` ships only the lax zone and the image applies
    gnome-build-meta's two `firewalld.conf` edits with
@@ -114,7 +114,16 @@ audit gains a file-only element before the recipe can move, a backport can
 bring in the files from the exact audit revision. The `bluefin/systemd-presets`
 backport from `570bae98f0dd` adds `80-bootc.preset` and `80-cups-lpd.preset`
 under `/usr/lib/systemd/system-preset`. Drop the backport when Source0 already
-contains both files. Check the live audit's config-package gaps to confirm the
+contains both files.
+
+The `bluefin/gnome-software-shim` backport from `cfaf29618d3b` gives GNOME's
+app chooser a way to open Bazaar. Utah excludes GNOME Software and preinstalls
+Bazaar as a Flatpak, so the helper requires the Flatpak command and checks for
+Bazaar at runtime. Before moving the pin, verify that no other package
+owns `/usr/bin/gnome-software` in Utah and drop the patch once Source0
+contains the helper.
+
+Check the live audit's config-package gaps to confirm the
 subpackage exists. The audit's `--check` can pass while a subpackage is missing.
 
 `tools/upstream_bump.py` reads both locks as GitHub/GitLab tag feeds. Dakota's
@@ -134,11 +143,13 @@ issues are projectbluefin/utah.
 | `bluefin/composefs-loop-udisks-ignore` | `dakota-config-composefs-loop-udisks-ignore` | `/usr/lib/udev/rules.d/90-hide-composefs-loop.rules` |
 | `bluefin/shell-extensions/custom-command-menu` (dconf part) | `dakota-config-custom-command-menu-dconf` | `/etc/dconf/db/distro.d/{06-dakota-keybindings,08-dakota-extension-defaults}` |
 | `bluefin/firstboot-date` | `dakota-config-firstboot-date` | `ublue-firstboot-date.{service,path}`, `bluefin-remove-installer.service`, `ublue-booted-image.service`, their `multi-user.target.wants` links, `/usr/bin/{ublue-firstboot-date,ublue-booted-image-sync}` |
+| `bluefin/gnome-software-shim` | `dakota-config-gnome-software-shim` | `/usr/bin/gnome-software` |
 | `bluefin/kexec-disable` | `dakota-config-kexec-disable` | `/usr/lib/sysctl.d/60-kexec-disable.conf` |
 | `bluefin/network` | `dakota-config-network` | `/usr/lib/tmpfiles.d/bluefin-network.conf` (not `/etc/hosts`) |
 | `core/ntsync-modules-load` | `dakota-config-ntsync-modules-load` | `/usr/lib/modules-load.d/ntsync.conf` |
 | `bluefin/rpcbind` (preset) | `dakota-config-rpcbind-preset` | `/usr/lib/systemd/system-preset/80-rpcbind.preset` |
 | `bluefin/sudo-linuxbrew-path` | `dakota-config-sudo-linuxbrew-path` | `/etc/sudoers.d/linuxbrew` |
+| `bluefin/systemd-presets` | `dakota-config-systemd-presets` | `/usr/lib/systemd/system-preset/{80-bootc.preset,80-cups-lpd.preset}` |
 | `bluefin/tailscale` (preset) | `dakota-config-tailscale-preset` | `/usr/lib/systemd/system-preset/80-tailscale.preset` |
 | `bluefin/tailscale-setup` | `dakota-config-tailscale-setup` | `/usr/libexec/dakota-tailscale-{setup,authorize}`, desktop file, polkit action |
 | `bluefin/udev-groups` | `dakota-config-udev-groups` | `/usr/lib/sysusers.d/bluefin-udev-groups.conf` |
@@ -163,6 +174,7 @@ issues are projectbluefin/utah.
 | `bluefin/lockdown-kargs`, `bluefin/secure-boot*`, `bluefin/signed-*`, `bluefin/unsigned-modules`, `bluefin/fedora-shim`, `core/linux-module-cert`, `bluefin/bootc-install-config` (`bootloader = "systemd"`), `bluefin/firstboot-services` (`bootctl set-timeout`) | systemd-boot chain and module signing (utah#1225) |
 | `bluefin/oo7-passwd-pam` | oo7 instead of gnome-keyring (utah#1227); `/etc/pam.d/passwd` is owned by `shadow-utils` |
 | `bluefin/fprintd-system-auth`, `bluefin/fprintd-fingerprint-auth` | Written for freedesktop-sdk's authselect-free PAM stack; `authselect-libs` owns both paths and Utah selects `with-fingerprint` |
+| `bluefin/password-auth` | Written for freedesktop-sdk's authselect-free PAM stack (replaces `nullok_secure` with `nullresetok` on `/etc/pam.d/password-auth`); `authselect-libs` owns `/etc/pam.d/password-auth` |
 | `bluefin/just-overrides` | Dakota's ujust recipe set (utah#1231) |
 | `bluefin/qemu-guest-agent`, `bluefin/hyperv-daemons`/`open-vm-tools` presets, gbm `core-deps/libvirt` preset | Virtualization and guest agents (utah#1232); Fedora packages carry their own units |
 | `bluefin/sysstat`, `bluefin/lm-sensors`, `bluefin/nfs-utils` presets; gbm `gnomeos-deps/disable-iscsi` | Each contradicts `85-utah-desktop.preset` or Hummingbird's `90-default.preset` and would win by sort order (utah#1233) |

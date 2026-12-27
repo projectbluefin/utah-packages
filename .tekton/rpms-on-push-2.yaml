@@ -75,7 +75,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -188,7 +188,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -301,7 +301,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -422,7 +422,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -535,7 +535,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -648,7 +648,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -761,7 +761,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -874,7 +874,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -987,7 +987,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1100,7 +1100,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1213,7 +1213,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1326,7 +1326,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1443,7 +1443,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1556,7 +1556,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1669,7 +1669,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1782,7 +1782,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -1895,7 +1895,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2008,7 +2008,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2121,7 +2121,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2234,7 +2234,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2347,7 +2347,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2460,7 +2460,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2573,7 +2573,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2686,7 +2686,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2799,7 +2799,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -2912,7 +2912,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3025,7 +3025,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3138,7 +3138,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3251,7 +3251,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3364,7 +3364,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3477,7 +3477,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3590,7 +3590,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3703,7 +3703,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3816,7 +3816,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -3933,7 +3933,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4046,7 +4046,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4159,7 +4159,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4272,7 +4272,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4385,7 +4385,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4498,7 +4498,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4611,7 +4611,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4724,7 +4724,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4837,7 +4837,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -4950,7 +4950,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5063,7 +5063,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5176,7 +5176,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5289,7 +5289,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5402,7 +5402,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5515,7 +5515,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5628,7 +5628,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5741,7 +5741,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5854,7 +5854,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -5967,7 +5967,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6080,7 +6080,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6193,7 +6193,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6306,7 +6306,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6419,7 +6419,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6532,7 +6532,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6645,7 +6645,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6758,7 +6758,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6871,7 +6871,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -6984,7 +6984,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7097,7 +7097,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7210,7 +7210,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7323,7 +7323,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7436,7 +7436,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7549,7 +7549,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7662,7 +7662,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7775,7 +7775,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -7888,7 +7888,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8001,7 +8001,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8114,7 +8114,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8227,7 +8227,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8340,7 +8340,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8453,7 +8453,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8566,7 +8566,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8679,7 +8679,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8792,7 +8792,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -8905,7 +8905,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9018,7 +9018,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9131,7 +9131,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9244,7 +9244,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9357,7 +9357,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9470,7 +9470,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9583,7 +9583,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9696,7 +9696,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9809,7 +9809,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -9922,7 +9922,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10035,7 +10035,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10148,7 +10148,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10261,7 +10261,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10374,7 +10374,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10487,7 +10487,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10600,7 +10600,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10713,7 +10713,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10826,7 +10826,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -10939,7 +10939,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -11052,7 +11052,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail
@@ -11165,7 +11165,7 @@ spec:
               computeResources:
                 requests: {cpu: "1", memory: 2Gi}
                 limits: {cpu: "2", memory: 4Gi}
-              image: ghcr.io/projectbluefin/utah-konflux-tools:3867f23c725e8f1d934cd40c1ecacaf238b0bbc007bc8d5d34db68933977d6c3@sha256:e8063b91ed512c8b40153bb3df4153acfbbc4955ef3de307b89bf3ecb2332f32
+              image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
               script: |
                 #!/bin/bash
                 set -euo pipefail

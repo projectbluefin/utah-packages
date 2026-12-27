@@ -623,6 +623,21 @@ class WorkflowShapeTests(unittest.TestCase):
             self.assertNotIn("/jobs?per_page=100", text, path.name)
             self.assertIn("tools/canary.py fetch-jobs", text, path.name)
 
+    def test_every_download_waits_out_a_server_error(self) -> None:
+        # One HTTP 503 on a helper script failed a Canary whose image had
+        # already been built and published.
+        downloads = [
+            line.strip()
+            for job in self.jobs.values()
+            for step in job.get("steps", [])
+            for line in step.get("run", "").splitlines()
+            if line.strip().startswith("curl ")
+        ]
+        self.assertTrue(downloads)
+        for line in downloads:
+            with self.subTest(line=line):
+                self.assertRegex(line, r" --retry [1-9]")
+
     def test_every_canary_source_is_on_the_lookaside(self) -> None:
         from tools.package_inventory import source_locks
 
