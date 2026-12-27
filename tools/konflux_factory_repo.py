@@ -57,6 +57,9 @@ RELEASES_DIR_NAME = "factory-releases"
 
 ATTEMPTS = 3
 RETRY_BASE_SECONDS = 5
+BLOB_FETCH_MIN_TIMEOUT_SECONDS = 1800
+BLOB_FETCH_MAX_TIMEOUT_SECONDS = 14400
+BLOB_FETCH_FLOOR_BYTES_PER_SECOND = 1024 * 1024  # 1 MiB/s floor for large layers
 
 # Transient Sigstore/Rekor/network errors that may clear on retry; verification
 # mismatches and missing signatures fail immediately on attempt 1.
@@ -317,14 +320,45 @@ def fetch_manifest(repo: str, digest: str, *, oras: str = "oras") -> dict:
     return doc
 
 
-def fetch_blob(repo: str, digest: str, dest: Path, *, oras: str = "oras") -> None:
+def blob_fetch_timeout(size: int | None = None) -> int:
+    """Return a per-attempt timeout in seconds for fetching one OCI layer blob.
+
+    Uses at least BLOB_FETCH_MIN_TIMEOUT_SECONDS (30m) and scales up from the
+    manifest layer's byte size assuming a conservative 1 MiB/s floor (capped at
+    BLOB_FETCH_MAX_TIMEOUT_SECONDS) so multi-gigabyte factory layers do not get
+    killed and restarted from zero on slower links.
+    """
+    if isinstance(size, int) and not isinstance(size, bool) and size > 0:
+        scaled = (
+            size + BLOB_FETCH_FLOOR_BYTES_PER_SECOND - 1
+        ) // BLOB_FETCH_FLOOR_BYTES_PER_SECOND
+        return min(
+            BLOB_FETCH_MAX_TIMEOUT_SECONDS,
+            max(BLOB_FETCH_MIN_TIMEOUT_SECONDS, scaled),
+        )
+    return BLOB_FETCH_MIN_TIMEOUT_SECONDS
+
+
+def fetch_blob(
+    repo: str,
+    digest: str,
+    dest: Path,
+    *,
+    oras: str = "oras",
+    size: int | None = None,
+    timeout: int | None = None,
+) -> None:
     """Fetch a layer blob by digest via oras and verify its SHA-256."""
     if not DIGEST_RE.fullmatch(digest):
         raise ValueError(f"invalid layer digest: {digest!r}")
+    if timeout is not None and (
+        isinstance(timeout, bool) or not isinstance(timeout, int) or timeout <= 0
+    ):
+        raise ValueError(f"invalid blob fetch timeout: {timeout!r}")
     ref = f"{repo}@{digest}"
     _run_with_retries(
         [oras, "blob", "fetch", "--output", str(dest), ref],
-        timeout=300,
+        timeout=timeout if timeout is not None else blob_fetch_timeout(size),
         text=True,
         cleanup=lambda: dest.unlink(missing_ok=True),
     )
@@ -570,8 +604,9 @@ def sync_factory_repo(
             for index, layer in enumerate(manifest["layers"]):
                 layer_digest = layer.get("digest", "")
                 media_type = layer.get("mediaType", "")
+                layer_size = layer.get("size")
                 blob_path = tmp_dir / f"layer-{index}.blob"
-                fetch_blob(repo, layer_digest, blob_path, oras=oras)
+                fetch_blob(repo, layer_digest, blob_path, oras=oras, size=layer_size)
                 extract_repository_layer(
                     blob_path, staging, media_type=media_type, tmp_dir=tmp_dir
                 )

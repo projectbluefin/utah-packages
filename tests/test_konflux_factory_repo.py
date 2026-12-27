@@ -270,6 +270,21 @@ class ParsingAndPolicyTests(unittest.TestCase):
         self.assertIn(sync.COSIGN_URL, containerfile)
         self.assertIn(sync.COSIGN_SHA256, containerfile)
 
+    def test_blob_fetch_timeout_scales_with_layer_size_and_bounds(self):
+        for bad_or_small in (None, 0, -1, True, "3818394035", 50 * 1024 * 1024):
+            with self.subTest(size=bad_or_small):
+                self.assertEqual(
+                    sync.blob_fetch_timeout(bad_or_small),  # type: ignore[arg-type]
+                    sync.BLOB_FETCH_MIN_TIMEOUT_SECONDS,
+                )
+
+        # Current ~3.82 GB main factory layer scales well above the 30-minute floor.
+        self.assertEqual(sync.blob_fetch_timeout(3_818_394_035), 3642)
+        self.assertEqual(
+            sync.blob_fetch_timeout(10**18),
+            sync.BLOB_FETCH_MAX_TIMEOUT_SECONDS,
+        )
+
 
 class SyncFactoryRepoTests(unittest.TestCase):
     def setUp(self):
@@ -569,6 +584,49 @@ class SyncFactoryRepoTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cosign checksum mismatch"):
                 sync.ensure_cosign(None, self.tmp / "dl-bad")
             self.assertFalse((self.tmp / "dl-bad" / "cosign").exists())
+
+    def test_fetch_blob_uses_manifest_layer_size_for_oras_timeout(self):
+        layers = self._standard_layers()
+        digest = self.registry.add_image(self.repo, layers)
+        pinned = f"{self.repo}@{digest}"
+
+        # Simulate a manifest whose second layer reports the ~3.82 GB published size.
+        manifest_doc = json.loads(self.registry.manifests[pinned].decode())
+        manifest_doc["layers"][1]["size"] = 3_818_394_035
+        manifest_bytes = json.dumps(manifest_doc, sort_keys=True).encode()
+        sized_digest = sha256_digest(manifest_bytes)
+        self.registry.manifests[f"{self.repo}@{sized_digest}"] = manifest_bytes
+        self.registry._flush_store()
+
+        recorded_timeouts: list[int] = []
+        real_run_with_retries = sync._run_with_retries
+
+        def spy_run_with_retries(cmd, *, timeout, **kwargs):
+            if cmd[1:3] == ["blob", "fetch"]:
+                recorded_timeouts.append(timeout)
+            return real_run_with_retries(cmd, timeout=timeout, **kwargs)
+
+        with patch.object(sync, "_run_with_retries", side_effect=spy_run_with_retries):
+            sync.sync_factory_repo(
+                output=self.output,
+                image=f"{self.repo}@{sized_digest}",
+                cosign_path=str(self.registry.cosign_bin),
+                oras=str(self.registry.oras_bin),
+            )
+
+        self.assertEqual(
+            recorded_timeouts,
+            [sync.BLOB_FETCH_MIN_TIMEOUT_SECONDS, 3642],
+        )
+
+        with self.assertRaises(ValueError):
+            sync.fetch_blob(
+                self.repo,
+                sha256_digest(layers[0]),
+                self.tmp / "unused.blob",
+                oras=str(self.registry.oras_bin),
+                timeout=0,
+            )
 
 
 if __name__ == "__main__":
