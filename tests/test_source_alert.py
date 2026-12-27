@@ -83,6 +83,20 @@ class SourceAlertTests(unittest.TestCase):
         self.assertIn("stopped early", body)
         self.assertEqual(previous_findings(body), {"rejected": ["broken"], "mismatched": ["changed"]})
 
+    def test_a_stopped_run_still_opens_an_issue(self) -> None:
+        """A possible tampered upstream must not wait for a run that finishes (#1604)."""
+        action, body = self.run_tool(MISMATCH, complete=False)
+        self.assertEqual(action, "open")
+        self.assertIn("stopped early", body)
+        self.assertEqual(previous_findings(body), {"rejected": [], "mismatched": ["changed"]})
+
+    def test_a_mismatch_without_a_usable_backup_is_listed_only_as_rejected(self) -> None:
+        """No backup was used, so the issue must not say that builds are safe."""
+        action, body = self.run_tool(dict(REJECTED, mismatches=MISMATCH["mismatches"]))
+        self.assertEqual(action, "open")
+        self.assertNotIn("Built from a backup", body)
+        self.assertEqual(previous_findings(body), {"rejected": ["broken"], "mismatched": []})
+
     def test_a_host_wide_failure_still_fits_in_an_issue(self) -> None:
         many = [dict(REJECTED, package=f"package-{n}", error="x" * 600) for n in range(200)]
         _, body = self.run_tool(*many)
