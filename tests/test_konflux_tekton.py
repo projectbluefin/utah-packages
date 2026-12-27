@@ -81,9 +81,10 @@ class GeneratedTektonTests(unittest.TestCase):
                 for task in doc["spec"]["pipelineSpec"]["tasks"]:
                     for step in task.get("taskSpec", {}).get("steps", []):
                         self.assertEqual(step["image"], PIN, path)
-        task = load_all(TEKTON / "tasks" / "build-rpm-package.yaml")[0]
-        for step in task["spec"]["steps"]:
-            self.assertEqual(step["image"], PIN)
+        for task_path in sorted((TEKTON / "tasks").glob("*.yaml")):
+            task = load_all(task_path)[0]
+            for step in task["spec"]["steps"]:
+                self.assertEqual(step["image"], PIN, task_path.name)
 
 
 class PushOnlyScopeTests(unittest.TestCase):
@@ -108,7 +109,7 @@ class PushOnlyScopeTests(unittest.TestCase):
         )
         self.assertEqual(
             sorted(p.name for p in (TEKTON / "tasks").glob("*.yaml")),
-            ["build-rpm-package.yaml"],
+            ["build-rpm-package.yaml", "sync-factory-repo.yaml"],
         )
 
 
@@ -188,6 +189,39 @@ class PushDualRunTests(unittest.TestCase):
             lines,
         )
         self.assertEqual(script.count("rm -rf /var/lib/mock"), 1)
+
+    def test_build_fails_closed_when_factory_repo_is_missing(self):
+        script = next(s["script"] for s in self.task["spec"]["steps"] if s["name"] == "build")
+        self.assertNotIn("WARNING: no factory tree", script)
+        self.assertIn(
+            'if [ "$(workspaces.cache.bound)" != "true" ] || '
+            '[ ! -f "$(workspaces.cache.path)/factory/repodata/repomd.xml" ]; then',
+            script,
+        )
+        self.assertIn("exit 1", script.split("FACTORY_DIR=")[0])
+        # Pin the build to one canonical release directory across lock + build.
+        self.assertIn('FACTORY_DIR="$(readlink -f "$(workspaces.cache.path)/factory")"', script)
+        self.assertIn('ln -sfn "$FACTORY_DIR" work/factory', script)
+
+    def test_sync_factory_repo_task_is_unprivileged_and_runs_in_repo_tool(self):
+        sync_task = load_all(TEKTON / "tasks" / "sync-factory-repo.yaml")[0]
+        self.assertEqual(sync_task["metadata"]["name"], "sync-factory-repo")
+        steps = sync_task["spec"]["steps"]
+        self.assertEqual(len(steps), 1)
+        step = steps[0]
+        self.assertFalse(step.get("securityContext", {}).get("privileged", False))
+        script = step["script"]
+        self.assertIn("python3 tools/konflux_factory_repo.py", script)
+        self.assertIn('--output "$(workspaces.cache.path)/factory"', script)
+        self.assertIn('--repository "$REPOSITORY"', script)
+        self.assertIn('--signer-ref "$SIGNER_REF"', script)
+        self.assertIn('--digest-file "$(results.FACTORY_IMAGE.path)"', script)
+        self.assertIn("--image", script)
+        self.assertIn("--resolve-tag", script)
+        params = {p["name"]: p["default"] for p in sync_task["spec"]["params"]}
+        self.assertEqual(params["REPOSITORY"], "projectbluefin/utah-packages")
+        self.assertEqual(params["SIGNER_REF"], "refs/heads/main")
+        self.assertEqual(params["FACTORY_IMAGE"], "")
 
     def test_push_task_is_privileged_with_registry_secret_and_gated_cache_publish(self):
         steps = {step["name"]: step for step in self.task["spec"]["steps"]}
