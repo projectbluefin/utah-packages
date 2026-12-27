@@ -449,8 +449,9 @@ class SyncFactoryRepoTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
         # Restore manifest, corrupt a layer blob instead.
-        digest2 = self.registry.add_image(self.repo, self._standard_layers("good-1.rpm"))
-        first_blob_key = next(iter(self.registry.blobs))
+        layers = self._standard_layers("good-1.rpm")
+        digest2 = self.registry.add_image(self.repo, layers)
+        first_blob_key = f"{self.repo}@{sha256_digest(layers[0])}"
         self.registry.blobs[first_blob_key] = b"corrupted-layer"
         self.registry._flush_store()
         with self.assertRaisesRegex(RuntimeError, "layer blob digest mismatch"):

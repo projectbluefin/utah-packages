@@ -63,7 +63,11 @@ invariants a change must not break silently.
   (matching `.github/actions/load-factory-repo`), checks manifest and layer
   SHA-256 digests, extracts `/repository` into `factory-releases/<sha256>` on
   the cache PVC, and atomically flips the `factory` symlink (keeping the
-  previous digest so concurrent builds finish cleanly).
+  previous digest so concurrent builds finish cleanly). Because Tekton
+  defaults a `TaskRun` timeout to 60 minutes unless the run or cluster sets
+  another value—which can be shorter than `blob_fetch_timeout()` and its
+  retries on a multi-GB layer—set an explicit `timeout` on the `TaskRun` (or
+  `PipelineRun`) invoking `sync-factory-repo` when running over a slower link.
   `.tekton/tasks/build-rpm-package.yaml` resolves `readlink -f` once per build
   so a refresh mid-build cannot change `FACTORY_REPO` between `lock` and
   `build`, and exits non-zero if `factory/repodata/repomd.xml` is missing.
