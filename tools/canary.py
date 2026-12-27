@@ -72,6 +72,7 @@ BUILD_PATH = (
     "tools/build_container.sh",
     "tools/check_rpm_source.sh",
     "tools/hermetic_build.sh",
+    "tools/repo_snapshot.py",
     "tools/verify_hermetic_repo.py",
     "tools/mock_config.py",
 )

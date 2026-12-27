@@ -85,6 +85,16 @@ invariants a change must not break silently.
   and `.tekton/` hash into `tools/package_cache_key.py` schema 4, so a tooling
   or pipeline change rebuilds rather than reusing a cache entry built by
   different tooling.
+- **Warm builds skip the resolve.** `tools/repo_snapshot.py` hashes the
+  state of every repository `mock.cfg` names. With the recipe, the tooling
+  and `mock.cfg` it gives a `pre-<hash>` tag in the zot cache
+  (`tools/preflight_key.py`) that holds the cache key and lock those inputs
+  led to last time. A hit restores that cache entry without running mock.
+  When a repository did change, builds that see the same state still share
+  mock's minimal root (`mock-root/` in the cache workspace). Both are only
+  written when the state was the same before and after the lock, and any
+  failure falls back to the full resolve. Never let an input that changes
+  the resolved root stay out of these two names.
 - **Step images are `config/konflux-tools-image`, built on
   `config/buildroot-image`.** The image's `org.projectbluefin.buildroot`
   label names the root it was built on; `refresh-buildroot.yml` moves both
@@ -93,6 +103,14 @@ invariants a change must not break silently.
   `${pin##*:}` cut at the colon in `sha256:`. Never add a `dnf install` to a
   step — bake the tool into `containers/konflux-tools/Containerfile`
   instead; the test fails on a runtime install.
+- **Push the result one file at a time, with a retry.** The internal
+  registry drops any file that takes over 60 seconds, and Konflux's operator
+  manages it without a setting for that. bihar reaches it over the internet at
+  1.4 to 5 MB/s. Eight files of 8 to 30 MB sent from bihar on 2026-12-22 failed
+  at oras's default of five at once and arrived one at a time. This does not
+  help a very large file: `linux-firmware`'s 184 MB one is dropped even alone,
+  so that package fails whenever it is built on bihar. Do not restart the
+  registry: its storage is an `emptyDir`.
 - **The push-to-main build step is privileged** (mock chroot),
   tenant-namespace scoped. Widening that scope is a maintainer isolation
   decision, not a config tweak.
