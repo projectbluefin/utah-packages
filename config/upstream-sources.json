@@ -424,10 +424,10 @@
     },
     {
       "name": "bluefin-docs",
-      "version": "26.12.3",
-      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf",
-      "filename": "bluefin-docs-26.12.3.pdf",
-      "sha512": "8d8da5798450e2039a5d82868e7dd711697e0b5f823e02e07f4c2aa147bba532d6e8d600a8a6bb3a1648b6fa62292aa53c1997335d0bf2be935069d0d34e4335"
+      "version": "26.12.4",
+      "url": "https://github.com/projectbluefin/documentation/releases/download/26.12.4/bluefin.pdf",
+      "filename": "bluefin-docs-26.12.4.pdf",
+      "sha512": "1bee3188336ce2e047e7425d950481c7f0ca11d1664cd3dbf5eb682905f992c27f7fa2b5868015c2aaa3ded182a1d48c6c8e9335b241109ca92237fd5251107b"
     },
     {
       "name": "bluefin-wallpapers",
@@ -1247,13 +1247,13 @@
     },
     {
       "name": "fzf",
-      "version": "0.76.0",
-      "url": "https://github.com/junegunn/fzf/archive/v0.76.0/fzf-0.76.0.tar.gz",
-      "filename": "fzf-0.76.0.tar.gz",
+      "version": "0.77.0",
+      "url": "https://github.com/junegunn/fzf/archive/v0.77.0/fzf-0.77.0.tar.gz",
+      "filename": "fzf-0.77.0.tar.gz",
       "feed": "https://github.com/junegunn/fzf/archive/v0.74.3/fzf-0.74.3.tar.gz",
-      "sha512": "bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8",
+      "sha512": "5044ff6545f4f3c1e02d3e68943bcdec82f4dcbd5c680263dc2e01d5acde5221a08494826fad97dc83914a82ecb50057168d6d9b8d089d64459b2c1c274310be",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.76.0.tar.gz/sha512/bf857bf4949f6e9c9f999c791cc4ec3a3ac45cb89a8fd7e78ec72524c112b5db02273ccaf53e114d7a3e83f25da2c7609a29ea32965795b0797d6581f2dbc9a8/fzf-0.76.0.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/fzf/fzf-0.77.0.tar.gz/sha512/5044ff6545f4f3c1e02d3e68943bcdec82f4dcbd5c680263dc2e01d5acde5221a08494826fad97dc83914a82ecb50057168d6d9b8d089d64459b2c1c274310be/fzf-0.77.0.tar.gz"
       ]
     },
     {
