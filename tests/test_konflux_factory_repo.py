@@ -345,7 +345,7 @@ class SyncFactoryRepoTests(unittest.TestCase):
             {"code": 1, "stderr": "Error: no signatures found"},
         ])
 
-        with patch.object(sync.time, "sleep") as sleep_mock:
+        with patch.object(sync, "time") as time_mock:
             with self.assertRaisesRegex(RuntimeError, "cosign verification failed"):
                 sync.sync_factory_repo(
                     output=self.output,
@@ -353,7 +353,7 @@ class SyncFactoryRepoTests(unittest.TestCase):
                     cosign_path=str(self.registry.cosign_bin),
                     oras=str(self.registry.oras_bin),
                 )
-        sleep_mock.assert_not_called()
+        time_mock.sleep.assert_not_called()
         calls = self.registry.calls()
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][0], "cosign")
@@ -366,14 +366,14 @@ class SyncFactoryRepoTests(unittest.TestCase):
             {"code": 0, "stdout": "Verified OK\n"},
         ])
 
-        with patch.object(sync.time, "sleep") as sleep_mock:
+        with patch.object(sync, "time") as time_mock:
             pinned, count = sync.sync_factory_repo(
                 output=self.output,
                 image=f"{self.repo}@{digest}",
                 cosign_path=str(self.registry.cosign_bin),
                 oras=str(self.registry.oras_bin),
             )
-        sleep_mock.assert_called_once()
+        time_mock.sleep.assert_called_once()
         self.assertEqual(pinned, f"{self.repo}@{digest}")
         self.assertEqual(count, 1)
 
