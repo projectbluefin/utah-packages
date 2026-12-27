@@ -5,13 +5,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# The other X.org host's directory for each lock. The file name comes from the
-# lock, so an automatic version bump does not break this test.
-FALLBACK_DIRS = {
-    "libXfixes": "https://www.x.org/releases/individual/lib/",
-    "libxkbfile": "https://www.x.org/releases/individual/lib/",
-    "xorg-x11-font-utils": "https://xorg.freedesktop.org/archive/individual/font/",
-}
+# Both X.Org names serve these locks from one host: www.x.org redirects to
+# xorg.freedesktop.org. A backup on either name fails with the primary.
+XORG_HOSTS = {"www.x.org", "xorg.freedesktop.org"}
+# The file name comes from the lock, so an automatic version bump does not break
+# this test.
+MIRROR = "https://ftp.netbsd.org/pub/pkgsrc/distfiles/"
+NAMES = ("libXfixes", "libxkbfile", "xorg-x11-font-utils")
 
 
 def _locks():
@@ -19,20 +19,19 @@ def _locks():
     return {entry["name"]: entry for entry in data["packages"]}
 
 
-def test_xorg_fallbacks_point_at_the_other_xorg_mirror():
+def test_xorg_fallbacks_do_not_depend_on_an_xorg_host():
     locks = _locks()
-    for name, base in FALLBACK_DIRS.items():
+    for name in NAMES:
         lock = locks[name]
-        fallback = base + lock["filename"]
+        fallback = MIRROR + lock["filename"]
         assert lock.get("fallback_urls") == [fallback], name
         # The fallback is the same file on a different host, not a new source.
-        assert fallback.rsplit("/", 1)[1] == lock["filename"], name
-        assert fallback.split("/")[2] != lock["url"].split("/")[2], name
+        assert fallback.split("/")[2] not in XORG_HOSTS, name
 
 
 def test_xorg_fallbacks_do_not_change_the_locked_bytes():
     locks = _locks()
-    for name in FALLBACK_DIRS:
+    for name in NAMES:
         lock = locks[name]
         source = (ROOT / "packages" / name / "sources").read_text().strip()
         assert source == f'SHA512 ({lock["filename"]}) = {lock["sha512"]}', name
