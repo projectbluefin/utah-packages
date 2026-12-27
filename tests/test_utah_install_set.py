@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import urllib.error
 from unittest import mock
 
 import yaml
@@ -30,6 +31,43 @@ def contract(base, overlay, major):
     unavailable = set(section(overlay, "unavailable"))
     return list(dict.fromkeys(p for p in packages if p not in unavailable))
 '''
+
+
+class DownloadTests(unittest.TestCase):
+    def test_transient_failures_retry_the_same_file(self) -> None:
+        response = io.BytesIO(b"manifest")
+        errors = [
+            urllib.error.HTTPError("url", 503, "busy", {}, None),
+            urllib.error.URLError(ConnectionResetError()),
+        ]
+        with mock.patch("urllib.request.urlopen", side_effect=[*errors, response]) as open_url, \
+                mock.patch("time.sleep") as sleep:
+            self.assertEqual(uis.download("main", "packages/base.toml"), b"manifest")
+        url = uis.UTAH.format(ref="main", path="packages/base.toml")
+        self.assertEqual(open_url.call_args_list, [mock.call(url, timeout=60)] * 3)
+        self.assertEqual(sleep.call_args_list, [mock.call(1), mock.call(2)])
+
+    def test_persistent_failure_stops_after_three_attempts(self) -> None:
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError) as open_url, \
+                mock.patch("time.sleep") as sleep:
+            with self.assertRaises(TimeoutError):
+                uis.download("main", "packages/base.toml")
+        self.assertEqual(open_url.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_missing_manifest_immediately_uses_old_name(self) -> None:
+        missing = urllib.error.HTTPError("url", 404, "missing", {}, None)
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.dict(uis.FILES, {"manifest": "packages/base.toml"}, clear=True), \
+                mock.patch("urllib.request.urlopen", side_effect=[missing, io.BytesIO(b"old")]) as open_url, \
+                mock.patch("time.sleep") as sleep:
+            paths = uis.fetch("main", Path(directory))
+            self.assertEqual(paths["manifest"].read_bytes(), b"old")
+        sleep.assert_not_called()
+        self.assertEqual(open_url.call_args_list, [
+            mock.call(uis.UTAH.format(ref="main", path=path), timeout=60)
+            for path in ("packages/base.toml", "packages/bluefin.toml")
+        ])
 
 
 class InstallSetTests(unittest.TestCase):

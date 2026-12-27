@@ -297,7 +297,7 @@ jobs:
       - name: Install cosign
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
+          curl -fsSL --retry 5 https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
           echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
       # The multimedia closure report below reads this repository's
@@ -631,7 +631,7 @@ jobs:
           find repository -name 'libicu-*.bfin.*.rpm' -o -name 'icu-*.bfin.*.rpm' \
             | tee /dev/stderr | xargs -r rm -f
           createrepo_c --update repository
-          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
+          curl -fsSL --retry 5 https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
           echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
           bash tools/cosign_backoff.sh cosign sign-blob --yes --bundle repository/repodata/repomd.xml.bundle repository/repodata/repomd.xml
