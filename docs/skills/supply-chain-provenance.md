@@ -524,6 +524,13 @@ next configured URL is fetched over verified TLS and still has to match the
 pinned SHA-512, so a lock whose fallback serves those bytes is accepted
 while the primary's certificate is still expired.
 
+Check every backup even when an earlier mirror works. A single 404 makes
+the source check reject the package if all other sites time out. For
+`libSM` 1.2.6 and `libXdamage` 1.1.7, Fedora returned 404 for both archives
+([#1697](https://github.com/projectbluefin/utah-packages/issues/1697)).
+Removing those addresses keeps NetBSD as the backup. Future bumps update
+the NetBSD paths and only probe Fedora when the lock already lists it.
+
 Two things that fix needs:
 
 - A fallback has to be a URL that serves the pinned bytes today. The Fedora

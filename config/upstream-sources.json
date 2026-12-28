@@ -2878,8 +2878,7 @@
       "feed": "https://release-monitoring.org/project/1726",
       "sha512": "e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7",
       "fallback_urls": [
-        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libSM-1.2.6.tar.xz",
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libSM/libSM-1.2.6.tar.xz/sha512/e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7/libSM-1.2.6.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libSM-1.2.6.tar.xz"
       ]
     },
     {
@@ -2917,8 +2916,7 @@
       "feed": "https://release-monitoring.org/project/1771",
       "sha512": "9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2",
       "fallback_urls": [
-        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libXdamage-1.1.7.tar.xz",
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXdamage/libXdamage-1.1.7.tar.xz/sha512/9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2/libXdamage-1.1.7.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libXdamage-1.1.7.tar.xz"
       ]
     },
     {
