@@ -772,6 +772,15 @@ serves the locked bytes. When Fedora's lookaside never had the file, try
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
 it).
 
+When no known mirror has the locked bytes, try to rebuild them from the tag.
+For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
+--prefix=<name>-<tag>/ <commit>` piped to `gzip -n -6`. If that gives the locked
+SHA-512, the lock is proven to be the tag's own tree. Add the package to
+`GIT_ARCHIVE_SOURCES` (`prefix` sets the directory, `gzip_level` the level) and
+replace `url` and `fallback_urls` with a `generate` block; the digest, `sources`
+and spec do not change. The cost: the daily bump does not follow a `generate`
+entry, so a new version needs its commit pinned by hand.
+
 You can identify a re-packed file from the digest in the issue, even after the
 host settles: clone the project and hash
 `git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
