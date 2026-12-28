@@ -493,10 +493,15 @@ When a primary host dies:
   when Fedora carries the exact archive. If Fedora lacks it or the file differs,
   use an independent upstream release mirror. Download the candidate archive
   and compare its SHA-512 with the committed lock before adding the URL.
-  For example, `www.x.org` can back up `xorg.freedesktop.org` for libXfixes
-  6.0.2 and libxkbfile 1.2.0, whose Fedora lookaside URLs returned 404. The
-  same pair can be used in reverse for font-util 1.4.2 (the source archive
-  for xorg-x11-font-utils 7.5).
+  Earlier locks used `www.x.org` for libXfixes 6.0.2 and libxkbfile 1.2.0
+  after Fedora returned 404, and `xorg.freedesktop.org` for font-util 1.4.2
+  (xorg-x11-font-utils 7.5).
+  For X.Org archives, check the final host with
+  `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. The `www.x.org/releases/`
+  URLs for libSM 1.2.6 and libXdamage 1.1.7 redirected to the primary
+  `xorg.freedesktop.org` host. For a timeout there, try
+  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. Both archives
+  matched their locked SHA-512 there (#1676).
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
