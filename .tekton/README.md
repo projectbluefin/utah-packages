@@ -33,6 +33,11 @@ self-hosted Konflux instance (#1481).
 | `config/konflux-cohort.txt` | Cohort membership and shard layout (source package names, max 100 runs per file) |
 | `config/konflux-tools-image` | Step image pin for every step (see below) |
 
+`.github/workflows/tekton-prototype.yml` (manual dispatch, #1691) also runs
+`tasks/build-rpm-package.yaml`, in a throwaway kind cluster on a GitHub-hosted
+runner with a local registry and the cache off. Check it when changing the
+Task's params, secret, resource requests or push flags.
+
 The cohort is the 400-package trial set minus `icu`, which was removed
 upstream in #1217 (399 packages). Files are split at most 100
 PipelineRuns each because Pipelines-as-Code only reads roughly the first
