@@ -868,12 +868,12 @@ copy unnecessary, and the drop condition. When Hummingbird ships that
 version, remove the recipe (see `docs/contributing.md`, "Removing a
 package") instead of letting two builds of the same base package race.
 
-`ostree` is carried this way: 2026.7 contains ostreedev/ostree#3690, without
+`ostree` was carried this way: 2026.7 contains ostreedev/ostree#3690, without
 which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
 `/boot` automount has expired, and every staged update is dropped at shutdown
-(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
-redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
-Hummingbird publishes ostree >= 2026.7.
+(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4
+then. The recipe was removed once Hummingbird published 2026.8
+(projectbluefin/utah#1853).
 
 ## Tests must not pin versions
 

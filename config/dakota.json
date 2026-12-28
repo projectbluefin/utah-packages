@@ -4695,7 +4695,7 @@
       "evidence": "rawhide source; dist-git rpms/ostree exists"
     },
     "freedesktop-sdk.bst:components/ostree.bst": {
-      "disposition": "factory",
+      "disposition": "hummingbird",
       "rpm": "ostree",
       "fedora": "ostree",
       "hummingbird": true,

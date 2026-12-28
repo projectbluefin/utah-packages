@@ -698,6 +698,9 @@ def _bluefin_cli_generate(package_dir: Path, out_dir: Path) -> Path:
 # tar reproduces Fedora's pinned bytes exactly. rtmpdump's tar is identical to
 # Fedora's, but the packager's gzip (zlib-ng) is not reproducible here, so it
 # is `gzip -n -9` and the recipe's `sources` pins that digest.
+# Two optional keys rebuild an archive GitLab made: `prefix` is the top-level
+# directory and file stem (default `<name>-{version}`), and `gzip_level` is the
+# gzip level (default 9; GitLab uses 6).
 GIT_ARCHIVE_SOURCES = {
     "distribution-gpg-keys": {
         "remote": "https://github.com/rpm-software-management/distribution-gpg-keys.git",
@@ -725,14 +728,30 @@ GIT_ARCHIVE_SOURCES = {
         "compression": "gz",
         "commits": {"2.6": "138fdb258d9fc26f1843fd1b891180416c9dc575"},
     },
+    # utah-packages#1646: GitLab began to serve this tag's archive under a
+    # `waypipe-<commit>/` directory. The original directory and gzip level give
+    # the locked bytes back, so the digest and the recipe are unchanged.
+    "waypipe": {
+        "remote": "https://gitlab.freedesktop.org/mstoeckl/waypipe.git",
+        "tag": "v{version}",
+        "prefix": "waypipe-v{version}",
+        "compression": "gz",
+        "gzip_level": 6,
+        "commits": {"0.11.3": "3ea049b2d33cbf1000714c28b9668f8c244f70bd"},
+    },
 }
 
 
-def _git_archive_compress(raw: bytes, compression: str) -> bytes:
+def _git_archive_stem(name: str, version: str) -> str:
+    """The archive's top-level directory, which is also its file name's stem."""
+    return GIT_ARCHIVE_SOURCES[name].get("prefix", f"{name}-{{version}}").format(version=version)
+
+
+def _git_archive_compress(raw: bytes, compression: str, gzip_level: int = 9) -> bytes:
     if compression == "xz":
         return lzma.compress(raw, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=6)
     if compression == "gz":
-        proc = subprocess.run(["gzip", "-n", "-9"], input=raw, capture_output=True)
+        proc = subprocess.run(["gzip", "-n", f"-{gzip_level}"], input=raw, capture_output=True)
         if proc.returncode != 0:
             raise RuntimeError("gzip failed")
         return proc.stdout
@@ -744,7 +763,8 @@ def _git_archive_metadata(name: str, package_dir: Path) -> dict:
     version = spec_version(package_dir, f"{name}.spec")
     commit = source["commits"].get(version, "<unpinned>")
     tag = source["tag"].format(version=version)
-    filename = f"{name}-{version}.tar.{source['compression']}"
+    stem = _git_archive_stem(name, version)
+    filename = f"{stem}.tar.{source['compression']}"
     return {
         "name": name,
         "version": version,
@@ -752,7 +772,7 @@ def _git_archive_metadata(name: str, package_dir: Path) -> dict:
         "generate": {
             "script": SCRIPT_PATH,
             "input": f"{source['remote']} tag {tag} (commit {commit})",
-            "method": f"git archive --format=tar --prefix={name}-{version}/ of the pinned commit, compressed deterministically as {filename}",
+            "method": f"git archive --format=tar --prefix={stem}/ of the pinned commit, compressed deterministically as {filename}",
         },
     }
 
@@ -784,9 +804,10 @@ def _git_archive_generate(name: str, package_dir: Path, out_dir: Path) -> Path:
     if commit is None:
         raise RuntimeError(f"no pinned commit for {name} {version}")
     tag = source["tag"].format(version=version)
-    raw = _git_tag_tar(name, source["remote"], tag, commit, f"{name}-{version}", out_dir)
-    target = out_dir / f"{name}-{version}.tar.{source['compression']}"
-    target.write_bytes(_git_archive_compress(raw, source["compression"]))
+    stem = _git_archive_stem(name, version)
+    raw = _git_tag_tar(name, source["remote"], tag, commit, stem, out_dir)
+    target = out_dir / f"{stem}.tar.{source['compression']}"
+    target.write_bytes(_git_archive_compress(raw, source["compression"], source.get("gzip_level", 9)))
     return target
 
 

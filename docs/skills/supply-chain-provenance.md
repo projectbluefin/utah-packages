@@ -493,10 +493,15 @@ When a primary host dies:
   when Fedora carries the exact archive. If Fedora lacks it or the file differs,
   use an independent upstream release mirror. Download the candidate archive
   and compare its SHA-512 with the committed lock before adding the URL.
-  For example, `www.x.org` can back up `xorg.freedesktop.org` for libXfixes
-  6.0.2 and libxkbfile 1.2.0, whose Fedora lookaside URLs returned 404. The
-  same pair can be used in reverse for font-util 1.4.2 (the source archive
-  for xorg-x11-font-utils 7.5).
+  Earlier locks used `www.x.org` for libXfixes 6.0.2 and libxkbfile 1.2.0
+  after Fedora returned 404, and `xorg.freedesktop.org` for font-util 1.4.2
+  (xorg-x11-font-utils 7.5).
+  For X.Org archives, check the final host with
+  `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. The `www.x.org/releases/`
+  URLs for libSM 1.2.6 and libXdamage 1.1.7 redirected to the primary
+  `xorg.freedesktop.org` host. For a timeout there, try
+  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. Both archives
+  matched their locked SHA-512 there (#1676).
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
@@ -767,11 +772,41 @@ serves the locked bytes. When Fedora's lookaside never had the file, try
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
 it).
 
+When no known mirror has the locked bytes, try to rebuild them from the tag.
+For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
+--prefix=<name>-<tag>/ <commit>` piped to `gzip -n -6`. If that gives the locked
+SHA-512, the lock is proven to be the tag's own tree. Add the package to
+`GIT_ARCHIVE_SOURCES` (`prefix` sets the directory, `gzip_level` the level) and
+replace `url` and `fallback_urls` with a `generate` block; the digest, `sources`
+and spec do not change. The cost: the daily bump does not follow a `generate`
+entry, so a new version needs its commit pinned by hand.
+
+You can identify a re-packed file from the digest in the issue, even after the
+host settles: clone the project and hash
+`git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
+directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
+`<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
+source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
+and was served as `libglvnd-v1.7.0/` (#1650).
+
+`git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
+runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
+every lock that used it without a backup (#1650). A 403 is not an outage, so
+the package is `rejected`; the lock itself is good. Give every
+`git.kernel.org` snapshot a verified backup, and do not change its digest.
+
 When two recipes share an archive, check their source locks for matching
 filenames and SHA-512 digests. Each lock needs its own `fallback_urls` entry.
 For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
 Fedora lookaside copy. Download and hash that copy before reusing its URL in
 the second lock.
+
+Do not wait for each lock to fail in turn. When one host re-packs its archives,
+list every `/-/archive/` lock on that host without `fallback_urls`, and add a
+verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
+(#1666) got its Fedora copy that way. Files a project uploaded itself
+(`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
+this re-packing does not affect them.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
