@@ -1,0 +1,109 @@
+name: Tekton in GitHub Actions (prototype)
+# Align PR build infra with Konflux without running PR code on
+# personal hardware (#1691): same .tekton task, Tekton in kind on
+# the GitHub runner. Dispatch-only prototype, one package.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Source package name
+        default: osinfo-db
+        required: true
+permissions:
+  contents: read
+jobs:
+  tekton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: tekton-prototype
+      - name: Install Tekton Pipelines
+        run: |
+          kubectl apply --filename https://storage.googleapis.com/tekton-releases/pipeline/latest/release.yaml
+          kubectl -n tekton-pipelines wait --for=condition=Available deploy --all --timeout=300s
+      - name: Local registry + dummy auth secret
+        run: |
+          kubectl create deployment registry --image=registry:2
+          kubectl expose deployment registry --port=5000
+          kubectl rollout status deploy/registry --timeout=120s
+          kubectl create secret docker-registry internal-registry-client-auth \
+            --docker-server=registry.default.svc.cluster.local:5000 \
+            --docker-username=prototype --docker-password=prototype
+      - name: Apply task and run pipeline
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          start=$(date +%s)
+          kubectl apply -f .tekton/tasks/build-rpm-package.yaml
+          cat > /tmp/clone-task.yaml <<'EOF'
+          apiVersion: tekton.dev/v1
+          kind: Task
+          metadata: {name: clone}
+          spec:
+            params: [{name: URL}, {name: SHA}]
+            workspaces: [{name: source}]
+            steps:
+              - name: clone
+                image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
+                workingDir: $(workspaces.source.path)
+                script: |
+                  #!/bin/bash
+                  set -euo pipefail
+                  git init -q .
+                  git remote add origin "$(params.URL)"
+                  git fetch -q --depth 1 origin "$(params.SHA)"
+                  git checkout -q FETCH_HEAD
+          EOF
+          kubectl apply -f /tmp/clone-task.yaml
+          cat > /tmp/pipelinerun.yaml <<EOF
+          apiVersion: tekton.dev/v1
+          kind: PipelineRun
+          metadata: {generateName: tekton-prototype-}
+          spec:
+            taskRunTemplate:
+              serviceAccountName: default
+            pipelineSpec:
+              workspaces: [{name: source}]
+              tasks:
+                - name: clone
+                  taskRef: {name: clone}
+                  params:
+                    - {name: URL, value: "https://github.com/${{ github.repository }}.git"}
+                    - {name: SHA, value: "${{ github.sha }}"}
+                  workspaces: [{name: source, workspace: source}]
+                - name: build-rpm
+                  taskRef: {name: build-rpm-package}
+                  runAfter: [clone]
+                  params:
+                    - {name: PACKAGE, value: "$PACKAGE"}
+                    - {name: OUTPUT_IMAGE, value: "registry.default.svc.cluster.local:5000/utah/$PACKAGE"}
+                    - {name: IMAGE_TAG, value: "${{ github.sha }}"}
+                    - {name: GIT_URL, value: "https://github.com/${{ github.repository }}.git"}
+                    - {name: GIT_COMMIT, value: "${{ github.sha }}"}
+                    - {name: CACHE_ENABLED, value: "0"}
+                    - {name: CACHE_PUBLISH, value: "0"}
+                  workspaces: [{name: source, workspace: source}]
+            workspaces:
+              - name: source
+                volumeClaimTemplate:
+                  spec:
+                    accessModes: [ReadWriteOnce]
+                    resources: {requests: {storage: 20Gi}}
+          EOF
+          RUN=$(kubectl create -f /tmp/pipelinerun.yaml -o name)
+          echo "PipelineRun: $RUN"
+          for i in $(seq 1 100); do
+            status=$(kubectl get "$RUN" -o jsonpath='{.status.conditions[0].status} {.status.conditions[0].reason}')
+            echo "$(date -u +%H:%M:%S) $status"
+            case "$status" in
+              "True "*) break;;
+              "False "*) kubectl get taskruns; kubectl logs -l tekton.dev/pipelineRun=$(basename $RUN) --all-containers --prefix --tail=200 || true; exit 1;;
+            esac
+            sleep 30
+          done
+          kubectl get "$RUN" -o jsonpath='{.status.pipelineResults}' ; echo
+          echo "elapsed_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"
