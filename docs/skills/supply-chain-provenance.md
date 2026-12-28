@@ -785,12 +785,22 @@ host settles: clone the project and hash
 `git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
 directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
 `<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
-source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
+source is the tag's. `libglvnd` 1.7.0 was locked as `libglvnd-v1.7.0-<commit>/`
 and was served as `libglvnd-v1.7.0/` (#1650). `git archive` of the tag's
 commit under the locked directory, through `gzip -n -6`, gives the locked
 SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
 takes `{commit}` in `prefix` and a separate `filename` for this case; the file
 is still `libglvnd-1.7.0.tar.gz`.
+
+A mismatch that keeps returning needs more than a backup: the alert issue is
+reopened each time the host switches back. Check whether the project uploaded a
+release tarball (the release page links `/uploads/<hash>/<file>`), and lock that
+instead. It is a different file from the generated archive: compare it with the
+tag first, drop the old backups (they serve the old bytes), and fix the
+`%autosetup` directory. `libglvnd` moved this way (#1689). When switching from a generated source, remove the
+package from `GIT_ARCHIVE_SOURCES` along with the lock's `generate` block.
+The daily bump cannot
+guess the next upload's hash, so it reports a newer release for a manual re-pin.
 
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected

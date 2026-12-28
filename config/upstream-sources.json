@@ -3594,13 +3594,10 @@
       "name": "libglvnd",
       "stage": 6,
       "version": "1.7.0",
+      "url": "https://gitlab.freedesktop.org/-/project/4399/uploads/c24806c283070dc70700234ca8ffacf8/libglvnd-1.7.0.tar.gz",
       "filename": "libglvnd-1.7.0.tar.gz",
-      "sha512": "8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747",
-      "generate": {
-        "script": "tools/generated_sources.py",
-        "input": "https://gitlab.freedesktop.org/glvnd/libglvnd.git tag v1.7.0 (commit faa23f21fc677af5792825dc30cb1ccef4bf33a6)",
-        "method": "git archive --format=tar --prefix=libglvnd-v1.7.0-faa23f21fc677af5792825dc30cb1ccef4bf33a6/ of the pinned commit, compressed deterministically as libglvnd-1.7.0.tar.gz"
-      }
+      "feed": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
+      "sha512": "185a3a65eb31fe93920b10d9d61de3c0a156c8813acca9a6596096342f527172ac6d8eed581ce2a1a4ac548d59ff25120a6d95f73ad90f26a02e3c30eb84f6c1"
     },
     {
       "name": "libgphoto2",

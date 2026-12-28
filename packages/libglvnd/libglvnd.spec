@@ -13,14 +13,16 @@
 
 Name:           libglvnd
 Version:        1.7.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 # Provide an upgrade path from the negativo17.org pkgs which have Epoch 1
 Epoch:          1
 Summary:        The GL Vendor-Neutral Dispatch library
 
 License:        MIT-feh AND MIT-Modern-Variant AND BSD-1-Clause AND BSD-3-Clause AND GPL-3.0-or-later WITH Autoconf-exception-macro
 URL:            https://gitlab.freedesktop.org/glvnd/libglvnd
-Source0:        %{url}/-/archive/v%{version}/%{name}-%{version}.tar.gz
+# Utah: the release tarball upstream uploaded, not the /-/archive/ one that
+# GitLab rebuilds on request with changing bytes (utah-packages#1689).
+Source0:        https://gitlab.freedesktop.org/-/project/4399/uploads/c24806c283070dc70700234ca8ffacf8/%{name}-%{version}.tar.gz
 Patch1:         0001-glx-Add-another-fallback-library-name.patch
 
 BuildRequires: make
@@ -145,7 +147,7 @@ libGL and libGLX are the common dispatch interface for the GLX API.
 
 
 %prep
-%autosetup -p1 -n %{name}-v%{version}-%{?commit0}
+%autosetup -p1
 autoreconf -vif
 
 %build
@@ -273,6 +275,9 @@ xwfb-run -c %{compositor} -- make check V=1 || \
 
 
 %changelog
+* Mon Dec 28 2026 Utah Packages <noreply@projectbluefin.io> - 1:1.7.0-11
+- Build from the upstream release tarball
+
 * Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.7.0-10
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

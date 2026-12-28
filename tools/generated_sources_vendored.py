@@ -741,20 +741,6 @@ GIT_ARCHIVE_SOURCES = {
         "gzip_level": 6,
         "commits": {"0.11.3": "3ea049b2d33cbf1000714c28b9668f8c244f70bd"},
     },
-    # utah-packages#1710: GitLab now serves v1.7.0's archive under
-    # `libglvnd-v1.7.0/`, but the locked bytes (and Fedora's) hold
-    # `libglvnd-v1.7.0-<commit>/`. `git archive` of the tag with that directory,
-    # through `gzip -n -6`, gives the locked SHA-512, so the lock is the tag's
-    # own tree and the digest, `sources` and spec are unchanged.
-    "libglvnd": {
-        "remote": "https://gitlab.freedesktop.org/glvnd/libglvnd.git",
-        "tag": "v{version}",
-        "prefix": "libglvnd-v{version}-{commit}",
-        "filename": "libglvnd-{version}.tar.gz",
-        "compression": "gz",
-        "gzip_level": 6,
-        "commits": {"1.7.0": "faa23f21fc677af5792825dc30cb1ccef4bf33a6"},
-    },
 }
 
 
