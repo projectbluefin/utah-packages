@@ -724,6 +724,14 @@ not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
 is still hashed, and bytes that do not match the lock are never accepted
 (utah-packages#1360).
 
+A download that never finishes is an outage too. `urlopen(timeout=60)` only
+limits silence, so a server that trickles bytes can hold one package for as long
+as it likes; one package took 50 minutes and the full check was stopped with
+over 100 packages unchecked. `fetch` gives each URL `FETCH_BUDGET_SECONDS` for
+its body, attempts included, does not retry it after that, and moves on to the
+next URL. A healthy source that needs longer from every URL is `unavailable`
+too, and fails a build: add a faster verified mirror to `fallback_urls` (#1704).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty
