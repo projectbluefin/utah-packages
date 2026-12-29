@@ -8,6 +8,7 @@ bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
 bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:9f9c790be806940be501d8d1e5d078bb2ad15f32ced5b38bbc85bbc364b8663f	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
+bluefin/btrfs-compression.bst	btrfs-compression	yes	local			0	2	0	1	0
 bluefin/chairlift.bst	chairlift	yes	tar	26.12.11	https://github.com/projectbluefin/chairlift/releases/download/v26.12.11/chairlift_26.12.11_linux_amd64.tar.gz	0	5	0	0	1
 bluefin/common.bst	common	yes	git_module+git_repo+patch+remote	26.12.2	https://github.com/projectbluefin/common.git	1	297	4	20	10
 bluefin/composefs-loop-udisks-ignore.bst	composefs-loop-udisks-ignore	yes	local			0	1	0	0	0
@@ -90,7 +91,7 @@ bluefin/shell-extensions/syncthing-toggle.bst	syncthing-toggle	yes	zip	26.12.2	h
 bluefin/shell-extensions/tailscale-qs.bst	tailscale-qs	yes	git_repo+patch	3efe7313f6b67cfb7681beea748693b9554a4ff7	https://github.com/tailscale-qs/tailscale-gnome-qs.git	1	8	0	0	0
 bluefin/shell-extensions/tilingshell.bst	tilingshell	yes	zip	17ab42f990d9b55f66009f50089ca172c62d206b03d0534ac5d9b63cf44e1cd1	https://extensions.gnome.org/download-extension/tilingshell@ferrarodomenico.com.shell-extension.zip?version_tag=76684	0	94	0	0	0
 bluefin/signed-efi.bst	signed-efi	yes	local			0	3	0	0	0
-bluefin/signed-modules.bst	signed-modules	yes	local			0	4353	0	0	0
+bluefin/signed-modules.bst	signed-modules	yes	local			0	4352	0	0	0
 bluefin/sudo-linuxbrew-path.bst	sudo-linuxbrew-path	yes				0	1	0	0	0
 bluefin/sudo-rs.bst	sudo-rs	yes	cargo2+git_repo	0.2.16	https://github.com/memorysafety/sudo-rs.git	0	3	0	0	1
 bluefin/swapfile.bst	swapfile	yes	local			0	3	0	1	0
@@ -115,7 +116,6 @@ bluefin/virtualization.bst	virtualization	no				0	0	0	0	0
 bluefin/vte.bst	vte	yes	tar	0.84.3	https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz	0	116	0	0	0
 bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:4fda15b22c9886b7e33eeebf889732d1240ab69187cb93d38cf66f789b987c07	https://ghcr.io	0	60	0	0	0
 bluefin/waypipe.bst	waypipe	yes	cargo2+git_repo	0.11.3	https://gitlab.freedesktop.org/mstoeckl/waypipe.git	0	4	0	0	1
-bluefin/wireplumber-pcsp.bst	wireplumber-pcsp	yes	local			0	1	0	0	0
 bluefin/xdg-native-messaging-proxy.bst	xdg-native-messaging-proxy	yes	git_repo	0.1.0	https://github.com/flatpak/xdg-native-messaging-proxy.git	0	4	0	1	0
 bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	3	0	0	1
 bluefin/xdg-utils.bst	xdg-utils	yes	git_repo	1.2.1	https://gitlab.freedesktop.org/xdg/xdg-utils.git	0	12	0	0	6
@@ -1207,5 +1207,7 @@ oci/layers/boot-stack.bst	boot-stack	no				0	0	0	0	0
 oci/layers/boot.bst	boot	no				0	0	0	0	0
 oci/layers/brew-toolchain-closure.bst	brew-toolchain-closure	no				0	0	0	0	0
 oci/layers/brew-toolchain.bst	brew-toolchain	no				0	0	0	0	0
+oci/mandb-prebuild-tool.bst	mandb-prebuild-tool	no	local			0	0	0	0	0
 oci/oci-append-layer-tool.bst	oci-append-layer-tool	no	local			0	0	0	0	0
 oci/os-release.bst	os-release	yes				0	2	0	0	0
+oci/var-tmpfiles-tool.bst	var-tmpfiles-tool	no	local			0	0	0	0	0
