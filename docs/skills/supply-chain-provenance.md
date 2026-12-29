@@ -771,6 +771,15 @@ serves the locked bytes. When Fedora's lookaside never had the file, try
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
 it).
 
+When no known mirror has the locked bytes, try to rebuild them from the tag.
+For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
+--prefix=<name>-<tag>/ <commit>` piped to `gzip -n -6`. If that gives the locked
+SHA-512, the lock is proven to be the tag's own tree. Add the package to
+`GIT_ARCHIVE_SOURCES` (`prefix` sets the directory, `gzip_level` the level) and
+replace `url` and `fallback_urls` with a `generate` block; the digest, `sources`
+and spec do not change. The cost: the daily bump does not follow a `generate`
+entry, so a new version needs its commit pinned by hand.
+
 You can identify a re-packed file from the digest in the issue, even after the
 host settles: clone the project and hash
 `git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
@@ -797,6 +806,18 @@ verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
 (#1666) got its Fedora copy that way. Files a project uploaded itself
 (`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
 this re-packing does not affect them.
+
+When no mirror has the generated archive, move the lock to the project's own
+release file. `exempi` 2.6.6 (#1641) moved to `libopenraw.freedesktop.org`,
+with MacPorts (`https://distfiles.macports.org/<port>/<file>`) as the backup.
+Compare the two trees first: every file they share must be identical, and the
+release may add only generated build files and omit only files the build does
+not use. Keep the GitLab archive URL as `feed`, or the daily bump stops
+seeing new versions. Do not bump such a package with `--package`: that relocks
+the primary back onto the `feed` archive and drops `feed`. The top-level
+directory can change too: on 2026-12-24 `xdg-utils` v1.2.1 unpacked to
+`xdg-utils-<tag commit>/` with identical contents, so compare inside that
+directory. Its backup works; leave it alone.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
@@ -854,7 +875,11 @@ package selection, digest/signature checks, or rejected-source reporting.
 Keep `cancel-in-progress: false` and the job's `timeout-minutes`: with
 cancellation on, a slow-upstream day made each run outlast the old 30-minute
 cron tick and be cancelled by the next, so for hours no run reported a mismatch
-at all (#445). GitHub keeps only one pending run per group, so nothing piles up.
+at all (#445). Set the timeout above the observed full-lock scan runtime with
+headroom: the scheduled job uses 100 minutes because recent successful scans
+took up to 51 minutes and the previous 60-minute ceiling silently cancelled
+the slow tail (#1512). GitHub keeps only one pending run per group, so nothing
+piles up.
 
 ## FIPS-mode OpenSSL refuses `hashlib.new('md5')`
 

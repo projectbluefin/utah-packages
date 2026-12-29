@@ -8,7 +8,9 @@ publication gated on CACHE_PUBLISH.
 """
 from __future__ import annotations
 
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -199,6 +201,61 @@ class PushDualRunTests(unittest.TestCase):
         params = {p["name"]: p for p in self.task["spec"]["params"]}
         self.assertEqual(params["CACHE_PUBLISH"]["default"], "0")
         self.assertIn('"$(params.CACHE_PUBLISH)" = "1"', steps["push"]["script"])
+
+
+class GitHubPrototypeTests(unittest.TestCase):
+    """The dispatch-only kind run of the shared Task (#1691)."""
+
+    @classmethod
+    def setUpClass(cls):
+        workflow = load_all(ROOT / ".github" / "workflows" / "tekton-prototype.yml")[0]
+        cls.scripts = {
+            step["name"]: step["run"]
+            for step in workflow["jobs"]["tekton"]["steps"] if "run" in step
+        }
+        cls.run_script = cls.scripts["Apply task and run pipeline"]
+
+    def wait_for(self, status: str) -> int:
+        """Exit code of the wait loop when the PipelineRun stays at status."""
+        script = self.run_script[self.run_script.index("RUN=$(kubectl create"):]
+        with tempfile.TemporaryDirectory() as tmp:
+            stubs = {
+                "kubectl": 'case "$*" in *conditions*) echo "$STATUS";; *) echo pipelinerun/x;; esac',
+                "sleep": "exit 0",
+            }
+            for name, body in stubs.items():
+                stub = Path(tmp) / name
+                stub.write_text(f"#!/bin/sh\n{body}\n")
+                stub.chmod(0o755)
+            env = {
+                **os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "STATUS": status,
+                "GITHUB_STEP_SUMMARY": str(Path(tmp) / "summary"), "start": "0",
+            }
+            return subprocess.run(
+                ["bash", "-e", "-c", script], env=env, capture_output=True, text=True,
+            ).returncode
+
+    def test_only_a_finished_pipeline_run_passes(self):
+        self.assertEqual(self.wait_for("True Succeeded"), 0)
+        self.assertNotEqual(self.wait_for("False Failed"), 0)
+        self.assertNotEqual(self.wait_for("Unknown Running"), 0)
+
+    def test_local_registry_serves_the_tls_the_task_pushes_to(self):
+        push = next(
+            s["script"]
+            for s in load_all(TEKTON / "tasks" / "build-rpm-package.yaml")[0]["spec"]["steps"]
+            if s["name"] == "push"
+        )
+        self.assertIn("oras push --insecure", push)
+        self.assertIn(
+            "REGISTRY_HTTP_TLS_CERTIFICATE", self.scripts["Local registry + dummy auth secret"])
+
+    def test_build_pod_leaves_cpu_for_the_control_plane(self):
+        body = self.run_script.split("cat > /tmp/pipelinerun.yaml <<EOF\n", 1)[1]
+        run = yaml.load(body.split("\nEOF\n", 1)[0], Loader=LOADER)
+        specs = {s["pipelineTaskName"]: s for s in run["spec"]["taskRunSpecs"]}
+        # ubuntu-latest has 4 CPUs.
+        self.assertLess(int(specs["build-rpm"]["computeResources"]["requests"]["cpu"]), 4)
 
 
 if __name__ == "__main__":

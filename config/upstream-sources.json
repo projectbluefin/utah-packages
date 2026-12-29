@@ -967,9 +967,13 @@
     {
       "name": "exempi",
       "version": "2.6.6",
-      "url": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "url": "https://libopenraw.freedesktop.org/download/exempi-2.6.6.tar.bz2",
       "filename": "exempi-2.6.6.tar.bz2",
-      "sha512": "96490809fdf6dc9ca20e98b2057ab249ab7b0f907d1d5ce63d28e7f52f0c8607e0cab4336f1e174558ac1b06c610e5ed9760aa632cd655b06b4d184efd0dd6e5"
+      "feed": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "sha512": "cf045561ae9e65371665924bf50b9f6f1ac2cb3027e28cc9ecb08447afae1d27d70e6d0d68bf60eb21c3fe3c601c5e489cbd7395d9d5ac5cd8f02cf10c840834",
+      "fallback_urls": [
+        "https://distfiles.macports.org/exempi/exempi-2.6.6.tar.bz2"
+      ]
     },
     {
       "name": "exfatprogs",
@@ -1192,10 +1196,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.9.2",
-      "url": "https://github.com/dyne/frei0r/archive/v3.9.2/frei0r-plugins-3.9.2.tar.gz",
-      "filename": "frei0r-plugins-3.9.2.tar.gz",
-      "sha512": "f625417127e837ed201d5bef75a12a61b273394893842e0a6f93a194b42bbdb374bcd3b5939bc94d3d92c8f5ae6c0e54cc16754664ffb07c42e1132550578f2b"
+      "version": "3.10.0",
+      "url": "https://github.com/dyne/frei0r/archive/v3.10.0/frei0r-plugins-3.10.0.tar.gz",
+      "filename": "frei0r-plugins-3.10.0.tar.gz",
+      "sha512": "5952f9d8156056e57f238c56e8e5f2ccd727cb3daf5695528e79330976fb0afbfccf9d9b179c72cf622a2affc22d664fb0d135707e829a72ff9f85a50de184bd"
     },
     {
       "name": "fribidi",
@@ -2457,12 +2461,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.7",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.7/ibus-typing-booster-2.31.7.tar.gz",
-      "filename": "ibus-typing-booster-2.31.7.tar.gz",
-      "sha512": "f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e",
+      "version": "2.31.8",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.8/ibus-typing-booster-2.31.8.tar.gz",
+      "filename": "ibus-typing-booster-2.31.8.tar.gz",
+      "sha512": "a6a0aa1a90c95309cbbd76594725f31c2bad5a1bea389b274ae08d0ae20182ee75216d8af91e77fc09d88cd9134d2df88a5e5e2e92c6d361f6eb9886d0592601",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.7.tar.gz/sha512/f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e/ibus-typing-booster-2.31.7.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.8.tar.gz/sha512/a6a0aa1a90c95309cbbd76594725f31c2bad5a1bea389b274ae08d0ae20182ee75216d8af91e77fc09d88cd9134d2df88a5e5e2e92c6d361f6eb9886d0592601/ibus-typing-booster-2.31.8.tar.gz"
       ],
       "stage": 1
     },
@@ -3745,14 +3749,12 @@
     },
     {
       "name": "libimobiledevice-glue",
-      "version": "1.3.2",
-      "url": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.3.2/libimobiledevice-glue-1.3.2.tar.bz2",
-      "filename": "libimobiledevice-glue-1.3.2.tar.bz2",
+      "version": "1.4.0",
+      "url": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.4.0/libimobiledevice-glue-1.4.0.tar.bz2",
+      "filename": "libimobiledevice-glue-1.4.0.tar.bz2",
       "feed": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.3.2/libimobiledevice-glue-1.3.2.tar.bz2",
-      "sha512": "d12b853dedec39a28c34c19dc1a2d26e81d9aba0e64d9c7ed03aa921feee5613598a30e9c51bd79d9ec840399a97091525fc5e4c5ac4b20d68ea8c96a35fc7d1",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libimobiledevice-glue/libimobiledevice-glue-1.3.2.tar.bz2/sha512/d12b853dedec39a28c34c19dc1a2d26e81d9aba0e64d9c7ed03aa921feee5613598a30e9c51bd79d9ec840399a97091525fc5e4c5ac4b20d68ea8c96a35fc7d1/libimobiledevice-glue-1.3.2.tar.bz2"
-      ]
+      "sha512": "5a56e20501fabf4f4233d76a62b977059f7aacfe28910c3685f3d19ca54c5412e1c5ef1d92339f332a58d4157bbfe97934eb768c43447267a53040dc371bbcb3",
+      "fallback_urls": []
     },
     {
       "name": "libinput",
@@ -5959,14 +5961,12 @@
     },
     {
       "name": "python-annotated-types",
-      "version": "0.8.0",
-      "url": "https://github.com/annotated-types/annotated-types/archive/v0.8.0/annotated-types-0.8.0.tar.gz",
-      "filename": "annotated-types-0.8.0.tar.gz",
+      "version": "0.9.0",
+      "url": "https://github.com/annotated-types/annotated-types/archive/v0.9.0/annotated-types-0.9.0.tar.gz",
+      "filename": "annotated-types-0.9.0.tar.gz",
       "feed": "https://github.com/annotated-types/annotated-types/archive/v0.8.0/annotated-types-0.8.0.tar.gz",
-      "sha512": "ec55f24602a4a70f49630e1e8f3302d5f1f8f82129e3c0c16c0e083a18b6c832c5c89226d673042a8a185e807090ba950ca56b363ba1a65c336084e2591e9fbd",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-annotated-types/annotated-types-0.8.0.tar.gz/sha512/ec55f24602a4a70f49630e1e8f3302d5f1f8f82129e3c0c16c0e083a18b6c832c5c89226d673042a8a185e807090ba950ca56b363ba1a65c336084e2591e9fbd/annotated-types-0.8.0.tar.gz"
-      ]
+      "sha512": "174c8d5e1c73086b51fcf5afcbbe774eed7ae596fcb0dd04a32c97cf24b1e380a183206bd81f93064a48a48e31f3dd675b74652d04e2a890a4ff3c213407754e",
+      "fallback_urls": []
     },
     {
       "name": "python-anyio",
@@ -7697,12 +7697,13 @@
     {
       "name": "waypipe",
       "version": "0.11.3",
-      "url": "https://gitlab.freedesktop.org/mstoeckl/waypipe/-/archive/v0.11.3/waypipe-v0.11.3.tar.gz",
       "filename": "waypipe-v0.11.3.tar.gz",
       "sha512": "7edda08a0310d6552f588f66b0fe78b81fc2eaeef9884b084994cdfc350998456c371f6c547790c659311dedd30b23cee6510fb4d3b64fb0192c39a1fac18c77",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/waypipe/waypipe-v0.11.3.tar.gz/sha512/7edda08a0310d6552f588f66b0fe78b81fc2eaeef9884b084994cdfc350998456c371f6c547790c659311dedd30b23cee6510fb4d3b64fb0192c39a1fac18c77/waypipe-v0.11.3.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/mstoeckl/waypipe.git tag v0.11.3 (commit 3ea049b2d33cbf1000714c28b9668f8c244f70bd)",
+        "method": "git archive --format=tar --prefix=waypipe-v0.11.3/ of the pinned commit, compressed deterministically as waypipe-v0.11.3.tar.gz"
+      }
     },
     {
       "name": "webkitgtk",
