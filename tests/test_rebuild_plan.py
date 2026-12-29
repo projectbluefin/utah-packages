@@ -500,6 +500,20 @@ class HummingbirdOwnershipTests(unittest.TestCase):
     def test_cleanup_is_idempotent_after_overlap_is_gone(self) -> None:
         self.assertEqual(prunable_sources({}, {"openssh"}), [])
 
+    def test_the_retired_factory_ostree_is_pruned(self) -> None:
+        # Removing the recipe alone leaves ostree-*.bfin in the repository that
+        # publish is seeded from, ahead of Hummingbird's build
+        # (projectbluefin/utah#1853).
+        root = Path(__file__).resolve().parent.parent
+        owned = json.loads(
+            (root / "config" / "hummingbird-provided-sources.json").read_text()
+        )["sources"]
+        published = {
+            "ostree": ("2026.8", "1.hum1.bfin"),
+            "rpm-ostree": ("2026.3", "1.hum1.bfin"),
+        }
+        self.assertEqual(prunable_sources(published, set(owned)), ["ostree"])
+
 
 def icu_primary() -> bytes:
     """Hummingbird as it really is: libicu 77.1 beside 78.3, one package name."""
