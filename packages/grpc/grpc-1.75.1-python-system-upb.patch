@@ -1,0 +1,55 @@
+diff --git a/setup.py b/setup.py
+index 503cc2b4fa..1c72b7383c 100644
+--- a/setup.py
++++ b/setup.py
+@@ -169,7 +169,19 @@ BUILD_WITH_SYSTEM_RE2 = _env_bool_value("GRPC_PYTHON_BUILD_SYSTEM_RE2", "False")
+ # Export this variable to use the system installation of abseil. You need to
+ # have the header files installed (in /usr/include/absl) and during
+ # runtime, the shared library must be installed
+-BUILD_WITH_SYSTEM_ABSL = os.environ.get("GRPC_PYTHON_BUILD_SYSTEM_ABSL", False)
++BUILD_WITH_SYSTEM_ABSL = _env_bool_value("GRPC_PYTHON_BUILD_SYSTEM_ABSL", "False")
++
++# Export this variable to use the system installation of upb. You need to
++# have the header files installed (in /usr/include/upb)
++BUILD_WITH_SYSTEM_UPB = _env_bool_value(
++    "GRPC_PYTHON_BUILD_SYSTEM_UPB", "False"
++)
++
++# Export this variable to use the system installation of utf8_range. You need to
++# have the header files installed (in /usr/include/)
++BUILD_WITH_SYSTEM_UTF8_RANGE = _env_bool_value(
++    "GRPC_PYTHON_BUILD_SYSTEM_UTF8_RANGE", "False"
++)
+ 
+ # Export this variable to force building the python extension with a statically linked libstdc++.
+ # At least on linux, this is normally not needed as we can build manylinux-compatible wheels on linux just fine
+@@ -340,6 +352,18 @@ if BUILD_WITH_SYSTEM_ABSL:
+     )
+     ABSL_INCLUDE = (os.path.join("/usr", "include"),)
+ 
++if BUILD_WITH_SYSTEM_UPB:
++    CORE_C_FILES = filter(
++        lambda x: "third_party/upb" not in x, CORE_C_FILES
++    )
++    UPB_INCLUDE = (os.path.join("/usr", "include"),)
++
++if BUILD_WITH_SYSTEM_UTF8_RANGE:
++    CORE_C_FILES = filter(
++        lambda x: "third_party/utf8_range" not in x, CORE_C_FILES
++    )
++    UTF8_RANGE_INCLUDE = (os.path.join("/usr", "include"),)
++
+ EXTENSION_INCLUDE_DIRECTORIES = (
+     (PYTHON_STEM,)
+     + CORE_INCLUDE
+@@ -384,6 +408,10 @@ if BUILD_WITH_SYSTEM_ABSL:
+         lib.stem[3:]
+         for lib in sorted(pathlib.Path("/usr").glob("lib*/libabsl_*.so"))
+     )
++if BUILD_WITH_SYSTEM_UPB:
++    EXTENSION_LIBRARIES += ("upb",)
++if BUILD_WITH_SYSTEM_UTF8_RANGE:
++    EXTENSION_LIBRARIES += ("utf8_range",)
+ 
+ DEFINE_MACROS = (("_WIN32_WINNT", 0x600),)
+ asm_files = []
