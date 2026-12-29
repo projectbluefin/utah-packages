@@ -688,6 +688,23 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         expected = subprocess.run(["gzip", "-n", "-6"], input=raw, capture_output=True, check=True).stdout
         self.assertEqual(target.read_bytes(), expected)
 
+    def test_the_commit_in_the_directory_and_a_separate_file_name_are_used(self):
+        entry = {"remote": str(self.repo), "tag": "v{version}", "prefix": "glv-v{version}-{commit}",
+                 "filename": "glv-{version}.tar.gz", "compression": "gz", "gzip_level": 6,
+                 "commits": {self.VERSION: self.commit}}
+        self.write_spec("glv.spec", self.VERSION)
+        with patch.dict(generated_sources.GIT_ARCHIVE_SOURCES, {"glv": entry}):
+            target = generated_sources.generate("glv", self.package_dir, self.out_dir)
+            metadata = generated_sources.metadata_for("glv", self.package_dir)
+        self.assertEqual(target.name, "glv-1.0.tar.gz")
+        self.assertEqual(metadata["filename"], "glv-1.0.tar.gz")
+        directory = f"glv-v1.0-{self.commit}"
+        self.assertIn(f"--prefix={directory}/", metadata["generate"]["method"])
+        raw = subprocess.check_output(
+            ["git", "-C", str(self.repo), "archive", "--format=tar", f"--prefix={directory}/", self.commit]
+        )
+        self.assertEqual(gzip.decompress(target.read_bytes()), raw)
+
     def test_a_moved_tag_fails_closed_and_writes_nothing(self):
         with self.source("libslirp", "xz", commit="f" * 40):
             with self.assertRaisesRegex(RuntimeError, f"tag v{self.VERSION} moved: expected ffff"):

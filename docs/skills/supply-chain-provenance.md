@@ -786,7 +786,11 @@ host settles: clone the project and hash
 directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
 `<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
 source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
-and was served as `libglvnd-v1.7.0/` (#1650).
+and was served as `libglvnd-v1.7.0/` (#1650). `git archive` of the tag's
+commit under the locked directory, through `gzip -n -6`, gives the locked
+SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
+takes `{commit}` in `prefix` and a separate `filename` for this case; the file
+is still `libglvnd-1.7.0.tar.gz`.
 
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
