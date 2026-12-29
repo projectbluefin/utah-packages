@@ -45,3 +45,19 @@ in `/etc/environment.d/`. Then end the user's session with
 that reads the variable. The journal of that session shows `Opened file ...
 as a resource overlay`. The overlaid files must come from the same Shell
 release as the image.
+
+## GJS patches
+
+A Shell freeze or crash whose stack ends in `ObjectInstance` or `ToggleQueue`
+is in GJS, not in the Shell's JavaScript, so its patch belongs in
+`packages/gjs/`. Put the regression test in the same patch, in
+`test/gjs-test-toggle-queue.cpp` or its neighbours: the recipe's `%check` runs
+GJS's internal tests, so building the package runs it. Make a deadlock test
+wait for a bounded time and then fail, because a test that hangs only shows up
+as a build timeout.
+
+`gjs-toggle-queue-gsettings-deadlock.patch`
+([issue #1706](https://github.com/projectbluefin/utah-packages/issues/1706))
+follows one rule to keep when rebasing it: GObject references are dropped only
+after the toggle queue is unlocked, because dispose code can wait for another
+thread that needs the queue.

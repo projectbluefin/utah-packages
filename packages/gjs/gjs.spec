@@ -17,6 +17,12 @@ License:        MIT AND BSD-3-Clause AND (MIT OR LGPL-2.0-or-later) AND (MPL-1.1
 URL:            https://wiki.gnome.org/Projects/Gjs
 Source0:        https://download.gnome.org/sources/%{name}/%{gnome_major_minor_version}/%{name}-%{version}.tar.xz
 
+# Garbage collection and a settings change could each wait for a lock the other
+# held, which froze GNOME Shell for good. Drop this once a GJS release no longer
+# releases GObjects with the toggle queue locked.
+# https://github.com/projectbluefin/utah-packages/issues/1706
+Patch:          gjs-toggle-queue-gsettings-deadlock.patch
+
 BuildRequires:  gcc-c++
 BuildRequires:  meson
 BuildRequires:  gettext
