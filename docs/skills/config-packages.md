@@ -109,6 +109,17 @@ asserts them, must get them from common first. The same commit also deletes
 `bluefin/shell-extensions/budslink-companion.bst` and the BudsLink section of
 `files/dconf/08-dakota-extension-defaults`.
 
+At [20a0b9971](https://github.com/projectbluefin/dakota/commit/20a0b9971),
+Dakota disabled `CONFIG_SND_PCSP` in its kernel and removed
+`elements/bluefin/wireplumber-pcsp.bst` and `files/wireplumber/51-disable-pcsp.conf`.
+At that commit or later, the `install` step in `dakota-config.spec` fails
+because Source0 lacks the file. Before dropping `dakota-config-wireplumber-pcsp`,
+check `CONFIG_SND_PCSP` in the kernel config for each Utah image. If the driver
+is built in (`y`) or available as a module (`m`), keep the rule from the old
+pin as a backport. It prevents the PC speaker from becoming the default
+audio output after resume. If the driver is disabled everywhere, remove the
+subpackage and its `Requires` entry when moving the pin.
+
 The Dakota audit pin can advance independently of the recipe pin. When the
 audit gains a file-only element before the recipe can move, a backport can
 bring in the files from the exact audit revision. The `bluefin/systemd-presets`
