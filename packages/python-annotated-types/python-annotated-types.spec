@@ -6,7 +6,7 @@
 %bcond tests 1
 
 Name:           python-annotated-types
-Version:        0.8.0
+Version:        0.9.0
 Release:        1%{?dist}
 Summary:        Reusable constraint types to use with typing.Annotated
 
@@ -71,6 +71,9 @@ Summary:        %{summary}
 
 
 %changelog
+* Tue Dec 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.9.0-1
+- Update to 0.9.0
+
 * Thu Jul 23 2026 Benjamin A. Beasley <code@musicinmybrain.net> - 0.8.0-1
 - Update to 0.8.0 (close RHBZ#2506626)
 
