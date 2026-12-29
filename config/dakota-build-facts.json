@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "cfaf29618d3bb7e656b07366e267f9f9dbccc42e",
+ "dakota_revision": "27f9304d750d3c9c7926cf1acc1094c2ddc5410c",
  "refs": {
-  "dakota": "cfaf29618d3bb7e656b07366e267f9f9dbccc42e",
+  "dakota": "27f9304d750d3c9c7926cf1acc1094c2ddc5410c",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
@@ -92,6 +92,9 @@
    "options": {
     "cmake-local": "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
    }
+  },
+  "bluefin/btrfs-compression.bst": {
+   "kind": "manual"
   },
   "bluefin/chairlift.bst": {
    "kind": "manual"
@@ -512,9 +515,6 @@
    "kind": "manual"
   },
   "bluefin/waypipe.bst": {
-   "kind": "manual"
-  },
-  "bluefin/wireplumber-pcsp.bst": {
    "kind": "manual"
   },
   "bluefin/xdg-native-messaging-proxy.bst": {
