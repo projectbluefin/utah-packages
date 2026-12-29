@@ -40,6 +40,10 @@
       "version": "4.10.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
     },
+    "flex": {
+      "version": "2.7.27",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/52474278976"
+    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"

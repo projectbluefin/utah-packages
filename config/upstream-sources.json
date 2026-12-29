@@ -1120,11 +1120,13 @@
     },
     {
       "name": "flex",
-      "version": "2.7.27",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.27/flex-2.7.27.tar.gz",
-      "filename": "flex-2.7.27.tar.gz",
-      "sha512": "0340e4936712152923adf7dc5c87e1a22c6c2684b5bf74bbbbc9bf058c9715bb9072542d9bf1d660d21a638dafe40f613c6bf9c88e5a87f74fecfad0379ef4ff",
-      "fallback_urls": []
+      "version": "2.6.4",
+      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
+      "filename": "flex-2.6.4.tar.gz",
+      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
+      ]
     },
     {
       "name": "flite",
