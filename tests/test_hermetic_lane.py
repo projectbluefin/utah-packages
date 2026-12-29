@@ -146,7 +146,8 @@ class HermeticLaneTests(unittest.TestCase):
 
         script = SCRIPT.read_text()
         # The online retry wrapper must never enclose the offline build.
-        self.assertEqual(re.findall(r"^ *online .+$", script, re.M), [
+        self.assertEqual(re.findall(r'^.*\bonline ".+$', script, re.M), [
+            '    || online "tool install" true dnf -y -q install mock createrepo_c rpm-build python3 iproute',
             '  online "lock resolve" clean_lock resolve_lock',
             '  online "lock fetch" true fetch_remote',
         ])
