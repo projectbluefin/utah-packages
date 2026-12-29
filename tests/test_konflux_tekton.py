@@ -47,12 +47,12 @@ class GeneratedTektonTests(unittest.TestCase):
 
     def test_push_runs_cover_the_cohort(self):
         push = [doc for path in push_files() for doc in load_all(path) if doc]
-        self.assertEqual(len(push), 399)
+        self.assertEqual(len(push), 398)
         packages = {
             build_params(doc["spec"]["pipelineSpec"]["tasks"][1])["PACKAGE"]
             for doc in push
         }
-        self.assertEqual(len(packages), 399)
+        self.assertEqual(len(packages), 398)
         for package in packages:
             self.assertTrue((ROOT / "packages" / package).is_dir(), package)
 

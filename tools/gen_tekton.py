@@ -71,10 +71,6 @@ RESOURCE_OVERRIDES = {
         "CPU_REQUEST": '"4"', "MEMORY_REQUEST": "16Gi",
         "CPU_LIMIT": '"8"', "MEMORY_LIMIT": "32Gi",
     },
-    "protobuf": {
-        "CPU_REQUEST": '"4"', "MEMORY_REQUEST": "16Gi",
-        "CPU_LIMIT": '"8"', "MEMORY_LIMIT": "32Gi",
-    },
     "protobuf3": {
         "CPU_REQUEST": '"4"', "MEMORY_REQUEST": "16Gi",
         "CPU_LIMIT": '"8"', "MEMORY_LIMIT": "32Gi",

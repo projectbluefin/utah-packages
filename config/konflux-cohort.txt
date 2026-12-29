@@ -285,7 +285,6 @@ pipewire
 pipewire-libs-extra
 pixman
 ppp
-protobuf
 protobuf3
 pulseaudio
 pycairo

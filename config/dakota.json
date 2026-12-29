@@ -598,13 +598,6 @@
       "factory_version": "0.413",
       "dakota_version": "0.412"
     },
-    "freedesktop-sdk.bst:components/protobuf.bst": {
-      "verdict": "tracked",
-      "reason": "Retire the factory recipe for Hummingbird protobuf 37.1 with abseil-cpp 2608 once grpc and libphonenumber no longer require the 33.6 libraries. Rebuild evolution-data-server with libphonenumber and keep CRIU\u2019s Python 3.19.6 protobuf bindings.",
-      "issue": "#1136",
-      "factory_version": "33.6",
-      "dakota_version": "36.2"
-    },
     "freedesktop-sdk.bst:components/python3-pil.bst": {
       "verdict": "factory-ahead",
       "reason": "Fedora Rawhide ships 13.0.0; Dakota pins 12.3.0",
@@ -4968,7 +4961,7 @@
       "evidence": "rawhide source; dist-git rpms/procps-ng exists"
     },
     "freedesktop-sdk.bst:components/protobuf.bst": {
-      "disposition": "factory",
+      "disposition": "hummingbird",
       "rpm": "protobuf",
       "fedora": "protobuf",
       "hummingbird": true,

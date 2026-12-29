@@ -10,6 +10,7 @@
     "make",
     "openssh",
     "ostree",
+    "protobuf",
     "rust-bootupd"
   ]
 }

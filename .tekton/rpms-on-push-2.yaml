@@ -1,6 +1,6 @@
 # Konflux dual-run (Phase 1, #1481): push-to-main builds, one
 # PipelineRun per package, file 2 of 4 (PaC reads only the first
-# ~512KB of a file, so the cohort is split 100/99/100/100).
+# ~512KB of a file, so the cohort is split 100/99/99/100).
 # on-path-change: the package, the tools/ and config/ files a build reads, or
 # .tekton/** (fewer shared files for SLOW_PACKAGES in tools/gen_tekton.py).
 # Output goes to the internal registry only ({{ registry }}); the shared

@@ -5884,17 +5884,6 @@
       "sha512": "6cbfb2376dbbc06f55a605a160b946ca810191d9a88c1380adb5fcbac10e37c36ec77604ab0ee0fb2595d86306f87d322b0cea314166a8a2d3999bd43b9365ce"
     },
     {
-      "name": "protobuf",
-      "version": "33.6",
-      "url": "https://github.com/protocolbuffers/protobuf/archive/v33.6/protobuf-33.6.tar.gz",
-      "filename": "protobuf-33.6.tar.gz",
-      "feed": "https://github.com/protocolbuffers/protobuf/archive/v33.5/protobuf-33.5.tar.gz",
-      "sha512": "16f8689ec7aba47d29f27c2360c33c78d6e11ae9f29e815f792e6b943713395e680f0ab6d48f9395e8bec1df44c4afdc212ad4e4fc3629b820e7b3ac82e132e9",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/protobuf/protobuf-33.6.tar.gz/sha512/16f8689ec7aba47d29f27c2360c33c78d6e11ae9f29e815f792e6b943713395e680f0ab6d48f9395e8bec1df44c4afdc212ad4e4fc3629b820e7b3ac82e132e9/protobuf-33.6.tar.gz"
-      ]
-    },
-    {
       "name": "protobuf3",
       "version": "3.19.6",
       "url": "https://github.com/protocolbuffers/protobuf/archive/v3.19.6/protobuf-3.19.6-all.tar.gz",

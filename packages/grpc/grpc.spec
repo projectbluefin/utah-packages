@@ -116,7 +116,8 @@
 
 Name:           grpc
 Version:        1.75.1
-Release:        %autorelease
+# Utah: -b 2 marks the rebuild against Hummingbird's protobuf 37.
+Release:        %autorelease -b 2
 Summary:        High performance, open source universal RPC framework
 
 %global srcversion %(echo '%{version}' | sed -r 's/~rc/-pre/')
@@ -189,9 +190,13 @@ BuildRequires:  chrpath
 %endif
 
 BuildRequires:  pkgconfig(zlib)
-BuildRequires:  pkgconfig(protobuf)
-BuildRequires:  protobuf-compiler
-BuildRequires:  pkgconfig(protobuf-lite)
+# Utah: ask for Hummingbird's protobuf by version. The published factory
+# repository outranks Hummingbird and carries protobuf 33.6 until the
+# publication that prunes it, and protobuf3 (3.19.6) provides the same names
+# (utah-packages#1136).
+BuildRequires:  pkgconfig(protobuf) >= 37
+BuildRequires:  protobuf-compiler >= 37
+BuildRequires:  pkgconfig(protobuf-lite) >= 37
 BuildRequires:  cmake(utf8_range)
 BuildRequires:  pkgconfig(re2)
 BuildRequires:  pkgconfig(openssl)
