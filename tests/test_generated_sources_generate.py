@@ -689,16 +689,16 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         self.assertEqual(target.read_bytes(), expected)
 
     def test_the_commit_in_the_directory_and_a_separate_file_name_are_used(self):
-        entry = {"remote": str(self.repo), "tag": "v{version}", "prefix": "glv-v{version}-{commit}",
-                 "filename": "glv-{version}.tar.gz", "compression": "gz", "gzip_level": 6,
+        entry = {"remote": str(self.repo), "tag": "v{version}", "prefix": "libglvnd-v{version}-{commit}",
+                 "filename": "libglvnd-{version}.tar.gz", "compression": "gz", "gzip_level": 6,
                  "commits": {self.VERSION: self.commit}}
-        self.write_spec("glv.spec", self.VERSION)
-        with patch.dict(generated_sources.GIT_ARCHIVE_SOURCES, {"glv": entry}):
-            target = generated_sources.generate("glv", self.package_dir, self.out_dir)
-            metadata = generated_sources.metadata_for("glv", self.package_dir)
-        self.assertEqual(target.name, "glv-1.0.tar.gz")
-        self.assertEqual(metadata["filename"], "glv-1.0.tar.gz")
-        directory = f"glv-v1.0-{self.commit}"
+        self.write_spec("libglvnd.spec", self.VERSION)
+        with patch.dict(generated_sources.GIT_ARCHIVE_SOURCES, {"libglvnd": entry}):
+            target = generated_sources.generate("libglvnd", self.package_dir, self.out_dir)
+            metadata = generated_sources.metadata_for("libglvnd", self.package_dir)
+        self.assertEqual(target.name, "libglvnd-1.0.tar.gz")
+        self.assertEqual(metadata["filename"], "libglvnd-1.0.tar.gz")
+        directory = f"libglvnd-v1.0-{self.commit}"
         self.assertIn(f"--prefix={directory}/", metadata["generate"]["method"])
         raw = subprocess.check_output(
             ["git", "-C", str(self.repo), "archive", "--format=tar", f"--prefix={directory}/", self.commit]
