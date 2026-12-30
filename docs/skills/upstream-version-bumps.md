@@ -159,6 +159,11 @@ the reference when Fedora has one. Seen so far:
   package that runs as root or handles login belongs on that list before its
   feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
   of such a batch: Anitya lists versions but supplies no tarball to move.
+  They are not watched, so move them by hand: freerdp sat at 3.32.2 through
+  two security releases (#1715). Re-import with `tools/import_rawhide.py
+  <name> --replace`, pin the new input SHA-512 in
+  `tools/generated_sources_archives.py`, and generate twice to confirm the
+  digest equals Fedora's `sources` line.
   `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
