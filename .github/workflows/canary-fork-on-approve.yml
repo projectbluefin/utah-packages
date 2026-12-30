@@ -20,10 +20,13 @@
 #   - an Approve also covers a later head that adds nothing but clean merges of
 #     main to the commit that was the head when the maintainer approved
 #     (tools/fork_canary.py merge_only_problem, the check a carried Canary proof
-#     already uses). Without it, every pipeline change on main meant a new
-#     Approve on every fork pull request before Canary could run again. A merge
-#     that resolved a conflict, any other commit, or a rewritten branch still
-#     needs a new Approve;
+#     already uses), or a rewrite of the branch (a squash, a rebase) whose own
+#     diff is byte for byte the approved one and touches no .github/ path
+#     (approval_carry_problem; the Canary proof itself never carries a rewrite).
+#     Without it, every pipeline change on main meant a new Approve on every
+#     fork pull request before Canary could run again. A merge that resolved a
+#     conflict, any other commit, or a rewrite that changes the diff still needs
+#     a new Approve;
 #   - a standing "changes requested" from any maintainer stops it;
 #   - draft pull requests and the labels hold, sentinel-alert and do-not-merge
 #     stop it;

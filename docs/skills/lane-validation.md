@@ -213,6 +213,13 @@ comments once per refused head, stays failed, and asks the author to merge
 `main`; a clean merge keeps the approval and the scheduler can dispatch the new
 head. Other push failures do not imply this remedy.
 
+Unrelated stale workflow files do not use the workflow-file token. They stay on
+`GITHUB_TOKEN`; if GitHub refuses the copy because it carries an older workflow,
+the workflow comments once for that head and asks the author to merge `main`.
+Only a pull request that changes `.github/` gets the workflow-file token, and
+that copy still refuses when `main` changed anything under `.github/` since the
+branch last took from it.
+
 An Approve also covers a later head that only merged `main` into the approved
 commit. When `main` changes a pipeline path, every fork branch has to merge it
 and run Canary again, and asking each maintainer to approve again after every
@@ -229,9 +236,20 @@ of those merges (on #972, GitHub left an Approve on a merge that three later
 merges had passed). A `commit_id` anywhere else, such as a commit older than
 the approved one, needs a new Approve, and the skip line says so. Whether
 `main` changed the pipeline does not matter here, since that is
-why Canary has to run again, not something to review. A
-merge that resolved a conflict, any other commit, or a rewritten branch still
-needs a new Approve. The comment on the pull request then names the commit
+why Canary has to run again, not something to review. The Approve also
+covers a rewritten branch, such as a squash or a rebase onto newer `main`, when
+the pull request's own diff is byte for byte the approved one, context lines
+included, touches no `.github/` path and changes no binary file
+(`approval_carry_problem`; on #1450 the author's agent squash-rebased five
+minutes after the Approve with identical lines). On a rewrite the review's
+`commit_id` must be the approved commit or the current head: the merges of
+`main` GitHub may move a review onto exist only when the head descends from the
+approved commit, so a review of any other commit the author put back into the
+new branch does not count. The approved commit is fetched by its sha for that comparison; when
+GitHub no longer serves it, a new Approve is needed. This is for the Approve
+only: a Canary proof never carries over a rewrite. A merge that resolved a
+conflict, any other commit, or a rewrite that changes the diff still needs a
+new Approve. The comment on the pull request then names the commit
 that was approved.
 
 Fork dispatches may run concurrently for different PRs. Each cleans copies
