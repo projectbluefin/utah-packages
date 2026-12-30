@@ -32,7 +32,8 @@ are tested rather than restated in shell:
         request comment naming why, with a marker so a repeat of the same
         verdict on the same commit is not posted twice. --hold-output gets
         the bumped packages to hold and --drop-output gets the bumped packages
-        whose primary source download failed to drop without holding, non-empty
+        to drop without holding because a primary source download (their own,
+        or a direct consumer's) left them unchecked, non-empty
         only on bump/upstream-sources and only when every failure is a bumped
         package or a direct consumer attributable to at least one bumped
         provider (see trimmable).
@@ -302,8 +303,11 @@ def trimmable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str
     in ``drop`` (reverted without holding so tomorrow's bump retries it), while
     real build failures stay in ``hold``. When every bumped package failed its
     source download and nothing is held, trimming would leave an empty diff, so
-    return ``([], [])`` and leave the pull request open. A direct consumer
-    whose source download failed also returns ``([], [])``.
+    return ``([], [])`` and leave the pull request open.
+
+    A direct consumer whose source download failed never built, so it says
+    nothing against the providers it BuildRequires and leaves them unchecked:
+    they are dropped too, unless a build failure also holds them.
     """
     if branch != HOLD_BRANCH:
         return [], []
@@ -321,16 +325,18 @@ def trimmable(bumped_raw: str, build_list_raw: str, failed_raw: str, result: str
     source_set = set(source)
     if wanted_set - set(build_list) or failed_set - set(build_list) or not failed_set:
         return [], []
-    if source_set - failed_set or source_set - wanted_set:
+    if source_set - failed_set:
         return [], []
-    blamed = failed_set & wanted_set
+    blamed = failed_set & wanted_set - source_set
+    unchecked = source_set & wanted_set
     for consumer in failed_set - wanted_set:
         culprits = (providers or {}).get(consumer, set()) & wanted_set
         if not culprits:
             return [], []
-        blamed.update(culprits)
+        (unchecked if consumer in source_set else blamed).update(culprits)
+    # A provider whose own source failed never built: nothing can hold it.
     hold = sorted(blamed - source_set)
-    drop = sorted(source_set)
+    drop = sorted(unchecked - set(hold))
     if not hold and set(drop) == wanted_set:
         return [], []
     return hold, drop
@@ -377,9 +383,9 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
             + ", ".join(f"`{n}`" for n in held)
             + f" in `{HOLDS}` at the version that failed, dropping "
             + ", ".join(f"`{n}`" for n in dropped)
-            + " from this pull request without holding them (their sources "
-            "could not be downloaded, so the next daily bump will retry "
-            "them), and gating the rest again on a new commit. A held version "
+            + " from this pull request without holding them (a source download, "
+            "theirs or a direct consumer's, failed, so the next daily bump will "
+            "retry them), and gating the rest again on a new commit. A held version "
             "is not proposed again; a newer upstream release retries it, and "
             "deleting its entry (in a pull request that also fixes the "
             "recipe) releases it sooner."
@@ -399,10 +405,10 @@ def comment(result: Verdict, sha: str, run_url: str, held: list[str] | None = No
         after = (
             "Nothing was merged, published or held. The gate is dropping "
             + ", ".join(f"`{n}`" for n in dropped)
-            + " from this pull request without holding them (their sources "
-            "could not be downloaded, so nothing is known about their new "
-            "versions and the next daily bump will retry them) and gating the "
-            "rest again on a new commit."
+            + " from this pull request without holding them (a source download, "
+            "theirs or a direct consumer's, failed, so their new versions were "
+            "not fully checked and the next daily bump will retry them) and "
+            "gating the rest again on a new commit."
             + SHA512_MISMATCH_WARNING
         )
     elif result.outage and result.source_failed:

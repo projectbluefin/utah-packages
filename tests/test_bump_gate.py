@@ -242,6 +242,54 @@ class HoldableTests(unittest.TestCase):
             [],
         )
 
+    def test_a_consumer_source_failure_drops_its_providers_without_holding(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4","pango"]', '["glib2","gtk4","pango","app"]',
+                '["app"]', "failure", source_failed_raw='["app"]',
+                providers={"app": {"glib2", "gtk4"}},
+            ),
+            ([], ["glib2", "gtk4"]),
+        )
+
+    def test_a_build_failure_still_holds_beside_a_consumer_source_failure(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4","pango"]', '["glib2","gtk4","pango","app","tool"]',
+                '["app","tool"]', "failure", source_failed_raw='["app"]',
+                providers={"app": {"glib2", "gtk4"}, "tool": {"gtk4"}},
+            ),
+            (["gtk4"], ["glib2"]),
+        )
+
+    def test_a_consumer_failure_never_holds_a_provider_that_never_built(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4"]', '["glib2","gtk4","app"]',
+                '["glib2","app"]', "failure", source_failed_raw='["glib2"]',
+                providers={"app": {"glib2"}},
+            ),
+            ([], ["glib2"]),
+        )
+
+    def test_a_consumer_source_failure_that_leaves_nothing_checked_trims_nothing(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2"]', '["glib2","app"]', '["app"]', "failure",
+                source_failed_raw='["app"]', providers={"app": {"glib2"}},
+            ),
+            ([], []),
+        )
+
+    def test_an_unattributable_consumer_source_failure_trims_nothing(self) -> None:
+        self.assertEqual(
+            trimmable(
+                '["glib2","gtk4"]', '["glib2","gtk4","app"]', '["app"]', "failure",
+                source_failed_raw='["app"]', providers={},
+            ),
+            ([], []),
+        )
+
     def test_a_failure_on_the_network_holds_nothing(self) -> None:
         # Run 43825333649 held 16 bumps that never built: the package server
         # was down (#1179). A version nothing built proved nothing.

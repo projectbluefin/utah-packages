@@ -587,6 +587,10 @@ Constraints that shaped it, so they are not rediscovered:
   lists and leaves the pull request open. If `infra_failed` is also
   non-empty, the shared package-server outage veto still wins and trims
   nothing.
+  A direct consumer can land in `source_failed` too. It never built, so it
+  is no evidence against its bumped providers: they are dropped, not held,
+  and retried the next day. A provider that itself failed to build, or that
+  another consumer's build failure implicates, is still held.
 - `upstream_bump.py` skips a proposal whose exact version is held and
   logs `held <name>`. A newer upstream release is proposed as usual, and
   applying it deletes the hold, which is why `bump-upstream-sources.yml`

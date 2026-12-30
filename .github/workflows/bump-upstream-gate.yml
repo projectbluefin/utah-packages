@@ -37,8 +37,9 @@ name: Bump gate
 # the build graph, the gate does not leave the whole bump open. It takes the
 # failed bumped packages and implicated providers' lock entries and recipes back
 # to the merge base, records each build failure in config/bump-holds.json with
-# the version that failed and this run (packages whose primary source download
-# failed are dropped without holding so the next daily bump retries them),
+# the version that failed and this run (packages left unchecked because their
+# own or a direct consumer's primary source download failed are dropped without
+# holding so the next daily bump retries them),
 # commits that on top of the commit it built (a fast-forward push, so a branch
 # that moved meanwhile refuses it), and
 # dispatches itself on the new head. That second run builds only what is left
@@ -258,11 +259,11 @@ jobs:
           hold_list=$(jq -r 'join(", ")' <<< "$HOLD")
           drop_list=$(jq -r 'join(", ")' <<< "$DROP")
           if [ -n "$hold_list" ] && [ -n "$drop_list" ]; then
-            msg="chore(sources): hold failed bumps ($hold_list) and drop source-failed bumps ($drop_list)"
+            msg="chore(sources): hold failed bumps ($hold_list) and drop bumps a failed source download left unchecked ($drop_list)"
           elif [ -n "$hold_list" ]; then
             msg="chore(sources): hold bumps that failed the gate: $hold_list"
           else
-            msg="chore(sources): drop bumps whose source download failed: $drop_list"
+            msg="chore(sources): drop bumps a failed source download left unchecked: $drop_list"
           fi
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
