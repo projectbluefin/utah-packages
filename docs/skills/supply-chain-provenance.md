@@ -501,6 +501,13 @@ When a primary host dies:
   `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. The archives for
   libSM 1.2.6 and libXdamage 1.1.7 (#1676), and libXfixes 6.0.2, libxkbfile
   1.2.0 and font-util 1.4.2 (#1678), matched their locked SHA-512 there.
+- For an archive on `ftp.gnu.org`, list `https://mirrors.kernel.org/gnu/<path>`
+  after the Fedora copy. A bump drops a Fedora URL whose new file is not
+  uploaded yet, but carries the mirror forward with its version swapped. Do not
+  use `ftpmirror.gnu.org`: it redirects to a rotating pool. One runner that
+  could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
+  lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
+  needs `ftp.gnu.org` for its signature.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for

@@ -371,7 +371,11 @@
       "url": "https://ftp.gnu.org/gnu/bc/bc-1.08.2.tar.gz",
       "filename": "bc-1.08.2.tar.gz",
       "feed": "https://release-monitoring.org/project/170",
-      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c"
+      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bc/bc-1.08.2.tar.gz/sha512/0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c/bc-1.08.2.tar.gz",
+        "https://mirrors.kernel.org/gnu/bc/bc-1.08.2.tar.gz"
+      ]
     },
     {
       "name": "bcache-tools",
@@ -398,7 +402,11 @@
       "url": "https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz",
       "filename": "bison-3.8.2.tar.xz",
       "feed": "https://release-monitoring.org/project/193",
-      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444"
+      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bison/bison-3.8.2.tar.xz/sha512/d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444/bison-3.8.2.tar.xz",
+        "https://mirrors.kernel.org/gnu/bison/bison-3.8.2.tar.xz"
+      ]
     },
     {
       "name": "bluefin-artwork-logos",
@@ -1834,6 +1842,10 @@
       "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
       "filename": "coreutils-9.12.tar.xz",
       "sha512": "f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/coreutils/coreutils-9.12.tar.xz/sha512/f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b/coreutils-9.12.tar.xz",
+        "https://mirrors.kernel.org/gnu/coreutils/coreutils-9.12.tar.xz"
+      ],
       "signature_url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz.sig",
       "gpg_key": "packages/gnu-env/coreutils-keyring.gpg"
     },
@@ -1843,7 +1855,10 @@
       "url": "https://ftp.gnu.org/gnu/freefont/freefont-src-20120503.tar.gz",
       "filename": "freefont-src-20120503.tar.gz",
       "feed": "https://release-monitoring.org/project/9983",
-      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc"
+      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc",
+      "fallback_urls": [
+        "https://mirrors.kernel.org/gnu/freefont/freefont-src-20120503.tar.gz"
+      ]
     },
     {
       "name": "gobject-introspection",
@@ -3930,7 +3945,11 @@
       "version": "1.0.10",
       "url": "https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz",
       "filename": "libmicrohttpd-1.0.10.tar.gz",
-      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f"
+      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz/sha512/b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f/libmicrohttpd-1.0.10.tar.gz",
+        "https://mirrors.kernel.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz"
+      ]
     },
     {
       "name": "libmodplug",
@@ -5126,7 +5145,11 @@
       "version": "4.0.49",
       "url": "https://ftp.gnu.org/gnu/mtools/mtools-4.0.49.tar.gz",
       "filename": "mtools-4.0.49.tar.gz",
-      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447"
+      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mtools/mtools-4.0.49.tar.gz/sha512/30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447/mtools-4.0.49.tar.gz",
+        "https://mirrors.kernel.org/gnu/mtools/mtools-4.0.49.tar.gz"
+      ]
     },
     {
       "name": "mtr",
@@ -5599,7 +5622,11 @@
       "version": "20260922",
       "url": "https://ftp.gnu.org/gnu/parallel/parallel-20260922.tar.bz2",
       "filename": "parallel-20260922.tar.bz2",
-      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56"
+      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/parallel/parallel-20260922.tar.bz2/sha512/ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56/parallel-20260922.tar.bz2",
+        "https://mirrors.kernel.org/gnu/parallel/parallel-20260922.tar.bz2"
+      ]
     },
     {
       "name": "parted",
