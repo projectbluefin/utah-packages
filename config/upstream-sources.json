@@ -371,7 +371,11 @@
       "url": "https://ftp.gnu.org/gnu/bc/bc-1.08.2.tar.gz",
       "filename": "bc-1.08.2.tar.gz",
       "feed": "https://release-monitoring.org/project/170",
-      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c"
+      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bc/bc-1.08.2.tar.gz/sha512/0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c/bc-1.08.2.tar.gz",
+        "https://mirrors.kernel.org/gnu/bc/bc-1.08.2.tar.gz"
+      ]
     },
     {
       "name": "bcache-tools",
@@ -398,7 +402,11 @@
       "url": "https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz",
       "filename": "bison-3.8.2.tar.xz",
       "feed": "https://release-monitoring.org/project/193",
-      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444"
+      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bison/bison-3.8.2.tar.xz/sha512/d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444/bison-3.8.2.tar.xz",
+        "https://mirrors.kernel.org/gnu/bison/bison-3.8.2.tar.xz"
+      ]
     },
     {
       "name": "bluefin-artwork-logos",
@@ -967,9 +975,13 @@
     {
       "name": "exempi",
       "version": "2.6.6",
-      "url": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "url": "https://libopenraw.freedesktop.org/download/exempi-2.6.6.tar.bz2",
       "filename": "exempi-2.6.6.tar.bz2",
-      "sha512": "96490809fdf6dc9ca20e98b2057ab249ab7b0f907d1d5ce63d28e7f52f0c8607e0cab4336f1e174558ac1b06c610e5ed9760aa632cd655b06b4d184efd0dd6e5"
+      "feed": "https://gitlab.freedesktop.org/libopenraw/exempi/-/archive/2.6.6/exempi-2.6.6.tar.bz2",
+      "sha512": "cf045561ae9e65371665924bf50b9f6f1ac2cb3027e28cc9ecb08447afae1d27d70e6d0d68bf60eb21c3fe3c601c5e489cbd7395d9d5ac5cd8f02cf10c840834",
+      "fallback_urls": [
+        "https://distfiles.macports.org/exempi/exempi-2.6.6.tar.bz2"
+      ]
     },
     {
       "name": "exfatprogs",
@@ -1116,13 +1128,11 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
-      ]
+      "version": "2.7.27",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.27/flex-2.7.27.tar.gz",
+      "filename": "flex-2.7.27.tar.gz",
+      "sha512": "0340e4936712152923adf7dc5c87e1a22c6c2684b5bf74bbbbc9bf058c9715bb9072542d9bf1d660d21a638dafe40f613c6bf9c88e5a87f74fecfad0379ef4ff",
+      "fallback_urls": []
     },
     {
       "name": "flite",
@@ -1192,10 +1202,10 @@
     },
     {
       "name": "frei0r-plugins",
-      "version": "3.9.2",
-      "url": "https://github.com/dyne/frei0r/archive/v3.9.2/frei0r-plugins-3.9.2.tar.gz",
-      "filename": "frei0r-plugins-3.9.2.tar.gz",
-      "sha512": "f625417127e837ed201d5bef75a12a61b273394893842e0a6f93a194b42bbdb374bcd3b5939bc94d3d92c8f5ae6c0e54cc16754664ffb07c42e1132550578f2b"
+      "version": "3.10.0",
+      "url": "https://github.com/dyne/frei0r/archive/v3.10.0/frei0r-plugins-3.10.0.tar.gz",
+      "filename": "frei0r-plugins-3.10.0.tar.gz",
+      "sha512": "5952f9d8156056e57f238c56e8e5f2ccd727cb3daf5695528e79330976fb0afbfccf9d9b179c72cf622a2affc22d664fb0d135707e829a72ff9f85a50de184bd"
     },
     {
       "name": "fribidi",
@@ -1832,6 +1842,10 @@
       "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
       "filename": "coreutils-9.12.tar.xz",
       "sha512": "f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/coreutils/coreutils-9.12.tar.xz/sha512/f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b/coreutils-9.12.tar.xz",
+        "https://mirrors.kernel.org/gnu/coreutils/coreutils-9.12.tar.xz"
+      ],
       "signature_url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz.sig",
       "gpg_key": "packages/gnu-env/coreutils-keyring.gpg"
     },
@@ -1841,7 +1855,10 @@
       "url": "https://ftp.gnu.org/gnu/freefont/freefont-src-20120503.tar.gz",
       "filename": "freefont-src-20120503.tar.gz",
       "feed": "https://release-monitoring.org/project/9983",
-      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc"
+      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc",
+      "fallback_urls": [
+        "https://mirrors.kernel.org/gnu/freefont/freefont-src-20120503.tar.gz"
+      ]
     },
     {
       "name": "gobject-introspection",
@@ -2457,12 +2474,12 @@
     },
     {
       "name": "ibus-typing-booster",
-      "version": "2.31.7",
-      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.7/ibus-typing-booster-2.31.7.tar.gz",
-      "filename": "ibus-typing-booster-2.31.7.tar.gz",
-      "sha512": "f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e",
+      "version": "2.31.8",
+      "url": "https://github.com/mike-fabian/ibus-typing-booster/releases/download/2.31.8/ibus-typing-booster-2.31.8.tar.gz",
+      "filename": "ibus-typing-booster-2.31.8.tar.gz",
+      "sha512": "a6a0aa1a90c95309cbbd76594725f31c2bad5a1bea389b274ae08d0ae20182ee75216d8af91e77fc09d88cd9134d2df88a5e5e2e92c6d361f6eb9886d0592601",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.7.tar.gz/sha512/f7c98b99fe49b7e7d78c88682961218b57bbf408cd19350869babdf2ad4d637fe88f46013e61cdc695ec5479a230cac745983294b6be82fa0825cfaa31e5024e/ibus-typing-booster-2.31.7.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-typing-booster/ibus-typing-booster-2.31.8.tar.gz/sha512/a6a0aa1a90c95309cbbd76594725f31c2bad5a1bea389b274ae08d0ae20182ee75216d8af91e77fc09d88cd9134d2df88a5e5e2e92c6d361f6eb9886d0592601/ibus-typing-booster-2.31.8.tar.gz"
       ],
       "stage": 1
     },
@@ -2938,7 +2955,7 @@
       "feed": "https://release-monitoring.org/project/1775",
       "sha512": "87542927ba9839fdd83282b0fba1bd2afae853ffe4e0f5f548915de22432bbc34a064578ba8527ba6041a993ee27390ba6ee2f1a957cb961717d45026e40ec75",
       "fallback_urls": [
-        "https://www.x.org/releases/individual/lib/libXfixes-6.0.2.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libXfixes-6.0.2.tar.xz"
       ]
     },
     {
@@ -3588,13 +3605,13 @@
       "name": "libglvnd",
       "stage": 6,
       "version": "1.7.0",
-      "url": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
       "filename": "libglvnd-1.7.0.tar.gz",
-      "feed": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
       "sha512": "8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libglvnd/libglvnd-1.7.0.tar.gz/sha512/8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747/libglvnd-1.7.0.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/glvnd/libglvnd.git tag v1.7.0 (commit faa23f21fc677af5792825dc30cb1ccef4bf33a6)",
+        "method": "git archive --format=tar --prefix=libglvnd-v1.7.0-faa23f21fc677af5792825dc30cb1ccef4bf33a6/ of the pinned commit, compressed deterministically as libglvnd-1.7.0.tar.gz"
+      }
     },
     {
       "name": "libgphoto2",
@@ -3743,14 +3760,12 @@
     },
     {
       "name": "libimobiledevice-glue",
-      "version": "1.3.2",
-      "url": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.3.2/libimobiledevice-glue-1.3.2.tar.bz2",
-      "filename": "libimobiledevice-glue-1.3.2.tar.bz2",
+      "version": "1.4.0",
+      "url": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.4.0/libimobiledevice-glue-1.4.0.tar.bz2",
+      "filename": "libimobiledevice-glue-1.4.0.tar.bz2",
       "feed": "https://github.com/libimobiledevice/libimobiledevice-glue/releases/download/1.3.2/libimobiledevice-glue-1.3.2.tar.bz2",
-      "sha512": "d12b853dedec39a28c34c19dc1a2d26e81d9aba0e64d9c7ed03aa921feee5613598a30e9c51bd79d9ec840399a97091525fc5e4c5ac4b20d68ea8c96a35fc7d1",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libimobiledevice-glue/libimobiledevice-glue-1.3.2.tar.bz2/sha512/d12b853dedec39a28c34c19dc1a2d26e81d9aba0e64d9c7ed03aa921feee5613598a30e9c51bd79d9ec840399a97091525fc5e4c5ac4b20d68ea8c96a35fc7d1/libimobiledevice-glue-1.3.2.tar.bz2"
-      ]
+      "sha512": "5a56e20501fabf4f4233d76a62b977059f7aacfe28910c3685f3d19ca54c5412e1c5ef1d92339f332a58d4157bbfe97934eb768c43447267a53040dc371bbcb3",
+      "fallback_urls": []
     },
     {
       "name": "libinput",
@@ -3928,7 +3943,11 @@
       "version": "1.0.10",
       "url": "https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz",
       "filename": "libmicrohttpd-1.0.10.tar.gz",
-      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f"
+      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz/sha512/b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f/libmicrohttpd-1.0.10.tar.gz",
+        "https://mirrors.kernel.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz"
+      ]
     },
     {
       "name": "libmodplug",
@@ -4736,7 +4755,7 @@
       "feed": "https://release-monitoring.org/project/1781",
       "sha512": "772035b6bc1d692e8141e095fc2a8cf2ba7daed1d7148def862103160e0d7706f46865367befbbe4c777e7311b224d2cd4474f399d747b122dd395deac3e7cb7",
       "fallback_urls": [
-        "https://www.x.org/releases/individual/lib/libxkbfile-1.2.0.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libxkbfile-1.2.0.tar.xz"
       ]
     },
     {
@@ -5124,7 +5143,11 @@
       "version": "4.0.49",
       "url": "https://ftp.gnu.org/gnu/mtools/mtools-4.0.49.tar.gz",
       "filename": "mtools-4.0.49.tar.gz",
-      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447"
+      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mtools/mtools-4.0.49.tar.gz/sha512/30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447/mtools-4.0.49.tar.gz",
+        "https://mirrors.kernel.org/gnu/mtools/mtools-4.0.49.tar.gz"
+      ]
     },
     {
       "name": "mtr",
@@ -5597,7 +5620,11 @@
       "version": "20260922",
       "url": "https://ftp.gnu.org/gnu/parallel/parallel-20260922.tar.bz2",
       "filename": "parallel-20260922.tar.bz2",
-      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56"
+      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/parallel/parallel-20260922.tar.bz2/sha512/ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56/parallel-20260922.tar.bz2",
+        "https://mirrors.kernel.org/gnu/parallel/parallel-20260922.tar.bz2"
+      ]
     },
     {
       "name": "parted",
@@ -5957,14 +5984,12 @@
     },
     {
       "name": "python-annotated-types",
-      "version": "0.8.0",
-      "url": "https://github.com/annotated-types/annotated-types/archive/v0.8.0/annotated-types-0.8.0.tar.gz",
-      "filename": "annotated-types-0.8.0.tar.gz",
+      "version": "0.9.0",
+      "url": "https://github.com/annotated-types/annotated-types/archive/v0.9.0/annotated-types-0.9.0.tar.gz",
+      "filename": "annotated-types-0.9.0.tar.gz",
       "feed": "https://github.com/annotated-types/annotated-types/archive/v0.8.0/annotated-types-0.8.0.tar.gz",
-      "sha512": "ec55f24602a4a70f49630e1e8f3302d5f1f8f82129e3c0c16c0e083a18b6c832c5c89226d673042a8a185e807090ba950ca56b363ba1a65c336084e2591e9fbd",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/python-annotated-types/annotated-types-0.8.0.tar.gz/sha512/ec55f24602a4a70f49630e1e8f3302d5f1f8f82129e3c0c16c0e083a18b6c832c5c89226d673042a8a185e807090ba950ca56b363ba1a65c336084e2591e9fbd/annotated-types-0.8.0.tar.gz"
-      ]
+      "sha512": "174c8d5e1c73086b51fcf5afcbbe774eed7ae596fcb0dd04a32c97cf24b1e380a183206bd81f93064a48a48e31f3dd675b74652d04e2a890a4ff3c213407754e",
+      "fallback_urls": []
     },
     {
       "name": "python-anyio",
@@ -8092,7 +8117,7 @@
       "filename": "font-util-1.4.2.tar.xz",
       "sha512": "3def5f08bcb30ec3e0008f648478ebe1f65127d03e821613de550e95247812751b4ff31383739ad120123b2f69c87d819c18d44d1edee2ca51075a3c031e3a6f",
       "fallback_urls": [
-        "https://xorg.freedesktop.org/archive/individual/font/font-util-1.4.2.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/font-util-1.4.2.tar.xz"
       ]
     },
     {

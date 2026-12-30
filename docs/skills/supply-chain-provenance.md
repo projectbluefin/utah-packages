@@ -493,15 +493,21 @@ When a primary host dies:
   when Fedora carries the exact archive. If Fedora lacks it or the file differs,
   use an independent upstream release mirror. Download the candidate archive
   and compare its SHA-512 with the committed lock before adding the URL.
-  Earlier locks used `www.x.org` for libXfixes 6.0.2 and libxkbfile 1.2.0
-  after Fedora returned 404, and `xorg.freedesktop.org` for font-util 1.4.2
-  (xorg-x11-font-utils 7.5).
-  For X.Org archives, check the final host with
-  `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. The `www.x.org/releases/`
-  URLs for libSM 1.2.6 and libXdamage 1.1.7 redirected to the primary
-  `xorg.freedesktop.org` host. For a timeout there, try
-  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. Both archives
-  matched their locked SHA-512 there (#1676).
+  `www.x.org` and `xorg.freedesktop.org` are not independent: the
+  `www.x.org/releases/` and `www.x.org/pub/` archive URLs redirect to
+  `xorg.freedesktop.org`, so neither name can back up the other. Check the
+  final host with `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. For
+  X.Org archives Fedora does not carry, use
+  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. The archives for
+  libSM 1.2.6 and libXdamage 1.1.7 (#1676), and libXfixes 6.0.2, libxkbfile
+  1.2.0 and font-util 1.4.2 (#1678), matched their locked SHA-512 there.
+- For an archive on `ftp.gnu.org`, list `https://mirrors.kernel.org/gnu/<path>`
+  after the Fedora copy. A bump drops a Fedora URL whose new file is not
+  uploaded yet, but carries the mirror forward with its version swapped. Do not
+  use `ftpmirror.gnu.org`: it redirects to a rotating pool. One runner that
+  could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
+  lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
+  needs `ftp.gnu.org` for its signature.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
@@ -794,7 +800,11 @@ host settles: clone the project and hash
 directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
 `<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
 source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
-and was served as `libglvnd-v1.7.0/` (#1650).
+and was served as `libglvnd-v1.7.0/` (#1650). `git archive` of the tag's
+commit under the locked directory, through `gzip -n -6`, gives the locked
+SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
+takes `{commit}` in `prefix` and a separate `filename` for this case; the file
+is still `libglvnd-1.7.0.tar.gz`.
 
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
@@ -814,6 +824,18 @@ verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
 (#1666) got its Fedora copy that way. Files a project uploaded itself
 (`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
 this re-packing does not affect them.
+
+When no mirror has the generated archive, move the lock to the project's own
+release file. `exempi` 2.6.6 (#1641) moved to `libopenraw.freedesktop.org`,
+with MacPorts (`https://distfiles.macports.org/<port>/<file>`) as the backup.
+Compare the two trees first: every file they share must be identical, and the
+release may add only generated build files and omit only files the build does
+not use. Keep the GitLab archive URL as `feed`, or the daily bump stops
+seeing new versions. Do not bump such a package with `--package`: that relocks
+the primary back onto the `feed` archive and drops `feed`. The top-level
+directory can change too: on 2026-12-24 `xdg-utils` v1.2.1 unpacked to
+`xdg-utils-<tag commit>/` with identical contents, so compare inside that
+directory. Its backup works; leave it alone.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
@@ -871,7 +893,11 @@ package selection, digest/signature checks, or rejected-source reporting.
 Keep `cancel-in-progress: false` and the job's `timeout-minutes`: with
 cancellation on, a slow-upstream day made each run outlast the old 30-minute
 cron tick and be cancelled by the next, so for hours no run reported a mismatch
-at all (#445). GitHub keeps only one pending run per group, so nothing piles up.
+at all (#445). Set the timeout above the observed full-lock scan runtime with
+headroom: the scheduled job uses 100 minutes because recent successful scans
+took up to 51 minutes and the previous 60-minute ceiling silently cancelled
+the slow tail (#1512). GitHub keeps only one pending run per group, so nothing
+piles up.
 
 ## FIPS-mode OpenSSL refuses `hashlib.new('md5')`
 
