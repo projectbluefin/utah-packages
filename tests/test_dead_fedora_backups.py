@@ -7,8 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MIRROR = "https://ftp.netbsd.org/pub/pkgsrc/distfiles/"
 
 
-def test_xorg_locks_keep_only_the_backup_that_exists():
+def test_xorg_locks_drop_the_fedora_backup_that_never_existed():
     data = json.loads((ROOT / "config/upstream-sources.json").read_text())
     locks = {entry["name"]: entry for entry in data["packages"]}
     for name in ("libSM", "libXdamage"):
-        assert locks[name]["fallback_urls"] == [MIRROR + locks[name]["filename"]], name
+        urls = locks[name]["fallback_urls"]
+        assert urls[0] == MIRROR + locks[name]["filename"], name
+        assert not any("src.fedoraproject.org" in u for u in urls), name

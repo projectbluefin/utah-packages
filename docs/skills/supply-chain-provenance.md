@@ -508,6 +508,9 @@ When a primary host dies:
   could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
   lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
   needs `ftp.gnu.org` for its signature.
+- A git.kernel.org snapshot URL can answer HTTP 403 to a CI runner for every
+  package on that host at once, so a lock whose primary is such a URL needs a
+  backup on another host.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
@@ -783,7 +786,8 @@ with the tag to rule out a changed source, then give the lock a mirror that
 serves the locked bytes. When Fedora's lookaside never had the file, try
 `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where `<xx>` is the first
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
-it).
+it). A Fedora lookaside URL built from a lock can be 404 because Fedora never
+uploaded that exact file, so request it before adding it.
 
 When no known mirror has the locked bytes, try to rebuild them from the tag.
 For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
