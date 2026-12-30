@@ -600,7 +600,7 @@
     },
     "freedesktop-sdk.bst:components/protobuf.bst": {
       "verdict": "tracked",
-      "reason": "Hummingbird already ships protobuf 36.2; the factory's 33.6 recipe is pinned by libphonenumber (libprotobuf.so.33.6.0) and coupled to abseil-cpp and criu: retire the recipe or rebuild it at 36.2",
+      "reason": "Retire the factory recipe for Hummingbird protobuf 37.1 with abseil-cpp 2608 once grpc and libphonenumber no longer require the 33.6 libraries. Rebuild evolution-data-server with libphonenumber and keep CRIU’s Python 3.19.6 protobuf bindings.",
       "issue": "#1136",
       "factory_version": "33.6",
       "dakota_version": "36.2"
