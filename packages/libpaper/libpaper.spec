@@ -1,7 +1,7 @@
 %global systemgnulib 1
 
 Name:		libpaper
-Version:	2.3.0
+Version:	2.3.1
 Release:	1%{?dist}
 # Needed to replace separate paper package
 Epoch:		1
@@ -124,6 +124,9 @@ install -m0755 src/localepaper %{buildroot}%{_libexecdir}
 %{_mandir}/man5/paperspecs.*
 
 %changelog
+* Wed Dec 30 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1:2.3.1-1
+- Update to 2.3.1
+
 * Mon Sep 28 2026 Tom Callaway <spot@fedoraproject.org> - 1:2.3.0-1
 - update to 2.3.0
 
