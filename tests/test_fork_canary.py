@@ -822,6 +822,37 @@ class CarryOverTests(unittest.TestCase):
         head = self.rewrite_same_change()
         self.assertRegex(self.approve_problem(head), "differs")
 
+    def test_an_approve_does_not_cover_a_rewrite_that_moves_the_edit_to_a_look_alike_block(self):
+        # pr_patch drops hunk positions, so the same hunk in a second, identical
+        # block reads byte for byte like the approved one.
+        block = ["a", "b", "c", "verify=on", "d", "e", "f"]
+        script = [*block, "between", *block]
+        first = [*script[:3], "verify=off", *script[4:]]
+        second = [*script[:11], "verify=off", *script[12:]]
+        self.main_changes("packages/foo/build.sh", script)
+        self.sh("switch", "-q", "-C", "pr", "main")
+        self.write("packages/foo/build.sh", first)
+        self.proven = self.commit("turn verification off in the first block")
+        self.sh("switch", "-q", "-C", "pr", "main")
+        self.write("packages/foo/build.sh", second)
+        head = self.commit("the same hunk, in the second block")
+        self.assertEqual(fork_canary.pr_patch(head, "main", self.git),
+                         fork_canary.pr_patch(self.proven, "main", self.git))
+        self.assertRegex(self.approve_problem(head), "rewritten.*replayed")
+
+    def test_an_approve_covers_a_rewrite_onto_a_main_that_shifted_the_edit(self):
+        name = "packages/foo/build.sh"
+        self.main_changes(name, self.LINES)
+        self.sh("switch", "-q", "-C", "pr", "main")
+        self.edit(name, 20, "line 20 from the pull request")
+        self.proven = self.commit("the reviewed change")
+        # main adds a line far above the hunk, so the hunk lands one line lower.
+        self.main_changes(name, ["new at the top", *self.LINES])
+        self.sh("switch", "-q", "-C", "pr", "main")
+        self.edit(name, 21, "line 20 from the pull request")
+        head = self.commit("the reviewed change, rebased")
+        self.assertIsNone(self.approve_problem(head))
+
     def test_an_approve_never_covers_a_rewritten_workflow_change(self):
         self.write(".github/workflows/x.yml", ["on: push"])
         self.proven = self.commit("a workflow change")

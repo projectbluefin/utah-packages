@@ -21,8 +21,9 @@
 #     main to the commit that was the head when the maintainer approved
 #     (tools/fork_canary.py merge_only_problem, the check a carried Canary proof
 #     already uses), or a rewrite of the branch (a squash, a rebase) whose own
-#     diff is byte for byte the approved one and touches no .github/ path
-#     (approval_carry_problem; the Canary proof itself never carries a rewrite).
+#     diff is byte for byte the approved one, lands in the same place and
+#     touches no .github/ path (approval_carry_problem; the Canary proof itself
+#     never carries a rewrite).
 #     Without it, every pipeline change on main meant a new Approve on every
 #     fork pull request before Canary could run again. A merge that resolved a
 #     conflict, any other commit, or a rewrite that changes the diff still needs

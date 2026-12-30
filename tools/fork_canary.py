@@ -446,14 +446,34 @@ def merge_only_problem(earlier: str, head: str, base: str = BASE_GIT_REF, git: G
     return None
 
 
+def replayed_tree(earlier: str, head: str, base: str = BASE_GIT_REF, git: Git = _git) -> str | None:
+    """The tree git makes by replaying ``earlier``'s change onto the base ``head`` is built on.
+
+    None when that replay conflicts. ``git merge-tree`` takes its merge base from
+    the history, so the new base's tree is first committed as a child of the old
+    base; that commit is on no branch.
+    """
+    old_base = git(["merge-base", base, earlier]).strip()
+    new_base = git(["merge-base", base, head]).strip()
+    onto = git(["-c", "user.name=fork-canary", "-c", "user.email=fork-canary@invalid", "commit-tree",
+                f"{new_base}^{{tree}}", "-p", old_base, "-m", "replay"]).strip()
+    try:
+        return git(["merge-tree", "--write-tree", "--no-messages", onto, earlier]).split("\n")[0]
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+        return None
+
+
 def approval_carry_problem(earlier: str, head: str, base: str = BASE_GIT_REF, git: Git = _git) -> str | None:
     """Why an Approve of ``earlier`` does not cover ``head``; None when it does.
 
     For an Approve only, never for a Canary proof (``carry_problem``). It covers
     what ``merge_only_problem`` covers, and also a rewritten branch, such as a
     squash or a rebase onto newer main, whose own diff is byte for byte the diff
-    that was approved (``pr_patch``: every hunk, context lines included) and
-    touches no ``.github/`` path. A maintainer approves the change, not the
+    that was approved (``pr_patch``: every hunk, context lines included), whose
+    tree is the approved change replayed onto its new base (``replayed_tree``),
+    and which touches no ``.github/`` path. A maintainer approves the change, not the
     commit graph: on #1450 (2026-12-10) the author's agent squash-rebased five
     minutes after the Approve, with identical lines, and a person had to approve
     again before Canary could start.
@@ -470,6 +490,11 @@ def approval_carry_problem(earlier: str, head: str, base: str = BASE_GIT_REF, gi
     if patch != pr_patch(earlier, base, git):
         return (f"the branch was rewritten after {earlier[:12]} and the pull request's own diff "
                 f"at {head[:12]} differs from the approved one; that needs a new review")
+    # pr_patch drops hunk positions, so the same hunk moved to a look-alike
+    # block compares equal; only the tree shows where it landed.
+    if replayed_tree(earlier, head, base, git) != git(["rev-parse", f"{head}^{{tree}}"]).strip():
+        return (f"the branch was rewritten after {earlier[:12]} and {head[:12]} is not the approved change "
+                "replayed onto its new base; that needs a new review")
     names = git(["diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"]).split("\0")
     protected = sorted(name for name in names if name.startswith(PROTECTED_PREFIX))
     if protected:

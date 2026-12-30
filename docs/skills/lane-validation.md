@@ -239,8 +239,10 @@ the approved one, needs a new Approve, and the skip line says so. Whether
 why Canary has to run again, not something to review. The Approve also
 covers a rewritten branch, such as a squash or a rebase onto newer `main`, when
 the pull request's own diff is byte for byte the approved one, context lines
-included, touches no `.github/` path and changes no binary file
-(`approval_carry_problem`; on #1450 the author's agent squash-rebased five
+included, its tree is the one git makes by replaying the approved change onto
+the rewrite's base, and it touches no `.github/` path and changes no binary file
+(`approval_carry_problem`. The diffs are compared without line numbers, so only
+the replay catches an edit moved to an identical block; on #1450 the author's agent squash-rebased five
 minutes after the Approve with identical lines). On a rewrite the review's
 `commit_id` must be the approved commit or the current head: the merges of
 `main` GitHub may move a review onto exist only when the head descends from the

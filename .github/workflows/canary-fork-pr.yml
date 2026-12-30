@@ -139,7 +139,8 @@ jobs:
           if [ "$action" = copy ]; then
             # Which token the copy needs, and whether main's .github/ changes
             # refuse it (tools/fork_canary.py copy_plan). The head is fetched
-            # as history only: its canary.yml chain is read, nothing is run.
+            # only to confirm it is still the reviewed commit; nothing from it
+            # is run.
             git fetch --no-tags --depth=1 origin "refs/pull/${PR}/head"
             test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
             if ! gh api "repos/$REPOSITORY/compare/${HEAD_SHA}...${MAIN_SHA}" > compare.json; then
