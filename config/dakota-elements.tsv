@@ -1,11 +1,11 @@
 element	name	in_image	sources	version	url	patches	files	apps	units	commands
 bluefin/alsa-utils.bst	alsa-utils	yes	tar	1.2.16	https://www.alsa-project.org/files/pub/utils/alsa-utils-1.2.16.tar.bz2	0	39	0	3	18
 bluefin/bindmounts.bst	bindmounts	yes	local			0	2	0	0	0
-bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.3	https://github.com/projectbluefin/documentation/releases/download/26.12.3/bluefin.pdf	0	1	0	0	0
+bluefin/bluefin-docs.bst	bluefin-docs	yes	remote	26.12.4	https://github.com/projectbluefin/documentation/releases/download/26.12.4/bluefin.pdf	0	1	0	0	0
 bluefin/boost.bst	boost	no	anitya	f398a9271c363c7a6bb51f57734db9226dd8a89be2bad6792ba906c9e5b0febb	https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.bz2	0	0	0	0	0
 bluefin/boot-splash-kargs.bst	boot-splash-kargs	yes				0	1	0	0	0
 bluefin/bootc-install-config.bst	bootc-install-config	yes	local			0	1	0	0	0
-bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:9f9c790be806940be501d8d1e5d078bb2ad15f32ced5b38bbc85bbc364b8663f	https://ghcr.io	0	1	0	0	0
+bluefin/brew-tarball.bst	brew-tarball	yes	docker	sha256:f5b0c3d5be70de99294f41517ab95d1d63724ef46e04da8f904272985bffbe0d	https://ghcr.io	0	1	0	0	0
 bluefin/brew.bst	brew	yes	git_repo	15d3e6968ee007cfda0ea4704f5f97198a0ff804	https://github.com/ublue-os/brew.git	0	10	0	5	0
 bluefin/brlaser.bst	brlaser	yes	git_repo	23117fe9e0266396e4791cdae84d979928aed135	https://github.com/pdewacht/brlaser.git	0	2	0	0	0
 bluefin/btrfs-compression.bst	btrfs-compression	yes	local			0	2	0	1	0
@@ -114,8 +114,8 @@ bluefin/uwelcome.bst	uwelcome	yes	remote	0.5.1	https://github.com/projectbluefin
 bluefin/virtiofsd.bst	virtiofsd	yes	cargo2+git_repo	1.15.0	https://gitlab.com/virtio-fs/virtiofsd.git	0	3	0	0	0
 bluefin/virtualization.bst	virtualization	no				0	0	0	0	0
 bluefin/vte.bst	vte	yes	tar	0.84.3	https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz	0	116	0	0	0
-bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:4fda15b22c9886b7e33eeebf889732d1240ab69187cb93d38cf66f789b987c07	https://ghcr.io	0	60	0	0	0
-bluefin/waypipe.bst	waypipe	yes	cargo2+git_repo	0.11.3	https://gitlab.freedesktop.org/mstoeckl/waypipe.git	0	4	0	0	1
+bluefin/wallpapers.bst	wallpapers	yes	docker	sha256:1fee79408eabaa72416d49ce2f15b83c570ab5ffe08ba358362c6124af4dc2fd	https://ghcr.io	0	60	0	0	0
+bluefin/waypipe.bst	waypipe	yes	cargo2+git_repo	0.11.4	https://gitlab.freedesktop.org/mstoeckl/waypipe.git	0	4	0	0	1
 bluefin/xdg-native-messaging-proxy.bst	xdg-native-messaging-proxy	yes	git_repo	0.1.0	https://github.com/flatpak/xdg-native-messaging-proxy.git	0	4	0	1	0
 bluefin/xdg-terminal-exec.bst	xdg-terminal-exec	yes	git_repo	0.14.4	https://github.com/Vladimir-csp/xdg-terminal-exec.git	0	3	0	0	1
 bluefin/xdg-utils.bst	xdg-utils	yes	git_repo	1.2.1	https://gitlab.freedesktop.org/xdg/xdg-utils.git	0	12	0	0	6

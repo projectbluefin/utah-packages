@@ -493,15 +493,24 @@ When a primary host dies:
   when Fedora carries the exact archive. If Fedora lacks it or the file differs,
   use an independent upstream release mirror. Download the candidate archive
   and compare its SHA-512 with the committed lock before adding the URL.
-  Earlier locks used `www.x.org` for libXfixes 6.0.2 and libxkbfile 1.2.0
-  after Fedora returned 404, and `xorg.freedesktop.org` for font-util 1.4.2
-  (xorg-x11-font-utils 7.5).
-  For X.Org archives, check the final host with
-  `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. The `www.x.org/releases/`
-  URLs for libSM 1.2.6 and libXdamage 1.1.7 redirected to the primary
-  `xorg.freedesktop.org` host. For a timeout there, try
-  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. Both archives
-  matched their locked SHA-512 there (#1676).
+  `www.x.org` and `xorg.freedesktop.org` are not independent: the
+  `www.x.org/releases/` and `www.x.org/pub/` archive URLs redirect to
+  `xorg.freedesktop.org`, so neither name can back up the other. Check the
+  final host with `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. For
+  X.Org archives Fedora does not carry, use
+  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. The archives for
+  libSM 1.2.6 and libXdamage 1.1.7 (#1676), and libXfixes 6.0.2, libxkbfile
+  1.2.0 and font-util 1.4.2 (#1678), matched their locked SHA-512 there.
+- For an archive on `ftp.gnu.org`, list `https://mirrors.kernel.org/gnu/<path>`
+  after the Fedora copy. A bump drops a Fedora URL whose new file is not
+  uploaded yet, but carries the mirror forward with its version swapped. Do not
+  use `ftpmirror.gnu.org`: it redirects to a rotating pool. One runner that
+  could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
+  lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
+  needs `ftp.gnu.org` for its signature.
+- A git.kernel.org snapshot URL can answer HTTP 403 to a CI runner for every
+  package on that host at once, so a lock whose primary is such a URL needs a
+  backup on another host.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
@@ -523,6 +532,13 @@ happens on: those bytes are never trusted. It is not fatal for the lock. The
 next configured URL is fetched over verified TLS and still has to match the
 pinned SHA-512, so a lock whose fallback serves those bytes is accepted
 while the primary's certificate is still expired.
+
+Check every backup even when an earlier mirror works. A single 404 makes
+the source check reject the package if all other sites time out. For
+`libSM` 1.2.6 and `libXdamage` 1.1.7, Fedora returned 404 for both archives
+([#1697](https://github.com/projectbluefin/utah-packages/issues/1697)).
+Removing those addresses keeps NetBSD as the backup. Future bumps update
+the NetBSD paths and only probe Fedora when the lock already lists it.
 
 Two things that fix needs:
 
@@ -778,7 +794,8 @@ with the tag to rule out a changed source, then give the lock a mirror that
 serves the locked bytes. When Fedora's lookaside never had the file, try
 `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where `<xx>` is the first
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
-it).
+it). A Fedora lookaside URL built from a lock can be 404 because Fedora never
+uploaded that exact file, so request it before adding it.
 
 When no known mirror has the locked bytes, try to rebuild them from the tag.
 For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
@@ -795,7 +812,11 @@ host settles: clone the project and hash
 directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
 `<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
 source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
-and was served as `libglvnd-v1.7.0/` (#1650).
+and was served as `libglvnd-v1.7.0/` (#1650). `git archive` of the tag's
+commit under the locked directory, through `gzip -n -6`, gives the locked
+SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
+takes `{commit}` in `prefix` and a separate `filename` for this case; the file
+is still `libglvnd-1.7.0.tar.gz`.
 
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected

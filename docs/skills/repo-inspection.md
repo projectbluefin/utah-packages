@@ -60,6 +60,50 @@ checksums, and the fetch time with every answer.
   (`grub2*` today). A name that fails the static repo filter is not
   consumable no matter what the metadata says.
 
+## Checking a library replacement before pruning
+
+For protobuf (#1136), check every shared library the old source provides.
+The published gRPC binaries used the compiler library and UTF-8 helpers
+as well as libprotobuf. Use the old factory primary and the proposed
+publication's primary, both decompressed. Run from the repository root.
+
+```bash
+PYTHONPATH=tools python3 - protobuf old-primary.xml candidate-primary.xml <<'PY'
+from pathlib import Path
+import sys
+from xml.etree import ElementTree
+
+from rebuild_plan import SONAME, provides_by_source, source_name
+
+source, old, candidate = sys.argv[1:]
+provided = provides_by_source(Path(old).read_bytes())[source]
+libraries = {name for name in provided if SONAME.fullmatch(name)}
+if not libraries:
+    raise SystemExit("No old shared libraries found")
+packages = ElementTree.parse(candidate).findall("{*}package")
+if not packages:
+    raise SystemExit("Empty candidate repository")
+blocked = False
+for package in packages:
+    fmt = package.find("{*}format")
+    if source_name(fmt.findtext("{*}sourcerpm")) == source:
+        continue
+    for entry in fmt.findall("{*}requires/{*}entry"):
+        if entry.get("name") in libraries:
+            print(package.findtext("{*}name"), entry.get("name"))
+            blocked = True
+sys.exit(blocked)
+PY
+```
+
+Run it against the current publication first to identify consumers, then
+against the rebuilt repository before pruning. Check the replacement's own
+Requires against Hummingbird and factory Provides separately. For protobuf,
+check the Abseil library versions on the C++ runtime, lite runtime and
+compiler. Keep the compatibility source `protobuf3` for pycriu. Check that
+the retiring source is in `config/hummingbird-provided-sources.json` so
+publication removes its old binaries, then verify the consumer transaction.
+
 ## Hummingbird snapshots
 
 Hummingbird's repodata is fetched over HTTPS: save `repomd.xml` plus the full

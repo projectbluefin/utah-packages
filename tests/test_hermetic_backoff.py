@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The hermetic lane backs off between network retries (#1208).
 
-online() in tools/hermetic_build.sh retries the two network steps. A fixed
+online() in tools/hermetic_build.sh retries network steps. A fixed
 pause between attempts put four librepo retries into one bad minute on the
 container lane, which is why the shared helper escalates its waits. The
 hermetic lane must do the same without losing its cleanup between attempts.

@@ -371,7 +371,11 @@
       "url": "https://ftp.gnu.org/gnu/bc/bc-1.08.2.tar.gz",
       "filename": "bc-1.08.2.tar.gz",
       "feed": "https://release-monitoring.org/project/170",
-      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c"
+      "sha512": "0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bc/bc-1.08.2.tar.gz/sha512/0876a4c5bfc23da79479519c6a8e03ac9f59ae54077eb71ffdcc6ddaccb76c4b7595b088e89e6ad82d833c072eeff5b378178084276584813c00eedace4c6f8c/bc-1.08.2.tar.gz",
+        "https://mirrors.kernel.org/gnu/bc/bc-1.08.2.tar.gz"
+      ]
     },
     {
       "name": "bcache-tools",
@@ -398,7 +402,11 @@
       "url": "https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz",
       "filename": "bison-3.8.2.tar.xz",
       "feed": "https://release-monitoring.org/project/193",
-      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444"
+      "sha512": "d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/bison/bison-3.8.2.tar.xz/sha512/d4d23af6671406e97257892f90651b67f2ab95219831372be032190b7156c10a3435d457857e677445df8b2327aacccc15344acbbc3808a6f332a93cce23b444/bison-3.8.2.tar.xz",
+        "https://mirrors.kernel.org/gnu/bison/bison-3.8.2.tar.xz"
+      ]
     },
     {
       "name": "bluefin-artwork-logos",
@@ -769,7 +777,7 @@
       "filename": "ddcutil-2.2.7.tar.gz",
       "sha512": "3e56ce48ac11381b71b223ea205d165e0ef568a3494ca6147ccebd48ed4c0cb49fc80a4eca2ce39913c549f0b2c63cc85336bc15e99d27231391b8b89d32ba20",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ddcutil/ddcutil-2.2.7.tar.gz/sha512/3e56ce48ac11381b71b223ea205d165e0ef568a3494ca6147ccebd48ed4c0cb49fc80a4eca2ce39913c549f0b2c63cc85336bc15e99d27231391b8b89d32ba20/ddcutil-2.2.7.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/e4/ddcutil-2.2.7.tar.gz"
       ]
     },
     {
@@ -1120,13 +1128,11 @@
     },
     {
       "name": "flex",
-      "version": "2.6.4",
-      "url": "https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz",
-      "filename": "flex-2.6.4.tar.gz",
-      "sha512": "e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/flex/flex-2.6.4.tar.gz/sha512/e9785f3d620a204b7d20222888917dc065c2036cae28667065bf7862dfa1b25235095a12fd04efdbd09bfd17d3452e6b9ef953a8c1137862ff671c97132a082e/flex-2.6.4.tar.gz"
-      ]
+      "version": "2.7.27",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.27/flex-2.7.27.tar.gz",
+      "filename": "flex-2.7.27.tar.gz",
+      "sha512": "0340e4936712152923adf7dc5c87e1a22c6c2684b5bf74bbbbc9bf058c9715bb9072542d9bf1d660d21a638dafe40f613c6bf9c88e5a87f74fecfad0379ef4ff",
+      "fallback_urls": []
     },
     {
       "name": "flite",
@@ -1185,13 +1191,13 @@
     },
     {
       "name": "freerdp",
-      "version": "3.32.2",
-      "filename": "FreeRDP-3.32.2-repack.tar.gz",
-      "sha512": "ea37402ef427f156ad8f8168d3eb2cb0ccf0fcf352883fd8e31292ef2641274c27724b2e5bb53c10dda9276f8b56cf79c82e01504784d9ffb8b873d440f43dfc",
+      "version": "3.34.2",
+      "filename": "FreeRDP-3.34.2-repack.tar.gz",
+      "sha512": "d56135e9534c636ac14dccd1d659f594a9077d3061d658d2c2186932f6079f96e921537fb9aba53a53d990c20a6ca220c0eaa505d5c073a8bded406376dc8827",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/FreeRDP/FreeRDP/archive/3.32.2/FreeRDP-3.32.2.tar.gz (sha512-pinned)",
-        "method": "remove winpr/libwinpr/crt/unicode_builtin.c (license not allowed, per freerdp.spec/freerdp_download_and_repack.sh) from the upstream release and repack deterministically as FreeRDP-3.32.2-repack.tar.gz"
+        "input": "https://github.com/FreeRDP/FreeRDP/archive/3.34.2/FreeRDP-3.34.2.tar.gz (sha512-pinned)",
+        "method": "remove winpr/libwinpr/crt/unicode_builtin.c (license not allowed, per freerdp.spec/freerdp_download_and_repack.sh) from the upstream release and repack deterministically as FreeRDP-3.34.2-repack.tar.gz"
       }
     },
     {
@@ -1303,7 +1309,7 @@
       "feed": "https://download.gnome.org/sources/gcr/3.41/gcr-3.41.1.tar.xz",
       "sha512": "056c6c6a3910dae6997cef34fc95d22510ddea37be0ccc329996575a95e20582fa428bd491389aa77f8b6ffbd8674a2b3ba444cb83bdf3a2be5fd7aed276606d",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/gcr3/gcr-3.41.2.tar.xz/sha512/056c6c6a3910dae6997cef34fc95d22510ddea37be0ccc329996575a95e20582fa428bd491389aa77f8b6ffbd8674a2b3ba444cb83bdf3a2be5fd7aed276606d/gcr-3.41.2.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/01/gcr-3.41.2.tar.xz"
       ]
     },
     {
@@ -1836,6 +1842,10 @@
       "url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz",
       "filename": "coreutils-9.12.tar.xz",
       "sha512": "f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/coreutils/coreutils-9.12.tar.xz/sha512/f25514cf02fd25365252d9a8f6fc5f8ed063fffdcb11c7eff380e3fa632741105d11b45ded332a2af5e913f77a143b68a2bd1fbdca0085e127fb17c80c35279b/coreutils-9.12.tar.xz",
+        "https://mirrors.kernel.org/gnu/coreutils/coreutils-9.12.tar.xz"
+      ],
       "signature_url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz.sig",
       "gpg_key": "packages/gnu-env/coreutils-keyring.gpg"
     },
@@ -1845,7 +1855,10 @@
       "url": "https://ftp.gnu.org/gnu/freefont/freefont-src-20120503.tar.gz",
       "filename": "freefont-src-20120503.tar.gz",
       "feed": "https://release-monitoring.org/project/9983",
-      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc"
+      "sha512": "34628b574346758957f1b310ba23164d3a1704bb336a289614f02e8abec01286274408cc7c53c4832205adcca5de24cb25f04e23bc67b0ada4407154a95224fc",
+      "fallback_urls": [
+        "https://mirrors.kernel.org/gnu/freefont/freefont-src-20120503.tar.gz"
+      ]
     },
     {
       "name": "gobject-introspection",
@@ -2444,12 +2457,12 @@
     },
     {
       "name": "ibus-m17n",
-      "version": "1.4.42",
-      "url": "https://github.com/ibus/ibus-m17n/releases/download/1.4.42/ibus-m17n-1.4.42.tar.gz",
-      "filename": "ibus-m17n-1.4.42.tar.gz",
-      "sha512": "4ee54f279511bc917c894954afff8d2da65fa3cc61425bdb57f15d6dd70bbf5df6a1f30812c49ec584cfb88924109d6500cc21733f49f442baf212578bcd777d",
+      "version": "1.4.43",
+      "url": "https://github.com/ibus/ibus-m17n/releases/download/1.4.43/ibus-m17n-1.4.43.tar.gz",
+      "filename": "ibus-m17n-1.4.43.tar.gz",
+      "sha512": "9cfd6bff7925e641e525889d2108671ffa20dbc97e03274b1f1414c77416b5f0a886b9c2bc649ceb6cf4d68275b5b9f4d40fb48af7209022ecba20fc4987058f",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-m17n/ibus-m17n-1.4.42.tar.gz/sha512/4ee54f279511bc917c894954afff8d2da65fa3cc61425bdb57f15d6dd70bbf5df6a1f30812c49ec584cfb88924109d6500cc21733f49f442baf212578bcd777d/ibus-m17n-1.4.42.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-m17n/ibus-m17n-1.4.43.tar.gz/sha512/9cfd6bff7925e641e525889d2108671ffa20dbc97e03274b1f1414c77416b5f0a886b9c2bc649ceb6cf4d68275b5b9f4d40fb48af7209022ecba20fc4987058f/ibus-m17n-1.4.43.tar.gz"
       ]
     },
     {
@@ -2846,7 +2859,7 @@
       "feed": "https://release-monitoring.org/project/9815",
       "sha512": "693ddcdc8096a74c5d531e792269003271106de001ab7c7ee91b8c60daa1828ddb94ef2c6b062a82f3d64e486d1ef9a0f64a7b0034fc9aacf640a47b7490ecab",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/lcms2/lcms2-2.20.tar.gz/sha512/693ddcdc8096a74c5d531e792269003271106de001ab7c7ee91b8c60daa1828ddb94ef2c6b062a82f3d64e486d1ef9a0f64a7b0034fc9aacf640a47b7490ecab/lcms2-2.20.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/50/lcms2-2.20.tar.gz"
       ]
     },
     {
@@ -2883,7 +2896,7 @@
       "sha512": "e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7",
       "fallback_urls": [
         "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libSM-1.2.6.tar.xz",
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libSM/libSM-1.2.6.tar.xz/sha512/e544a1dc49a03390f76af35837bfd01f749b806d88d3ee806f20311c47ff53d0aeea4744feb875958031b17d50b57a89dcc41d81241c09333c88b268c44653a7/libSM-1.2.6.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/6a/libSM-1.2.6.tar.xz"
       ]
     },
     {
@@ -2922,7 +2935,7 @@
       "sha512": "9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2",
       "fallback_urls": [
         "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libXdamage-1.1.7.tar.xz",
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXdamage/libXdamage-1.1.7.tar.xz/sha512/9406e39cbc426d7fa3c66bf1eec202fdb5af5db99a0ff49c2be995b1ff7326a6c1fb395c46391e1c32f5a6569a5d6e02bdd5b79fc79dd468fc3ebd698496bbc2/libXdamage-1.1.7.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/ef/libXdamage-1.1.7.tar.xz"
       ]
     },
     {
@@ -2944,7 +2957,7 @@
       "feed": "https://release-monitoring.org/project/1775",
       "sha512": "87542927ba9839fdd83282b0fba1bd2afae853ffe4e0f5f548915de22432bbc34a064578ba8527ba6041a993ee27390ba6ee2f1a957cb961717d45026e40ec75",
       "fallback_urls": [
-        "https://www.x.org/releases/individual/lib/libXfixes-6.0.2.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libXfixes-6.0.2.tar.xz"
       ]
     },
     {
@@ -2966,7 +2979,7 @@
       "feed": "https://release-monitoring.org/project/1779",
       "sha512": "64bff837941625120da43b8876db4204bc5740bcf3147997fc4df1475f90d6d9e3f9caa8748c7ebbf69d681be8e5ab4bc40f82c56c367dddcec3ab27d1c71573",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXinerama/libXinerama-1.1.6.tar.xz/sha512/64bff837941625120da43b8876db4204bc5740bcf3147997fc4df1475f90d6d9e3f9caa8748c7ebbf69d681be8e5ab4bc40f82c56c367dddcec3ab27d1c71573/libXinerama-1.1.6.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/13/libXinerama-1.1.6.tar.xz"
       ]
     },
     {
@@ -2988,7 +3001,7 @@
       "feed": "https://release-monitoring.org/project/1788",
       "sha512": "3cae1d2eb425dd3d3bd89f514a8e4bd9c696170ab6f3882f6db1936c30674b48277f2e485a8e3e47b3093fb1d9a32d2b054b064bd781db039e833b397aeeda9b",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXrandr/libXrandr-1.5.5.tar.xz/sha512/3cae1d2eb425dd3d3bd89f514a8e4bd9c696170ab6f3882f6db1936c30674b48277f2e485a8e3e47b3093fb1d9a32d2b054b064bd781db039e833b397aeeda9b/libXrandr-1.5.5.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/85/libXrandr-1.5.5.tar.xz"
       ]
     },
     {
@@ -3028,7 +3041,7 @@
       "version": "1.1.7",
       "url": "https://www.x.org/archive/individual/lib/libXxf86vm-1.1.7.tar.xz",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libXxf86vm/libXxf86vm-1.1.7.tar.xz/sha512/d1051c9698a884d86e5beb00d5ee148d2b5ded7fd05168861f722b89643ad9b7f7d220f0cbb64b290a69faf9a6630181533aaddb01c9c68b46f1e5625030f094/libXxf86vm-1.1.7.tar.xz"
+        "https://distfiles.gentoo.org/distfiles/17/libXxf86vm-1.1.7.tar.xz"
       ],
       "filename": "libXxf86vm-1.1.7.tar.xz",
       "feed": "https://release-monitoring.org/project/1799",
@@ -3594,13 +3607,13 @@
       "name": "libglvnd",
       "stage": 6,
       "version": "1.7.0",
-      "url": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
       "filename": "libglvnd-1.7.0.tar.gz",
-      "feed": "https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.0/libglvnd-1.7.0.tar.gz",
       "sha512": "8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libglvnd/libglvnd-1.7.0.tar.gz/sha512/8ad2e64d5fc2c70918383170a8e335e63e5de151855bcc7140321e08f1ea91cc464a643edf060e2d4289e59011cd42e0edadb268c0067d5515141071825ce747/libglvnd-1.7.0.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/glvnd/libglvnd.git tag v1.7.0 (commit faa23f21fc677af5792825dc30cb1ccef4bf33a6)",
+        "method": "git archive --format=tar --prefix=libglvnd-v1.7.0-faa23f21fc677af5792825dc30cb1ccef4bf33a6/ of the pinned commit, compressed deterministically as libglvnd-1.7.0.tar.gz"
+      }
     },
     {
       "name": "libgphoto2",
@@ -3932,7 +3945,11 @@
       "version": "1.0.10",
       "url": "https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz",
       "filename": "libmicrohttpd-1.0.10.tar.gz",
-      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f"
+      "sha512": "b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz/sha512/b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f/libmicrohttpd-1.0.10.tar.gz",
+        "https://mirrors.kernel.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz"
+      ]
     },
     {
       "name": "libmodplug",
@@ -4109,13 +4126,11 @@
     },
     {
       "name": "libpaper",
-      "version": "2.3.0",
-      "url": "https://github.com/rrthomas/libpaper/archive/v2.3.0/libpaper-2.3.0.tar.gz",
-      "filename": "libpaper-2.3.0.tar.gz",
-      "sha512": "856f57a076d72dfcab6ad11c307b4e52af55b8ebb94d33c939df4e7ce0564ad619351716a3e729a765b74c830cf8343e8236de9cabff2969f3bf5dcec3aa8f37",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libpaper/libpaper-2.3.0.tar.gz/sha512/856f57a076d72dfcab6ad11c307b4e52af55b8ebb94d33c939df4e7ce0564ad619351716a3e729a765b74c830cf8343e8236de9cabff2969f3bf5dcec3aa8f37/libpaper-2.3.0.tar.gz"
-      ]
+      "version": "2.3.1",
+      "url": "https://github.com/rrthomas/libpaper/archive/v2.3.1/libpaper-2.3.1.tar.gz",
+      "filename": "libpaper-2.3.1.tar.gz",
+      "sha512": "af50d9083c7a07fd306638467bc222cf50c36a05bf9084161c20b12620504eb9367dc55faee00c2557e0425cc9eae0d85d155f5df63961511da100bd63f35269",
+      "fallback_urls": []
     },
     {
       "name": "libpcap",
@@ -4740,7 +4755,7 @@
       "feed": "https://release-monitoring.org/project/1781",
       "sha512": "772035b6bc1d692e8141e095fc2a8cf2ba7daed1d7148def862103160e0d7706f46865367befbbe4c777e7311b224d2cd4474f399d747b122dd395deac3e7cb7",
       "fallback_urls": [
-        "https://www.x.org/releases/individual/lib/libxkbfile-1.2.0.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/libxkbfile-1.2.0.tar.xz"
       ]
     },
     {
@@ -4803,7 +4818,7 @@
       "feed": "https://release-monitoring.org/project/12599",
       "sha512": "0a50e91513e4e1f882dc6f4792dc032e89497ff745c0eaea0c0c848b0f84e40d19e038e4ab5aa70c1f915c28a9f845340c332ac5c3ae838b8f539466e10a0a08",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/linux-atm/linux-atm-2.5.2.tar.gz/sha512/0a50e91513e4e1f882dc6f4792dc032e89497ff745c0eaea0c0c848b0f84e40d19e038e4ab5aa70c1f915c28a9f845340c332ac5c3ae838b8f539466e10a0a08/linux-atm-2.5.2.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/91/linux-atm-2.5.2.tar.gz"
       ]
     },
     {
@@ -5128,7 +5143,11 @@
       "version": "4.0.49",
       "url": "https://ftp.gnu.org/gnu/mtools/mtools-4.0.49.tar.gz",
       "filename": "mtools-4.0.49.tar.gz",
-      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447"
+      "sha512": "30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/mtools/mtools-4.0.49.tar.gz/sha512/30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447/mtools-4.0.49.tar.gz",
+        "https://mirrors.kernel.org/gnu/mtools/mtools-4.0.49.tar.gz"
+      ]
     },
     {
       "name": "mtr",
@@ -5480,7 +5499,7 @@
       "feed": "https://release-monitoring.org/project/11081",
       "sha512": "93742e86b2eb222808a5055e62627d142e6e7347b3d5aebb4d39b45df78ed7d437746c51eb24d724a7c865d064e9d16f4541a4ce6a82fcf7dcc23427d2252e16",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/opus/opus-1.6.1.tar.gz/sha512/93742e86b2eb222808a5055e62627d142e6e7347b3d5aebb4d39b45df78ed7d437746c51eb24d724a7c865d064e9d16f4541a4ce6a82fcf7dcc23427d2252e16/opus-1.6.1.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/cb/opus-1.6.1.tar.gz"
       ]
     },
     {
@@ -5601,7 +5620,11 @@
       "version": "20260922",
       "url": "https://ftp.gnu.org/gnu/parallel/parallel-20260922.tar.bz2",
       "filename": "parallel-20260922.tar.bz2",
-      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56"
+      "sha512": "ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/parallel/parallel-20260922.tar.bz2/sha512/ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56/parallel-20260922.tar.bz2",
+        "https://mirrors.kernel.org/gnu/parallel/parallel-20260922.tar.bz2"
+      ]
     },
     {
       "name": "parted",
@@ -5918,7 +5941,10 @@
       "version": "1.11.0",
       "url": "https://www.ivarch.com/programs/sources/pv-1.11.0.tar.gz",
       "filename": "pv-1.11.0.tar.gz",
-      "sha512": "d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671"
+      "sha512": "d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671",
+      "fallback_urls": [
+        "https://src.fedoraproject.org/repo/pkgs/rpms/pv/pv-1.11.0.tar.gz/sha512/d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671/pv-1.11.0.tar.gz"
+      ]
     },
     {
       "name": "pyatspi",
@@ -5942,7 +5968,7 @@
       "feed": "https://github.com/pygobject/pycairo/releases/download/v1.28.0/pycairo-1.28.0.tar.gz",
       "sha512": "53a796e5ed97aeacc98575380a8f4c0be8a1ee4a2b2ecf688ad3f5026ed0da34fa11e8605d0f88395d7e6ee2c1d8766f6c0d98877ebfee5af1df85b6e7491926",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/pycairo/pycairo-1.29.2.tar.gz/sha512/53a796e5ed97aeacc98575380a8f4c0be8a1ee4a2b2ecf688ad3f5026ed0da34fa11e8605d0f88395d7e6ee2c1d8766f6c0d98877ebfee5af1df85b6e7491926/pycairo-1.29.2.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/49/pycairo-1.29.2.tar.gz"
       ]
     },
     {
@@ -6785,7 +6811,7 @@
       "filename": "simdutf-9.3.3.tar.gz",
       "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/simdutf/simdutf-9.3.3.tar.gz/sha512/3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318/simdutf-9.3.3.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/85/simdutf-9.3.3.tar.gz"
       ]
     },
     {
@@ -7512,10 +7538,10 @@
     },
     {
       "name": "uupd",
-      "version": "1.5.10",
-      "url": "https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz",
-      "filename": "uupd-1.5.10-x86_64.tar.gz",
-      "sha512": "d01627d96e0b843f5c2f1485f9e85bc6347fbf6d3a4e808a103570268c996aa5edffc97211944b9e1511e63db88ae461be61423d2fa2c05028a1d1ca2f2a0bd0"
+      "version": "1.6.0",
+      "url": "https://github.com/ublue-os/uupd/releases/download/v1.6.0/uupd_Linux_x86_64.tar.gz",
+      "filename": "uupd-1.6.0-x86_64.tar.gz",
+      "sha512": "6d989da235919e1ffe1c71ecad342ac7e162358dea7a31b31e75504fe03b502f29e066989f95305a5ae05f5f9d642270b61c3e2e8a02ca7d2efee263bff7a126"
     },
     {
       "name": "uutils-coreutils",
@@ -8094,7 +8120,7 @@
       "filename": "font-util-1.4.2.tar.xz",
       "sha512": "3def5f08bcb30ec3e0008f648478ebe1f65127d03e821613de550e95247812751b4ff31383739ad120123b2f69c87d819c18d44d1edee2ca51075a3c031e3a6f",
       "fallback_urls": [
-        "https://xorg.freedesktop.org/archive/individual/font/font-util-1.4.2.tar.xz"
+        "https://ftp.netbsd.org/pub/pkgsrc/distfiles/font-util-1.4.2.tar.xz"
       ]
     },
     {
