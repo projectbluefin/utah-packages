@@ -326,7 +326,7 @@ class HplipGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestC
 class FreerdpGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
     PACKAGE = "freerdp"
     SPEC = "freerdp.spec"
-    VERSION = "3.32.2"
+    VERSION = "3.34.2"
     UNPINNED_MESSAGE = "no pinned input SHA-512 for freerdp 99.0.0"
 
     def build_payload(self) -> bytes:
