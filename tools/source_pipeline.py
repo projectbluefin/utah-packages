@@ -78,7 +78,11 @@ class ChallengePage(RuntimeError):
     """The server answered an archive URL with an HTML page instead of the file."""
 
 
-class UnavailableSource(RuntimeError):
+class SourceFetchError(RuntimeError):
+    """The primary source could not be fetched from any configured address."""
+
+
+class UnavailableSource(SourceFetchError):
     """The upstream never served an answer: down, timed out, or throttled.
 
     Only a transport-level outage of the primary source is raised as this type
@@ -181,13 +185,19 @@ def fetch_required(url: str, destination: Path, what: str, expected_sha512: str 
         raise RuntimeError(f"{what} could not be fetched: {error}") from error
 
 
-def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: str | None = None) -> str:
+def fetch_with_fallbacks(
+    urls: list[str], destination: Path, expected_sha512: str | None = None, mismatches: list[dict] | None = None
+) -> str:
     """Fetch the upstream source first, falling back on any fetch failure.
 
     A fallback is an availability mirror, never a replacement for integrity:
     the caller still validates the configured SHA-512 (and, where present, the
-    upstream signature/checksum manifest).  A fetched file whose digest is
-    wrong must fail closed rather than quietly trying another source.
+    upstream signature/checksum manifest).
+
+    With ``expected_sha512``, a file with another digest is never returned:
+    the next URL is tried, so only the locked bytes can be accepted. Each one
+    is added to ``mismatches``, because a mismatch can also mean a tampered
+    upstream and a green build must not hide it (utah-packages#1604).
 
     Every URL is tried. The entry is only "unavailable" when every URL failed
     with an outage; if any of them failed permanently (a 404 on the primary,
@@ -198,12 +208,16 @@ def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: st
     for url in urls:
         try:
             fetch(url, destination, expected_sha512=expected_sha512)
+            if expected_sha512 and (actual := digest(destination, "sha512")) != expected_sha512:
+                if mismatches is not None:
+                    mismatches.append({"url": url, "expected": expected_sha512, "actual": actual})
+                raise RuntimeError(f"SHA-512 mismatch: expected {expected_sha512}, got {actual}")
             return url
         except RuntimeError as error:
             all_unavailable = all_unavailable and isinstance(error, UnavailableSource)
             errors.append(f"{url}: {error}")
     message = "all source URLs failed: " + "; ".join(errors)
-    raise UnavailableSource(message) if all_unavailable else RuntimeError(message)
+    raise UnavailableSource(message) if all_unavailable else SourceFetchError(message)
 
 
 def verify_signature(package: dict, target: Path, directory: Path) -> None:
@@ -456,13 +470,15 @@ def main() -> int:
         report: dict[str, object] = {"package": name, "checked_at": datetime.now(UTC).isoformat()}
         if url is not None:
             report["url"] = url
+        mismatches: list[dict] = []
+        infra_failure = False
         try:
             if generate is not None:
                 produced = generate_source(package, target_dir)
                 produced.replace(candidate)
                 resolved_url = f"generated:{generate['script']}"
             else:
-                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected_sha512=expected)
+                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected, mismatches)
             actual = digest(candidate, "sha512")
             if actual != expected:
                 raise ValueError(f"SHA-512 mismatch: expected {expected}, got {actual}")
@@ -508,12 +524,23 @@ def main() -> int:
             report.update({"result": "unavailable", "error": str(error)})
             if not full_inventory:
                 succeeded = False
+                infra_failure = True
         except Exception as error:  # Do not replace an accepted source.
             candidate.unlink(missing_ok=True)
             succeeded = False
             report.update({"result": "rejected", "error": str(error)})
+            if not full_inventory and isinstance(error, SourceFetchError):
+                infra_failure = True
+        if mismatches:
+            report["mismatches"] = mismatches
         args.report_dir.mkdir(parents=True, exist_ok=True)
         (args.report_dir / f"{name}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        if infra_failure:
+            # The build never started, so mark the source fetch failure for
+            # build-stage.yml and bump_gate.py holdable (#1661). A checksum
+            # mismatch on the main source still fails the build and blocks the
+            # merge; the marker only stops the version from being held.
+            (args.report_dir / "infra-failure").write_text("source fetch\n")
         print(json.dumps(report, sort_keys=True))
     if full_inventory:
         report_unavailable(unavailable, args.report_dir)

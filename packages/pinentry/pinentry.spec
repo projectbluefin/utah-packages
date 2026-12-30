@@ -2,9 +2,12 @@
 %bcond_without gtk2
 %endif
 
-%if 0%{?fedora}
-%bcond_without kf6
-%endif
+# Utah: build pinentry-qt without KF6. KF6GuiAddons and KF6WindowSystem are
+# optional in configure.ac (Caps Lock hint and Wayland window parenting only).
+# They come from Fedora, built against Fedora's Qt private API, so they cannot
+# install beside Hummingbird's newer qt6-qtbase and the lock resolve fails
+# with exit 30 (utah-packages#1568).
+%bcond kf6 0
 
 
 Name:    pinentry

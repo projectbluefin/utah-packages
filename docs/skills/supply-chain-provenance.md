@@ -297,6 +297,21 @@ name order an import edits only the lines between its alphabetical neighbours.
   rebase conflicts in the lock, keep every entry from both sides, then run
   `just sort-source-locks` rather than ordering them by hand.
 
+## Updating URLs after a GitHub repository transfer
+
+When an old repository URL redirects to a new owner, compare the numeric
+repository IDs returned by `gh api repos/OWNER/REPO` for both paths. Matching
+IDs confirm the same repository moved. Download the pinned archive from the
+current address and compare its SHA-512 with the committed lock. If it
+matches, update the lock `url`, keeping the version, filename, and digest.
+
+For Fedora-imported recipes, leave the spec as Fedora shipped it. The source
+pipeline fetches from the lock, and local spec edits make the recipe ineligible
+for automated Rawhide re-imports (rule 4 in
+[Rawhide recipe re-imports](rawhide-recipe-reimports.md#the-safety-rules-classify-all-must-hold)).
+Dash to Dock's move from `micheleg/dash-to-dock` to `ubuntu/dash-to-dock`
+is one example.
+
 ## Moving a lookaside lock to an upstream release
 
 A `feed` discovers versions; it does not change the payload fetched from `url`.
@@ -312,8 +327,8 @@ Use the archive's upstream name and version spelling, not the recipe name or
 RPM version: `gcr3` downloads `gcr`, `rest` downloads `librest`, and an RPM
 `~alpha` version can correspond to a `.alpha` archive. Do not generalize a
 verified GNOME release URL into a blanket promotion of all feeds: forge tag
-archives can differ from Fedora's pinned bytes. A digest mismatch must fail
-closed; Fedora fallbacks cover transport failures, not integrity failures.
+archives can differ from Fedora's pinned bytes. Bytes that do not match the
+lock are never accepted; a fallback is used only when it serves the locked ones.
 
 The generator guidance above applies when upstream source can be transformed
 into the locked bytes. For Fedora-maintained metadata and build macros with no
@@ -472,16 +487,34 @@ When a primary host dies:
 - Find the project's new release-asset URL, download it, and compare the
   SHA-512 with the committed lock. Keep the digest; never relock to new bytes
   to get green.
-- Give every lock a Fedora lookaside entry in `fallback_urls`
-  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`),
-  verified to serve the same digest. A lock without one turns a host outage
-  into a red pipeline. A host does not have to die for this to bite: on
-  2026-10-27/28 the scheduled source check went red eight times on brief
-  timeouts or 503s from `www.argyllcms.com`, `download.drobilla.net`,
-  `download.samba.org`, and `download.savannah.nongnu.org`, all on locks
-  with no fallback (utah-packages#805). When a rejection reads
-  `all source URLs failed:` with a single URL, add the lookaside fallback;
-  do not re-run until it is green.
+- Give direct-download locks a working backup in `fallback_urls`. Fetch the
+  Fedora lookaside URL
+  (`https://src.fedoraproject.org/repo/pkgs/rpms/<pkg>/<file>/sha512/<sha512>/<file>`)
+  when Fedora carries the exact archive. If Fedora lacks it or the file differs,
+  use an independent upstream release mirror. Download the candidate archive
+  and compare its SHA-512 with the committed lock before adding the URL.
+  `www.x.org` and `xorg.freedesktop.org` are not independent: the
+  `www.x.org/releases/` and `www.x.org/pub/` archive URLs redirect to
+  `xorg.freedesktop.org`, so neither name can back up the other. Check the
+  final host with `curl -fsSL -o /dev/null -w '%{url_effective}' URL`. For
+  X.Org archives Fedora does not carry, use
+  `https://ftp.netbsd.org/pub/pkgsrc/distfiles/<filename>`. The archives for
+  libSM 1.2.6 and libXdamage 1.1.7 (#1676), and libXfixes 6.0.2, libxkbfile
+  1.2.0 and font-util 1.4.2 (#1678), matched their locked SHA-512 there.
+- For an archive on `ftp.gnu.org`, list `https://mirrors.kernel.org/gnu/<path>`
+  after the Fedora copy. A bump drops a Fedora URL whose new file is not
+  uploaded yet, but carries the mirror forward with its version swapped. Do not
+  use `ftpmirror.gnu.org`: it redirects to a rotating pool. One runner that
+  could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
+  lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
+  needs `ftp.gnu.org` for its signature.
+- If `all source URLs failed:` lists only the primary or includes a dead
+  backup, look for a verified fallback before retrying. In October 2026,
+  brief timeouts and 503s caused eight scheduled source-check failures for
+  locks without backups (#805). For a backup-only repair, keep the primary
+  URL, version, filename and digest unchanged. A SHA-512 mismatch is
+  recorded and the next URL is tried; see "A mismatch uses a backup and
+  raises an issue" below.
 - Leave the recipe's `Source:` line alone: the spec is Fedora's, and the build
   stages sources from the lock, not from the spec URL.
 
@@ -496,6 +529,13 @@ happens on: those bytes are never trusted. It is not fatal for the lock. The
 next configured URL is fetched over verified TLS and still has to match the
 pinned SHA-512, so a lock whose fallback serves those bytes is accepted
 while the primary's certificate is still expired.
+
+Check every backup even when an earlier mirror works. A single 404 makes
+the source check reject the package if all other sites time out. For
+`libSM` 1.2.6 and `libXdamage` 1.1.7, Fedora returned 404 for both archives
+([#1697](https://github.com/projectbluefin/utah-packages/issues/1697)).
+Removing those addresses keeps NetBSD as the backup. Future bumps update
+the NetBSD paths and only probe Fedora when the lock already lists it.
 
 Two things that fix needs:
 
@@ -694,7 +734,7 @@ classifies it with the other transport failures, so it is retried and the next
 configured URL is tried; every URL cut off leaves the package `unavailable`,
 not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
 `EXIT_UPSTREAM_UNREACHABLE` too. Integrity is unchanged: a complete download
-is still hashed, and a digest mismatch never tries another mirror
+is still hashed, and bytes that do not match the lock are never accepted
 (utah-packages#1360).
 
 In a full-inventory run an unavailable package does not fail the run, so one
@@ -706,7 +746,8 @@ back, or add a verified mirror to `fallback_urls`. A named-package run (a
 build) fails on `unavailable`, because the build cannot proceed without the
 source.
 
-Everything else stays `rejected` and fails the run: a digest mismatch, a moved
+Everything else stays `rejected` and fails the run: a digest mismatch on every
+configured URL (see "A mismatch uses a backup"), a moved
 tag, a pinned input archive mismatch, a 404/410, a certificate failure, an
 unknown generator or git error, and an unfetchable signature, SHA-256
 manifest or bundled source. An anti-bot HTML page served for an archive URL
@@ -727,6 +768,74 @@ redirects to a rotating mirror pool, such as `mirrors.ctan.org`, therefore
 needs one or more fixed mirrors in `fallback_urls`, each checked against the
 pinned digest before it is added: one pool mirror with a bad certificate
 rejected `tex-gyre-fonts` and stopped the daily bump (#1280).
+
+GitLab builds `/-/archive/` files on request, so a GitLab host can change the
+bytes of many locks at once without any tag moving. On 2026-12-22
+gitlab.freedesktop.org began to send gzip data under `.tar.bz2` names and
+re-packed `.tar.gz` files, and on 2026-12-24 it served `libfprint` v1.94.100
+with a `<name>-<commit>-<commit>/` top-level directory instead of
+`libfprint-v1.94.100/` (#1621). The set of affected packages changed within the
+hour, and plymouth and libinput went back to the locked bytes. Do not re-pin
+during such an episode: the new digest breaks when the host settles, and a
+renamed top-level directory also breaks `%autosetup -n`. Compare the contents
+inside the unpacked top-level directory (not the extraction parent directory)
+with the tag to rule out a changed source, then give the lock a mirror that
+serves the locked bytes. When Fedora's lookaside never had the file, try
+`https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where `<xx>` is the first
+two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
+it).
+
+When no known mirror has the locked bytes, try to rebuild them from the tag.
+For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
+--prefix=<name>-<tag>/ <commit>` piped to `gzip -n -6`. If that gives the locked
+SHA-512, the lock is proven to be the tag's own tree. Add the package to
+`GIT_ARCHIVE_SOURCES` (`prefix` sets the directory, `gzip_level` the level) and
+replace `url` and `fallback_urls` with a `generate` block; the digest, `sources`
+and spec do not change. The cost: the daily bump does not follow a `generate`
+entry, so a new version needs its commit pinned by hand.
+
+You can identify a re-packed file from the digest in the issue, even after the
+host settles: clone the project and hash
+`git archive --format=tar --prefix=<dir>/ <tag> | gzip -n -6` for each
+directory name GitLab uses (`<name>-<tag>`, `<name>-<tag>-<commit>`,
+`<name>-<commit>`, `<name>-<commit>-<commit>`). An equal digest proves the
+source is the tag's. `libglvnd` 1.7.0 is locked as `libglvnd-v1.7.0-<commit>/`
+and was served as `libglvnd-v1.7.0/` (#1650). `git archive` of the tag's
+commit under the locked directory, through `gzip -n -6`, gives the locked
+SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
+takes `{commit}` in `prefix` and a separate `filename` for this case; the file
+is still `libglvnd-1.7.0.tar.gz`.
+
+`git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
+runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
+every lock that used it without a backup (#1650). A 403 is not an outage, so
+the package is `rejected`; the lock itself is good. Give every
+`git.kernel.org` snapshot a verified backup, and do not change its digest.
+
+When two recipes share an archive, check their source locks for matching
+filenames and SHA-512 digests. Each lock needs its own `fallback_urls` entry.
+For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
+Fedora lookaside copy. Download and hash that copy before reusing its URL in
+the second lock.
+
+Do not wait for each lock to fail in turn. When one host re-packs its archives,
+list every `/-/archive/` lock on that host without `fallback_urls`, and add a
+verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
+(#1666) got its Fedora copy that way. Files a project uploaded itself
+(`/-/project/<id>/uploads/`, as `adcli` uses) are not generated on request, so
+this re-packing does not affect them.
+
+When no mirror has the generated archive, move the lock to the project's own
+release file. `exempi` 2.6.6 (#1641) moved to `libopenraw.freedesktop.org`,
+with MacPorts (`https://distfiles.macports.org/<port>/<file>`) as the backup.
+Compare the two trees first: every file they share must be identical, and the
+release may add only generated build files and omit only files the build does
+not use. Keep the GitLab archive URL as `feed`, or the daily bump stops
+seeing new versions. Do not bump such a package with `--package`: that relocks
+the primary back onto the `feed` archive and drops `feed`. The top-level
+directory can change too: on 2026-12-24 `xdg-utils` v1.2.1 unpacked to
+`xdg-utils-<tag commit>/` with identical contents, so compare inside that
+directory. Its backup works; leave it alone.
 
 A `SHA-512 mismatch` with the same "got" on every run is not proof that
 upstream re-rolled a tarball. Before re-pinning, verify the locked bytes
@@ -757,6 +866,24 @@ the evidence in the pull request body and leave the merge to a human
 match the current tag, or the diff carries unrelated changes, stop and
 escalate — that is a substituted source, not a re-cut.
 
+### A mismatch uses a backup and raises an issue
+
+When a URL serves a complete file with another digest, `fetch_with_fallbacks`
+tries the next URL, and accepts a file only if it has the locked SHA-512. So a
+re-packed archive no longer stops a build that has a good backup, and changed
+bytes still cannot enter one. The report keeps every such URL under
+`mismatches`, with the expected and actual digest. The `report` job of
+`source-pipeline.yml` lists them in one issue through `tools/source_alert.py`,
+and closes it after a complete run without problems (utah-packages#1604). A
+mismatch can be a tampered upstream, so do not close that issue by hand and do
+not re-pin before comparing the unpacked files with the tag. A failed signature
+or SHA-256 manifest check still rejects the package without another try.
+In a named-package build run, failing to fetch the main source from any address
+(including an unreachable host or a SHA-512 mismatch) also writes `infra-failure`
+into the report directory so the bump gate does not hold the version (#1661);
+failed signatures, upstream checksum manifests, and bundled extra sources stay
+normal failures and do not write that marker.
+
 ## The scheduled verification run is never cancelled
 
 `.github/workflows/source-pipeline.yml` runs every two hours over every lock;
@@ -766,7 +893,11 @@ package selection, digest/signature checks, or rejected-source reporting.
 Keep `cancel-in-progress: false` and the job's `timeout-minutes`: with
 cancellation on, a slow-upstream day made each run outlast the old 30-minute
 cron tick and be cancelled by the next, so for hours no run reported a mismatch
-at all (#445). GitHub keeps only one pending run per group, so nothing piles up.
+at all (#445). Set the timeout above the observed full-lock scan runtime with
+headroom: the scheduled job uses 100 minutes because recent successful scans
+took up to 51 minutes and the previous 60-minute ceiling silently cancelled
+the slow tail (#1512). GitHub keeps only one pending run per group, so nothing
+piles up.
 
 ## FIPS-mode OpenSSL refuses `hashlib.new('md5')`
 

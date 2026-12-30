@@ -162,7 +162,7 @@ jobs:
           git diff --stat
       - name: Get repository-scoped mergeraptor token
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           client-id: ${{ secrets.MERGERAPTOR_APP_ID }}
           private-key: ${{ secrets.MERGERAPTOR_PRIVATE_KEY }}
@@ -176,6 +176,10 @@ jobs:
           # App-authenticated writes trigger real PR CI, including the Dakota
           # element audit gate.
           token: ${{ steps.app-token.outputs.token }}
+          # Credit the commit to the bot that opens the pull request, not to
+          # whoever started the run; the hive otherwise reads it as a
+          # person's work on the bot's branch and will not ask for a refresh.
+          author: 'mergeraptor[bot] <267480593+mergeraptor[bot]@users.noreply.github.com>'
           add-paths: |
             config/dakota.json
             config/dakota-elements.tsv

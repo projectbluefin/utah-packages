@@ -629,14 +629,14 @@ def build_freerdp_archive(version: str) -> bytes:
 
 
 class FreerdpTransformTests(unittest.TestCase):
-    VERSION = "3.32.2"
+    VERSION = "3.34.2"
 
     def test_removes_exactly_unicode_builtin_c_and_the_global_header(self):
         result = generated_sources._freerdp_transform(build_freerdp_archive(self.VERSION), self.VERSION)
         names = set(read_archive(result))
-        self.assertNotIn("FreeRDP-3.32.2/winpr/libwinpr/crt/unicode_builtin.c", names)
-        self.assertIn("FreeRDP-3.32.2/CMakeLists.txt", names)
-        self.assertIn("FreeRDP-3.32.2/winpr/libwinpr/crt/unicode.c", names)
+        self.assertNotIn("FreeRDP-3.34.2/winpr/libwinpr/crt/unicode_builtin.c", names)
+        self.assertIn("FreeRDP-3.34.2/CMakeLists.txt", names)
+        self.assertIn("FreeRDP-3.34.2/winpr/libwinpr/crt/unicode.c", names)
 
     def test_transform_is_byte_reproducible(self):
         archive = build_freerdp_archive(self.VERSION)
@@ -656,9 +656,9 @@ class FreerdpTransformTests(unittest.TestCase):
 
     def test_metadata_names_the_recipe_source_and_pinned_input(self):
         metadata = generated_sources.metadata_for("freerdp", ROOT / "packages" / "freerdp")
-        self.assertEqual(metadata["filename"], "FreeRDP-3.32.2-repack.tar.gz")
-        self.assertIn("FreeRDP-3.32.2.tar.gz", metadata["generate"]["input"])
-        self.assertIn("3.32.2", generated_sources.FREERDP_INPUT_SHA512)
+        self.assertEqual(metadata["filename"], "FreeRDP-3.34.2-repack.tar.gz")
+        self.assertIn("FreeRDP-3.34.2.tar.gz", metadata["generate"]["input"])
+        self.assertIn("3.34.2", generated_sources.FREERDP_INPUT_SHA512)
 
 
 class BluefinArtworkTransformTests(unittest.TestCase):
@@ -780,6 +780,19 @@ class GeneratedMetadataTests(unittest.TestCase):
         for name in generated_sources.METADATA:
             metadata = generated_sources.metadata_for(name, ROOT / "packages" / name)
             self.assertNotIn("fedoraproject.org", str(metadata))
+
+    def test_every_generated_lock_records_what_its_resolver_reports(self):
+        # A bump by hand can move version and sha512 and leave the old input
+        # URL behind; nothing in the build reads that text, so only this sees it.
+        locks = json.loads((ROOT / "config" / "upstream-sources.json").read_text())
+        for lock in locks["packages"]:
+            if "generate" not in lock:
+                continue
+            name = lock["name"]
+            with self.subTest(package=name):
+                metadata = generated_sources.metadata_for(name, ROOT / "packages" / name)
+                for key in ("version", "filename", "generate"):
+                    self.assertEqual(lock[key], metadata[key], key)
 
 
 def _targz(members: dict[str, bytes], mtime: int = 1700000000) -> bytes:

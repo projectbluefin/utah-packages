@@ -5,11 +5,15 @@ repos:
       - id: check-json
       - id: check-toml
       - id: check-yaml
-        exclude: ^packages/[^/]+/gating\.yaml$
+        exclude: ^(packages/[^/]+/gating\.yaml|\.tekton/rpms-on-push.*\.yaml)$
       - id: check-yaml
         name: Check Fedora gating YAML syntax (custom tags, multiple documents)
         args: [--unsafe]
         files: ^packages/[^/]+/gating\.yaml$
+      - id: check-yaml
+        name: Check generated Tekton YAML syntax (multiple documents)
+        args: [--allow-multiple-documents]
+        files: ^\.tekton/rpms-on-push.*\.yaml$
       - id: check-merge-conflict
       - id: detect-private-key
       - id: check-added-large-files

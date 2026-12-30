@@ -128,8 +128,8 @@ class ClassifierTests(unittest.TestCase):
         self.assertIn("recipe diverges from Fedora: factory dropped fix.patch", classify(local_tree=ours))
 
     def test_absent_inert_metadata_is_not_divergence(self) -> None:
-        pinned = {**tree(), ".packit.yaml": b"x", "gating.yaml": b"x", "tests/main.fmf": b"x",
-                  ".fmf/version": b"1\n"}
+        pinned = {**tree(), ".packit.yaml": b"x", "gating.yaml": b"x", "rpmlint.toml": b"x",
+                  "tests/main.fmf": b"x", ".fmf/version": b"1\n"}
         self.assertEqual(classify(local_tree=local(tree()), pinned=pinned), [])
 
     def test_inert_name_the_spec_uses_is_a_source(self) -> None:
@@ -208,6 +208,7 @@ class HelperTests(unittest.TestCase):
     def test_metadata_only_move_is_not_build_relevant(self) -> None:
         pinned = {**tree(), "gating.yaml": b"old"}
         self.assertFalse(reimport.build_relevant(pinned, {**tree(), "gating.yaml": b"new"}))
+        self.assertFalse(reimport.build_relevant(pinned, {**tree(), "rpmlint.toml": b"new"}))
         self.assertFalse(reimport.build_relevant(pinned, tree()))
         self.assertTrue(reimport.build_relevant(pinned, {**tree(), "new.patch": b"x"}))
 
