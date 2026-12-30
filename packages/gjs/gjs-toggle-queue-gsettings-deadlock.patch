@@ -1,0 +1,202 @@
+Do not release GObjects while holding the toggle queue lock
+
+When GJS sweeps dead wrappers it holds the toggle queue lock and drops the last
+reference to the wrapped GObjects. Disposing a GSettings object waits for the
+settings backend mutex. The dconf worker thread takes the two locks in the other
+order when a setting changes: g_settings_backend_dispatch_signal() holds the
+backend mutex and calls g_weak_ref_get(), whose toggle notify waits for the
+toggle queue. Both threads then wait forever and GNOME Shell freezes.
+
+Detach the wrappers with the queue locked, but drop the GObject references after
+unlocking it. A toggle up that was already on its way to a detached wrapper is
+now ignored, because that wrapper is about to be freed.
+
+https://github.com/projectbluefin/utah-packages/issues/1706
+
+diff --git a/gi/object.cpp b/gi/object.cpp
+index d06ceb3..e87e4cb 100644
+--- a/gi/object.cpp
++++ b/gi/object.cpp
+@@ -2266,7 +2266,7 @@ static void toggle_handler(ObjectInstance* self,
+     }
+ }
+ 
+-void ObjectInstance::wrapped_gobj_toggle_notify(void* instance, GObject*,
++void ObjectInstance::wrapped_gobj_toggle_notify(void* instance, GObject* gobj,
+                                                 gboolean is_last_ref) {
+     bool toggle_up_queued, toggle_down_queued;
+     auto* self = static_cast<ObjectInstance*>(instance);
+@@ -2305,6 +2305,17 @@ void ObjectInstance::wrapped_gobj_toggle_notify(void* instance, GObject*,
+     bool is_main_thread = gjs->is_owner_thread();
+ 
+     auto toggle_queue = ToggleQueue::get_default();
++
++    /* GLib looks up the toggle notify before calling it, so another thread can
++     * get here after the main thread has already detached the wrapper. In that
++     * case self may be about to be freed, so it must not be dereferenced or
++     * queued. The wrapper is detached with the queue locked, so this check
++     * can't race with it. Only a toggle up can be checked: the caller owns the
++     * reference it just took, while on a toggle down gobj may be gone. */
++    if (!is_last_ref &&
++        g_object_get_qdata(gobj, gjs_object_priv_quark()) != self)
++        return;
++
+     std::tie(toggle_down_queued, toggle_up_queued) =
+         toggle_queue->is_queued(self);
+     bool anything_queued = toggle_up_queued || toggle_down_queued;
+@@ -2454,15 +2465,30 @@ void ObjectInstance::update_heap_wrapper_weak_pointers(JSTracer* trc,
+                         "%zu wrapped GObject(s) to examine",
+                         ObjectInstance::num_wrapped_gobjects());
+ 
+-    // Take a lock on the queue till we're done with it, so that we don't
+-    // risk that another thread will queue something else while sweeping
+-    auto locked_queue = ToggleQueue::get_default();
++    std::vector<ObjectInstance*> disassociated;
+ 
+-    ObjectInstance::remove_wrapped_gobjects_if(
+-        [&trc](ObjectInstance* instance) -> bool {
+-            return instance->weak_pointer_was_finalized(trc);
+-        },
+-        std::mem_fn(&ObjectInstance::disassociate_js_gobject));
++    {
++        // Take a lock on the queue till all the dead wrappers are detached, so
++        // that we don't risk that another thread will queue something else
++        // while sweeping
++        auto locked_queue = ToggleQueue::get_default();
++
++        ObjectInstance::remove_wrapped_gobjects_if(
++            [&trc](ObjectInstance* instance) -> bool {
++                return instance->weak_pointer_was_finalized(trc);
++            },
++            [&disassociated](ObjectInstance* instance) {
++                instance->disassociate_js_gobject();
++                disassociated.push_back(instance);
++            });
++    }
++
++    /* Dropping the last reference runs dispose code, which may wait for a lock
++     * held by a thread that is itself waiting for the toggle queue (GSettings
++     * does, when a setting changes in the dconf thread). So this must not be
++     * done with the queue locked. */
++    for (ObjectInstance* instance : disassociated)
++        instance->release_native_object();
+ }
+ 
+ bool ObjectInstance::weak_pointer_was_finalized(JSTracer* trc) {
+@@ -2578,6 +2604,8 @@ static void invalidate_closure_collection(T* closures, void* data,
+ 
+ // Note: m_wrapper (the JS object) may already be null when this is called, if
+ // it was finalized while the GObject was toggled down.
++// Must be called with the toggle queue locked. The caller has to call
++// release_native_object() afterwards, with the queue unlocked.
+ void ObjectInstance::disassociate_js_gobject() {
+     bool had_toggle_down, had_toggle_up;
+ 
+@@ -2600,7 +2628,15 @@ void ObjectInstance::disassociate_js_gobject() {
+ 
+     // Now release all the resources the current wrapper has
+     invalidate_closures();
+-    release_native_object();
++
++    if (m_uses_toggle_ref && !m_gobj_disposed && !m_gobj_finalized) {
++        // Swap the toggle reference for a normal one, so that no new toggle
++        // notify can target this wrapper but the GObject stays alive until
++        // release_native_object() is called
++        g_object_ref(m_ptr.get());
++        g_object_remove_toggle_ref(m_ptr, wrapped_gobj_toggle_notify, this);
++        m_uses_toggle_ref = false;
++    }
+ 
+     // Mark that a JS object once existed, but it doesn't any more
+     m_wrapper_finalized = true;
+diff --git a/test/gjs-test-toggle-queue.cpp b/test/gjs-test-toggle-queue.cpp
+index c6ac300..6f16a97 100644
+--- a/test/gjs-test-toggle-queue.cpp
++++ b/test/gjs-test-toggle-queue.cpp
+@@ -39,6 +39,7 @@ static std::deque<std::pair<::ObjectInstance*, ::ToggleQueue::Direction>>
+ struct ObjectInstance : ::ObjectInstance {
+     using ::ObjectInstance::ensure_uses_toggle_ref;
+     using ::ObjectInstance::new_for_gobject;
++    using ::ObjectInstance::wrapped_gobj_toggle_notify;
+     using ::ObjectInstance::wrapper_is_rooted;
+ };
+ 
+@@ -633,6 +634,67 @@ static void test_toggle_queue_object_handle_many_up_and_down(
+     g_assert_true(ToggleQueue::queue().empty());
+ }
+ 
++static void test_toggle_queue_object_unlocked_on_dispose(GjsUnitTestFixture* fx,
++                                                         const void*) {
++    struct Probe {
++        std::thread thread;
++        std::atomic_bool got_lock{false};
++        bool got_lock_during_dispose = false;
++    } probe;
++
++    // Dispose code may wait for another thread that needs the toggle queue, as
++    // GSettings does. The wait is bounded, so that this fails and doesn't hang.
++    ::ObjectInstance* instance = new_test_gobject(fx);
++    g_object_weak_ref(
++        instance->ptr(),
++        [](void* data, GObject*) {
++            auto* p = static_cast<Probe*>(data);
++            p->thread = std::thread([p] {
++                assert_equal(ToggleQueue::get_default()->cancel(nullptr), false,
++                             false);
++                p->got_lock = true;
++            });
++            for (int i = 0; i < 500 && !p->got_lock; i++)
++                std::this_thread::sleep_for(std::chrono::milliseconds(10));
++            p->got_lock_during_dispose = p->got_lock;
++        },
++        &probe);
++
++    TQ::wait_for_gc(fx);
++
++    g_assert_true(probe.thread.joinable());
++    probe.thread.join();
++    g_assert_true(probe.got_lock_during_dispose);
++}
++
++static void test_toggle_queue_object_late_up_after_release(
++    GjsUnitTestFixture* fx, const void*) {
++    struct Probe {
++        ::ObjectInstance* instance;
++        bool called = false;
++        size_t queued = 0;
++    } probe;
++
++    // Simulate a thread whose toggle up only arrives once the wrapper has been
++    // detached from the GObject
++    probe.instance = new_test_gobject(fx);
++    g_object_weak_ref(
++        probe.instance->ptr(),
++        [](void* data, GObject* gobj) {
++            auto* p = static_cast<Probe*>(data);
++            ObjectInstance::wrapped_gobj_toggle_notify(p->instance, gobj,
++                                                       false);
++            p->called = true;
++            p->queued = ToggleQueue::queue().size();
++        },
++        &probe);
++
++    TQ::wait_for_gc(fx);
++
++    g_assert_true(probe.called);
++    assert_equal(probe.queued, 0LU);
++}
++
+ void add_tests_for_toggle_queue() {
+ #define ADD_TOGGLE_QUEUE_TEST(path, f)                                        \
+     g_test_add("/toggle-queue/" path, GjsUnitTestFixture, nullptr, TQ::setup, \
+@@ -683,6 +745,10 @@ void add_tests_for_toggle_queue() {
+                           test_toggle_queue_object_handle_many_up);
+     ADD_TOGGLE_QUEUE_TEST("object/handle_many_up_and_down",
+                           test_toggle_queue_object_handle_many_up_and_down);
++    ADD_TOGGLE_QUEUE_TEST("object/unlocked_on_dispose",
++                          test_toggle_queue_object_unlocked_on_dispose);
++    ADD_TOGGLE_QUEUE_TEST("object/late_up_after_release",
++                          test_toggle_queue_object_late_up_after_release);
+ 
+ #undef ADD_TOGGLE_QUEUE_TEST
+ }

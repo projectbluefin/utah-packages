@@ -17,6 +17,12 @@ License:        MIT AND BSD-3-Clause AND (MIT OR LGPL-2.0-or-later) AND (MPL-1.1
 URL:            https://wiki.gnome.org/Projects/Gjs
 Source0:        https://download.gnome.org/sources/%{name}/%{gnome_major_minor_version}/%{name}-%{version}.tar.xz
 
+# Garbage collection and a settings change could each wait for a lock the other
+# held, which froze GNOME Shell for good. Drop this once a GJS release no longer
+# releases GObjects with the toggle queue locked.
+# https://github.com/projectbluefin/utah-packages/issues/1706
+Patch:          gjs-toggle-queue-gsettings-deadlock.patch
+
 BuildRequires:  gcc-c++
 BuildRequires:  meson
 BuildRequires:  gettext
@@ -74,10 +80,12 @@ the functionality of the installed gjs package.
 %meson_install
 
 %check
-# testGtk4.js requires a running org.freedesktop.portal.Desktop D-Bus service,
-# which the hermetic Hummingbird buildroot does not provide. Skip the GTK
-# suite; the rest of the meson tests still run.
-%meson_test --timeout-multiplier=5 --suite ",!gtk"
+# Run only the C suite, which holds the internal toggle queue tests. The JS suite
+# includes testGtk4.js, which requires a running org.freedesktop.portal.Desktop
+# D-Bus service that the hermetic Hummingbird buildroot does not provide.
+# Meson has no negated suite names: --suite ",!gtk" matches nothing, runs no
+# tests and still exits 0.
+%meson_test --timeout-multiplier=5 --suite C
 
 %files
 %license COPYING
