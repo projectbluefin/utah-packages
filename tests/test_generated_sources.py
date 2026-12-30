@@ -781,6 +781,19 @@ class GeneratedMetadataTests(unittest.TestCase):
             metadata = generated_sources.metadata_for(name, ROOT / "packages" / name)
             self.assertNotIn("fedoraproject.org", str(metadata))
 
+    def test_every_generated_lock_records_what_its_resolver_reports(self):
+        # A bump by hand can move version and sha512 and leave the old input
+        # URL behind; nothing in the build reads that text, so only this sees it.
+        locks = json.loads((ROOT / "config" / "upstream-sources.json").read_text())
+        for lock in locks["packages"]:
+            if "generate" not in lock:
+                continue
+            name = lock["name"]
+            with self.subTest(package=name):
+                metadata = generated_sources.metadata_for(name, ROOT / "packages" / name)
+                for key in ("version", "filename", "generate"):
+                    self.assertEqual(lock[key], metadata[key], key)
+
 
 def _targz(members: dict[str, bytes], mtime: int = 1700000000) -> bytes:
     raw = io.BytesIO()

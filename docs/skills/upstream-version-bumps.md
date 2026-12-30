@@ -164,6 +164,9 @@ the reference when Fedora has one. Seen so far:
   <name> --replace`, pin the new input SHA-512 in
   `tools/generated_sources_archives.py`, and generate twice to confirm the
   digest equals Fedora's `sources` line.
+  Move the version inside the lock's `generate.input` and `generate.method`
+  too: they record what the source was made from, and no build reads them.
+  `tests/test_generated_sources.py` compares them with the resolver.
   `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
