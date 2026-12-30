@@ -654,12 +654,26 @@ def carries_version(url: str, version: str) -> bool:
 CONTENT_HASH_SEGMENT = re.compile(r"/[0-9a-f]{32,}/")
 
 
+# Gentoo files each distfile under the first two hex digits of the BLAKE2b-512
+# of its name, so a new file name also means a new directory.
+GENTOO_DISTFILE = re.compile(r"(https://distfiles\.gentoo\.org/distfiles/)[0-9a-f]{2}/([^/]+)")
+
+
+def swap_mirror_version(url: str, current: str, release: str) -> str:
+    """A mirror URL moved to a new version, with Gentoo's directory recomputed."""
+    swapped = swap_version(url, current, release)
+    if match := GENTOO_DISTFILE.fullmatch(swapped):
+        name = urllib.parse.unquote(match[2])
+        return f"{match[1]}{hashlib.blake2b(name.encode()).hexdigest()[:2]}/{match[2]}"
+    return swapped
+
+
 def _updated_fallbacks(entry: dict, release: str, digest: str) -> list[str]:
     """Keep Fedora URLs only when they still refer to the locked bytes."""
     current = entry["version"]
     unchanged = current == release and entry.get("sha512", "").lower() == digest.lower()
     return [
-        url if is_fedora_url(url) else swap_version(url, current, release)
+        url if is_fedora_url(url) else swap_mirror_version(url, current, release)
         for url in entry["fallback_urls"]
         if not is_fedora_url(url) or unchanged
     ]

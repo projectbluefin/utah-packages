@@ -17,19 +17,22 @@
 # Source0 in config/upstream-sources.json and sources, rebuild, and diff every
 # element below against the new tree. An element whose files changed name or
 # count fails the build (bst-heredoc.awk, or rpmbuild's unpackaged-file check).
+# Drop each backport once the archive includes its files.
 %global commit bf271777da1808627f775f1d8816db2a89a931ea
 %global shortcommit %(printf '%s\\n' %{commit} | cut -c1-7)
 %global gitdate 20261113
 
 Name:           dakota-config
 Version:        0^%{gitdate}git%{shortcommit}
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        Project Bluefin Dakota configuration elements
 
 License:        MIT
 URL:            https://github.com/projectbluefin/dakota
 Source0:        %{url}/archive/%{commit}/dakota-%{shortcommit}.tar.gz
 Source1:        bst-heredoc.awk
+Patch0:         dakota-systemd-presets.patch
+Patch1:         dakota-gnome-software-shim.patch
 
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
@@ -37,11 +40,13 @@ BuildRequires:  systemd-rpm-macros
 Requires:       %{name}-composefs-loop-udisks-ignore = %{version}-%{release}
 Requires:       %{name}-custom-command-menu-dconf = %{version}-%{release}
 Requires:       %{name}-firstboot-date = %{version}-%{release}
+Requires:       %{name}-gnome-software-shim = %{version}-%{release}
 Requires:       %{name}-kexec-disable = %{version}-%{release}
 Requires:       %{name}-network = %{version}-%{release}
 Requires:       %{name}-ntsync-modules-load = %{version}-%{release}
 Requires:       %{name}-rpcbind-preset = %{version}-%{release}
 Requires:       %{name}-sudo-linuxbrew-path = %{version}-%{release}
+Requires:       %{name}-systemd-presets = %{version}-%{release}
 Requires:       %{name}-tailscale-preset = %{version}-%{release}
 Requires:       %{name}-tailscale-setup = %{version}-%{release}
 Requires:       %{name}-udev-groups = %{version}-%{release}
@@ -83,6 +88,15 @@ booted bootc image for unprivileged readers, and removes the bootc installer
 Flatpak from an installed system. The units are enabled by static
 multi-user.target.wants links, as in Dakota.
 
+%package gnome-software-shim
+Summary:        Open Bazaar from the GNOME app chooser (Dakota bluefin/gnome-software-shim.bst)
+Requires:       flatpak
+Conflicts:      gnome-software
+
+%description gnome-software-shim
+The GNOME app chooser runs gnome-software when users select Find More in
+Software. This helper opens the Bazaar Flatpak and forwards the search.
+
 %package kexec-disable
 Summary:        Disable kexec at boot (Dakota bluefin/kexec-disable.bst)
 
@@ -118,6 +132,13 @@ Requires:       sudo
 %description sudo-linuxbrew-path
 A sudoers drop-in that appends the Homebrew prefix to secure_path, after the
 system directories, so `sudo <brew tool>` resolves.
+
+%package systemd-presets
+Summary:        Dakota service defaults for bootc and CUPS (Dakota bluefin/systemd-presets.bst)
+
+%description systemd-presets
+Systemd presets that keep unused bootc units and the legacy CUPS LPD socket
+disabled by default.
 
 %package tailscale-preset
 Summary:        Dakota preset for tailscaled (Dakota bluefin/tailscale.bst)
@@ -174,7 +195,7 @@ so it never becomes the default sink after resume. The kernel driver stays
 loaded for console beeps.
 
 %prep
-%autosetup -n dakota-%{commit}
+%autosetup -n dakota-%{commit} -p1
 
 %build
 # Print the heredoc an element writes for a target file name.
@@ -219,11 +240,18 @@ for unit in ublue-firstboot-date.path bluefin-remove-installer.service ublue-boo
   ln -s ../$unit %{buildroot}%{_unitdir}/multi-user.target.wants/$unit
 done
 
+# bluefin/gnome-software-shim.bst
+install -Dpm 0755 files/gnome-software-shim/gnome-software \
+  %{buildroot}%{_bindir}/gnome-software
+
 install -Dpm 0644 60-kexec-disable.conf %{buildroot}%{_sysctldir}/60-kexec-disable.conf
 install -Dpm 0644 bluefin-network.conf %{buildroot}%{_tmpfilesdir}/bluefin-network.conf
 install -Dpm 0644 ntsync.conf %{buildroot}%{_modulesloaddir}/ntsync.conf
 install -Dpm 0644 -t %{buildroot}%{_presetdir} 80-rpcbind.preset 80-tailscale.preset
 install -Dpm 0440 linuxbrew %{buildroot}%{_sysconfdir}/sudoers.d/linuxbrew
+
+# bluefin/systemd-presets.bst
+install -Dpm 0644 -t %{buildroot}%{_presetdir} files/systemd-presets/*.preset
 
 # bluefin/tailscale-setup.bst
 install -Dpm 0755 -t %{buildroot}%{_libexecdir} \
@@ -299,6 +327,10 @@ dconf update &>/dev/null || :
 %{_unitdir}/multi-user.target.wants/ublue-booted-image.service
 %{_unitdir}/multi-user.target.wants/ublue-firstboot-date.path
 
+%files gnome-software-shim
+%license LICENSE
+%{_bindir}/gnome-software
+
 %files kexec-disable
 %license LICENSE
 %{_sysctldir}/60-kexec-disable.conf
@@ -318,6 +350,11 @@ dconf update &>/dev/null || :
 %files sudo-linuxbrew-path
 %license LICENSE
 %config(noreplace) %attr(0440,root,root) %{_sysconfdir}/sudoers.d/linuxbrew
+
+%files systemd-presets
+%license LICENSE
+%{_presetdir}/80-bootc.preset
+%{_presetdir}/80-cups-lpd.preset
 
 %files tailscale-preset
 %license LICENSE
@@ -352,6 +389,12 @@ dconf update &>/dev/null || :
 %{_datadir}/wireplumber/wireplumber.conf.d/51-disable-pcsp.conf
 
 %changelog
+* Sat Dec 26 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-4
+- Backport Dakota's GNOME app chooser helper for Bazaar
+
+* Wed Dec 23 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-3
+- Package Dakota's bootc and CUPS systemd presets
+
 * Mon Dec 07 2026 Utah Packages <packages@projectbluefin.io> - 0^20261113gitbf27177-2
 - Drop the flatpak-apps subpackage: Dakota removed bluefin/flatpak-apps.bst
   (projectbluefin/dakota@7d66374) and Utah no longer installs it

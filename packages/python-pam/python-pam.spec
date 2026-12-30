@@ -1,5 +1,5 @@
 Name:           python-pam
-Version:        2.1.2
+Version:        2.1.3
 Release:        1%{?dist}
 Summary:        Pure Python interface to the Pluggable Authentication Modules system on Linux
 License:        MIT
@@ -45,6 +45,9 @@ rm -f python-pam/pam/pam.py
 %license LICENSE
 
 %changelog
+* Sat Dec 26 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.1.3-1
+- Update to 2.1.3
+
 * Wed Dec 16 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.1.2-1
 - Update to 2.1.2
 

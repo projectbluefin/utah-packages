@@ -33,7 +33,7 @@
       "parity_note": "Imported from Fedora dist-git rather than negativo17's spec. The library itself is codec-neutral, but it is version-coupled to the media driver and media SDK it is built against, so it is listed here until the Intel stack moves together.",
       "recipe": "packages/intel-gmmlib",
       "stage": 0,
-      "version": "22.10.2",
+      "version": "22.11.0",
       "nevra": null,
       "recipe_provenance": "https://src.fedoraproject.org/rpms/intel-gmmlib.git"
     },
