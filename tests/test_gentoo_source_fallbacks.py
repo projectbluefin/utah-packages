@@ -37,6 +37,7 @@ def test_fallback_is_the_gentoo_copy_of_the_locked_file():
     locks = _locks()
     for name in NAMES:
         lock = locks[name]
-        assert lock.get("fallback_urls") == [_gentoo(lock["filename"])], name
+        # libSM and libXdamage also keep a NetBSD copy ahead of it.
+        assert _gentoo(lock["filename"]) in lock.get("fallback_urls", []), name
         # The backup is on a different host from the primary download.
         assert lock["url"].split("/")[2] != "distfiles.gentoo.org", name
