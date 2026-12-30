@@ -2457,12 +2457,12 @@
     },
     {
       "name": "ibus-m17n",
-      "version": "1.4.42",
-      "url": "https://github.com/ibus/ibus-m17n/releases/download/1.4.42/ibus-m17n-1.4.42.tar.gz",
-      "filename": "ibus-m17n-1.4.42.tar.gz",
-      "sha512": "4ee54f279511bc917c894954afff8d2da65fa3cc61425bdb57f15d6dd70bbf5df6a1f30812c49ec584cfb88924109d6500cc21733f49f442baf212578bcd777d",
+      "version": "1.4.43",
+      "url": "https://github.com/ibus/ibus-m17n/releases/download/1.4.43/ibus-m17n-1.4.43.tar.gz",
+      "filename": "ibus-m17n-1.4.43.tar.gz",
+      "sha512": "9cfd6bff7925e641e525889d2108671ffa20dbc97e03274b1f1414c77416b5f0a886b9c2bc649ceb6cf4d68275b5b9f4d40fb48af7209022ecba20fc4987058f",
       "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-m17n/ibus-m17n-1.4.42.tar.gz/sha512/4ee54f279511bc917c894954afff8d2da65fa3cc61425bdb57f15d6dd70bbf5df6a1f30812c49ec584cfb88924109d6500cc21733f49f442baf212578bcd777d/ibus-m17n-1.4.42.tar.gz"
+        "https://src.fedoraproject.org/repo/pkgs/rpms/ibus-m17n/ibus-m17n-1.4.43.tar.gz/sha512/9cfd6bff7925e641e525889d2108671ffa20dbc97e03274b1f1414c77416b5f0a886b9c2bc649ceb6cf4d68275b5b9f4d40fb48af7209022ecba20fc4987058f/ibus-m17n-1.4.43.tar.gz"
       ]
     },
     {
@@ -4126,13 +4126,11 @@
     },
     {
       "name": "libpaper",
-      "version": "2.3.0",
-      "url": "https://github.com/rrthomas/libpaper/archive/v2.3.0/libpaper-2.3.0.tar.gz",
-      "filename": "libpaper-2.3.0.tar.gz",
-      "sha512": "856f57a076d72dfcab6ad11c307b4e52af55b8ebb94d33c939df4e7ce0564ad619351716a3e729a765b74c830cf8343e8236de9cabff2969f3bf5dcec3aa8f37",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libpaper/libpaper-2.3.0.tar.gz/sha512/856f57a076d72dfcab6ad11c307b4e52af55b8ebb94d33c939df4e7ce0564ad619351716a3e729a765b74c830cf8343e8236de9cabff2969f3bf5dcec3aa8f37/libpaper-2.3.0.tar.gz"
-      ]
+      "version": "2.3.1",
+      "url": "https://github.com/rrthomas/libpaper/archive/v2.3.1/libpaper-2.3.1.tar.gz",
+      "filename": "libpaper-2.3.1.tar.gz",
+      "sha512": "af50d9083c7a07fd306638467bc222cf50c36a05bf9084161c20b12620504eb9367dc55faee00c2557e0425cc9eae0d85d155f5df63961511da100bd63f35269",
+      "fallback_urls": []
     },
     {
       "name": "libpcap",
@@ -7308,10 +7306,10 @@
     },
     {
       "name": "tomlplusplus",
-      "version": "3.4.0",
-      "url": "https://github.com/marzer/tomlplusplus/archive/v3.4.0/tomlplusplus-3.4.0.tar.gz",
-      "filename": "tomlplusplus-3.4.0.tar.gz",
-      "sha512": "c227fc8147c9459b29ad24002aaf6ab2c42fac22ea04c1c52b283a0172581ccd4527b33c1931e0ef0d1db6b6a53f9e9882c6d4231c7f3494cf070d0220741aa5"
+      "version": "3.5.3",
+      "url": "https://github.com/marzer/tomlplusplus/archive/v3.5.3/tomlplusplus-3.5.3.tar.gz",
+      "filename": "tomlplusplus-3.5.3.tar.gz",
+      "sha512": "cafeda467bb3dedc0904057e150e5e141575a7665d5d235a03d043574449087a551125a61912887d5f245fd5c518caed94e9d2887503e2cab6c28398d50611e5"
     },
     {
       "name": "toolbox",
@@ -7537,10 +7535,10 @@
     },
     {
       "name": "uupd",
-      "version": "1.5.10",
-      "url": "https://github.com/ublue-os/uupd/releases/download/v1.5.10/uupd_Linux_x86_64.tar.gz",
-      "filename": "uupd-1.5.10-x86_64.tar.gz",
-      "sha512": "d01627d96e0b843f5c2f1485f9e85bc6347fbf6d3a4e808a103570268c996aa5edffc97211944b9e1511e63db88ae461be61423d2fa2c05028a1d1ca2f2a0bd0"
+      "version": "1.6.0",
+      "url": "https://github.com/ublue-os/uupd/releases/download/v1.6.0/uupd_Linux_x86_64.tar.gz",
+      "filename": "uupd-1.6.0-x86_64.tar.gz",
+      "sha512": "6d989da235919e1ffe1c71ecad342ac7e162358dea7a31b31e75504fe03b502f29e066989f95305a5ae05f5f9d642270b61c3e2e8a02ca7d2efee263bff7a126"
     },
     {
       "name": "uutils-coreutils",

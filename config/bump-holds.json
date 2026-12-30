@@ -244,10 +244,6 @@
       "version": "2.3.2",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
-    "tomlplusplus": {
-      "version": "3.5.2",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
-    },
     "toolbox": {
       "version": "0.4",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/46121433043"
