@@ -80,10 +80,12 @@ the functionality of the installed gjs package.
 %meson_install
 
 %check
-# testGtk4.js requires a running org.freedesktop.portal.Desktop D-Bus service,
-# which the hermetic Hummingbird buildroot does not provide. Skip the GTK
-# suite; the rest of the meson tests still run.
-%meson_test --timeout-multiplier=5 --suite ",!gtk"
+# Run only the C suite, which holds the internal toggle queue tests. The JS suite
+# includes testGtk4.js, which requires a running org.freedesktop.portal.Desktop
+# D-Bus service that the hermetic Hummingbird buildroot does not provide.
+# Meson has no negated suite names: --suite ",!gtk" matches nothing, runs no
+# tests and still exits 0.
+%meson_test --timeout-multiplier=5 --suite C
 
 %files
 %license COPYING
