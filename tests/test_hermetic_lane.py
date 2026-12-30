@@ -146,10 +146,46 @@ class HermeticLaneTests(unittest.TestCase):
 
         script = SCRIPT.read_text()
         # The online retry wrapper must never enclose the offline build.
-        self.assertEqual(re.findall(r"^ *online .+$", script, re.M), [
+        self.assertEqual(re.findall(r'^.*\bonline ".+$', script, re.M), [
+            '    || online "tool install" true dnf -y -q install mock createrepo_c rpm-build python3 iproute',
             '  online "lock resolve" clean_lock resolve_lock',
             '  online "lock fetch" true fetch_remote',
         ])
+
+    def test_tool_install_retries_metadata_timeout(self) -> None:
+        import subprocess
+        import tempfile
+
+        script = SCRIPT.read_text()
+        helpers = script[script.index("NET_ATTEMPTS="):script.index("  # The keys the mock config")] + "}\n"
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory)
+            probe = f"""
+set -euo pipefail
+PACKAGE=tslib
+REPORT_DIR={reports}
+{helpers}
+rpm() {{ return 1; }}
+sleep() {{ :; }}
+dnf() {{
+  if [ ! -e first ] || [ "$FAIL_ALWAYS" = 1 ]; then
+    echo 'Failed to download metadata for repository "updates": Curl error (28)' >&2
+    touch first
+    return 1
+  fi
+}}
+FAIL_ALWAYS=0
+install_tools
+"""
+            result = subprocess.run(["bash", "-c", probe], cwd=directory, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("tool install retry", result.stdout)
+            self.assertFalse((reports / "infra-failure").exists())
+
+            outage = subprocess.run(["bash", "-c", probe.replace("FAIL_ALWAYS=0", "FAIL_ALWAYS=1")],
+                                    cwd=directory, capture_output=True, text=True)
+            self.assertEqual(outage.returncode, 1)
+            self.assertEqual((reports / "infra-failure").read_text().strip(), "tool install")
 
     def test_online_retries_then_gives_up_with_the_last_status(self) -> None:
         import subprocess
