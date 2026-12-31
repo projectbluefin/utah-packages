@@ -140,10 +140,6 @@
       "version": "1.17.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
     },
-    "librist": {
-      "version": "0.2.21",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/48497877881"
-    },
     "libvpl": {
       "version": "2.18.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
