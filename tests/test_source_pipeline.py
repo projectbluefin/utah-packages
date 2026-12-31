@@ -383,9 +383,39 @@ class FetchRetryTests(unittest.TestCase):
     @staticmethod
     def cut_off_response(payload: bytes = b"partial"):
         class CutOff(io.BytesIO):
-            def read(self, size: int = -1) -> bytes:
+            def read1(self, size: int = -1) -> bytes:
                 raise http.client.IncompleteRead(payload, 1000)
         return CutOff(b"")
+
+    def test_a_download_that_only_trickles_is_given_up_and_the_mirror_is_tried(self) -> None:
+        """Each byte resets the silence timeout, so only a total limit ends it (#1704)."""
+        clock = [0.0]
+
+        class Trickle(io.BytesIO):
+            def read1(self, size: int = -1) -> bytes:
+                clock[0] += 50
+                return super().read1(1)
+
+            read = read1
+
+        urls = ["https://upstream.example/demo-1.0.tar.xz", "https://mirror.example/demo-1.0.tar.xz"]
+        body = XZ + b"mirror bytes"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "source"
+            with patch("tools.source_pipeline.time.monotonic", side_effect=lambda: clock[0]), \
+                    patch("tools.source_pipeline.time.sleep"), \
+                    patch("tools.source_pipeline.urllib.request.urlopen",
+                          side_effect=[Trickle(XZ + bytes(1000)), io.BytesIO(body)]) as urlopen:
+                self.assertEqual(fetch_with_fallbacks(urls, destination), urls[1])
+            self.assertEqual(destination.read_bytes(), body)
+            self.assertEqual(urlopen.call_count, 2)
+
+            with patch("tools.source_pipeline.time.monotonic", side_effect=lambda: clock[0]), \
+                    patch("tools.source_pipeline.time.sleep"), \
+                    patch("tools.source_pipeline.urllib.request.urlopen",
+                          side_effect=[Trickle(XZ + bytes(1000)) for _ in urls]):
+                with self.assertRaisesRegex(UnavailableSource, "still downloading after"):
+                    fetch_with_fallbacks(urls, destination)
 
     def test_a_body_shorter_than_its_content_length_is_retried(self) -> None:
         """A truncated body used to be returned and hashed as a short archive."""
