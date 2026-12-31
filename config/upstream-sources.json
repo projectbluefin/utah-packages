@@ -4304,11 +4304,11 @@
     },
     {
       "name": "librist",
-      "version": "0.2.11",
-      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.11/librist-v0.2.11.tar.gz",
-      "filename": "librist-v0.2.11.tar.gz",
+      "version": "0.2.22",
+      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.22/librist-v0.2.22.tar.gz",
+      "filename": "librist-v0.2.22.tar.gz",
       "feed": "https://release-monitoring.org/project/267533",
-      "sha512": "2038d085a3f0d52ac8ebdef7eebb9eaa30649581cff83f60b7128ad0b8efec398a5f606157869c2c3bf0a0011e50360f38cb04d2ad5e9885fefaa5b9fc9a817a"
+      "sha512": "c953dd7924b6d7c76cdd156f513bf3abe330fadd1e0beb015f66bba6e7d74afcdce9bd4daa3b20946b27ae41b7828d8a23296b96e0f889df22ed016ce2da2355"
     },
     {
       "name": "librsvg2",
