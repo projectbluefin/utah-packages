@@ -304,7 +304,7 @@ class HypervGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.Test
 class HplipGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
     PACKAGE = "hplip"
     SPEC = "hplip.spec"
-    VERSION = "3.26.6"
+    VERSION = "3.26.10"
     UNPINNED_MESSAGE = "no pinned input SHA-512 for hplip 99.0.0"
 
     def build_payload(self) -> bytes:

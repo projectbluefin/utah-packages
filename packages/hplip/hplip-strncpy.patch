@@ -1,7 +1,7 @@
-diff -up hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp.strncpy hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp
---- hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp.strncpy	2025-04-11 10:16:00.438702562 +0200
-+++ hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp	2025-04-11 10:21:25.088096376 +0200
-@@ -211,6 +211,7 @@ HPCupsFilter::HPCupsFilter() : m_pPrinte
+diff -up hplip-3.26.10/prnt/hpcups/HPCupsFilter.cpp.strncpy hplip-3.26.10/prnt/hpcups/HPCupsFilter.cpp
+--- hplip-3.26.10/prnt/hpcups/HPCupsFilter.cpp.strncpy	2026-12-15 16:07:37.925555819 +0100
++++ hplip-3.26.10/prnt/hpcups/HPCupsFilter.cpp	2026-12-15 16:07:37.976864252 +0100
+@@ -212,6 +212,7 @@ HPCupsFilter::HPCupsFilter() : m_pPrinte
      adj_k_width = 0;
      black_raster = NULL;
      color_raster = NULL;
@@ -9,7 +9,7 @@ diff -up hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp.strncpy hplip-3.25.2/prnt/hpc
  }
  
  HPCupsFilter::~HPCupsFilter()
-@@ -428,15 +429,15 @@ DRIVER_ERROR HPCupsFilter::startPage (cu
+@@ -447,15 +448,15 @@ DRIVER_ERROR HPCupsFilter::startPage (cu
          m_JA.media_attributes.physical_height = cups_header->PageSize[1];
          m_JA.media_attributes.printable_width = ((cups_header->ImagingBoundingBox[2]-cups_header->ImagingBoundingBox[0]) * horz_res) / 72;
          m_JA.media_attributes.printable_height = ((cups_header->ImagingBoundingBox[3]-cups_header->ImagingBoundingBox[1]) * vert_res) / 72;
@@ -29,10 +29,10 @@ diff -up hplip-3.25.2/prnt/hpcups/HPCupsFilter.cpp.strncpy hplip-3.25.2/prnt/hpc
              }
          }   
      }
-diff -up hplip-3.25.2/prnt/hpijs/hpijs.cpp.strncpy hplip-3.25.2/prnt/hpijs/hpijs.cpp
---- hplip-3.25.2/prnt/hpijs/hpijs.cpp.strncpy	2025-04-11 10:16:00.434453252 +0200
-+++ hplip-3.25.2/prnt/hpijs/hpijs.cpp	2025-04-11 10:16:00.501228045 +0200
-@@ -605,7 +605,7 @@ int main (int argc, char *argv[], char *
+diff -up hplip-3.26.10/prnt/hpijs/hpijs.cpp.strncpy hplip-3.26.10/prnt/hpijs/hpijs.cpp
+--- hplip-3.26.10/prnt/hpijs/hpijs.cpp.strncpy	2026-12-15 16:07:37.923537365 +0100
++++ hplip-3.26.10/prnt/hpijs/hpijs.cpp	2026-12-15 16:07:37.977335295 +0100
+@@ -606,7 +606,7 @@ int main (int argc, char *argv[], char *
     }
  
     if (argc > 2)
@@ -41,15 +41,15 @@ diff -up hplip-3.25.2/prnt/hpijs/hpijs.cpp.strncpy hplip-3.25.2/prnt/hpijs/hpijs
  
  #ifdef HAVE_LIBHPIP
     char *pDev;
-diff -up hplip-3.25.2/prnt/hpijs/hpijsfax.cpp.strncpy hplip-3.25.2/prnt/hpijs/hpijsfax.cpp
---- hplip-3.25.2/prnt/hpijs/hpijsfax.cpp.strncpy	2025-02-27 13:12:29.000000000 +0100
-+++ hplip-3.25.2/prnt/hpijs/hpijsfax.cpp	2025-04-11 10:16:00.501403513 +0200
+diff -up hplip-3.26.10/prnt/hpijs/hpijsfax.cpp.strncpy hplip-3.26.10/prnt/hpijs/hpijsfax.cpp
+--- hplip-3.26.10/prnt/hpijs/hpijsfax.cpp.strncpy	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpijs/hpijsfax.cpp	2026-12-15 16:12:46.018891113 +0100
 @@ -282,7 +282,7 @@ int hpijsFaxServer (int argc, char **arg
  	char user_name[32]={0,};
  
     if (argc > 2)
 -        strncpy(user_name, argv[2], sizeof(user_name));
-+        strncpy(user_name, argv[2], sizeof(user_name) - 1);
++        snprintf(user_name, sizeof(user_name), "%s", argv[2]);
  
-     snprintf(hpFileName,sizeof(hpFileName),"%s/hp_%s_ijsfax_Log_XXXXXX",CUPS_TMP_DIR, user_name);
- 
+     if (!is_safe_path_component(user_name))
+     {
