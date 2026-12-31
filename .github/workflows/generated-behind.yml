@@ -1,0 +1,55 @@
+name: Generated sources behind Fedora
+
+# Report only (#1716). The daily bump has no feed for a `generate` entry, so
+# nobody heard when one fell behind. This keeps one tracking issue listing the
+# entries older than Fedora's current version. It applies nothing.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 7 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generated-behind
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Source check: generated sources behind Fedora"
+          number=$(gh issue list -R "$REPOSITORY" --state open --limit 50 \
+            --search "in:title \"$title\"" --json number,title,author \
+            --jq ".[] | select(.title == \"$title\" and .author.is_bot) | .number" | head -n1)
+          previous=()
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPOSITORY" --json body --jq .body > previous.md
+            previous=(--previous previous.md)
+          fi
+          action=$(python3 tools/generated_behind.py --run-url "$RUN_URL" --output report.md "${previous[@]}")
+          echo "action: $action"
+          case "$action" in
+            open) gh issue create -R "$REPOSITORY" --title "$title" --body-file report.md ;;
+            update) gh issue edit "$number" -R "$REPOSITORY" --body-file report.md ;;
+            comment)
+              gh issue edit "$number" -R "$REPOSITORY" --body-file report.md
+              gh issue comment "$number" -R "$REPOSITORY" --body "The list changed: $RUN_URL. The description above is up to date."
+              ;;
+            close) gh issue close "$number" -R "$REPOSITORY" --comment "Nothing is behind Fedora any more: $RUN_URL." ;;
+          esac
