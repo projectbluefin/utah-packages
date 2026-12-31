@@ -20,6 +20,7 @@ from unittest.mock import patch
 from tools.generated_sources import EXIT_UPSTREAM_UNREACHABLE
 from tools.source_pipeline import (
     FETCH_ATTEMPTS,
+    FETCH_BUDGET_SECONDS,
     LOOKASIDE,
     ChallengePage,
     UnavailableSource,
@@ -396,7 +397,9 @@ class FetchRetryTests(unittest.TestCase):
                 clock[0] += 50
                 return super().read1(1)
 
-            read = read1
+            def read(self, size: int = -1) -> bytes:
+                # A real response waits here until the block is full.
+                return b"".join(iter(self.read1, b""))
 
         urls = ["https://upstream.example/demo-1.0.tar.xz", "https://mirror.example/demo-1.0.tar.xz"]
         body = XZ + b"mirror bytes"
@@ -409,6 +412,7 @@ class FetchRetryTests(unittest.TestCase):
                 self.assertEqual(fetch_with_fallbacks(urls, destination), urls[1])
             self.assertEqual(destination.read_bytes(), body)
             self.assertEqual(urlopen.call_count, 2)
+            self.assertLessEqual(clock[0], FETCH_BUDGET_SECONDS + 50, "the limit was noticed too late")
 
             with patch("tools.source_pipeline.time.monotonic", side_effect=lambda: clock[0]), \
                     patch("tools.source_pipeline.time.sleep"), \
@@ -416,6 +420,28 @@ class FetchRetryTests(unittest.TestCase):
                           side_effect=[Trickle(XZ + bytes(1000)) for _ in urls]):
                 with self.assertRaisesRegex(UnavailableSource, "still downloading after"):
                     fetch_with_fallbacks(urls, destination)
+
+    def test_a_retry_does_not_restart_the_download_time_limit(self) -> None:
+        """The limit covers one URL with all its attempts, not each attempt."""
+        clock = [0.0]
+
+        class Trickle(io.BytesIO):
+            def read1(self, size: int = -1) -> bytes:
+                clock[0] += 50
+                block = super().read1(1)
+                if not block:
+                    raise http.client.IncompleteRead(b"", 1000)
+                return block
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("tools.source_pipeline.time.monotonic", side_effect=lambda: clock[0]), \
+                    patch("tools.source_pipeline.time.sleep"), \
+                    patch("tools.source_pipeline.urllib.request.urlopen",
+                          side_effect=[Trickle(bytes(10)), Trickle(bytes(1000))]) as urlopen:
+                with self.assertRaisesRegex(UnavailableSource, "still downloading after"):
+                    fetch("https://upstream.example/demo-1.0.tar.xz", Path(directory) / "source")
+            self.assertEqual(urlopen.call_count, 2)
+            self.assertLessEqual(clock[0], FETCH_BUDGET_SECONDS + 50, "the retry got a fresh limit")
 
     def test_a_body_shorter_than_its_content_length_is_retried(self) -> None:
         """A truncated body used to be returned and hashed as a short archive."""
