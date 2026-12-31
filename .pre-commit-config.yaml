@@ -44,10 +44,10 @@ repos:
         entry: |-
           (?x)
           ^(?!\s*\#)
-          (?:[^'"\#]|"[^"]*"|'[^']*')*?
-          (?:^|[;&|($!]|\b(?:if|then|else|do|exec|sudo|env))
-          \s*curl(?=\s|$)
-          (?![^;&|\#]*\s--retry(?:\s+|=)0*[1-9]\d*(?=\s|$|[;&|)]))
+          (?:[^\#]|(?<!\s)\#)*?
+          (?<![\w-])curl
+          (?=\s+(?:[-"'$\\]|https?:))
+          (?![^;&|\#]*\s--retry(?:\s+|=)0*[1-9]\d*(?=\s|$|[;&|)"]))
       - id: factory-contract
         name: Validate the factory onboarding contract
         language: system

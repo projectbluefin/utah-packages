@@ -21,11 +21,15 @@ class CurlRetryTests(unittest.TestCase):
 
     def test_retry_must_apply_to_the_download(self) -> None:
         for line in ("curl -fsSL $url", "if ! curl $url; then", "data=$(curl $url)",
-                     "curl --retry 0 $url", "curl $url # --retry 5", "curl $url | other --retry 3"):
+                     "curl --retry 0 $url", "curl $url # --retry 5", "curl $url | other --retry 3",
+                     "run: curl -fsSL https://x -o y", 'data="$(curl $url)"', "timeout 30 curl $url",
+                     "sudo -E curl $url", "until curl $url; do", 'echo "# start"; curl $url',
+                     "curl https://x", "curl \\"):
             self.assertRegex(line, self.pattern)
         for line in ("curl -fsSL --retry 5 $url", "curl --retry=3 $url",
                      "# curl $url", "git/curl diagnostics", 'r"|RPC failed; curl 56"',
-                     "curl --retry 2 $url | tar xf -"):
+                     "curl --retry 2 $url | tar xf -", 'data="$(curl --retry 3 $url)"',
+                     'data="$(curl $url --retry 3)"', "true # then curl $url"):
             self.assertNotRegex(line, self.pattern)
 
     def test_tracked_downloads_retry(self) -> None:
