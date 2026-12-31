@@ -506,7 +506,7 @@ def build_hplip_archive(version: str) -> bytes:
 
 
 class HplipTransformTests(unittest.TestCase):
-    VERSION = "3.26.6"
+    VERSION = "3.26.10"
 
     def members(self, payload: bytes) -> list[tarfile.TarInfo]:
         with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tar:
@@ -515,9 +515,9 @@ class HplipTransformTests(unittest.TestCase):
     def test_removes_exactly_locatedriver(self):
         result = generated_sources._hplip_transform(build_hplip_archive(self.VERSION), self.VERSION)
         names = {member.name for member in self.members(result)}
-        self.assertNotIn("hplip-3.26.6/locatedriver", names)
-        self.assertIn("hplip-3.26.6/Makefile.am", names)
-        self.assertIn("hplip-3.26.6/prnt/hpcups/hpcups.cpp", names)
+        self.assertNotIn("hplip-3.26.10/locatedriver", names)
+        self.assertIn("hplip-3.26.10/Makefile.am", names)
+        self.assertIn("hplip-3.26.10/prnt/hpcups/hpcups.cpp", names)
 
     def test_transform_is_byte_reproducible_sorted_and_ownerless(self):
         archive = build_hplip_archive(self.VERSION)
@@ -531,9 +531,9 @@ class HplipTransformTests(unittest.TestCase):
 
     def test_metadata_names_the_recipe_source_and_pinned_input(self):
         metadata = generated_sources.metadata_for("hplip", ROOT / "packages" / "hplip")
-        self.assertEqual(metadata["filename"], "hplip-3.26.6-repack.tar.gz")
-        self.assertIn("hplip-3.26.6.tar.gz", metadata["generate"]["input"])
-        self.assertIn("3.26.6", generated_sources.HPLIP_INPUT_SHA512)
+        self.assertEqual(metadata["filename"], "hplip-3.26.10-repack.tar.gz")
+        self.assertIn("hplip-3.26.10.tar.gz", metadata["generate"]["input"])
+        self.assertIn("3.26.10", generated_sources.HPLIP_INPUT_SHA512)
 
 
 def build_fpaste_archive(prefix: str = "fpaste") -> bytes:

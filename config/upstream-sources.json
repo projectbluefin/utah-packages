@@ -2310,13 +2310,13 @@
     },
     {
       "name": "hplip",
-      "version": "3.26.6",
-      "filename": "hplip-3.26.6-repack.tar.gz",
-      "sha512": "8e972b0e05a310aab02a86a5fd1651fb1ab833277361ff85fbcb4f54e100e91da6463eb5ce0b1e28f5bb2a29e2010aab4bdf17fc5e2901a6268961a548527e61",
+      "version": "3.26.10",
+      "filename": "hplip-3.26.10-repack.tar.gz",
+      "sha512": "4d5234e07fe8fced9e0dda653b943805a1a20b9d9873eaf8d2c9d837a0649f0cca45019bd93f14027a0ec764aff35b9cfc83cf90d8320bda1ef1a07ec79faf90",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://downloads.sourceforge.net/project/hplip/hplip/3.26.6/hplip-3.26.6.tar.gz (sha512-pinned)",
-        "method": "remove locatedriver (license-related, per hplip.spec/hplip-repack.sh) from the upstream release and repack deterministically as hplip-3.26.6-repack.tar.gz"
+        "input": "https://downloads.sourceforge.net/project/hplip/hplip/3.26.10/hplip-3.26.10.tar.gz (sha512-pinned)",
+        "method": "remove locatedriver (license-related, per hplip.spec/hplip-repack.sh) from the upstream release and repack deterministically as hplip-3.26.10-repack.tar.gz"
       }
     },
     {
@@ -4304,11 +4304,11 @@
     },
     {
       "name": "librist",
-      "version": "0.2.11",
-      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.11/librist-v0.2.11.tar.gz",
-      "filename": "librist-v0.2.11.tar.gz",
+      "version": "0.2.22",
+      "url": "https://code.videolan.org/rist/librist/-/archive/v0.2.22/librist-v0.2.22.tar.gz",
+      "filename": "librist-v0.2.22.tar.gz",
       "feed": "https://release-monitoring.org/project/267533",
-      "sha512": "2038d085a3f0d52ac8ebdef7eebb9eaa30649581cff83f60b7128ad0b8efec398a5f606157869c2c3bf0a0011e50360f38cb04d2ad5e9885fefaa5b9fc9a817a"
+      "sha512": "c953dd7924b6d7c76cdd156f513bf3abe330fadd1e0beb015f66bba6e7d74afcdce9bd4daa3b20946b27ae41b7828d8a23296b96e0f889df22ed016ce2da2355"
     },
     {
       "name": "librsvg2",

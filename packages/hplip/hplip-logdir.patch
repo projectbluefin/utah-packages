@@ -1,13 +1,12 @@
-diff -up hplip-3.26.6/prnt/hpcups/HPCupsFilter.cpp.logdir hplip-3.26.6/prnt/hpcups/HPCupsFilter.cpp
-diff -up hplip-3.26.6/prnt/hpcups/SystemServices.cpp.logdir hplip-3.26.6/prnt/hpcups/SystemServices.cpp
---- hplip-3.26.6/prnt/hpcups/SystemServices.cpp.logdir	2026-09-11 13:22:00.000000000 +0200
-+++ hplip-3.26.6/prnt/hpcups/SystemServices.cpp	2026-09-22 15:36:27.355377560 +0200
-@@ -38,7 +38,7 @@ SystemServices::SystemServices(int iLogL
-     if (iLogLevel & SAVE_OUT_FILE)
+diff -up hplip-3.26.10/prnt/hpcups/SystemServices.cpp.logdir hplip-3.26.10/prnt/hpcups/SystemServices.cpp
+--- hplip-3.26.10/prnt/hpcups/SystemServices.cpp.logdir	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpcups/SystemServices.cpp	2026-12-15 16:07:06.578871284 +0100
+@@ -39,7 +39,7 @@ SystemServices::SystemServices(int iLogL
      {
          char    fname[MAX_FILE_PATH_LEN];
--        sprintf(fname, "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, user_name, job_id);
-+        snprintf(fname, sizeof(fname), "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, user_name, job_id);
+         const char *safe_user_name = is_safe_path_component(user_name) ? user_name : "unknown";
+-        sprintf(fname, "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, safe_user_name, job_id);
++        snprintf(fname, sizeof(fname), "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, safe_user_name, job_id);
          createTempFile(fname, &m_fp);
          if (m_fp)
          {
