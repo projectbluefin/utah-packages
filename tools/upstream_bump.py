@@ -591,12 +591,27 @@ def load_gnome_stable(root: Path, tree: Path | None, scratch: Path,
 
 
 def sha512_of(url: str, opener=urllib.request.urlopen) -> str:
-    """The SHA-512 of the bytes at a URL, streamed rather than buffered."""
+    """The SHA-512 of the bytes at a URL, streamed rather than buffered.
+
+    A reply cut off before its Content-Length does not raise by itself when it
+    is read in blocks, and the digest of half a tarball would be locked. The
+    re-verification of the whole inventory then fails, and no bump opens that
+    day. Raise what an unsized reply raises, so main() skips this package only.
+    """
     request = urllib.request.Request(url, headers={"User-Agent": "utah-packages-bump/1"})
     digest = hashlib.sha512()
+    received = 0
     with opener(request, timeout=300) as response:
         for block in iter(lambda: response.read(1024 * 1024), b""):
             digest.update(block)
+            received += len(block)
+        headers = getattr(response, "headers", None)
+    declared = headers.get("Content-Length") if headers is not None else None
+    # A compressed body's Content-Length is the encoded size.
+    if declared is not None and declared.isdigit() and not headers.get("Content-Encoding"):
+        missing = int(declared) - received
+        if missing > 0:
+            raise http.client.IncompleteRead(b"", missing)
     return digest.hexdigest()
 
 
