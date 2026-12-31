@@ -741,6 +741,16 @@ GIT_ARCHIVE_SOURCES = {
         "gzip_level": 6,
         "commits": {"0.11.3": "3ea049b2d33cbf1000714c28b9668f8c244f70bd"},
     },
+    # utah-packages#1729: GitLab intermittently uses libfprint-<commit>-<commit>/.
+    # The spec expects libfprint-v<version>/, which reproduces the locked bytes.
+    "libfprint": {
+        "remote": "https://gitlab.freedesktop.org/libfprint/libfprint.git",
+        "tag": "v{version}",
+        "prefix": "libfprint-v{version}",
+        "compression": "gz",
+        "gzip_level": 6,
+        "commits": {"1.94.100": "80a4b5ec612892c5c056c48dddaa561452cf37ec"},
+    },
     # utah-packages#1710: GitLab now serves v1.7.0's archive under
     # `libglvnd-v1.7.0/`, but the locked bytes (and Fedora's) hold
     # `libglvnd-v1.7.0-<commit>/`. `git archive` of the tag with that directory,

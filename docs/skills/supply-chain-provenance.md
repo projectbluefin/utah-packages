@@ -878,6 +878,16 @@ the evidence in the pull request body and leave the merge to a human
 match the current tag, or the diff carries unrelated changes, stop and
 escalate — that is a substituted source, not a re-cut.
 
+For libfprint v1.94.100 (#1729), GitLab had already returned to the locked
+bytes by the time we checked. At commit `80a4b5ec612892c5c056c48dddaa561452cf37ec`,
+`git archive` with `libfprint-<commit>-<commit>/` and `gzip -n -6` reproduced
+the reported `e6d1306b…` digest. With `libfprint-v1.94.100/` it reproduced
+the locked `c7a167b8…` digest. All 424 entries matched the Fedora backup
+after stripping the first path component, including modes and link targets.
+The generator uses the directory required by `%autosetup`. For the next
+release, pin the new tag's commit in `GIT_ARCHIVE_SOURCES` and regenerate
+the lock and recipe checksum by hand.
+
 ### A mismatch uses a backup and raises an issue
 
 When a URL serves a complete file with another digest, `fetch_with_fallbacks`
