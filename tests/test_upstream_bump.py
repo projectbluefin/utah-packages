@@ -1240,6 +1240,35 @@ class ApplyTests(unittest.TestCase):
                     self.assertEqual(updated["fallback_urls"], expected)
                     self.assertEqual(json.loads(config.read_text())["packages"][0], updated)
 
+    def test_a_download_shorter_than_its_content_length_changes_nothing(self) -> None:
+        """Read in blocks, a cut-off reply does not raise; its digest was locked."""
+        entry = {
+            "name": "demo",
+            "version": "1.0",
+            "url": "https://github.com/o/demo/releases/download/1.0/demo-1.0.tar.xz",
+            "filename": "demo-1.0.tar.xz",
+            "sha512": "0" * 128,
+        }
+        proposal = {"kind": "update", "name": "demo", "current": "1.0", "latest": "1.1"}
+        payload = b"the whole archive"
+
+        def reply(body: bytes):
+            response = io.BytesIO(body)
+            response.headers = {"Content-Length": str(len(payload))}
+            return response
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            config = root / "config" / "upstream-sources.json"
+            config.write_text(json.dumps({"packages": [entry]}))
+            before = config.read_text()
+            with self.assertRaises(http.client.IncompleteRead):
+                apply(root, proposal, opener=lambda request, timeout=None: reply(payload[:-5]))
+            self.assertEqual(config.read_text(), before)
+            updated = apply(root, proposal, opener=lambda request, timeout=None: reply(payload))
+            self.assertEqual(updated["sha512"], hashlib.sha512(payload).hexdigest())
+
     def test_writes_inventory_spec_and_manifest_from_the_fetched_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
