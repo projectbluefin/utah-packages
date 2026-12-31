@@ -2,7 +2,7 @@
   "package": "hplip",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/hplip.git",
-  "commit": "d6541eb793ef187d2587ddae37befd88e6bfcd0d",
-  "tree": "34c4b8433a2c49149d45d914eb04f8a02ffd3269",
-  "imported_at": "2026-10-18T08:53:36.861795+00:00"
+  "commit": "ffbce2fdad5ec8cd84143bfb0d4e620b7e559c99",
+  "tree": "ea12fe4aafaddc1b4d6b7b9ac59848fa725d2bc2",
+  "imported_at": "2026-12-30T05:09:07.441418+00:00"
 }

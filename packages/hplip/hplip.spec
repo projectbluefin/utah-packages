@@ -6,8 +6,8 @@
 
 Summary: HP Linux Imaging and Printing Project
 Name: hplip
-Version: 3.26.6
-Release: 3%{?dist}
+Version: 3.26.10
+Release: 1%{?dist}
 # most files (base/*, *, ui*/...) - GPL2+
 # prnt/hpijs/ jpeg related files - IJG
 # prnt/* - BSD-3-Clause-HP - it is modified a little, asked here https://gitlab.com/fedora/legal/fedora-license-data/-/issues/267
@@ -205,69 +205,60 @@ Patch57: hplip-plugin-udevissues.patch
 # - /lib64/libm.so is not symlink but ld script, which cannot be used in dlopen()
 Patch58: hplip-no-libhpmud-libm-warnings.patch
 Patch59: hplip-plugin-script.patch
-# C99 compatibility fixes by fweimer - use explicit int
-# Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-Patch60: hplip-pserror-c99.patch
-# C99 compatibility patch by fweimer - several undefined functions in hpaio
-# backend are declared in orblite.h
-# Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-Patch61: hplip-scan-hpaio-include.patch
 # C99 compatibility patch by fweimer - undefined _DBG() and dynamic linking funcs in orblite.c
 # - _DBG() looks like typo and new header is added for funcs
 # Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-Patch62: hplip-scan-orblite-c99.patch
+Patch60: hplip-scan-orblite-c99.patch
 # C99 compatibility patch by fweimer:
 # PyString_AsStringAndSize is removed in Python3, remove its compilation for now
 # in case there is a request for compiling it again, there is a possible solution
 # for the function py3 alternative https://opendev.org/openstack/pyeclib/commit/19c8313986
 # - disabling removes hp-unload and /usr/share/hplip/pcard as well
 # Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-Patch63: hplip-pcardext-disable.patch
+Patch61: hplip-pcardext-disable.patch
 # undefined strcasestr() in sclpml.c - build with _GNU_SOURCE
 # Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-Patch64: hplip-sclpml-strcasestr.patch
+Patch62: hplip-sclpml-strcasestr.patch
 # 2192131 - parseQueues() doesn't get device uri from 'lpstat -v', because parsing pattern changed
 # https://bugs.launchpad.net/hplip/+bug/2027972
-Patch65: hplip-fix-parsing-lpstat.patch
+Patch63: hplip-fix-parsing-lpstat.patch
 # switch to curl by downstream patch from wget to workaround openstack dropping IPv6
 # which causes great delays...
 # Remove this once internal openstack handles IPv6 better - test by pinging IPv6 in OpenStack,
 # it should not hang.
-Patch66: hplip-plugin-curl.patch
+Patch64: hplip-plugin-curl.patch
 # fix SyntaxWarning from python3.12
 # https://bugs.launchpad.net/hplip/+bug/2029480
-Patch67: hplip-use-raw-strings.patch
-# FTBFS GCC 14
-# https://bugs.launchpad.net/hplip/+bug/2048780
-Patch68: hplip-hpaio-gcc14.patch
-# function prototype did not specify argument's data types
-# https://bugs.launchpad.net/hplip/+bug/2096650
-Patch69: hplip-gcc15-stdc23.patch
+Patch65: hplip-use-raw-strings.patch
 # status history table shows unformatted QDateTime values
 # https://bugs.launchpad.net/hplip/+bug/1956547
-Patch70: hplip-format-qdatetime.patch
+Patch66: hplip-format-qdatetime.patch
 # Python 3.14 removed urlopener
 # https://bugs.launchpad.net/hplip/+bug/2115046
-Patch71: hplip-no-urlopener.patch
+Patch67: hplip-no-urlopener.patch
 # hp-scan command failed to run and gives an error (fedora#2395809)
 # https://bugs.launchpad.net/hplip/+bug/2124268
-Patch72: hplip-scan-size.patch
+Patch68: hplip-scan-size.patch
 # 3.25.8 brings new implementation for calling commands in subprocess,
 # but again directs I/O into pipes, which does not work for TUI plugin
 # installation. Additionally it tracebacks if stdout/stderr is None
 # https://bugs.launchpad.net/hplip/+bug/2110101
-Patch73: hplip-plugin-stdout.patch
+Patch69: hplip-plugin-stdout.patch
 # Fallbacking to HP site for plugin does not work for several reasons:
 # - curl was not called with -f, so error 404 from openprinting did not propagated,
 # - HP fallback URL in hplip does not contain latest changes - it now has YYYY-MM in it,
 # - connecting to HP site requires curl/wget to set user-agent to pretend to be a browser
 # https://bugs.launchpad.net/hplip/+bug/2154206
-Patch74: hplip-curl-fallback.patch
+Patch70: hplip-curl-fallback.patch
 # 2548961 - scanning fails on Photosmart 5520 (USB), "http_read: response exceeds buffer"
 # https://bugs.launchpad.net/hplip/+bug/2169330
-Patch75: hplip-scan-exceed-buf.patch
+Patch71: hplip-scan-exceed-buf.patch
 # https://bugs.launchpad.net/hplip/+bug/2170602
-Patch76: hplip-osh-fixes-3.26.6.patch
+Patch72: hplip-osh-fixes-3.26.6.patch
+# Fix for hpcups does not cover all pages and colorspaces
+# https://bugs.launchpad.net/hplip/+bug/2192793
+Patch73: 0001-Cap-raster-width-for-all-colorspaces-in-hpcups.patch
+
 
 %if 0%{?fedora} || 0%{?rhel} <= 8
 # mention hplip-gui if you want to have GUI
@@ -597,50 +588,40 @@ done
 # 2080235 - Misleading errors about missing shared libraries when scanning
 %patch -P 58 -p1 -b .no-libm-libhpmud-warn
 %patch -P 59 -p1 -b .plugin-patch
-# C99 compatibility fixes by fweimer - use explicit int
-# Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-%patch -P 60 -p1 -b .pserror-int
-# C99 compatibility patch by fweimer - several undefined functions in hpaio
-# backend are declared in orblite.h
-# Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-%patch -P 61 -p1 -b .hpaio-orblite-defs
 # C99 compatibility patch by fweimer - undefined _DBG() and dynamic linking funcs in orblite.c
 # - _DBG() looks like typo and new header is added for funcs
 # Submitted upstream: <https://bugs.launchpad.net/hplip/+bug/1997875>
-%patch -P 62 -p1 -b .orblite-undefs
+%patch -P 60 -p1 -b .orblite-undefs
 # C99 compatibility patch by fweimer - python2 PyString_AsStringAndSize in python3 code
 # gives undefined reference - removed for now with dependent hp-unload
-%patch -P 63 -p1 -b .pcardext-disable
+%patch -P 61 -p1 -b .pcardext-disable
 # C99 compatibility patch by fweimer - undefined strcasestr() in sclpml.c - build with _GNU_SOURCE
-%patch -P 64 -p1 -b .sclpml-strcasestr
+%patch -P 62 -p1 -b .sclpml-strcasestr
 # 2192131 - parseQueues() doesn't get device uri from 'lpstat -v', because parsing pattern changed
 # https://bugs.launchpad.net/hplip/+bug/2027972
-%patch -P 65 -p1 -b .lpstat-parse
+%patch -P 63 -p1 -b .lpstat-parse
 # switch to curl by downstream patch from wget to workaround openstack dropping IPv6
 # which causes great delays...
-%patch -P 66 -p1 -b .curl-switch
+%patch -P 64 -p1 -b .curl-switch
 # fix warnings
 # upstream https://bugs.launchpad.net/hplip/+bug/2029480
-%patch -P 67 -p1 -b .raw-strings
-# FTBFS GCC 14
-# https://bugs.launchpad.net/hplip/+bug/2048780
-%patch -P 68 -p1 -b .hpaio-gcc14
-# https://bugs.launchpad.net/hplip/+bug/2096650
-%patch -P 69 -p1 -b .gcc-strc23
+%patch -P 65 -p1 -b .raw-strings
 # https://bugs.launchpad.net/hplip/+bug/1956547
-%patch -P 70 -p1 -b .format-qdatetime
+%patch -P 66 -p1 -b .format-qdatetime
 # https://bugs.launchpad.net/hplip/+bug/2115046
-%patch -P 71 -p1 -b .no-urlopener
+%patch -P 67 -p1 -b .no-urlopener
 # https://bugs.launchpad.net/hplip/+bug/2124268
-%patch -P 72 -p1 -b .scan-size
+%patch -P 68 -p1 -b .scan-size
 # https://bugs.launchpad.net/hplip/+bug/2110101
-%patch -P 73 -p1 -b .plugin-stdout
+%patch -P 69 -p1 -b .plugin-stdout
 # https://bugs.launchpad.net/hplip/+bug/2154206
-%patch -P 74 -p1 -b .curl-fallback
+%patch -P 70 -p1 -b .curl-fallback
 # https://bugs.launchpad.net/hplip/+bug/2169330
-%patch -P 75 -p1 -b .scan-exceed-buf
+%patch -P 71 -p1 -b .scan-exceed-buf
 # https://bugs.launchpad.net/hplip/+bug/2170602
-%patch -P 76 -p1 -b .osh-3.26.6
+%patch -P 72 -p1 -b .osh-3.26.6
+# https://bugs.launchpad.net/hplip/+bug/2192793
+%patch -P 73 -p1 -b .incorrect-width
 
 # Fedora specific patches now, don't put a generic patches under it
 %if 0%{?fedora} || 0%{?rhel} <= 8
@@ -1026,6 +1007,12 @@ find doc/images -type f -exec chmod 644 {} \;
 %config(noreplace) %{_sysconfdir}/sane.d/dll.d/hpaio
 
 %changelog
+* Tue Dec 15 2026 Zdenek Dohnal <zdohnal@redhat.com> - 3.26.10-1
+- 3.26.10 (fedora#2590141)
+
+* Mon Nov 30 2026 Zdenek Dohnal <zdohnal@redhat.com> - 3.26.6-3
+- rebuilt for cups 2.4.20
+
 * Sun Oct 25 2026 Danathar <6772335+Danathar@users.noreply.github.com> - 3.26.6-3
 - hp-plugin-download: verify HP's GPG signature before running the plugin, using
   HP's plugin signing key shipped in the package; drop the dead fallback URL
