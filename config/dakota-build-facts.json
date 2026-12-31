@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "dakota_revision": "2be7a67b24803d1f8292a791c3376d9c78d23df9",
+ "dakota_revision": "ffdfb939150dbaec3ed36372e1a95d97f621ad04",
  "refs": {
-  "dakota": "2be7a67b24803d1f8292a791c3376d9c78d23df9",
+  "dakota": "ffdfb939150dbaec3ed36372e1a95d97f621ad04",
   "gnome-build-meta": "8e34f984977d9dc8843b407649ea6dcc8b881c3c",
   "freedesktop-sdk": "c5c56bafc5ffd18a979e91622533d0b6bc1b9406",
   "freedesktop-sdk-extra": "23076a8ce59c26c385561a21bd5e4ec06f55253a"
@@ -146,6 +146,9 @@
    "kind": "manual"
   },
   "bluefin/fprintd-system-auth.bst": {
+   "kind": "manual"
+  },
+  "bluefin/fstrim.bst": {
    "kind": "manual"
   },
   "bluefin/ghostty.bst": {
