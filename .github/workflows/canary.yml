@@ -47,8 +47,9 @@
 #
 # The job named "Canary" is the required check. It always runs. It runs the
 # passes above only when a pull request touches a pipeline path; on every
-# same-repository pull request it also builds the recipes the change moves
-# (recipes, recipe-build, verify-recipes below) and fails if one does not.
+# same-repository or package-only fork pull request it also builds the recipes
+# the change moves (recipes, recipe-build, verify-recipes) and requires each
+# to build. A fork that changes the pipeline still needs maintainer proof.
 #
 # The merge queue (merge_group) runs the same check on the queue's commit and
 # never builds: every build pushes a package-cache image and pass1 publishes
@@ -132,6 +133,8 @@ jobs:
       lane_set: ${{ steps.name.outputs.lane_set }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && '0' || '1' }}
       - name: Does this change touch the pipeline?
         id: paths
         env:
@@ -139,6 +142,8 @@ jobs:
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
           QUEUE_REF: ${{ github.event.merge_group.head_ref }}
@@ -179,7 +184,23 @@ jobs:
           # Recipe inventory (new recipes and new lock entries) is not pipeline:
           # see pipeline_relevant in tools/canary.
           rc=0
-          python3 tools/canary.py pr-relevant --repository "$REPO" --pr "$PR" --set "$CANARY_SET" || rc=$?
+          if [ "$EVENT" = pull_request ] && [ "$HEAD_REPO" != "$REPO" ]; then
+            # Classify the immutable event commits, not the live PR files API.
+            # A later push must not change which workflow this head needs.
+            base=$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA")
+            # Check the diff before executing the classifier from the checkout.
+            # A fork editing the classifier must use maintainer proof. The
+            # classifier treats every workflow and action edit as pipeline.
+            code_changed=0
+            git diff --quiet "$base" "$PR_HEAD_SHA" -- tools/ || code_changed=$?
+            case "$code_changed" in
+              0) python3 tools/canary.py pr-range-relevant --base "$base" --head "$PR_HEAD_SHA" --set "$CANARY_SET" || rc=$? ;;
+              1) rc=0 ;;
+              *) exit "$code_changed" ;;
+            esac
+          else
+            python3 tools/canary.py pr-relevant --repository "$REPO" --pr "$PR" --set "$CANARY_SET" || rc=$?
+          fi
           case "$rc" in
             0) relevant=true ;;
             10) relevant=false ;;
@@ -197,6 +218,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REF_NAME: ${{ github.ref_name }}
           RUN: ${{ steps.paths.outputs.run }}
+          FORK: ${{ steps.paths.outputs.fork }}
           FORCE: ${{ inputs.compile == true && github.run_id || '' }}
           LANE_PACKAGES: ${{ inputs.lane_packages }}
         run: |
@@ -213,6 +235,8 @@ jobs:
             # A maintainer's fork copy is a dispatch, not a fork event.
             # Isolate its recipes even when no pipeline path changed.
             recipe_salt="$salt-$tag"
+          elif [ "$FORK" = true ]; then
+            recipe_salt="$salt-fork-$tag"
           elif [ "$RUN" = false ]; then
             recipe_salt=''
           fi
@@ -530,10 +554,9 @@ jobs:
   # opened or dispatched them: their own gate builds them, and waits on this
   # check. Anyone else using those branch names gets the build.
   #
-  # A fork pull request cannot push the package cache, so its own run names
-  # the recipes but does not build them. When it changes any, Canary passes
-  # only on the proof of a maintainer-run Canary (canary-fork-pr.yml, which
-  # copies such a fork too), and that run builds them here.
+  # Package-only fork PRs build here on the read-only pull_request token
+  # with a fork-specific cache salt. Forks that touch pipeline paths need
+  # the maintainer-run Canary; its copy builds the recipes here too.
   #
   # Only a same-repository recipe-only pull request builds on production
   # cache keys, so main restores those builds after merge. A pipeline change
@@ -557,6 +580,9 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           BASE_REF: ${{ github.event.pull_request.base.ref || 'main' }}
+          FORK: ${{ github.event_name == 'pull_request' && needs.changes.outputs.fork == 'true' }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # The pull request's author, or who dispatched this run (the bump
           # gate dispatches it with GITHUB_TOKEN).
           AUTHOR: ${{ github.event.pull_request.user.login || github.actor }}
@@ -569,15 +595,26 @@ jobs:
               exit 0
               ;;
           esac
-          git fetch --quiet origin "$BASE_REF"
-          base=$(git merge-base "origin/$BASE_REF" HEAD)
-          packages=$(python3 tools/bump_gate.py changed --base "$base" --head HEAD)
+          head=HEAD
+          if [ "$FORK" = true ]; then
+            base=$(git merge-base "$PR_BASE_SHA" "$PR_HEAD_SHA")
+            head=$PR_HEAD_SHA
+          else
+            git fetch --quiet origin "$BASE_REF"
+            base=$(git merge-base "origin/$BASE_REF" HEAD)
+          fi
+          packages=$(python3 tools/bump_gate.py changed --base "$base" --head "$head")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "recipes to build: $packages"
 
   recipe-build:
     needs: [changes, recipes]
-    if: needs.changes.outputs.fork != 'true' && needs.recipes.outputs.packages != '' && needs.recipes.outputs.packages != '[]'
+    # Fork pull_request tokens are read-only. This is the same reusable
+    # workflow invocation as the same-repo build, on the same event commit.
+    if: >-
+      (needs.changes.outputs.fork != 'true' ||
+       (github.event_name == 'pull_request' && needs.changes.outputs.run == 'false')) &&
+      needs.recipes.outputs.packages != '' && needs.recipes.outputs.packages != '[]'
     uses: ./.github/workflows/rebuild-rpms.yml
     with:
       packages: ${{ needs.recipes.outputs.packages }}
@@ -588,7 +625,10 @@ jobs:
 
   verify-recipes:
     needs: [changes, recipes, recipe-build]
-    if: ${{ always() && github.event_name != 'merge_group' && needs.changes.outputs.fork != 'true' }}
+    if: >-
+      always() && github.event_name != 'merge_group' &&
+      (needs.changes.outputs.fork != 'true' ||
+       (github.event_name == 'pull_request' && needs.changes.outputs.run == 'false'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -631,9 +671,9 @@ jobs:
       contents: read
       actions: read
     steps:
-      # A fork pull request cannot publish, so it passes only on proof: a
-      # maintainer-run Canary (canary-fork-pr.yml) that passed on exactly this
-      # head commit, or on an earlier head this one only merged main into without
+      # A fork pipeline change requires proof from a maintainer-run Canary
+      # (canary-fork-pr.yml) on this head commit, or on an earlier head this one
+      # only merged main into without
       # changing the pull request's own diff, while main changed no pipeline path
       # (tools/fork_canary.py carry_problem; #862: a bot's "Merge branch 'main'"
       # used to throw the proof away). The
@@ -644,7 +684,7 @@ jobs:
       # blobless history is what carry_problem compares; nothing is executed
       # from it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: needs.changes.outputs.fork == 'true'
+        if: needs.changes.outputs.fork == 'true' && needs.changes.outputs.run != 'false'
         with:
           fetch-depth: 0
           filter: blob:none
@@ -656,13 +696,12 @@ jobs:
           FORK: ${{ needs.changes.outputs.fork }}
           RESULTS: ${{ toJSON(needs) }}
           RECIPES: ${{ needs.verify-recipes.result }}
-          PLAN: ${{ needs.recipes.result }}
-          PACKAGES: ${{ needs.recipes.outputs.packages }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           # A merge group passes only on the proof changes recorded; a missing
@@ -675,32 +714,37 @@ jobs:
             echo "::error::this merge group is not proven by the queued pull request's Canary (the changes job says why). A pull request that changes the pipeline must be up to date with every pipeline change ahead of it: update its branch so its Canary runs again, then queue it again" >&2
             exit 1
           fi
-          # The changed recipes must build whether or not the pipeline moved.
+          # A pipeline-changing fork can only pass on maintainer proof.
+          # A package-only fork uses this run's recipe verdict, tied to the
+          # same immutable pull_request event as the required check.
+          if [ "$FORK" = true ] && [ "$RUN" = false ]; then
+            if [ "$EVENT" = pull_request ] && [ "$RECIPES" = success ]; then
+              echo "this fork pull request's changed recipes are proven"
+              exit 0
+            fi
+            echo "::error::this head has no successful read-only recipe verdict (job verify-recipes: ${RECIPES})" >&2
+            exit 1
+          fi
           if [ "$FORK" != true ] && [ "$RECIPES" != success ]; then
             echo "::error::the recipes this pull request changes did not all build (job verify-recipes: ${RECIPES}); see that job for which and why" >&2
             exit 1
           fi
-          # A fork cannot build them on its own run: if it changes any recipe,
-          # it needs the same maintainer-run proof as a pipeline change.
-          recipes_moved=false
-          if [ "$FORK" = true ] && [ "$PLAN" != success ]; then
-            echo "::error::could not name the recipes this fork pull request changes (job recipes: ${PLAN})" >&2
-            exit 1
-          fi
-          if [ "$FORK" = true ] && [ -n "$PACKAGES" ] && [ "$PACKAGES" != "[]" ]; then
-            recipes_moved=true
-            echo "this fork pull request changes recipes ${PACKAGES}; only a maintainer-run Canary builds them"
-          fi
-          if [ "$RUN" != true ] && [ "$recipes_moved" != true ]; then
-            echo "no pipeline path or recipe changed; nothing to prove"
+          if [ "$FORK" != true ] && [ "$RUN" != true ]; then
+            echo "no pipeline path changed; changed recipes are proven"
             exit 0
           fi
           if [ "$FORK" = true ]; then
             gh api "repos/$REPO/actions/workflows/canary.yml/runs?event=workflow_dispatch&branch=canary/pr-${PR}&per_page=100" > proof.json
-            if python3 tools/fork_canary.py proof --runs-json proof.json --pr "$PR" --head-sha "$HEAD_SHA" --base-ref "$BASE_REF" --set "$CANARY_SET"; then
+            # Read the verifier from the base, even when the fork changes it.
+            trusted=$(mktemp -d)
+            mkdir "$trusted/tools"
+            for tool in canary fork_canary; do
+              git show "${BASE_SHA:-refs/remotes/origin/main}:tools/$tool.py" > "$trusted/tools/$tool.py"
+            done
+            if python3 -I "$trusted/tools/fork_canary.py" proof --runs-json proof.json --pr "$PR" --head-sha "$HEAD_SHA" --base-ref "$BASE_REF" --set "$CANARY_SET"; then
               exit 0
             fi
-            echo "::error::a fork pull request cannot publish the canary image or build the recipes it changes, and no maintainer-run Canary has passed on ${HEAD_SHA}, or on an earlier head that this one only merged main into without main changing a pipeline path (the notices above say why each does not carry over). This is expected, not something the author can fix: a maintainer reviews the change, then runs the 'Canary for a fork pull request' workflow (Actions tab) with this pull request's number and head commit. This check turns green by itself when that run passes (#369)" >&2
+            echo "::error::this fork pull request requires pipeline proof, and no maintainer-run Canary has passed on ${HEAD_SHA}, or on an earlier head that this one only merged main into without main changing a pipeline path (the notices above say why each does not carry over). This is expected, not something the author can fix: a maintainer reviews the change, then runs the 'Canary for a fork pull request' workflow (Actions tab) with this pull request's number and head commit. This check turns green by itself when that run passes (#369)" >&2
             exit 1
           fi
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'

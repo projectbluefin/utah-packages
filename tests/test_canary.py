@@ -74,6 +74,18 @@ class TouchesPipelineTests(unittest.TestCase):
         ]))
         self.assertFalse(canary.touches_pipeline([]))
 
+    def test_fork_range_includes_every_workflow(self) -> None:
+        for path, expected in (
+            ("packages/fish/fish.spec", False),
+            (".github/workflows/unrelated.yml", True),
+            ("tools/source_pipeline.py", True),
+        ):
+            with self.subTest(path=path):
+                git = mock.Mock(return_value=f"M\0{path}\0")
+                self.assertEqual(canary.range_relevant("base", "head", SET, git=git,
+                                                       all_workflows=True), expected)
+                git.assert_called_once_with(["diff", "--name-status", "-z", "-M", "base", "head"])
+
 
 class SaltTests(unittest.TestCase):
     def test_the_salt_is_stable_and_covers_the_build_path(self) -> None:
@@ -607,8 +619,7 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertLess(stages["vulkan-headers"], stages["vulkan-loader"])
 
     def test_the_read_only_canary_builds_the_same_set(self) -> None:
-        # fork_canary.py proof accepts a canary-read-only.yml run as proof
-        # for canary.yml's set, so the two must name the same packages.
+        # Both workflows exercise the same staged dependencies.
         read_only = yaml.safe_load((CANARY.parent / "canary-read-only.yml").read_text())
         self.assertEqual(
             json.loads(read_only["env"]["CANARY_SET"]),
@@ -736,23 +747,24 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertIn("bump_gate.py decide", verify["steps"][-1]["run"])
         gate = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")["run"]
         # Judged before the "no pipeline path changed" early pass.
-        self.assertLess(gate.index('"$RECIPES" != success'), gate.index('if [ "$RUN" != true ]'))
+        self.assertLess(gate.index('"$RECIPES" != success'), gate.index('if [ "$FORK" != true ] && [ "$RUN" != true ]'))
 
     def test_only_same_repository_recipe_changes_use_production_keys(self) -> None:
         step = next(s for s in self.jobs["changes"]["steps"] if s.get("id") == "name")
-        for ref, pr, pipeline, production in (
-            ("77/merge", "77", "false", True),
-            ("77/merge", "77", "true", False),
-            ("canary/pr-77", "", "true", False),  # normal maintainer dispatch
-            ("canary/pr-77", "", "false", False),  # even if no pipeline path changed
+        for ref, pr, pipeline, fork, production in (
+            ("77/merge", "77", "false", "false", True),
+            ("77/merge", "77", "false", "true", False),
+            ("77/merge", "77", "true", "false", False),
+            ("canary/pr-77", "", "true", "false", False),  # normal maintainer dispatch
+            ("canary/pr-77", "", "false", "false", False),  # even if no pipeline path changed
         ):
-            with self.subTest(ref=ref, pipeline=pipeline), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(ref=ref, pipeline=pipeline, fork=fork), tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp) / "outputs"
                 subprocess.run(
                     ["bash", "-c", step["run"]], cwd=ROOT, check=True, capture_output=True,
                     env={"PATH": os.environ["PATH"], "GITHUB_OUTPUT": str(output),
                          "CANARY_SET": self.workflow["env"]["CANARY_SET"], "PR": pr,
-                         "REF_NAME": ref, "RUN": pipeline, "FORCE": "", "LANE_PACKAGES": ""},
+                         "REF_NAME": ref, "RUN": pipeline, "FORK": fork, "FORCE": "", "LANE_PACKAGES": ""},
                 )
                 values = dict(line.split("=", 1) for line in output.read_text().splitlines())
                 self.assertIn("recipe_salt", values)
@@ -770,23 +782,74 @@ class WorkflowShapeTests(unittest.TestCase):
                 )
                 self.assertEqual(done.returncode, expected, done.stderr)
 
-    def test_fork_recipe_changes_need_a_maintainer_built_canary(self) -> None:
-        # A fork cannot push the package cache, so its own run cannot build the
-        # recipes it changes. It must still name them, and then pass only on the
-        # maintainer-run Canary's proof, as a pipeline change does (#1270).
-        recipes = self.jobs["recipes"]
-        self.assertNotIn("fork", recipes["if"])
-        self.assertEqual(recipes["permissions"], {"contents": "read"})
-        self.assertIn("needs.changes.outputs.fork != 'true'", self.jobs["recipe-build"]["if"])
-        decide = next(s for s in self.jobs["canary"]["steps"] if s.get("name") == "Decide")
-        self.assertEqual(decide["env"]["PLAN"], "${{ needs.recipes.result }}")
-        self.assertEqual(decide["env"]["PACKAGES"], "${{ needs.recipes.outputs.packages }}")
-        gate = decide["run"]
-        # A fork whose recipes could not be named fails; one that changes any
-        # falls through to the proof check instead of the early pass.
-        self.assertIn('"$PLAN" != success', gate)
-        self.assertLess(gate.index("recipes_moved=true"), gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'))
-        self.assertLess(gate.index('if [ "$RUN" != true ] && [ "$recipes_moved" != true ]'), gate.index("fork_canary.py proof"))
+    def test_fork_pipeline_detection_does_not_run_a_changed_classifier(self) -> None:
+        step = next(s for s in self.jobs["changes"]["steps"] if s.get("id") == "paths")
+        with tempfile.TemporaryDirectory() as tmp:
+            git = Path(tmp) / "git"
+            git.write_text('#!/bin/sh\ncase "$1" in merge-base) echo base;; diff) exit 1;; *) exit 99;; esac\n')
+            git.chmod(0o755)
+            python = Path(tmp) / "python3"
+            python.write_text("#!/bin/sh\nexit 99\n")
+            python.chmod(0o755)
+            output = Path(tmp) / "output"
+            subprocess.run(
+                ["bash", "-c", step["run"]], check=True, capture_output=True,
+                env={"PATH": f"{tmp}:{os.environ['PATH']}", "EVENT": "pull_request",
+                     "HEAD_REPO": "fork/repo", "REPO": "base/repo", "PR": "77",
+                     "PR_BASE_SHA": "base", "PR_HEAD_SHA": "head", "GITHUB_OUTPUT": str(output)},
+            )
+            self.assertEqual(output.read_text().splitlines(), ["run=true", "fork=true"])
+
+    def test_fork_gate_requires_same_run_recipe_verdict_or_maintainer_proof(self) -> None:
+        recipe_build = self.jobs["recipe-build"]
+        verify = self.jobs["verify-recipes"]
+        for job in (recipe_build, verify):
+            self.assertIn("github.event_name == 'pull_request' && needs.changes.outputs.run == 'false'",
+                          job["if"])
+        self.assertIn("recipe-build", verify["needs"])
+        self.assertIn("verify-recipes", self.jobs["canary"]["needs"])
+        decide = self.jobs["canary"]["steps"][-1]
+        self.assertEqual(decide["env"]["HEAD_SHA"],
+                         "${{ github.event.pull_request.head.sha || github.sha }}")
+        self.assertEqual(decide["env"]["RECIPES"], "${{ needs.verify-recipes.result }}")
+        for pipeline, result, event, expected in (
+            ("false", "success", "pull_request", 0),
+            ("false", "failure", "pull_request", 1),
+            ("false", "skipped", "pull_request", 1),
+            ("false", "", "pull_request", 1),
+            ("false", "success", "workflow_dispatch", 1),
+            ("true", "success", "pull_request", 42),
+        ):
+            with self.subTest(pipeline=pipeline, result=result, event=event), tempfile.TemporaryDirectory() as tmp:
+                gh = Path(tmp) / "gh"
+                gh.write_text("#!/bin/sh\nexit 42\n")
+                gh.chmod(0o755)
+                done = subprocess.run(
+                    ["bash", "-c", decide["run"]], cwd=tmp, capture_output=True,
+                    env={"PATH": f"{tmp}:{os.environ['PATH']}", "EVENT": event,
+                         "RUN": pipeline, "FORK": "true", "RECIPES": result,
+                         "REPO": "test/repo", "PR": "77"},
+                )
+                self.assertEqual(done.returncode, expected, done.stderr)
+
+    def test_recipe_verifier_requires_success_and_complete_package_coverage(self) -> None:
+        verify = self.jobs["verify-recipes"]["steps"][-1]["run"]
+        for result, build_list, expected in (
+            ("success", '["alpha","beta"]', 0),
+            ("success", '["alpha"]', 1),
+            ("success", "", 1),
+            ("failure", '["alpha","beta"]', 1),
+            ("skipped", '[]', 1),
+        ):
+            with self.subTest(result=result, build_list=build_list), tempfile.TemporaryDirectory() as tmp:
+                done = subprocess.run(
+                    ["bash", "-c", verify], cwd=ROOT, capture_output=True,
+                    env={"PATH": os.environ["PATH"], "RUNNER_TEMP": tmp,
+                         "PLAN": "success", "PACKAGES": '["alpha","beta"]',
+                         "BUILD_LIST": build_list, "FAILED": "[]", "INFRA_FAILED": "[]",
+                         "RESULT": result, "SHA": "a" * 40, "RUN_URL": "https://example.com/run"},
+                )
+                self.assertEqual(done.returncode, expected, done.stdout + done.stderr)
 
     def test_the_fork_button_copies_recipe_changes(self) -> None:
         # canary-fork-pr.yml skips a fork whose files cannot affect the canary
@@ -802,6 +865,13 @@ class BuildStageShapeTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.workflow = yaml.safe_load(BUILD_STAGE.read_text())
         cls.jobs = cls.workflow["jobs"]
+
+    def test_cache_push_requires_a_nonfork_event(self) -> None:
+        publish = next(step for step in self.jobs["build"]["steps"]
+                       if step.get("name") == "Publish package RPM cache")
+        self.assertIn("github.event_name != 'pull_request' || "
+                      "github.event.pull_request.head.repo.full_name == github.repository",
+                      publish["if"])
 
     def test_plan_filters_injected_failures_before_build_matrix(self) -> None:
         self.assertIn("plan", self.jobs)

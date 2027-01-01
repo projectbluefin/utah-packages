@@ -320,11 +320,13 @@ class ProofTests(unittest.TestCase):
         self.assertEqual(run_proof([dispatch_run()]), 0)
         self.assertEqual(run_proof({"workflow_runs": [dispatch_run()]}, sha="abc"), 1)
 
-    def test_the_canary_job_passes_a_fork_only_through_that_proof(self):
+    def test_the_canary_job_requires_trusted_proof_for_a_pipeline_fork(self):
         canary = yaml.safe_load((ROOT / ".github/workflows/canary.yml").read_text())
         decide = next(s for s in canary["jobs"]["canary"]["steps"] if s.get("name") == "Decide")
         fork_branch = decide["run"].split('if [ "$FORK" = true ]; then', 1)[1].split("\n          fi\n", 1)[0]
-        self.assertIn("tools/fork_canary.py proof", fork_branch)
+        self.assertIn('python3 -I "$trusted/tools/fork_canary.py" proof', fork_branch)
+        self.assertIn('git show "${BASE_SHA:-refs/remotes/origin/main}:tools/$tool.py"', fork_branch)
+        self.assertEqual(decide["env"]["BASE_SHA"], "${{ github.event.pull_request.base.sha }}")
         # The only way out of the fork branch with success is the proof's exit.
         self.assertEqual(fork_branch.count("exit 0"), 1)
         self.assertLess(fork_branch.index("proof"), fork_branch.index("exit 0"))

@@ -447,7 +447,10 @@ jobs:
             utah-buildroot:run bash /tools/hermetic_build.sh build
           sudo chown -R "$(id -u):$(id -g)" work
       - name: Publish package RPM cache
-        if: success() && (steps.lane.outputs.backend == 'container' || steps.lane.outputs.backend == 'hermetic') && contains(fromJSON(inputs.cacheable_packages), matrix.package) && !contains(fromJSON(inputs.flaky_check || '[]'), matrix.package) && steps.package_cache_restore.outputs.hit != 'true'
+        if: >-
+          success() &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+          (steps.lane.outputs.backend == 'container' || steps.lane.outputs.backend == 'hermetic') && contains(fromJSON(inputs.cacheable_packages), matrix.package) && !contains(fromJSON(inputs.flaky_check || '[]'), matrix.package) && steps.package_cache_restore.outputs.hit != 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           KEY: ${{ steps.package_cache.outputs.key || steps.package_cache_lock.outputs.key }}

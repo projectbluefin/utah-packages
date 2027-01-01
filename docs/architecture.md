@@ -321,9 +321,10 @@ salt`), so a change to how packages are compiled compiles for real in
 from the canary passes never share a key with production ones: an empty salt
 leaves the production key unchanged, which `tests/test_package_cache_key.py`
 asserts. `recipe-build` (below) is the exception on purpose: for a pull
-request that changes no pipeline path it builds on production keys, so
-`main` restores those builds after merge; one that changes the pipeline gets
-the canary salt, because the key does not cover the build path.
+request from a branch in this repository that changes no pipeline path it
+builds on production keys, so `main` restores those builds after merge.
+Pipeline builds use the canary salt, because the key does not cover the build
+path. Fork builds and maintainer copies use separate salts.
 
 It runs on every pull request and on every merge queue group. The `Canary`
 job is the required check. It runs the passes above only when a pipeline path
@@ -332,12 +333,13 @@ changed (`.github/workflows/`, `.github/actions/`, `tools/`, `config/`,
 recipes the change touches -- a moved lock entry or any file under
 `packages/<name>/` (`recipes`, `recipe-build`, `verify-recipes`;
 `tools/bump_gate.py changed`) -- against `latest` without publishing, and
-fails if any of them does not build (#1270). A fork pull request cannot build
-them on its own run, so when it changes a recipe it passes only on a
-maintainer-run Canary's proof, as for a pipeline change, and
-`canary-fork-pr.yml` copies such a fork. The daily bump pull requests skip that
-build when the bot opened them, since their own gate builds them. Do not dispatch a full run to prove a pipeline
-change before the canary is green on it.
+fails if any of them does not build (#1270). A fork pull request with no
+pipeline changes runs the same recipe build automatically with a read-only
+token. The required check uses the recipe verdict from that run, which is tied
+to its pull request head. A fork that changes the pipeline still needs the
+proof from `canary-fork-pr.yml`. The daily bump pull requests skip the recipe
+build when the bot opened them, since their own gate builds them. Do not
+dispatch a full run to prove a pipeline change before the canary is green.
 
 A merge queue group (`merge_group`) never builds: every build pushes a
 package-cache image and `pass1` publishes and signs a canary tag, and nothing

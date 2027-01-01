@@ -172,6 +172,11 @@ write scopes the reusable workflow requires, because GitHub rejects the run
 at creation otherwise; they run only for fork heads, whose token GitHub
 reduces to read-only, and `skip_publish` prevents their publication path.
 
+Package-only fork pull requests build their changed recipes in the required
+Canary's own `pull_request` run. Inspect `verify-recipes` for that head's
+package coverage. This run uses a fork-specific package-cache salt and has a
+read-only token.
+
 A maintainer who has reviewed the diff runs **Canary for a fork pull request**
 (Actions tab, `canary-fork-pr.yml`) with the pull request number and the full
 head commit they reviewed. It copies exactly that commit to `canary/pr-<N>`
