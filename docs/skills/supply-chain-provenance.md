@@ -818,6 +818,13 @@ SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
 takes `{commit}` in `prefix` and a separate `filename` for this case; the file
 is still `libglvnd-1.7.0.tar.gz`.
 
+The same repair works for bzip2. For virglrenderer 1.3.0 (#1743), GitLab
+served `virglrenderer-virglrenderer-1.3.0/` while the locked archive used
+`virglrenderer-1.3.0/`. Both archives matched the tag's files, modes and
+link targets after removing that directory. Compressing `git archive` with
+the locked prefix at bzip2 level 9 reproduced the original SHA-512. Use the
+pinned tag generator so builds keep the archive layout the recipe expects.
+
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
 every lock that used it without a backup (#1650). A 403 is not an outage, so
