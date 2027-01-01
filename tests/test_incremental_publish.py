@@ -502,7 +502,7 @@ class SeedImageVerificationTests(unittest.TestCase):
             script,
         )
         verifier = (Path(__file__).resolve().parent.parent / "tools" / "verify_factory_seed.sh").read_text()
-        self.assertIn("cosign verify", verifier)
+        self.assertIn("cosign verify --new-bundle-format=false", verifier)
         self.assertIn("--certificate-oidc-issuer", verifier)
         self.assertIn("--certificate-identity-regexp", verifier)
 

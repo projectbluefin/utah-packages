@@ -287,7 +287,7 @@ jobs:
           REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          cosign verify "${IMAGE%:*}@${DIGEST}" \
+          cosign verify --new-bundle-format=false "${IMAGE%:*}@${DIGEST}" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com \
             --certificate-identity "https://github.com/${REPOSITORY}/.github/workflows/publish-repository.yml@${REF}" \
             > /dev/null

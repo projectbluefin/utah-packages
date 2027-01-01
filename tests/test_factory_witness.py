@@ -208,13 +208,13 @@ class FactoryWitnessTests(unittest.TestCase):
         action = yaml.safe_load(LOAD_ACTION.read_text())
         script = next(step["run"] for step in action["runs"]["steps"] if "run" in step)
         self.assertIn("cosign", script)
-        self.assertIn('verify "$IMAGE"', script)
+        self.assertIn('verify --new-bundle-format=false "$IMAGE"', script)
         self.assertIn("--certificate-oidc-issuer https://token.actions.githubusercontent.com", script)
         self.assertIn("(rebuild-rpms|publish-repository)[.]yml@", script)
-        self.assertLess(script.index('verify "$IMAGE"'), script.index("docker create"))
+        self.assertLess(script.index('verify --new-bundle-format=false "$IMAGE"'), script.index("docker create"))
         # Verify the digest actually pulled, never a tag that can move again.
         self.assertIn("*@sha256:*) ;;", script)
-        self.assertLess(script.index("*@sha256:*)"), script.index('verify "$IMAGE"'))
+        self.assertLess(script.index("*@sha256:*)"), script.index('verify --new-bundle-format=false "$IMAGE"'))
         # Same cosign release and checksum as canary.yml and publish-repository.yml.
         for path in (PUBLISH, WORKFLOWS / "canary.yml"):
             with self.subTest(path=path.name):
@@ -242,7 +242,7 @@ class FactoryWitnessTests(unittest.TestCase):
         self.assertIn("SIGNER_REF=refs/heads/main", script)
         self.assertLess(script.index(pin), script.index("SIGNER_REF=refs/heads/main"))
         self.assertLess(script.index("SIGNER_REF=refs/heads/main"), script.index("ref_pattern="))
-        self.assertLess(script.index("ref_pattern="), script.index('verify "$IMAGE"'))
+        self.assertLess(script.index("ref_pattern="), script.index('verify --new-bundle-format=false "$IMAGE"'))
         # An explicit signer_ref from a caller still wins over the default.
         self.assertIn('if [ -n "$SIGNER_REF" ]; then', script)
 

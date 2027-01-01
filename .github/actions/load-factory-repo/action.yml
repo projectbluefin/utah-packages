@@ -109,7 +109,7 @@ runs:
           ref_pattern='refs/[^@]+'
         fi
         echo "factory image signer ref: ${SIGNER_REF:-<any ref of this repository>}"
-        "$cosign" verify "$IMAGE" \
+        "$cosign" verify --new-bundle-format=false "$IMAGE" \
           --certificate-oidc-issuer https://token.actions.githubusercontent.com \
           --certificate-identity-regexp "^https://github[.]com/${escaped_repository}/[.]github/workflows/(rebuild-rpms|publish-repository)[.]yml@${ref_pattern}\$" \
           > /dev/null

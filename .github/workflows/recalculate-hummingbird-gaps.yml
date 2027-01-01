@@ -48,7 +48,7 @@ jobs:
           # pinned in config/redhat-hardened-images.pub. Red Hat does not
           # upload these signatures to Rekor, so its documented check skips
           # the transparency log; the key is what is verified.
-          "$RUNNER_TEMP/cosign" verify --key config/redhat-hardened-images.pub \
+          "$RUNNER_TEMP/cosign" verify --new-bundle-format=false --key config/redhat-hardened-images.pub \
             --insecure-ignore-tlog "$REPOQUERY_IMAGE" >/dev/null
       - name: Query the live Hummingbird RPM repository
         run: |
