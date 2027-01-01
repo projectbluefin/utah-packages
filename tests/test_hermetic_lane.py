@@ -146,10 +146,46 @@ class HermeticLaneTests(unittest.TestCase):
 
         script = SCRIPT.read_text()
         # The online retry wrapper must never enclose the offline build.
-        self.assertEqual(re.findall(r"^ *online .+$", script, re.M), [
+        self.assertEqual(re.findall(r'^.*\bonline ".+$', script, re.M), [
+            '    || online "tool install" true dnf -y -q install mock createrepo_c rpm-build python3 iproute',
             '  online "lock resolve" clean_lock resolve_lock',
             '  online "lock fetch" true fetch_remote',
         ])
+
+    def test_tool_install_retries_metadata_timeout(self) -> None:
+        import subprocess
+        import tempfile
+
+        script = SCRIPT.read_text()
+        helpers = script[script.index("NET_ATTEMPTS="):script.index("  # The keys the mock config")] + "}\n"
+        with tempfile.TemporaryDirectory() as directory:
+            reports = Path(directory)
+            probe = f"""
+set -euo pipefail
+PACKAGE=tslib
+REPORT_DIR={reports}
+{helpers}
+rpm() {{ return 1; }}
+sleep() {{ :; }}
+dnf() {{
+  if [ ! -e first ] || [ "$FAIL_ALWAYS" = 1 ]; then
+    echo 'Failed to download metadata for repository "updates": Curl error (28)' >&2
+    touch first
+    return 1
+  fi
+}}
+FAIL_ALWAYS=0
+install_tools
+"""
+            result = subprocess.run(["bash", "-c", probe], cwd=directory, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("tool install retry", result.stdout)
+            self.assertFalse((reports / "infra-failure").exists())
+
+            outage = subprocess.run(["bash", "-c", probe.replace("FAIL_ALWAYS=0", "FAIL_ALWAYS=1")],
+                                    cwd=directory, capture_output=True, text=True)
+            self.assertEqual(outage.returncode, 1)
+            self.assertEqual((reports / "infra-failure").read_text().strip(), "tool install")
 
     def test_online_retries_then_gives_up_with_the_last_status(self) -> None:
         import subprocess
@@ -158,7 +194,9 @@ class HermeticLaneTests(unittest.TestCase):
         script = SCRIPT.read_text()
         start = script.index("NET_ATTEMPTS=")
         end = script.index("render_config() {")
-        helper = script[start:end].replace("sleep \"$NET_RETRY_PAUSE\"", "true")
+        helper = script[start:end]
+        self.assertIn('sleep "$delay"', helper)
+        helper = helper.replace('sleep "$delay"', "true")
         with tempfile.TemporaryDirectory() as directory:
             counter = Path(directory) / "count"
             reports = Path(directory) / "reports"
@@ -177,13 +215,13 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
                                     capture_output=True, text=True)
             self.assertEqual(passes.returncode, 0, passes.stdout + passes.stderr)
             self.assertIn("attempts=2 cleanups=1", passes.stdout)
-            self.assertIn("::warning title=probe retry::probe: probe failed (exit 1); attempt 2 of 3", passes.stdout)
+            self.assertIn("::warning title=probe retry::probe: probe failed (exit 1); attempt 2 of 4 in 5s", passes.stdout)
             counter.unlink()
             gives_up = subprocess.run(["bash", "-c", probe], env={"PASS_ON": "9", "PATH": "/usr/bin:/bin"},
                                       capture_output=True, text=True)
             self.assertEqual(gives_up.returncode, 1, gives_up.stdout + gives_up.stderr)
-            self.assertEqual(counter.read_text().strip(), "3")
-            self.assertIn("::error title=probe failed::probe: probe failed 3 times (last exit 1)", gives_up.stdout)
+            self.assertEqual(counter.read_text().strip(), "4")
+            self.assertIn("::error title=probe failed::probe: probe failed 4 times (last exit 1)", gives_up.stdout)
             self.assertFalse((reports / "infra-failure").exists())
             counter.unlink()
             early_outage = (
@@ -246,6 +284,9 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
         fedora = [
             "https://mirror.acm.umn.edu/fedora/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-1.noarch.rpm",
             "http://example.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/g-1.noarch.rpm",
+            # mirror.dst.ca serves Fedora under /fedora-linux/; run 48662266208
+            # kept retrying it because the rewrite did not recognize the layout.
+            "http://mirror.dst.ca/fedora-linux/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-2.noarch.rpm",
         ]
         with tempfile.TemporaryDirectory() as directory:
             lock = Path(directory) / "remote.json"
@@ -256,6 +297,7 @@ echo "attempts=$(cat {counter}) cleanups=$cleanups"
         self.assertEqual(urls[2:], [
             "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-1.noarch.rpm",
             "https://download.fedoraproject.org/pub/fedora/linux/releases/44/Everything/x86_64/os/Packages/g/g-1.noarch.rpm",
+            "https://download.fedoraproject.org/pub/fedora/linux/updates/44/Everything/x86_64/Packages/f/f-2.noarch.rpm",
         ])
 
     def test_each_retry_asks_hummingbird_for_a_different_spelling_of_the_same_file(self) -> None:

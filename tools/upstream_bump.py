@@ -591,12 +591,27 @@ def load_gnome_stable(root: Path, tree: Path | None, scratch: Path,
 
 
 def sha512_of(url: str, opener=urllib.request.urlopen) -> str:
-    """The SHA-512 of the bytes at a URL, streamed rather than buffered."""
+    """The SHA-512 of the bytes at a URL, streamed rather than buffered.
+
+    A reply cut off before its Content-Length does not raise by itself when it
+    is read in blocks, and the digest of half a tarball would be locked. The
+    re-verification of the whole inventory then fails, and no bump opens that
+    day. Raise what an unsized reply raises, so main() skips this package only.
+    """
     request = urllib.request.Request(url, headers={"User-Agent": "utah-packages-bump/1"})
     digest = hashlib.sha512()
+    received = 0
     with opener(request, timeout=300) as response:
         for block in iter(lambda: response.read(1024 * 1024), b""):
             digest.update(block)
+            received += len(block)
+        headers = getattr(response, "headers", None)
+    declared = headers.get("Content-Length") if headers is not None else None
+    # A compressed body's Content-Length is the encoded size.
+    if declared is not None and declared.isdigit() and not headers.get("Content-Encoding"):
+        missing = int(declared) - received
+        if missing > 0:
+            raise http.client.IncompleteRead(b"", missing)
     return digest.hexdigest()
 
 
@@ -654,12 +669,26 @@ def carries_version(url: str, version: str) -> bool:
 CONTENT_HASH_SEGMENT = re.compile(r"/[0-9a-f]{32,}/")
 
 
+# Gentoo files each distfile under the first two hex digits of the BLAKE2b-512
+# of its name, so a new file name also means a new directory.
+GENTOO_DISTFILE = re.compile(r"(https://distfiles\.gentoo\.org/distfiles/)[0-9a-f]{2}/([^/]+)")
+
+
+def swap_mirror_version(url: str, current: str, release: str) -> str:
+    """A mirror URL moved to a new version, with Gentoo's directory recomputed."""
+    swapped = swap_version(url, current, release)
+    if match := GENTOO_DISTFILE.fullmatch(swapped):
+        name = urllib.parse.unquote(match[2])
+        return f"{match[1]}{hashlib.blake2b(name.encode()).hexdigest()[:2]}/{match[2]}"
+    return swapped
+
+
 def _updated_fallbacks(entry: dict, release: str, digest: str) -> list[str]:
     """Keep Fedora URLs only when they still refer to the locked bytes."""
     current = entry["version"]
     unchanged = current == release and entry.get("sha512", "").lower() == digest.lower()
     return [
-        url if is_fedora_url(url) else swap_version(url, current, release)
+        url if is_fedora_url(url) else swap_mirror_version(url, current, release)
         for url in entry["fallback_urls"]
         if not is_fedora_url(url) or unchanged
     ]
@@ -683,12 +712,24 @@ def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
     The old version must appear in the URL or this raises rather than writing
     a half-substituted entry: a project whose URL does not carry its version
     cannot be bumped by substitution, and guessing would corrupt the lock.
+
+    A new version must also bring new bytes. A URL that pins a commit and
+    names the version only in its download file name
+    (github.com/o/r/archive/<commit>/name-0.37.tar.gz) still serves the
+    pinned commit after the swap, so the bump would relabel the old source
+    as the new release. antiword was published as 0.38.1 that way while it
+    still built 0.37 (#1490); this raises instead, and main() skips it.
     """
     current = entry["version"]
     if not carries_version(entry.get("url", ""), current):
         raise ValueError(
             f"{entry['name']}: version {current} does not appear in its url, "
             "so it cannot be bumped by substitution"
+        )
+    if release != current and entry.get("sha512", "").lower() == digest.lower():
+        raise ValueError(
+            f"{entry['name']}: {release} downloads the same bytes as {current}; "
+            "its url pins a source that substitution does not move"
         )
     updated = dict(entry)
     for field in ("url", "filename", "sha256_url", "signature_url"):

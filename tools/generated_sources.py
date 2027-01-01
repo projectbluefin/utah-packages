@@ -47,6 +47,8 @@ that no upstream publishes verbatim:
   Neither project publishes a release file; Fedora's tarballs are a GitLab
   tag archive and a hand-run `git archive`, whose tar streams this
   reproduces byte for byte (GIT_ARCHIVE_SOURCES)
+- waypipe: the same, because GitLab renamed the top-level directory of the
+  tag archive it makes on request; this rebuilds the locked bytes (#1646)
 - prefixdevname: the upstream GitHub tag archive (SHA-512-pinned) with a
   `vendor/` tree of every crates.io crate its Cargo.lock pins, laid out as
   `cargo vendor --versioned-dirs` does. Upstream publishes no release asset,

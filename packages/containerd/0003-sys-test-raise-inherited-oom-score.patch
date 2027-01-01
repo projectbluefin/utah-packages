@@ -1,0 +1,36 @@
+From: Utah Package Factory <packages@projectbluefin.io>
+Subject: [PATCH] pkg/sys: raise the OOM score in TestSetPositiveOomScoreAdjustment
+
+The test sets oom_score_adj to 123 and expects that to work without
+privileges. Only raising the value is unprivileged. A Kubernetes build
+container can start at 985, so the write is refused, SetOOMScore() ignores
+the refusal when unprivileged, and the test reads 985 back.
+
+Start from the inherited value and raise it.
+---
+diff --git a/pkg/sys/oom_linux_test.go b/pkg/sys/oom_linux_test.go
+index 9266f65..58df80d 100644
+--- a/pkg/sys/oom_linux_test.go
++++ b/pkg/sys/oom_linux_test.go
+@@ -30,10 +30,18 @@ import (
+ )
+ 
+ func TestSetPositiveOomScoreAdjustment(t *testing.T) {
+-	// Setting a *positive* OOM score adjust does not require privileged
+-	_, adjustment, err := adjustOom(123)
++	// Raising the OOM score adjust does not require privileged, but lowering
++	// it does. Start above the value this process inherited: a Kubernetes
++	// container can already run at 985.
++	current, err := GetOOMScoreAdj(os.Getpid())
++	require.NoError(t, err)
++	want := 123
++	if current >= want {
++		want = min(current+1, OOMScoreAdjMax)
++	}
++	_, adjustment, err := adjustOom(want)
+ 	assert.NoError(t, err)
+-	assert.EqualValues(t, adjustment, 123)
++	assert.EqualValues(t, want, adjustment)
+ }
+ 
+ func TestSetNegativeOomScoreAdjustmentWhenPrivileged(t *testing.T) {

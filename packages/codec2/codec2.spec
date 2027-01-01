@@ -5,8 +5,8 @@
 %bcond_with     bootstrap
 
 Name:           codec2
-Version:        1.2.0
-Release:        10%{?dist}
+Version:        1.3.0
+Release:        1%{?dist}
 Summary:        Next-Generation Digital Voice for Two-Way Radio
 License:        LGPL-2.1-only
 
@@ -97,6 +97,9 @@ EOF
 
 
 %changelog
+* Tue Dec 15 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 1.3.0-1
+- Update to 1.3.0
+
 * Wed Jul 15 2026 Fedora Release Engineering <releng@fedoraproject.org> - 1.2.0-10
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

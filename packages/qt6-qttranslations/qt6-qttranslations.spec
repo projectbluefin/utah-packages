@@ -7,8 +7,8 @@
 
 Summary: Qt6 - QtTranslations module
 Name:    qt6-%{qt_module}
-Version: 6.11.2
-Release: 2%{?dist}
+Version: 6.12.0
+Release: 1%{?dist}
 
 License: GPL-3.0-only WITH Qt-GPL-exception-1.0
 Url:     http://www.qt.io
@@ -25,8 +25,7 @@ BuildArch: noarch
 
 BuildRequires: cmake
 BuildRequires: ninja-build
-# Keep the private Qt ABI coherent when Hummingbird also offers newer minors.
-# Fedora is the recipe donor; this factory builds the pinned 6.11.2 family.
+# Keep the Qt build tools on the same version as the translation data.
 BuildRequires: qt6-rpm-macros = %{version}
 BuildRequires: qt6-qtbase-devel = %{version}
 # for lrelease
@@ -52,6 +51,7 @@ Provides: %{_qt6}-hr = %{version}-%{release}
 Provides: %{_qt6}-it = %{version}-%{release}
 Provides: %{_qt6}-ja = %{version}-%{release}
 Provides: %{_qt6}-ka = %{version}-%{release}
+Provides: %{_qt6}-kk = %{version}-%{release}
 Provides: %{_qt6}-ko = %{version}-%{release}
 Provides: %{_qt6}-lg = %{version}-%{release}
 Provides: %{_qt6}-lt = %{version}-%{release}
@@ -113,6 +113,7 @@ Provides: %{_qt6}-zh_TW = %{version}-%{release}
 %lang(it) %{_qt6_translationdir}/*_it.qm
 %lang(ja) %{_qt6_translationdir}/*_ja.qm
 %lang(ka) %{_qt6_translationdir}/*_ka.qm
+%lang(kk) %{_qt6_translationdir}/*_kk.qm
 %lang(ko) %{_qt6_translationdir}/*_ko.qm
 %lang(lg) %{_qt6_translationdir}/*_lg.qm
 %lang(lt) %{_qt6_translationdir}/*_lt.qm
@@ -133,6 +134,12 @@ Provides: %{_qt6}-zh_TW = %{version}-%{release}
 
 
 %changelog
+* Sun Dec 13 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 6.12.0-1
+- Update to 6.12.0
+
+* Mon Oct 19 2026 Jan Grulich <jgrulich@redhat.com> - 6.12.0-1
+- 6.12.0
+
 * Fri Aug 21 2026 Jan Grulich <jgrulich@redhat.com> - 6.11.2-1
 - 6.11.2
 

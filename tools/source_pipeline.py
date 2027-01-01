@@ -56,6 +56,10 @@ def digest(path: Path, algorithm: str) -> str:
 # An empty body is transient, so it is retried, and if it persists it is
 # reported as what it is rather than as a digest mismatch.
 FETCH_ATTEMPTS = 3
+# urlopen's timeout only limits silence, so a server that keeps sending a few
+# bytes could hold one package for 50 minutes and stop the full check before it
+# reached the rest (#1704). This bounds the whole of one URL, attempts included.
+FETCH_BUDGET_SECONDS = 900
 # A generated source fetches pinned upstream input and then builds an archive
 # (prefixdevname and gst-thumbnailers also vendor crates). The generator bounds its own network
 # calls and reports an unreachable host with EXIT_UPSTREAM_UNREACHABLE; this
@@ -78,7 +82,11 @@ class ChallengePage(RuntimeError):
     """The server answered an archive URL with an HTML page instead of the file."""
 
 
-class UnavailableSource(RuntimeError):
+class SourceFetchError(RuntimeError):
+    """The primary source could not be fetched from any configured address."""
+
+
+class UnavailableSource(SourceFetchError):
     """The upstream never served an answer: down, timed out, or throttled.
 
     Only a transport-level outage of the primary source is raised as this type
@@ -122,18 +130,31 @@ def describe_body(path: Path, content_type: str) -> str:
     return f"Content-Type: {content_type or 'unknown'}, first 16 bytes: {head.hex()}"
 
 
+def copy_within(response, output, url: str, deadline: float) -> None:
+    """Copy a response body, giving up on the URL once ``deadline`` has passed.
+
+    ``read1`` returns what has arrived; ``read`` would wait for a full block,
+    which a slow enough server never fills in time to check the clock.
+    """
+    while block := response.read1(1024 * 1024):
+        output.write(block)
+        if time.monotonic() > deadline:
+            raise UnavailableSource(f"{url} was still downloading after {FETCH_BUDGET_SECONDS} seconds")
+
+
 def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "utah-packages-source-pipeline/1"})
     last: Exception | None = None
+    deadline = time.monotonic() + FETCH_BUDGET_SECONDS
     for attempt in range(1, FETCH_ATTEMPTS + 1):
         try:
             with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
                 headers = getattr(response, "headers", None)
                 content_type = headers.get_content_type() if headers is not None else ""
-                shutil.copyfileobj(response, output)
+                copy_within(response, output, url, deadline)
             if destination.stat().st_size == 0:
                 raise EmptyDownload(f"{url} returned an empty body")
-            # copyfileobj reads in blocks, so a reply cut off before its
+            # The copy stops at the end of the stream, so a reply cut off before its
             # Content-Length does not raise by itself: what arrived would pass
             # the archive-magic check and fail later as a SHA-512 mismatch,
             # which reads like a re-rolled tarball. A compressed body is
@@ -181,13 +202,19 @@ def fetch_required(url: str, destination: Path, what: str, expected_sha512: str 
         raise RuntimeError(f"{what} could not be fetched: {error}") from error
 
 
-def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: str | None = None) -> str:
+def fetch_with_fallbacks(
+    urls: list[str], destination: Path, expected_sha512: str | None = None, mismatches: list[dict] | None = None
+) -> str:
     """Fetch the upstream source first, falling back on any fetch failure.
 
     A fallback is an availability mirror, never a replacement for integrity:
     the caller still validates the configured SHA-512 (and, where present, the
-    upstream signature/checksum manifest).  A fetched file whose digest is
-    wrong must fail closed rather than quietly trying another source.
+    upstream signature/checksum manifest).
+
+    With ``expected_sha512``, a file with another digest is never returned:
+    the next URL is tried, so only the locked bytes can be accepted. Each one
+    is added to ``mismatches``, because a mismatch can also mean a tampered
+    upstream and a green build must not hide it (utah-packages#1604).
 
     Every URL is tried. The entry is only "unavailable" when every URL failed
     with an outage; if any of them failed permanently (a 404 on the primary,
@@ -198,12 +225,16 @@ def fetch_with_fallbacks(urls: list[str], destination: Path, expected_sha512: st
     for url in urls:
         try:
             fetch(url, destination, expected_sha512=expected_sha512)
+            if expected_sha512 and (actual := digest(destination, "sha512")) != expected_sha512:
+                if mismatches is not None:
+                    mismatches.append({"url": url, "expected": expected_sha512, "actual": actual})
+                raise RuntimeError(f"SHA-512 mismatch: expected {expected_sha512}, got {actual}")
             return url
         except RuntimeError as error:
             all_unavailable = all_unavailable and isinstance(error, UnavailableSource)
             errors.append(f"{url}: {error}")
     message = "all source URLs failed: " + "; ".join(errors)
-    raise UnavailableSource(message) if all_unavailable else RuntimeError(message)
+    raise UnavailableSource(message) if all_unavailable else SourceFetchError(message)
 
 
 def verify_signature(package: dict, target: Path, directory: Path) -> None:
@@ -456,13 +487,15 @@ def main() -> int:
         report: dict[str, object] = {"package": name, "checked_at": datetime.now(UTC).isoformat()}
         if url is not None:
             report["url"] = url
+        mismatches: list[dict] = []
+        infra_failure = False
         try:
             if generate is not None:
                 produced = generate_source(package, target_dir)
                 produced.replace(candidate)
                 resolved_url = f"generated:{generate['script']}"
             else:
-                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected_sha512=expected)
+                resolved_url = fetch_with_fallbacks([url, *fallback_urls], candidate, expected, mismatches)
             actual = digest(candidate, "sha512")
             if actual != expected:
                 raise ValueError(f"SHA-512 mismatch: expected {expected}, got {actual}")
@@ -508,12 +541,23 @@ def main() -> int:
             report.update({"result": "unavailable", "error": str(error)})
             if not full_inventory:
                 succeeded = False
+                infra_failure = True
         except Exception as error:  # Do not replace an accepted source.
             candidate.unlink(missing_ok=True)
             succeeded = False
             report.update({"result": "rejected", "error": str(error)})
+            if not full_inventory and isinstance(error, SourceFetchError):
+                infra_failure = True
+        if mismatches:
+            report["mismatches"] = mismatches
         args.report_dir.mkdir(parents=True, exist_ok=True)
         (args.report_dir / f"{name}.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        if infra_failure:
+            # The build never started, so mark the source fetch failure for
+            # build-stage.yml and bump_gate.py holdable (#1661). A checksum
+            # mismatch on the main source still fails the build and blocks the
+            # merge; the marker only stops the version from being held.
+            (args.report_dir / "infra-failure").write_text("source fetch\n")
         print(json.dumps(report, sort_keys=True))
     if full_inventory:
         report_unavailable(unavailable, args.report_dir)

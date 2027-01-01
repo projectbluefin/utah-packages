@@ -1,7 +1,6 @@
-diff --git a/base/models.py b/base/models.py
-index 8dceb6c..3fbd134 100644
---- a/base/models.py
-+++ b/base/models.py
+diff -up hplip-3.26.10/base/models.py.osh-3.26.6 hplip-3.26.10/base/models.py
+--- hplip-3.26.10/base/models.py.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/base/models.py	2026-12-15 17:56:36.701442456 +0100
 @@ -596,7 +596,7 @@ class ModelData:
                      return self.__cache[model]
                  else:
@@ -11,11 +10,10 @@ index 8dceb6c..3fbd134 100644
                          return self.__cache[hp_model]
                      else:
                          log.debug("%s model not found"%hp_model)
-diff --git a/fax/filters/cdmfax/jetlib.cpp b/fax/filters/cdmfax/jetlib.cpp
-index 88380fe..79677f5 100755
---- a/fax/filters/cdmfax/jetlib.cpp
-+++ b/fax/filters/cdmfax/jetlib.cpp
-@@ -844,7 +844,7 @@ HP_InitFuncPrefix HP_NewStream(HP_SInt32 outBufferMaxSize, unsigned long cookie)
+diff -up hplip-3.26.10/fax/filters/cdmfax/jetlib.cpp.osh-3.26.6 hplip-3.26.10/fax/filters/cdmfax/jetlib.cpp
+--- hplip-3.26.10/fax/filters/cdmfax/jetlib.cpp.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/fax/filters/cdmfax/jetlib.cpp	2026-12-15 17:56:36.701636417 +0100
+@@ -911,7 +911,7 @@ HP_InitFuncPrefix HP_NewStream(HP_SInt32
      pStream = (HP_StreamHandleType) HP_MEMALLOC ((size_t) sizeof(HP_StreamStructType));
      if (pStream)
      {
@@ -24,7 +22,7 @@ index 88380fe..79677f5 100755
          pStream->HP_OutBufferMaxSize = outBufferMaxSize;
          if (pStream->HP_OutBufferMaxSize)
          {                                                         
-@@ -7536,7 +7536,7 @@ HP_StdFuncPrefix HP_M2TIFF_CalcCompression(
+@@ -7603,7 +7603,7 @@ HP_StdFuncPrefix HP_M2TIFF_CalcCompressi
  {
  
      HP_pCharHuge lpfirst;
@@ -33,7 +31,7 @@ index 88380fe..79677f5 100755
      HP_BOOL in_run, FourByteWordPad;
      register HP_UByte count;
      register HP_SInt16 state;
-@@ -7672,13 +7672,13 @@ HP_StdFuncPrefix HP_M2TIFF_Compress(
+@@ -7739,13 +7739,13 @@ HP_StdFuncPrefix HP_M2TIFF_Compress(
      )
  {
      HP_pCharHuge lpfirst;
@@ -49,10 +47,9 @@ index 88380fe..79677f5 100755
      lpfirst = lpBits;
      lpEnd = lpBits + inputLen;
      in_run = FALSE;
-diff --git a/fax/pmlfax.py b/fax/pmlfax.py
-index d85b151..251cc58 100644
---- a/fax/pmlfax.py
-+++ b/fax/pmlfax.py
+diff -up hplip-3.26.10/fax/pmlfax.py.osh-3.26.6 hplip-3.26.10/fax/pmlfax.py
+--- hplip-3.26.10/fax/pmlfax.py.osh-3.26.6	2026-12-15 17:56:36.612114661 +0100
++++ hplip-3.26.10/fax/pmlfax.py	2026-12-15 17:56:36.702469271 +0100
 @@ -172,7 +172,7 @@ class PMLFaxDevice(FaxDevice):
          #return self.setPML(pml.OID_DATE_AND_TIME, p.decode('latin-1'))
  
@@ -62,11 +59,10 @@ index d85b151..251cc58 100644
              self.upload_log_thread = UploadLogThread(self)
              self.upload_log_thread.start()
              return True
-diff --git a/io/mudext/hpmudext.c b/io/mudext/hpmudext.c
-index b11c3b1..aa10dc6 100644
---- a/io/mudext/hpmudext.c
-+++ b/io/mudext/hpmudext.c
-@@ -247,12 +247,12 @@ static PyObject *set_pml(PyObject *self, PyObject *args)
+diff -up hplip-3.26.10/io/mudext/hpmudext.c.osh-3.26.6 hplip-3.26.10/io/mudext/hpmudext.c
+--- hplip-3.26.10/io/mudext/hpmudext.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/io/mudext/hpmudext.c	2026-12-15 17:56:36.702690726 +0100
+@@ -247,12 +247,12 @@ static PyObject *set_pml(PyObject *self,
      if (!PyArg_ParseTuple(args, "iisis#", &dd, &cd, &oid, &type, &data, &data_size))
          return NULL;
  
@@ -85,10 +81,9 @@ index b11c3b1..aa10dc6 100644
  
      Py_BEGIN_ALLOW_THREADS
      result = hpmud_set_pml(dd, cd, oid, type, (void *)data, data_size_asInt, &pml_result);
-diff --git a/ip/xjpg_dec.c b/ip/xjpg_dec.c
-index cb855fb..7826466 100644
---- a/ip/xjpg_dec.c
-+++ b/ip/xjpg_dec.c
+diff -up hplip-3.26.10/ip/xjpg_dec.c.osh-3.26.6 hplip-3.26.10/ip/xjpg_dec.c
+--- hplip-3.26.10/ip/xjpg_dec.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/ip/xjpg_dec.c	2026-12-15 17:56:36.702846999 +0100
 @@ -1490,8 +1490,8 @@ static void calc_table (
          while (TRUE) {
              do {
@@ -100,10 +95,9 @@ index cb855fb..7826466 100644
                  break;   /* all done */
              do {              /* Shift next code to expand prefix */
                  code <<= 1;
-diff --git a/pcard/ptest.c b/pcard/ptest.c
-index 8aba73c..9f271f6 100644
---- a/pcard/ptest.c
-+++ b/pcard/ptest.c
+diff -up hplip-3.26.10/pcard/ptest.c.osh-3.26.6 hplip-3.26.10/pcard/ptest.c
+--- hplip-3.26.10/pcard/ptest.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/pcard/ptest.c	2026-12-15 17:56:36.703065819 +0100
 @@ -340,12 +340,15 @@ int main(int argc, char *argv[])
        {
        case 'c':
@@ -120,11 +114,10 @@ index 8aba73c..9f271f6 100644
           break;
        case 'v':
           verbose++;
-diff --git a/prnt/cupsext/cupsext.c b/prnt/cupsext/cupsext.c
-index 79c6ff1..e687be0 100644
---- a/prnt/cupsext/cupsext.c
-+++ b/prnt/cupsext/cupsext.c
-@@ -822,7 +822,7 @@ PyObject *getFaxModemAttributes(PyObject *self, PyObject *args)
+diff -up hplip-3.26.10/prnt/cupsext/cupsext.c.osh-3.26.6 hplip-3.26.10/prnt/cupsext/cupsext.c
+--- hplip-3.26.10/prnt/cupsext/cupsext.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/cupsext/cupsext.c	2026-12-15 17:56:36.703191475 +0100
+@@ -827,7 +827,7 @@ PyObject *getFaxModemAttributes(PyObject
      ipp_t *response = NULL;       /* IPP response object */
      ipp_attribute_t *attr = NULL; /* Current IPP attribute */
      attr_t *attr_list = NULL;
@@ -133,7 +126,7 @@ index 79c6ff1..e687be0 100644
      PyObject *pyval;
      int attr_count = 0;
      int index = 0;
-@@ -931,7 +931,7 @@ PyObject *getStatusAttributes(PyObject *self, PyObject *args)
+@@ -1004,7 +1004,7 @@ PyObject *getStatusAttributes(PyObject *
      ipp_t *response = NULL;       /* IPP response object */
      ipp_attribute_t *attr = NULL; /* Current IPP attribute */
      attr_t *attr_list = NULL;
@@ -142,44 +135,9 @@ index 79c6ff1..e687be0 100644
      PyObject *pyval;
      int attr_count = 0;
      int index = 0;
-diff --git a/prnt/hpcups/Halftoner.cpp b/prnt/hpcups/Halftoner.cpp
-index 85b9baf..12e6208 100644
---- a/prnt/hpcups/Halftoner.cpp
-+++ b/prnt/hpcups/Halftoner.cpp
-@@ -89,6 +89,9 @@ Halftoner::Halftoner
-     int j,k,PlaneSize;
-     originalKData = NULL;
- 
-+    memset(ErrBuff, 0, sizeof(ErrBuff));
-+    memset(ColorPlane, 0, sizeof(ColorPlane));
-+
-     StartPlane = K;       // most common case
- 
-     if (ColorPlaneCount == 3)     // CMY pen
-diff --git a/prnt/hpcups/Scaler.cpp b/prnt/hpcups/Scaler.cpp
-index 11192da..b51907b 100644
---- a/prnt/hpcups/Scaler.cpp
-+++ b/prnt/hpcups/Scaler.cpp
-@@ -40,7 +40,6 @@ Scaler::Scaler(unsigned int inputwidth, unsigned int numerator,
- {
- 
-     iInputWidth = inputwidth;
--    rowremainder = remainder;
-     NumInks = iNumInks;
-     vip = bVIP;
- 
-@@ -54,6 +53,7 @@ Scaler::Scaler(unsigned int inputwidth, unsigned int numerator,
-     float rem = ScaleFactor - (float)factor;
-     rem *= 1000;
-     remainder = (int)rem;
-+    rowremainder = remainder;
- 
-     iOutputWidth = (int) (((float)iInputWidth / (float)denominator) *
-                           (float)numerator);
-diff --git a/prnt/hpcups/genPCLm.cpp b/prnt/hpcups/genPCLm.cpp
-index c505679..99eb8c6 100644
---- a/prnt/hpcups/genPCLm.cpp
-+++ b/prnt/hpcups/genPCLm.cpp
+diff -up hplip-3.26.10/prnt/hpcups/genPCLm.cpp.osh-3.26.6 hplip-3.26.10/prnt/hpcups/genPCLm.cpp
+--- hplip-3.26.10/prnt/hpcups/genPCLm.cpp.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpcups/genPCLm.cpp	2026-12-15 17:56:36.703576727 +0100
 @@ -1243,10 +1243,15 @@ void PCLmGenerator::writeJobTicket()
  	char duplex[256];
  	char colorthemes[256];
@@ -196,7 +154,7 @@ index c505679..99eb8c6 100644
  
  	snprintf(pOutStr,OUT_STR_SIZE,"%%  genPCLm (Ver: %f)\n",PCLM_Ver); writeStr2OutBuff(pOutStr);
  	snprintf(pOutStr,OUT_STR_SIZE,"%%============= Job Ticket =============\n"); writeStr2OutBuff(pOutStr);
-@@ -1639,8 +1644,10 @@ int  PCLmGenerator::StartPage(PCLmPageSetup *PCLmPageContent, void **pOutBuffer,
+@@ -1639,8 +1644,10 @@ int  PCLmGenerator::StartPage(PCLmPageSe
  
  	}
  
@@ -208,10 +166,41 @@ index c505679..99eb8c6 100644
  
  	currStripHeight=PCLmPageContent->stripHeight;
  	if(!currStripHeight)
-diff --git a/prnt/hpijs/halftoner.cpp b/prnt/hpijs/halftoner.cpp
-index e98399c..bbc0fa1 100644
---- a/prnt/hpijs/halftoner.cpp
-+++ b/prnt/hpijs/halftoner.cpp
+diff -up hplip-3.26.10/prnt/hpcups/Halftoner.cpp.osh-3.26.6 hplip-3.26.10/prnt/hpcups/Halftoner.cpp
+--- hplip-3.26.10/prnt/hpcups/Halftoner.cpp.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpcups/Halftoner.cpp	2026-12-15 17:56:36.703353639 +0100
+@@ -89,6 +89,9 @@ Halftoner::Halftoner
+     int j,k,PlaneSize;
+     originalKData = NULL;
+ 
++    memset(ErrBuff, 0, sizeof(ErrBuff));
++    memset(ColorPlane, 0, sizeof(ColorPlane));
++
+     StartPlane = K;       // most common case
+ 
+     if (ColorPlaneCount == 3)     // CMY pen
+diff -up hplip-3.26.10/prnt/hpcups/Scaler.cpp.osh-3.26.6 hplip-3.26.10/prnt/hpcups/Scaler.cpp
+--- hplip-3.26.10/prnt/hpcups/Scaler.cpp.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpcups/Scaler.cpp	2026-12-15 17:56:36.703462633 +0100
+@@ -40,7 +40,6 @@ Scaler::Scaler(unsigned int inputwidth,
+ {
+ 
+     iInputWidth = inputwidth;
+-    rowremainder = remainder;
+     NumInks = iNumInks;
+     vip = bVIP;
+ 
+@@ -54,6 +53,7 @@ Scaler::Scaler(unsigned int inputwidth,
+     float rem = ScaleFactor - (float)factor;
+     rem *= 1000;
+     remainder = (int)rem;
++    rowremainder = remainder;
+ 
+     iOutputWidth = (int) (((float)iInputWidth / (float)denominator) *
+                           (float)numerator);
+diff -up hplip-3.26.10/prnt/hpijs/halftoner.cpp.osh-3.26.6 hplip-3.26.10/prnt/hpijs/halftoner.cpp
+--- hplip-3.26.10/prnt/hpijs/halftoner.cpp.osh-3.26.6	2026-11-12 10:33:18.000000000 +0100
++++ hplip-3.26.10/prnt/hpijs/halftoner.cpp	2026-12-15 17:56:36.703740023 +0100
 @@ -93,6 +93,9 @@ Halftoner::Halftoner
      int j,k,PlaneSize;
      constructor_error = NO_ERROR;
@@ -222,20 +211,19 @@ index e98399c..bbc0fa1 100644
      StartPlane = K;       // most common case
  
      if (ColorPlaneCount == 3)     // CMY pen
-diff --git a/prnt/hpps/hppsfilter.c b/prnt/hpps/hppsfilter.c
-index 4e54015..2ac4752 100644
---- a/prnt/hpps/hppsfilter.c
-+++ b/prnt/hpps/hppsfilter.c
-@@ -82,7 +82,7 @@ static void open_dbg_outfile(char* szjob_id)
-     if (g_savepsfile & SAVE_PS_FILE)
-     {
-         char    sfile_name[FILE_NAME_SIZE] = {0};
+diff -up hplip-3.26.10/prnt/hpps/hppsfilter.c.osh-3.26.6 hplip-3.26.10/prnt/hpps/hppsfilter.c
+--- hplip-3.26.10/prnt/hpps/hppsfilter.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpps/hppsfilter.c	2026-12-15 17:57:56.485610544 +0100
+@@ -100,7 +100,7 @@ static void open_dbg_outfile(char* szjob
+             return;
+         }
+ 
 -        sprintf(sfile_name, "%s/%s_%s.out", DBG_TMP_FOLDER,DBG_PSFILE, szjob_id);
 +        snprintf(sfile_name, sizeof(sfile_name), "%s/%s_%s.out", DBG_TMP_FOLDER,DBG_PSFILE, szjob_id);
          g_fp_outdbgps= fopen(sfile_name, "w");
-         chmod(sfile_name, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-     }
-@@ -215,6 +215,12 @@ static char * GetPPDValues()
+         if (g_fp_outdbgps != NULL)
+             fchmod(fileno(g_fp_outdbgps), S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+@@ -228,6 +228,12 @@ static char * GetPPDValues()
          fseek(file_pointer, 0L, SEEK_END );
          count = ftell(file_pointer);
          fseek(file_pointer, 0L, SEEK_SET );
@@ -248,11 +236,10 @@ index 4e54015..2ac4752 100644
          /* Alloacting memory for PPD content + NUL terminator */
          bytes = (char *)malloc(count + 1);
          if(!bytes)
-diff --git a/prnt/hpps/psbooklet.c b/prnt/hpps/psbooklet.c
-index 3d10bfb..2e237dc 100644
---- a/prnt/hpps/psbooklet.c
-+++ b/prnt/hpps/psbooklet.c
-@@ -248,10 +248,10 @@ void PS_Booklet_Order_Wrapper(char *inputfile, char *outputfile, int order, int
+diff -up hplip-3.26.10/prnt/hpps/psbooklet.c.osh-3.26.6 hplip-3.26.10/prnt/hpps/psbooklet.c
+--- hplip-3.26.10/prnt/hpps/psbooklet.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/prnt/hpps/psbooklet.c	2026-12-15 17:56:36.704055164 +0100
+@@ -248,10 +248,10 @@ void PS_Booklet_Order_Wrapper(char *inpu
  
  void PS_Nup_Wrapper(char *inputfile, char *outputfile, char *papersize, int nupnumber)
  {
@@ -265,11 +252,10 @@ index 3d10bfb..2e237dc 100644
     double uscale = 0;				/* user supplied scale */
     double ppwid, pphgt;				/* paper dimensions */
     double margin, border;			/* paper & page margins */
-diff --git a/protocol/hp_ipp.c b/protocol/hp_ipp.c
-index d48cff0..0788edb 100644
---- a/protocol/hp_ipp.c
-+++ b/protocol/hp_ipp.c
-@@ -1051,7 +1051,7 @@ abort:
+diff -up hplip-3.26.10/protocol/hp_ipp.c.osh-3.26.6 hplip-3.26.10/protocol/hp_ipp.c
+--- hplip-3.26.10/protocol/hp_ipp.c.osh-3.26.6	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/protocol/hp_ipp.c	2026-12-15 17:56:36.704168567 +0100
+@@ -1069,7 +1069,7 @@ abort:
  enum HPMUD_RESULT sendUSBFileRequest(char *buf, int size, int fileHandle,raw_ipp *responseptr, char *device_uri)
  {
      HPMUD_DEVICE hd = 0;
@@ -278,7 +264,7 @@ index d48cff0..0788edb 100644
      enum HPMUD_RESULT stat = HPMUD_R_OK;
      int device_already_open = 0;
      char fileData[4096] = {0};
-@@ -1527,10 +1527,10 @@ ipp_t *usbDoFileRequest(ipp_t *request, int iFileHandle,char *device_uri, const
+@@ -1616,10 +1616,10 @@ ipp_t *usbDoFileRequest(ipp_t *request,
      int bytes = 0;
  
      HPMUD_DEVICE hd = 0;
@@ -291,38 +277,11 @@ index d48cff0..0788edb 100644
  
      /* Open hp device. */
      if ((stat = hpmud_open_device(device_uri, HPMUD_RAW_MODE, &hd)) != HPMUD_R_OK)
-diff --git a/scan/sane/bb_ledm.c b/scan/sane/bb_ledm.c
-index 43d0623..fe2ad20 100644
---- a/scan/sane/bb_ledm.c
-+++ b/scan/sane/bb_ledm.c
-@@ -1066,18 +1066,18 @@ bugout:
- int get_size(struct ledm_session* ps)
- {
-   struct bb_ledm_session *pbb = ps->bb_session;
--  char buffer[7];
-+  char buffer[8];
-   int i=0, tmo=50, len;
- 
-   if(ps->currentResolution >= 1200) tmo *= 5;
--  
-+
-   while(i < 7)
--  { 
-+  {
-     if(http_read_size(pbb->http_handle, buffer+i, 1, tmo, &len) == 2) return 0;
-     if( i && *(buffer+i) == '\n' && *(buffer+i-1) == '\r') break;
-     i++;
-   }
--  *(buffer+i+1)='\0';
-+  *(buffer+i)='\0';
-   return strtol(buffer, NULL, 16);
- }
- 
-diff --git a/scan/sane/common.c b/scan/sane/common.c
-index 3144fcf..b100095 100755
---- a/scan/sane/common.c
-+++ b/scan/sane/common.c
-@@ -287,7 +287,7 @@ char* __attribute__ ((visibility ("hidden"))) itoa(int value, char* str, int rad
+diff -up hplip-3.26.10/scan/sane/bb_ledm.c.osh-3.26.6 hplip-3.26.10/scan/sane/bb_ledm.c
+diff -up hplip-3.26.10/scan/sane/common.c.osh-3.26.6 hplip-3.26.10/scan/sane/common.c
+--- hplip-3.26.10/scan/sane/common.c.osh-3.26.6	2026-11-12 10:33:03.000000000 +0100
++++ hplip-3.26.10/scan/sane/common.c	2026-12-15 17:56:36.704532429 +0100
+@@ -287,7 +287,7 @@ char* __attribute__ ((visibility ("hidde
    } while (v);
    if (neg)
      str[n++] = '-';
@@ -331,11 +290,10 @@ index 3144fcf..b100095 100755
   
    for (p = str, q = p + (n-1); p < q; ++p, --q)
      c = *p, *p = *q, *q = c;
-diff --git a/scan/sane/ledm.c b/scan/sane/ledm.c
-index aa68dda..2187f2a 100644
---- a/scan/sane/ledm.c
-+++ b/scan/sane/ledm.c
-@@ -472,11 +472,11 @@ const SANE_Option_Descriptor *ledm_get_option_descriptor(SANE_Handle handle, SAN
+diff -up hplip-3.26.10/scan/sane/ledm.c.osh-3.26.6 hplip-3.26.10/scan/sane/ledm.c
+--- hplip-3.26.10/scan/sane/ledm.c.osh-3.26.6	2026-12-15 17:56:36.643095448 +0100
++++ hplip-3.26.10/scan/sane/ledm.c	2026-12-15 17:56:36.704626546 +0100
+@@ -472,11 +472,11 @@ const SANE_Option_Descriptor *ledm_get_o
  {
    struct ledm_session *ps = (struct ledm_session *)handle;
  
@@ -349,11 +307,10 @@ index aa68dda..2187f2a 100644
    return &ps->option[option];
  } /* ledm_get_option_descriptor */
  
-diff --git a/scan/sane/marvell.c b/scan/sane/marvell.c
-index a6da95f..3cb6aa0 100644
---- a/scan/sane/marvell.c
-+++ b/scan/sane/marvell.c
-@@ -570,11 +570,11 @@ const SANE_Option_Descriptor *marvell_get_option_descriptor(SANE_Handle handle,
+diff -up hplip-3.26.10/scan/sane/marvell.c.osh-3.26.6 hplip-3.26.10/scan/sane/marvell.c
+--- hplip-3.26.10/scan/sane/marvell.c.osh-3.26.6	2026-12-15 17:56:36.681770191 +0100
++++ hplip-3.26.10/scan/sane/marvell.c	2026-12-15 17:56:36.704751590 +0100
+@@ -570,11 +570,11 @@ const SANE_Option_Descriptor *marvell_ge
  {
     struct marvell_session *ps = (struct marvell_session *)handle;
  
@@ -367,11 +324,10 @@ index a6da95f..3cb6aa0 100644
     return &ps->option[option];
  }
  
-diff --git a/scan/sane/sclpml.c b/scan/sane/sclpml.c
-index 829597b..487d757 100644
---- a/scan/sane/sclpml.c
-+++ b/scan/sane/sclpml.c
-@@ -2152,13 +2152,13 @@ const SANE_Option_Descriptor * sclpml_get_option_descriptor(SANE_Handle handle,
+diff -up hplip-3.26.10/scan/sane/sclpml.c.osh-3.26.6 hplip-3.26.10/scan/sane/sclpml.c
+--- hplip-3.26.10/scan/sane/sclpml.c.osh-3.26.6	2026-12-15 17:56:36.643553848 +0100
++++ hplip-3.26.10/scan/sane/sclpml.c	2026-12-15 17:56:36.704937038 +0100
+@@ -2152,13 +2152,13 @@ const SANE_Option_Descriptor * sclpml_ge
  {
      hpaioScanner_t hpaio = ( hpaioScanner_t ) handle;
  
@@ -387,7 +343,7 @@ index 829597b..487d757 100644
      return &hpaio->option[option];
  }
  
-@@ -2932,7 +2932,7 @@ SANE_Status sclpml_read(SANE_Handle handle, SANE_Byte *data, SANE_Int maxLength,
+@@ -2932,7 +2932,7 @@ SANE_Status sclpml_read(SANE_Handle hand
      DWORD dwInputUsed, dwInputNextPos;
      DWORD dwOutputAvail = maxLength;
      LPBYTE pbOutputBuf = data;
@@ -396,11 +352,10 @@ index 829597b..487d757 100644
      WORD wResult;
  
      if (hpaio->user_cancel)  {
-diff --git a/scan/sane/soap.c b/scan/sane/soap.c
-index 143fe65..15dbb3b 100644
---- a/scan/sane/soap.c
-+++ b/scan/sane/soap.c
-@@ -531,11 +531,11 @@ const SANE_Option_Descriptor *soap_get_option_descriptor(SANE_Handle handle, SAN
+diff -up hplip-3.26.10/scan/sane/soap.c.osh-3.26.6 hplip-3.26.10/scan/sane/soap.c
+--- hplip-3.26.10/scan/sane/soap.c.osh-3.26.6	2026-12-15 17:56:36.681934750 +0100
++++ hplip-3.26.10/scan/sane/soap.c	2026-12-15 17:56:36.705160317 +0100
+@@ -531,11 +531,11 @@ const SANE_Option_Descriptor *soap_get_o
  {
     struct soap_session *ps = (struct soap_session *)handle;
  
@@ -414,11 +369,10 @@ index 143fe65..15dbb3b 100644
     return &ps->option[option];
  } /* soap_get_option_descriptor */
  
-diff --git a/scan/sane/soapht.c b/scan/sane/soapht.c
-index b9d8f41..b093c64 100644
---- a/scan/sane/soapht.c
-+++ b/scan/sane/soapht.c
-@@ -566,11 +566,11 @@ const SANE_Option_Descriptor *soapht_get_option_descriptor(SANE_Handle handle, S
+diff -up hplip-3.26.10/scan/sane/soapht.c.osh-3.26.6 hplip-3.26.10/scan/sane/soapht.c
+--- hplip-3.26.10/scan/sane/soapht.c.osh-3.26.6	2026-12-15 17:56:36.682106021 +0100
++++ hplip-3.26.10/scan/sane/soapht.c	2026-12-15 17:56:36.705291783 +0100
+@@ -566,11 +566,11 @@ const SANE_Option_Descriptor *soapht_get
  {
     struct soap_session *ps = (struct soap_session *)handle;
  
@@ -432,11 +386,10 @@ index b9d8f41..b093c64 100644
     return &ps->option[option];
  } /* soapht_get_option_descriptor */
  
-diff --git a/scan/scanext/scanext.c b/scan/scanext/scanext.c
-index f1d7b7b..cb34064 100755
---- a/scan/scanext/scanext.c
-+++ b/scan/scanext/scanext.c
-@@ -402,9 +402,9 @@ static PyObject *getOption (_ScanDevice * self, PyObject * args)
+diff -up hplip-3.26.10/scan/scanext/scanext.c.osh-3.26.6 hplip-3.26.10/scan/scanext/scanext.c
+--- hplip-3.26.10/scan/scanext/scanext.c.osh-3.26.6	2026-12-15 17:56:36.630100093 +0100
++++ hplip-3.26.10/scan/scanext/scanext.c	2026-12-15 17:56:36.705419252 +0100
+@@ -402,9 +402,9 @@ static PyObject *getOption (_ScanDevice
  
  static PyObject *setOption (_ScanDevice * self, PyObject * args)
  {
@@ -448,11 +401,10 @@ index f1d7b7b..cb34064 100755
      PyObject *value;
      int n;
      multipick = 1;
-diff --git a/upgrade.py b/upgrade.py
-index a3ea6b1..86455dd 100755
---- a/upgrade.py
-+++ b/upgrade.py
-@@ -178,7 +178,7 @@ def download_hplip_installer(path_to_download, hplip_version):
+diff -up hplip-3.26.10/upgrade.py.osh-3.26.6 hplip-3.26.10/upgrade.py
+--- hplip-3.26.10/upgrade.py.osh-3.26.6	2026-11-12 10:33:03.000000000 +0100
++++ hplip-3.26.10/upgrade.py	2026-12-15 17:56:36.705521303 +0100
+@@ -178,7 +178,7 @@ def download_hplip_installer(path_to_dow
      log.info("")
  
      if not os.path.exists(hplip_digsig):
