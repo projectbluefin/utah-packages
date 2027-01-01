@@ -2,7 +2,7 @@
 # input-remapper (projectbluefin/utah#1222).
 #
 # Written from Dakota's bluefin/kanata.bst (projectbluefin/dakota bf271777):
-# the v1.12.0 tag, built with cargo offline from the crates its Cargo.lock pins
+# the upstream tag, built with cargo offline from the crates its Cargo.lock pins
 # (vendored by tools/generated_sources.py; Hummingbird ships no Rust crate
 # RPMs), and the element's files at the element's paths: the binary, its docs
 # and minimal example, kanata.service, and 80-kanata.preset.
@@ -14,7 +14,7 @@
 # rule and the uinput module load from its ydotool element, which the element
 # depends on, so this package requires ydotool too.
 Name:           kanata
-Version:        1.12.0
+Version:        1.13.0
 Release:        1%{?dist}
 Summary:        Software keyboard remapper with multiple layers and advanced actions
 
@@ -35,9 +35,10 @@ Summary:        Software keyboard remapper with multiple layers and advanced act
 # MIT OR Zlib OR Apache-2.0
 # MPL-2.0
 # Unlicense OR MIT
+# Zlib
 # Zlib OR Apache-2.0 OR MIT
 # LICENSE.dependencies contains a full license breakdown
-License:        LGPL-3.0-only AND (0BSD OR MIT OR Apache-2.0) AND Apache-2.0 AND (Apache-2.0 OR BSL-1.0) AND (Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND BSL-1.0 AND ISC AND MIT AND (MIT OR Zlib OR Apache-2.0) AND MPL-2.0 AND (Unlicense OR MIT) AND (Zlib OR Apache-2.0 OR MIT)
+License:        LGPL-3.0-only AND (0BSD OR MIT OR Apache-2.0) AND Apache-2.0 AND (Apache-2.0 OR BSL-1.0) AND (Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND BSL-1.0 AND ISC AND MIT AND (MIT OR Zlib OR Apache-2.0) AND MPL-2.0 AND (Unlicense OR MIT) AND Zlib AND (Zlib OR Apache-2.0 OR MIT)
 URL:            https://github.com/jtroo/kanata
 Source0:        kanata-%{version}-vendored.tar.xz
 Source1:        kanata.service
@@ -47,6 +48,7 @@ ExclusiveArch:  %{rust_arches}
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  gcc
+BuildRequires:  pkgconfig(libudev)
 BuildRequires:  systemd-rpm-macros
 
 Requires:       ydotool

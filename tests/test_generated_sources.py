@@ -304,11 +304,13 @@ class SevenZipTransformTests(unittest.TestCase):
             self.assertNotIn("comment", member.pax_headers)
 
     def test_metadata_names_the_recipe_source_and_pinned_input(self):
-        metadata = generated_sources.metadata_for("7zip", ROOT / "packages" / "7zip")
-        self.assertEqual(metadata["filename"], "7zip-26.05.tar.xz")
-        self.assertIn("ip7z/7zip/archive/26.05/7zip-26.05.tar.gz", metadata["generate"]["input"])
-        self.assertIn("26.05", generated_sources.SEVENZIP_INPUT_SHA512)
-        spec = (ROOT / "packages" / "7zip" / "7zip.spec").read_text()
+        package_dir = ROOT / "packages" / "7zip"
+        metadata = generated_sources.metadata_for("7zip", package_dir)
+        version = generated_sources.spec_version(package_dir, "7zip.spec")
+        self.assertEqual(metadata["filename"], f"7zip-{version}.tar.xz")
+        self.assertIn(f"ip7z/7zip/archive/{version}/7zip-{version}.tar.gz", metadata["generate"]["input"])
+        self.assertIn(version, generated_sources.SEVENZIP_INPUT_SHA512)
+        spec = (package_dir / "7zip.spec").read_text()
         self.assertIn("Source:         %{name}-%{version}.tar.xz", spec)
 
 
@@ -472,11 +474,14 @@ class HypervToolsTransformTests(unittest.TestCase):
             generated_sources._hyperv_transform(lzma.compress(raw.getvalue(), format=lzma.FORMAT_XZ), self.VERSION)
 
     def test_metadata_names_the_recipe_source_and_pinned_input(self):
-        metadata = generated_sources.metadata_for("hyperv-daemons", ROOT / "packages" / "hyperv-daemons")
-        self.assertEqual(metadata["filename"], "tools-hv-7.3.1.tar.xz")
-        self.assertIn("cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.1.tar.xz", metadata["generate"]["input"])
-        self.assertIn("7.3.1", generated_sources.HYPERV_KERNEL_INPUT_SHA512)
-        spec = (ROOT / "packages" / "hyperv-daemons" / "hyperv-daemons.spec").read_text()
+        package_dir = ROOT / "packages" / "hyperv-daemons"
+        metadata = generated_sources.metadata_for("hyperv-daemons", package_dir)
+        version = generated_sources.spec_version(package_dir, "hyperv-daemons.spec")
+        major = version.split(".")[0]
+        self.assertEqual(metadata["filename"], f"tools-hv-{version}.tar.xz")
+        self.assertIn(f"cdn.kernel.org/pub/linux/kernel/v{major}.x/linux-{version}.tar.xz", metadata["generate"]["input"])
+        self.assertIn(version, generated_sources.HYPERV_KERNEL_INPUT_SHA512)
+        spec = (package_dir / "hyperv-daemons.spec").read_text()
         self.assertIn("Source0:  tools-hv-%{version}.tar.xz", spec)
 
 

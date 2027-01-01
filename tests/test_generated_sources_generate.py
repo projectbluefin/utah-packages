@@ -712,9 +712,12 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         self.assertEqual(list(self.out_dir.iterdir()), [])
 
     def test_metadata_pins_the_tag_commit_of_the_carried_recipes(self):
-        slirp = generated_sources.metadata_for("libslirp", ROOT / "packages" / "libslirp")
-        self.assertEqual(slirp["filename"], "libslirp-4.9.6.tar.xz")
-        self.assertIn("392af90207fc51dd9f9044ee9b1f963f3c851c2c", slirp["generate"]["input"])
+        package_dir = ROOT / "packages" / "libslirp"
+        version = generated_sources.spec_version(package_dir, "libslirp.spec")
+        commit = generated_sources.GIT_ARCHIVE_SOURCES["libslirp"]["commits"][version]
+        slirp = generated_sources.metadata_for("libslirp", package_dir)
+        self.assertEqual(slirp["filename"], f"libslirp-{version}.tar.xz")
+        self.assertIn(f"tag v{version} (commit {commit})", slirp["generate"]["input"])
         rtmp = generated_sources.metadata_for("rtmpdump", ROOT / "packages" / "rtmpdump")
         self.assertEqual(rtmp["filename"], "rtmpdump-2.6.tar.gz")
         self.assertIn("git.ffmpeg.org/rtmpdump.git tag v2.6", rtmp["generate"]["input"])

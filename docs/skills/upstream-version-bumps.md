@@ -162,13 +162,22 @@ the reference when Fedora has one. Seen so far:
   `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
   tracking issue each day (#1716); it applies nothing, so move them by hand:
   freerdp sat at 3.32.2 through two security releases (#1715), and hplip sat
-  at 3.26.6 through HP's December fixes (#1716). Re-import with
-  `tools/import_rawhide.py
-  <name> --replace`, pin the new input SHA-512 in
-  `tools/generated_sources_archives.py`, and generate twice to confirm the
-  digest equals Fedora's `sources` line.
-  Move the version inside the lock's `generate.input` and `generate.method`
-  too: they record what the source was made from, and no build reads them.
+  at 3.26.6 through HP's December fixes (#1716). Use
+  `tools/import_rawhide.py <name> --replace` for recipes without local
+  changes. Preserve Utah's edits when bumping a locally adapted spec. Pin the
+  new archive digest or tag commit in the generator and generate twice to
+  confirm the two output digests match. If the Utah generator uses a
+  different archive format or compression settings, compare the unpacked
+  files with Fedora's archive after checking Fedora's digest. Pin the Utah
+  output digest in both the source lock and the recipe's `sources` manifest.
+  For a Dakota-only update, start with the release recorded in
+  `config/dakota-elements.tsv`
+  and pin the upstream archive digest or the commit behind its tag. For
+  vendored Rust sources, check the new dependency list for native build
+  requirements. Kanata's controller support, for example, needs
+  `pkgconfig(libudev)`.
+  Refresh the lock's `generate.input` and `generate.method` from the
+  generator metadata so they describe the new pinned input and output.
   `tests/test_generated_sources.py` compares them with the resolver.
   `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a

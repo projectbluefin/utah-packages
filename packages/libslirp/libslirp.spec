@@ -1,5 +1,5 @@
 Name:           libslirp
-Version:        4.9.6
+Version:        4.9.7
 Release:        1%{?dist}
 Summary:        A general purpose TCP-IP emulator
 
