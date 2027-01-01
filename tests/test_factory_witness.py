@@ -218,9 +218,9 @@ class FactoryWitnessTests(unittest.TestCase):
         # Same cosign release and checksum as canary.yml and publish-repository.yml.
         for path in (PUBLISH, WORKFLOWS / "canary.yml"):
             with self.subTest(path=path.name):
-                self.assertIn("cosign/releases/download/v2.4.1/cosign-linux-amd64", path.read_text())
-        self.assertIn("cosign/releases/download/v2.4.1/cosign-linux-amd64", script)
-        self.assertIn("8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b", script)
+                self.assertIn("cosign/releases/download/v3.1.7/cosign-linux-amd64", path.read_text())
+        self.assertIn("cosign/releases/download/v3.1.7/cosign-linux-amd64", script)
+        self.assertIn("51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe", script)
         self.assertIn("signer_ref", action["inputs"])
 
     def test_the_load_action_pins_the_signer_to_main_on_main(self) -> None:
