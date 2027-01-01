@@ -1,0 +1,79 @@
+name: Check backup download addresses
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 1 * * 3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-backups
+  cancel-in-progress: false
+
+jobs:
+  # Builds try a backup only when the main address fails, so a dead backup stays
+  # hidden until it is needed (#1604). Addresses are checked one at a time,
+  # because most of them are on one host.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Download every backup and compare it with its lock
+        # Below the job limit, so a slow run still uploads what it found.
+        timeout-minutes: 90
+        run: python3 tools/check_backups.py check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: check-backups-report
+          path: reports/check-backups
+          if-no-files-found: ignore
+
+  # Separate from `check`, so the job that downloads files holds no write token.
+  # `always()`: a run stopped at its time limit still has findings to report.
+  report:
+    needs: check
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.check.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: check-backups-report
+          path: reports/check-backups
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Backup check: backup downloads that no longer work"
+          number=$(gh issue list -R "$REPOSITORY" --state open --limit 50 \
+            --search "in:title \"$title\"" --json number,title,author \
+            --jq ".[] | select(.title == \"$title\" and .author.is_bot) | .number" | head -n1)
+          previous=()
+          if [ -n "$number" ]; then
+            gh issue view "$number" -R "$REPOSITORY" --json body --jq .body > previous.md
+            previous=(--previous previous.md)
+          fi
+          action=$(python3 tools/check_backups.py report \
+            --run-url "$RUN_URL" --output report.md "${previous[@]}")
+          echo "action: $action"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          case "$action" in
+            open) gh issue create -R "$REPOSITORY" --title "$title" --body-file report.md ;;
+            update) gh issue edit "$number" -R "$REPOSITORY" --body-file report.md ;;
+            comment)
+              gh issue edit "$number" -R "$REPOSITORY" --body-file report.md
+              gh issue comment "$number" -R "$REPOSITORY" --body "The list changed: $RUN_URL. The description above is up to date."
+              ;;
+            close) gh issue close "$number" -R "$REPOSITORY" --comment "Every backup address serves the recorded file again: $RUN_URL." ;;
+          esac

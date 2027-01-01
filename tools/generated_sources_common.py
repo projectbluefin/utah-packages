@@ -160,7 +160,7 @@ SEVENZIP_INPUT_SHA512 = {
 }
 
 HPLIP_INPUT_SHA512 = {
-    "3.26.6": "1bebae77c6a71029647e391b743dae1b52b0e4ea7ff4a728fbf592160f9f8607e0196d8045189b1f032654d1e9724de464bf9ad2c79c553c4d6ffe9af7d3c5fa",
+    "3.26.10": "037779209c5dced850cbdc6ba592322034d947adadbb8f63ee274bc0e4ddc311bea2c0a07f8bc9abc99d4ee0a742f17def9e7d3ad34a75b989dfc2f17c43c6aa",
 }
 
 # Commit -> SHA-512 of every file taken from it. A commit is immutable, but
