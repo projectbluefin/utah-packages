@@ -10,7 +10,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/ip7z/7zip/archive/26.05/7zip-26.05.tar.gz (sha512-pinned)",
         "method": "remove the RAR handler, codecs, crypto and unRarLicense.txt (unRAR license restriction, per strip-rar-support.sh) from the upstream release and repack deterministically as 7zip-26.05.tar.xz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/17875"
     },
     {
       "name": "ImageMagick",
@@ -20,7 +21,8 @@
       "sha512": "de7199d525d65a029a0d088b1df3361cd2b9e958c076e9e15d2b7e9879b7486f0c285e66e544de3adb219b20cf4692538139f1b0cc7f31773cabf52e5d4ed8de",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/ImageMagick/ImageMagick-7.1.2-34.tar.xz/sha512/de7199d525d65a029a0d088b1df3361cd2b9e958c076e9e15d2b7e9879b7486f0c285e66e544de3adb219b20cf4692538139f1b0cc7f31773cabf52e5d4ed8de/ImageMagick-7.1.2-34.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/328484"
     },
     {
       "name": "LCEVCdec",
@@ -37,7 +39,8 @@
       "sha512": "9333bc667c8e68a3572c336d3e2ecda82c5987e7feecb6ceb4e1df7dc7291747ffe66f6d3e01b121946ba4e2b1be95295c030d2754a5ae1cd638cffc8213141a",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/LibRaw/LibRaw-0.22.2.tar.gz/sha512/9333bc667c8e68a3572c336d3e2ecda82c5987e7feecb6ceb4e1df7dc7291747ffe66f6d3e01b121946ba4e2b1be95295c030d2754a5ae1cd638cffc8213141a/LibRaw-0.22.2.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/1709"
     },
     {
       "name": "ModemManager",
@@ -83,7 +86,8 @@
       "version": "1.4.0",
       "url": "https://www.freedesktop.org/software/PackageKit/releases/PackageKit-1.4.0.tar.xz",
       "filename": "PackageKit-1.4.0.tar.xz",
-      "sha512": "8ce37bf1f350f1f74085960e7a7f9fa8e8d7dc6e928f14d42c6b71e349da92867e89b2da78db56241a99e230b175acd0a12f0e4892031ba4f635f70e301a49aa"
+      "sha512": "8ce37bf1f350f1f74085960e7a7f9fa8e8d7dc6e928f14d42c6b71e349da92867e89b2da78db56241a99e230b175acd0a12f0e4892031ba4f635f70e301a49aa",
+      "feed": "https://release-monitoring.org/project/8932"
     },
     {
       "name": "SDL3",
@@ -130,7 +134,8 @@
       "version": "0.7.4",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/a52dec/a52dec-0.7.4.tar.gz/sha512/4b26fe9492f218b775fb190b76ecf06edaeb656adfe6dcbd24d0a0f86871c3ba917edb88a398eb12dccedaa1605b6f0a0be06b09f9fddd9a46e457b7dd244848/a52dec-0.7.4.tar.gz",
       "filename": "a52dec-0.7.4.tar.gz",
-      "sha512": "4b26fe9492f218b775fb190b76ecf06edaeb656adfe6dcbd24d0a0f86871c3ba917edb88a398eb12dccedaa1605b6f0a0be06b09f9fddd9a46e457b7dd244848"
+      "sha512": "4b26fe9492f218b775fb190b76ecf06edaeb656adfe6dcbd24d0a0f86871c3ba917edb88a398eb12dccedaa1605b6f0a0be06b09f9fddd9a46e457b7dd244848",
+      "release_check_reason": "The lock carries the original 0.7.4 release. The available Anitya feed follows the Adelie revival fork, which requires an explicit upstream migration."
     },
     {
       "name": "abseil-cpp",
@@ -324,7 +329,8 @@
       "version": "5.1.9",
       "url": "https://www.kernel.org/pub/linux/daemons/autofs/v5/autofs-5.1.9.tar.gz",
       "filename": "autofs-5.1.9.tar.gz",
-      "sha512": "f176eecda2e3d25707cdb6abaa595508369cd0c064ed9b865b0a5249e7bdb01ed9cf021615cdedd27afcdb59f40a9af05cfc924622f5df7ea4b580566e5b6eda"
+      "sha512": "f176eecda2e3d25707cdb6abaa595508369cd0c064ed9b865b0a5249e7bdb01ed9cf021615cdedd27afcdb59f40a9af05cfc924622f5df7ea4b580566e5b6eda",
+      "feed": "https://release-monitoring.org/project/140"
     },
     {
       "name": "b43-fwcutter",
@@ -342,7 +348,8 @@
       "sha512": "17c2332dea6d0e49a3916bcf46394cb81d9bfa7c2bee56c16267c9b2919f079c240617549f0998acd53a5b63b61a3b04ea1af84b304977c061eff508feaf4bf5",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/b43-openfwwf/openfwwf-5.2.tar.gz/sha512/17c2332dea6d0e49a3916bcf46394cb81d9bfa7c2bee56c16267c9b2919f079c240617549f0998acd53a5b63b61a3b04ea1af84b304977c061eff508feaf4bf5/openfwwf-5.2.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The original OpenFWWF download is preserved as a single Internet Archive capture. The archived project URL exposes no supported release index."
     },
     {
       "name": "baobab",
@@ -417,7 +424,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://raw.githubusercontent.com/projectbluefin/artwork/9ab493bf1fb3ae41594b6bb0a2c5f2350d81de01/LICENSE, https://raw.githubusercontent.com/projectbluefin/artwork/9ab493bf1fb3ae41594b6bb0a2c5f2350d81de01/assets/vector/logos/bluefin/bluefin-logo-dark.svg, https://raw.githubusercontent.com/projectbluefin/artwork/9ab493bf1fb3ae41594b6bb0a2c5f2350d81de01/assets/vector/logos/bluefin/bluefin-logo-light.svg (each sha512-pinned)",
         "method": "fetch each file from projectbluefin/artwork at 9ab493bf1fb3ae41594b6bb0a2c5f2350d81de01 and pack them flat and deterministically as bluefin-artwork-logos-9ab493b.tar.xz"
-      }
+      },
+      "release_check_reason": "The logo bundle is assembled from individual files at an artwork commit. The artwork project does not publish releases for this bundle."
     },
     {
       "name": "bluefin-cli",
@@ -428,7 +436,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/tuna-os/bluefin-cli/archive/v0.15.0/bluefin-cli-0.15.0.tar.gz and https://github.com/tuna-os/bluefin-cli/releases/download/v0.15.0/bluefin-cli-0.15.0-vendor.tar.gz (each sha512-pinned)",
         "method": "unpack the release's vendor/ tree into the tag archive and repack deterministically as bluefin-cli-0.15.0-vendored.tar.xz"
-      }
+      },
+      "feed": "https://github.com/tuna-os/bluefin-cli/archive/"
     },
     {
       "name": "bluefin-docs",
@@ -446,7 +455,8 @@
         "script": "tools/generated_sources.py",
         "input": "the 62 files BLUEFIN_WALLPAPERS_FILES lists under https://raw.githubusercontent.com/projectbluefin/artwork/72c74badbdd7c60d006e89aca74e248316dddd54/ (each sha512-pinned)",
         "method": "fetch each file from projectbluefin/artwork at 72c74badbdd7c60d006e89aca74e248316dddd54 and pack them at their repository paths, deterministically, as bluefin-wallpapers-72c74ba.tar.xz"
-      }
+      },
+      "release_check_reason": "The wallpaper bundle is assembled from a selected set of files at an artwork commit. The artwork project does not publish releases for this bundle."
     },
     {
       "name": "bluez",
@@ -518,7 +528,8 @@
         "script": "tools/generated_sources.py",
         "input": "ghcr.io/ublue-os/brew@sha256:130848582eed433e85af6fa8c829ddec12ddaa6b18bc037a610b4b8da3c97458 (linux/amd64 image manifest; manifest and layers digest-pinned)",
         "method": "copy /system_files/usr/share/homebrew.tar.zst unchanged out of the topmost image layer that carries it, as homebrew-7.0.11.tar.zst"
-      }
+      },
+      "release_check_reason": "This pin extracts a prebuilt Homebrew prefix from a particular OCI image manifest. Homebrew source releases do not version this image payload, and the scanner does not poll image manifests."
     },
     {
       "name": "brltty",
@@ -538,7 +549,8 @@
         "count": 1,
         "baseline": "38"
       },
-      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published c2esp still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 38 has not moved, so the .1 counter makes the relink outrank the stale build."
+      "rebuild_reason": "Relink against jbigkit-libs 2.2 (utah-packages#1466). The published c2esp still requires libjbig85.so.2.1, which conflicts with foo2zjs and ImageMagick-libs on 2.2 in the Utah consumer transaction; Release 38 has not moved, so the .1 counter makes the relink outrank the stale build.",
+      "release_check_reason": "SourceForge and Anitya use 27 for the RPM's 2.7. The scanner compares those spellings as different release series."
     },
     {
       "name": "cairo",
@@ -559,7 +571,8 @@
       "sha512": "ff23565dba657b45658613971429b5f06a60c585b467e9a302bda8ded7cf33dc3d4290b1699bd2bde907f5cbd3c8b4219d4e7f8442d65f61712767db6cb21874",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/cairomm1.16/cairomm-1.18.1.tar.xz/sha512/ff23565dba657b45658613971429b5f06a60c585b467e9a302bda8ded7cf33dc3d4290b1699bd2bde907f5cbd3c8b4219d4e7f8442d65f61712767db6cb21874/cairomm-1.18.1.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/7959"
     },
     {
       "name": "cdparanoia",
@@ -640,7 +653,8 @@
     {
       "name": "color-filesystem",
       "version": "1",
-      "no_upstream_source": true
+      "no_upstream_source": true,
+      "release_check_reason": "The recipe owns its directory layout and has no separate upstream source or release stream."
     },
     {
       "name": "colord",
@@ -832,7 +846,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/rpm-software-management/distribution-gpg-keys.git tag distribution-gpg-keys-1.123-1 (commit 6f5f4883ceabd6c3d389ecd913b60675b61563da)",
         "method": "git archive --format=tar --prefix=distribution-gpg-keys-1.123/ of the pinned commit, compressed deterministically as distribution-gpg-keys-1.123.tar.gz"
-      }
+      },
+      "release_check_reason": "Upstream tags append a packaging release (for example 1.123-1). The scanner does not compare the numeric version and the packaging release separately."
     },
     {
       "name": "distrobox",
@@ -908,14 +923,16 @@
       "version": "1.4.0.5",
       "url": "https://download.dymo.com/dymo/Software/Download%20Drivers/Linux/Download/dymo-cups-drivers-1.4.0.tar.gz",
       "filename": "dymo-cups-drivers-1.4.0.5.tar.gz",
-      "sha512": "e8c375fa0bc87fa96b18db6213e308a1f32050004c0c8c7d516b548f9d369162431f5f56ebcbb1231be60f5d7a946dcca184c6ff4302952bf3744ba42521cd5c"
+      "sha512": "e8c375fa0bc87fa96b18db6213e308a1f32050004c0c8c7d516b548f9d369162431f5f56ebcbb1231be60f5d7a946dcca184c6ff4302952bf3744ba42521cd5c",
+      "release_check_reason": "DYMO's direct driver download names 1.4.0 while the recipe versions it as 1.4.0.5. No supported project release index identifies this driver build."
     },
     {
       "name": "enca",
       "version": "1.19",
       "url": "https://dl.cihar.com/enca/enca-1.19.tar.xz",
       "filename": "enca-1.19.tar.xz",
-      "sha512": "6678639992685180457bbef7b0da6e475071ec6935dfd672188fc242ef80b906e75eff9a206e07989893d0ef4ae5eb500f1d0bbd6b4d58146c94bb143b5fb296"
+      "sha512": "6678639992685180457bbef7b0da6e475071ec6935dfd672188fc242ef80b906e75eff9a206e07989893d0ef4ae5eb500f1d0bbd6b4d58146c94bb143b5fb296",
+      "release_check_reason": "The Anitya feed follows the Project OSS Revival fork. The recipe carries the original cihar.com source and switching release streams needs a fork migration."
     },
     {
       "name": "enchant2",
@@ -948,7 +965,8 @@
       "version": "7.1",
       "url": "https://www.kernel.org/pub/software/network/ethtool/ethtool-7.1.tar.xz",
       "filename": "ethtool-7.1.tar.xz",
-      "sha512": "08ed12f6eaa06669371e8aff5b1c285ac81c328a50d82d7d60281f48c3ffbd284d86a5ee02126bc3f00aebea09a8784f21d956e068d57debe00d64893cbbe37c"
+      "sha512": "08ed12f6eaa06669371e8aff5b1c285ac81c328a50d82d7d60281f48c3ffbd284d86a5ee02126bc3f00aebea09a8784f21d956e068d57debe00d64893cbbe37c",
+      "feed": "https://release-monitoring.org/project/763"
     },
     {
       "name": "evolution-data-server",
@@ -1009,7 +1027,8 @@
       "sha512": "ea198cebf7c5bb0c42c9b53bc80484495c403b1ed1354eb7cb7b4f63ed9a5c81653a76eaf1bc35067171fa5fd99b1564178c5440c21b6b025f4e83b9def82680",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/f2fs-tools/f2fs-tools-1.16.0.tar.gz/sha512/ea198cebf7c5bb0c42c9b53bc80484495c403b1ed1354eb7cb7b4f63ed9a5c81653a76eaf1bc35067171fa5fd99b1564178c5440c21b6b025f4e83b9def82680/f2fs-tools-1.16.0.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/14689"
     },
     {
       "name": "faad2",
@@ -1052,7 +1071,8 @@
       "sha512": "632d8156ecb34b06211b373e40e336419dfb18c5073ac9a7fcd5552ba7143148e98141d523671f1988137caa5eab9c183562826dad977acacc206f15241bd43d",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/fedora-workstation-backgrounds/fedora-workstation-backgrounds-1.6.tar.gz/sha512/632d8156ecb34b06211b373e40e336419dfb18c5073ac9a7fcd5552ba7143148e98141d523671f1988137caa5eab9c183562826dad977acacc206f15241bd43d/fedora-workstation-backgrounds-1.6.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The versioned Fedora artwork is on Pagure. The scanner does not read Pagure tags and the corresponding GitHub project lookup does not resolve."
     },
     {
       "name": "ffmpeg",
@@ -1150,14 +1170,16 @@
       "version": "0.20201003",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/foo2zjs/foo2zjs-20201003.tar.gz/sha512/786ddac87e75bb8515ca4afbffdb39e1fad133403d2ffbca5bd615744c9e2bbd6ac2ec4746b86f24b1523aeb3e25c53d798e41b578aa514546a9db0745ac7b3c/foo2zjs-20201003.tar.gz",
       "filename": "foo2zjs-20201003.tar.gz",
-      "sha512": "786ddac87e75bb8515ca4afbffdb39e1fad133403d2ffbca5bd615744c9e2bbd6ac2ec4746b86f24b1523aeb3e25c53d798e41b578aa514546a9db0745ac7b3c"
+      "sha512": "786ddac87e75bb8515ca4afbffdb39e1fad133403d2ffbca5bd615744c9e2bbd6ac2ec4746b86f24b1523aeb3e25c53d798e41b578aa514546a9db0745ac7b3c",
+      "release_check_reason": "The recipe versions a date snapshot carried in the Fedora lookaside. The pinned project archive has no supported feed reporting comparable snapshot versions."
     },
     {
       "name": "foomatic-db",
       "version": "4.0",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/foomatic-db/foomatic-db-4.0-20260511.tar.gz/sha512/c7134c450392d410c580699cdc258ddf79232d212f4f20ddaf1c9ce6a0468840c2b0c51850b088038ead57d91a4379ebd958e18d1300fb1adca8f12dd123a288/foomatic-db-4.0-20260511.tar.gz",
       "filename": "foomatic-db-4.0-20260511.tar.gz",
-      "sha512": "c7134c450392d410c580699cdc258ddf79232d212f4f20ddaf1c9ce6a0468840c2b0c51850b088038ead57d91a4379ebd958e18d1300fb1adca8f12dd123a288"
+      "sha512": "c7134c450392d410c580699cdc258ddf79232d212f4f20ddaf1c9ce6a0468840c2b0c51850b088038ead57d91a4379ebd958e18d1300fb1adca8f12dd123a288",
+      "release_check_reason": "The OpenPrinting feed publishes dates, while RPM Version is 4.0 and the snapshot date lives in the filename and recipe release."
     },
     {
       "name": "fpaste",
@@ -1168,7 +1190,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://codeberg.org/sanjay_ankur/fpaste/archive/0.5.0.0.tar.gz (sha512-pinned)",
         "method": "move the Codeberg tag archive from fpaste/ to fpaste-0.5.0.0/ without .gitignore (the tree of Fedora's hand-made tarball; pagure.io, the recipe's Source0 host, is gone) and repack deterministically as fpaste-0.5.0.0.tar.gz"
-      }
+      },
+      "release_check_reason": "The source follows Codeberg tags after Pagure shut down. The scanner does not read Codeberg and the Anitya project still points at Pagure."
     },
     {
       "name": "fprintd",
@@ -1198,7 +1221,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/FreeRDP/FreeRDP/archive/3.34.2/FreeRDP-3.34.2.tar.gz (sha512-pinned)",
         "method": "remove winpr/libwinpr/crt/unicode_builtin.c (license not allowed, per freerdp.spec/freerdp_download_and_repack.sh) from the upstream release and repack deterministically as FreeRDP-3.34.2-repack.tar.gz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/10442"
     },
     {
       "name": "frei0r-plugins",
@@ -1253,7 +1277,8 @@
       "version": "2008_10_13",
       "url": "https://downloads.sourceforge.net/project/linux-hotplug/fxload/2008_10_13/fxload-2008_10_13.tar.gz",
       "filename": "fxload-2008_10_13.tar.gz",
-      "sha512": "f8a654c51a392ac95672a24962ac3b83ea4e0cb62d51a0696f6bdfdefbc7b5cfb033aa9cd80ee676a6bb00061bd635d7eb3920769f982188d8733c862838bc32"
+      "sha512": "f8a654c51a392ac95672a24962ac3b83ea4e0cb62d51a0696f6bdfdefbc7b5cfb033aa9cd80ee676a6bb00061bd635d7eb3920769f982188d8733c862838bc32",
+      "feed": "https://release-monitoring.org/project/21439"
     },
     {
       "name": "fzf",
@@ -1454,7 +1479,8 @@
       "version": "16.4.0",
       "url": "https://codeload.github.com/KhronosGroup/glslang/tar.gz/refs/tags/vulkan-sdk-1.4.357.0",
       "filename": "glslang-sdk-1.4.357.0.tar.gz",
-      "sha512": "471ea08f786564fd08469f79544c1959c7ccbd62f422d2a03b464410e265914d607b97e6dbec54ecbb601270d58528f01238faa55ca5387ddf0cdecb626d0ec4"
+      "sha512": "471ea08f786564fd08469f79544c1959c7ccbd62f422d2a03b464410e265914d607b97e6dbec54ecbb601270d58528f01238faa55ca5387ddf0cdecb626d0ec4",
+      "release_check_reason": "The lock carries a Vulkan SDK tag. The glslang Anitya feed follows standalone releases. The package version does not identify which SDK tag supplies its bytes."
     },
     {
       "name": "glycin",
@@ -1727,7 +1753,8 @@
       "version": "2",
       "url": "https://codeberg.org/mkhl/gnome-shell-extension-fuzzy-application-search/archive/v2.tar.gz",
       "filename": "gnome-shell-extension-fuzzy-application-search-2.tar.gz",
-      "sha512": "28086447b90902c69b6a6424fdf94ee2da1d72a74d5a909ea93bab30b2cdbdee38b0e41c4ada04289014b16be0ca811c47af19919c407cc910a8d78a2738239f"
+      "sha512": "28086447b90902c69b6a6424fdf94ee2da1d72a74d5a909ea93bab30b2cdbdee38b0e41c4ada04289014b16be0ca811c47af19919c407cc910a8d78a2738239f",
+      "release_check_reason": "This release is published as a Codeberg tag, which the scanner does not support."
     },
     {
       "name": "gnome-shell-extension-gradia-capture",
@@ -1758,14 +1785,16 @@
       "version": "18",
       "url": "https://extensions.gnome.org/download-extension/quicksettings-audio-devices-hider@marcinjahn.com.shell-extension.zip?version_tag=69924",
       "filename": "gnome-shell-extension-quicksettings-audio-devices-hider-18.zip",
-      "sha512": "013e1ef09a31fb5047b0ec30670a355a96fed78cbba456af69cde98f948cc6ac702163e751402dc227340922f69331dced9705bed0454dff36f46819912edd41"
+      "sha512": "013e1ef09a31fb5047b0ec30670a355a96fed78cbba456af69cde98f948cc6ac702163e751402dc227340922f69331dced9705bed0454dff36f46819912edd41",
+      "release_check_reason": "GNOME Extensions publishes a ZIP by upload ID and Shell compatibility. The scanner has no adapter for that catalog."
     },
     {
       "name": "gnome-shell-extension-quicksettings-audio-devices-renamer",
       "version": "8",
       "url": "https://extensions.gnome.org/download-extension/quicksettings-audio-devices-renamer@marcinjahn.com.shell-extension.zip?version_tag=69925",
       "filename": "gnome-shell-extension-quicksettings-audio-devices-renamer-8.zip",
-      "sha512": "3e22730865574c91f79efffb8103fa8d1f6191ebbe349b0877a3104290f422be2e42f1620ea112bcdd5556d9f643bf55b92c0e4d737965c536b15ed12e54075f"
+      "sha512": "3e22730865574c91f79efffb8103fa8d1f6191ebbe349b0877a3104290f422be2e42f1620ea112bcdd5556d9f643bf55b92c0e4d737965c536b15ed12e54075f",
+      "release_check_reason": "GNOME Extensions publishes a ZIP by upload ID and Shell compatibility. The scanner has no adapter for that catalog."
     },
     {
       "name": "gnome-shell-extension-syncthing-toggle",
@@ -1786,7 +1815,8 @@
       "version": "17.3",
       "url": "https://extensions.gnome.org/download-extension/tilingshell@ferrarodomenico.com.shell-extension.zip?version_tag=70233",
       "filename": "gnome-shell-extension-tilingshell-17.3.zip",
-      "sha512": "e2338565f5e713dea8a4848ea19ed4613ff3b8ce74a2dcafac0c1f7105adeb245b8d6c1ff86617c5e4f1c7c2a3ea6a5598c474f53665498f6c8f43016d97cc00"
+      "sha512": "e2338565f5e713dea8a4848ea19ed4613ff3b8ce74a2dcafac0c1f7105adeb245b8d6c1ff86617c5e4f1c7c2a3ea6a5598c474f53665498f6c8f43016d97cc00",
+      "release_check_reason": "This lock follows GNOME Extensions uploads by version_tag ID. The scanner does not map that ID to the extension's release version and Shell compatibility."
     },
     {
       "name": "gnome-system-monitor",
@@ -1847,7 +1877,8 @@
         "https://mirrors.kernel.org/gnu/coreutils/coreutils-9.12.tar.xz"
       ],
       "signature_url": "https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz.sig",
-      "gpg_key": "packages/gnu-env/coreutils-keyring.gpg"
+      "gpg_key": "packages/gnu-env/coreutils-keyring.gpg",
+      "feed": "https://release-monitoring.org/project/343"
     },
     {
       "name": "gnu-free-fonts",
@@ -1876,14 +1907,16 @@
       "version": "1.103",
       "url": "https://storage.googleapis.com/chromeos-localmirror/distfiles/crosextrafonts-carlito-20130920.tar.gz",
       "filename": "crosextrafonts-carlito-20130920.tar.gz",
-      "sha512": "eb516060487d30353e06de711921c0d54c5844f2be69b1c1d37edac4b27303e9213a6bb306f309dc5827b2a6a2a37c9cb85b62368164eba6dd397dbaab3e3ba0"
+      "sha512": "eb516060487d30353e06de711921c0d54c5844f2be69b1c1d37edac4b27303e9213a6bb306f309dc5827b2a6a2a37c9cb85b62368164eba6dd397dbaab3e3ba0",
+      "release_check_reason": "The pinned 1.103 fonts are from the ChromeOS Crosextra distribution. The Google Fonts repository exposes no matching version history for this archive."
     },
     {
       "name": "google-crosextra-caladea-fonts",
       "version": "1.002",
       "url": "https://storage.googleapis.com/chromeos-localmirror/distfiles/crosextrafonts-20130214.tar.gz",
       "filename": "crosextrafonts-20130214.tar.gz",
-      "sha512": "71f3cfcfbec33d8526184dce32f244f13b29f97aff31c0609487f27135adc0a4d5950e068f8be101e4fd06498cf103be68d781fc611142f060bbc9cb0b81273e"
+      "sha512": "71f3cfcfbec33d8526184dce32f244f13b29f97aff31c0609487f27135adc0a4d5950e068f8be101e4fd06498cf103be68d781fc611142f060bbc9cb0b81273e",
+      "release_check_reason": "The pinned 1.002 fonts are from a dated ChromeOS Crosextra archive without a supported release history for these binaries."
     },
     {
       "name": "google-noto-color-emoji-fonts",
@@ -1921,7 +1954,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://www.nico.schottelius.org/software/gpm/archives/gpm-1.20.7.tar.lzma (sha512-pinned)",
         "method": "remove doc/specs (unclear licensing, per gpm.spec) from the upstream release and repack deterministically as gpm-1.20.7.tar.xz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/1242"
     },
     {
       "name": "graphene",
@@ -2036,7 +2070,8 @@
         "input": "https://download.gnome.org/sources/gst-thumbnailers/1.1/gst-thumbnailers-1.1.0.tar.xz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as gst-thumbnailers-1.1.0-vendored.tar.xz"
       },
-      "stage": 0
+      "stage": 0,
+      "feed": "https://release-monitoring.org/project/387656"
     },
     {
       "name": "gstreamer-plugins-rs",
@@ -2047,7 +2082,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs.git tag 0.15.4 (commit 1afff3711855238433862c0ce3bf34918e500386) and every crates.io crate its Cargo.lock pins after the recipe's patches (sha256-pinned by that Cargo.lock)",
         "method": "git archive --format=tar --prefix=gst-plugins-rs-0.15.4/ of the pinned commit, add vendor/<crate>-<version> for each patched Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as gst-plugins-rs-0.15.4-vendored.tar.xz"
-      }
+      },
+      "release_check_reason": "The repository's tag listing mixes standalone Rust plugin releases with unrelated GStreamer version numbers. The scanner does not filter to the Rust plugin's version series."
     },
     {
       "name": "gstreamer1",
@@ -2065,7 +2101,8 @@
       "version": "1.28.6",
       "url": "https://gstreamer.freedesktop.org//src/gst-libav/gst-libav-1.28.6.tar.xz",
       "filename": "gst-libav-1.28.6.tar.xz",
-      "sha512": "6c11b4149945a5cf557a7ddfe2fef6a70ce504b49e126f2a19ccd9ec601d5867da31527a669c77aa3e22fe20015503f4190ab11e20554999b02ba652690785b6"
+      "sha512": "6c11b4149945a5cf557a7ddfe2fef6a70ce504b49e126f2a19ccd9ec601d5867da31527a669c77aa3e22fe20015503f4190ab11e20554999b02ba652690785b6",
+      "feed": "https://release-monitoring.org/project/21848"
     },
     {
       "name": "gstreamer1-plugins-bad-free",
@@ -2108,7 +2145,8 @@
       "version": "1.28.6",
       "url": "https://gstreamer.freedesktop.org/src/gst-plugins-ugly/gst-plugins-ugly-1.28.6.tar.xz",
       "filename": "gst-plugins-ugly-1.28.6.tar.xz",
-      "sha512": "6356a7281366c278b21f1ad775fb82dbafebc9b52c64173f53bb037cc7dd5d989ec1f9d031fddbd4e1170915046907a3e2747becc3087a5c2d31a9c38bbb5a25"
+      "sha512": "6356a7281366c278b21f1ad775fb82dbafebc9b52c64173f53bb037cc7dd5d989ec1f9d031fddbd4e1170915046907a3e2747becc3087a5c2d31a9c38bbb5a25",
+      "feed": "https://release-monitoring.org/project/15187"
     },
     {
       "name": "gtk2",
@@ -2273,7 +2311,8 @@
       "sha512": "3d88fcdec4bfd32a75b6dc75899748d8585371b641be86cfdfe54ade738a0612662dd008c1506c7e216325303217d0b5f188a9c4fdccfb48b2ce50333f212d9e",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/hfsplus-tools/diskdev_cmds-540.1.linux3.tar.gz/0435afc389b919027b69616ad1b05709/diskdev_cmds-540.1.linux3.tar.gz"
-      ]
+      ],
+      "release_check_reason": "This is the Linux port of Apple's diskdev_cmds, published from the maintainer's personal download directory. Apple releases are not the Linux port's releases."
     },
     {
       "name": "hicolor-icon-theme",
@@ -2317,7 +2356,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://downloads.sourceforge.net/project/hplip/hplip/3.26.10/hplip-3.26.10.tar.gz (sha512-pinned)",
         "method": "remove locatedriver (license-related, per hplip.spec/hplip-repack.sh) from the upstream release and repack deterministically as hplip-3.26.10-repack.tar.gz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/1327"
     },
     {
       "name": "htop",
@@ -2380,7 +2420,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.1.tar.xz (sha512-pinned)",
         "method": "cut tools/hv and the tools/build and tools/scripts makefiles it includes from the stable kernel release and repack deterministically as tools-hv-7.3.1.tar.xz"
-      }
+      },
+      "release_check_reason": "This generator extracts tools/hv from a kernel release. The scanner has no kernel release feed that maps to this component's version."
     },
     {
       "name": "hyphen",
@@ -2587,7 +2628,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/intel/media-driver/archive/intel-media-26.3.5.tar.gz (sha512-pinned)",
         "method": "remove non-free EU kernel files from the tag archive (strip.py removal set) and repack deterministically as intel-media-26.3.5-free.tar.gz"
-      }
+      },
+      "feed": "https://github.com/intel/media-driver/archive/"
     },
     {
       "name": "intel-mediasdk",
@@ -2722,7 +2764,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/libjxl/libjxl/archive/v0.12.0/jpegxl-0.12.0.tar.gz (sha512-pinned); submodule archives (sha512-pinned): testdata https://github.com/libjxl/testdata commit 73695d303670c90e4d506ea89d9901b081385089, third_party/sjpeg https://github.com/webmproject/sjpeg commit 94e0df6d0f8b44228de5be0ff35efb9f946a13c9, third_party/skcms https://github.com/google/skcms commit 96d9171c94b937a1b5f0293de7309ac16311b722",
         "method": "fill the release's empty sjpeg, skcms (minus profiles/, per update_third_party.sh) and testdata submodules at the tag's gitlinks and repack deterministically as jpegxl-0.12.0.tar.xz"
-      }
+      },
+      "feed": "https://github.com/libjxl/libjxl/archive/"
     },
     {
       "name": "json-glib",
@@ -2744,7 +2787,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/jtroo/kanata/archive/refs/tags/v1.12.0.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as kanata-1.12.0-vendored.tar.xz"
-      }
+      },
+      "feed": "https://github.com/jtroo/kanata/archive/"
     },
     {
       "name": "kasumi",
@@ -2754,54 +2798,62 @@
       "sha512": "066dda59d84b456c514a896b376bfc6df8ac64404f06fbfa8c369381acb6d260b1f22874885be2eab844f8f3776b944a5c700a966464ebef74d82c28bc97f970",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/kasumi/kasumi-2.5.tar.gz/md5/f49d010cf1fa5672b4515502b961b8c8/kasumi-2.5.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/1490"
     },
     {
       "name": "kde-filesystem",
       "version": "5",
       "url": "https://src.fedoraproject.org/rpms/kde-filesystem/raw/4f395f604e7ed4011226d72aa27bff0bb7b2aee2/f/teamnames",
       "filename": "teamnames",
-      "sha512": "6f75ae54d326bc23c3f011aaefe6deb3754579b922f6af94ba13af6f16b794f1b12c6e3ecc74eeb1ff905fdac6fc04b96e4e5e538096622ab3b6e33b38c6b624"
+      "sha512": "6f75ae54d326bc23c3f011aaefe6deb3754579b922f6af94ba13af6f16b794f1b12c6e3ecc74eeb1ff905fdac6fc04b96e4e5e538096622ab3b6e33b38c6b624",
+      "release_check_reason": "Fedora's recipe carries the teamnames source directly and owns the filesystem layout. There is no separate upstream release to poll."
     },
     {
       "name": "kde-settings",
       "version": "44.0",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/kde-settings/kde-settings-44.0.tar.gz/sha512/ea4b032d595911235968f2cda5aa23fcc33ee6faf5c232deb9e7facef12e7f1a302629700b13d174981ac53219694fe5ad3a1ff6b29c60bd588017bf67ac2164/kde-settings-44.0.tar.gz",
       "filename": "kde-settings-44.0.tar.gz",
-      "sha512": "ea4b032d595911235968f2cda5aa23fcc33ee6faf5c232deb9e7facef12e7f1a302629700b13d174981ac53219694fe5ad3a1ff6b29c60bd588017bf67ac2164"
+      "sha512": "ea4b032d595911235968f2cda5aa23fcc33ee6faf5c232deb9e7facef12e7f1a302629700b13d174981ac53219694fe5ad3a1ff6b29c60bd588017bf67ac2164",
+      "release_check_reason": "The lock follows Fedora's desktop settings tarball. The available settings feed does not track the carried Fedora 44 series."
     },
     {
       "name": "kf5",
       "version": "5.116.0",
       "url": "https://src.fedoraproject.org/rpms/kf5/raw/249e170c4968b43afee96b0768c4a335b81dfcbd/f/macros.kf5",
       "filename": "macros.kf5",
-      "sha512": "252d27ab79bac05ecb322fdfa80b827d1e6676fdb4af6af77b50dd9b6f60b006cdf11199a64668334f36531d90994e7d20748bc79cdb987e89bf317f7afe69af"
+      "sha512": "252d27ab79bac05ecb322fdfa80b827d1e6676fdb4af6af77b50dd9b6f60b006cdf11199a64668334f36531d90994e7d20748bc79cdb987e89bf317f7afe69af",
+      "release_check_reason": "This packaging recipe ships Fedora's RPM macros. Its framework version does not identify an independently released macro archive."
     },
     {
       "name": "kf6",
       "version": "6.31.0",
-      "no_upstream_source": true
+      "no_upstream_source": true,
+      "release_check_reason": "This packaging recipe ships RPM macros maintained with the recipe. It has no separate versioned source archive."
     },
     {
       "name": "kf6-karchive",
       "version": "6.31.0",
       "url": "https://download.kde.org/stable/frameworks/6.31/karchive-6.31.0.tar.xz",
       "filename": "karchive-6.31.0.tar.xz",
-      "sha512": "f6428f1f4bfe02ab0a111196e256834adb32f54cbbf93af85f5de136ce4b2cbc7d7835a61827c470216cc3edc8200117374f370811f45b1426126a85f8ccbcb1"
+      "sha512": "f6428f1f4bfe02ab0a111196e256834adb32f54cbbf93af85f5de136ce4b2cbc7d7835a61827c470216cc3edc8200117374f370811f45b1426126a85f8ccbcb1",
+      "feed": "https://github.com/KDE/karchive/archive/"
     },
     {
       "name": "kf6-kimageformats",
       "version": "6.31.0",
       "url": "https://download.kde.org/stable/frameworks/6.31/kimageformats-6.31.0.tar.xz",
       "filename": "kimageformats-6.31.0.tar.xz",
-      "sha512": "fa467fa737f3af4abf2dd3fc4fc40fbf8de79ffa9150cd88c694ce98916ef34d69163ac36f6048c074aa560a35ebc66d6b606daab5d8b74e6132f44781f3716c"
+      "sha512": "fa467fa737f3af4abf2dd3fc4fc40fbf8de79ffa9150cd88c694ce98916ef34d69163ac36f6048c074aa560a35ebc66d6b606daab5d8b74e6132f44781f3716c",
+      "feed": "https://github.com/KDE/kimageformats/archive/"
     },
     {
       "name": "kmscon",
       "version": "10.1.1",
       "url": "https://github.com/kmscon/kmscon//archive/v10.1.1/kmscon-10.1.1.tar.gz",
       "filename": "kmscon-10.1.1.tar.gz",
-      "sha512": "8c64e711d0ff4d32e1ebfc2c3bb3a6d9d8c3fbbe616e35c6cb0b66416449e35cbc225d5bb5547a00f0de6ccc3ec5034f8c3bb8bc89eee83ce61c0618ce09e199"
+      "sha512": "8c64e711d0ff4d32e1ebfc2c3bb3a6d9d8c3fbbe616e35c6cb0b66416449e35cbc225d5bb5547a00f0de6ccc3ec5034f8c3bb8bc89eee83ce61c0618ce09e199",
+      "feed": "https://github.com/kmscon/kmscon/archive/"
     },
     {
       "name": "kvazaar",
@@ -2823,7 +2875,8 @@
       "version": "1.17",
       "url": "https://www.ladspa.org/download/ladspa_sdk_1.17.tgz",
       "filename": "ladspa_sdk_1.17.tgz",
-      "sha512": "c096e70d245c50ffad379f2c9aab2735c205dfe7c27b5710cad6e43b39f8accc7b8bd2cd7ebbea2c399ad76018b3d4c701ed271de552d098b12ab218a58f0497"
+      "sha512": "c096e70d245c50ffad379f2c9aab2735c205dfe7c27b5710cad6e43b39f8accc7b8bd2cd7ebbea2c399ad76018b3d4c701ed271de552d098b12ab218a58f0497",
+      "release_check_reason": "The independent LADSPA SDK uses a static upstream download page with no supported versioned release feed."
     },
     {
       "name": "lame",
@@ -3012,7 +3065,8 @@
       "sha512": "897f2d426ea6f41169a5a52c356d1a1cb2ffb9144ae41b9fedd06455c3d81042930fe55be269ce4b8545ee65fcfe168101192a599053d810e8810f627c94f810",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libXres/libXres-1.2.2.tar.xz/sha512/897f2d426ea6f41169a5a52c356d1a1cb2ffb9144ae41b9fedd06455c3d81042930fe55be269ce4b8545ee65fcfe168101192a599053d810e8810f627c94f810/libXres-1.2.2.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/1790"
     },
     {
       "name": "libXt",
@@ -3079,7 +3133,8 @@
       "sha512": "cc60875b1c4ab06348eece442a59a4057d7e13f25605435902242558e8dd5e66aeeee6725b9bd2662ef89052d3614dc4577ed8c233e9b84236a75e771aa67352",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libappindicator/libappindicator_12.10.1+20.10.20200706.1.orig.tar.gz/sha512/cc60875b1c4ab06348eece442a59a4057d7e13f25605435902242558e8dd5e66aeeee6725b9bd2662ef89052d3614dc4577ed8c233e9b84236a75e771aa67352/libappindicator_12.10.1+20.10.20200706.1.orig.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The lock carries an Ubuntu snapshot of libappindicator. The Launchpad release series does not track Ubuntu's snapshot revisions."
     },
     {
       "name": "libaribcaption",
@@ -3187,7 +3242,8 @@
       "sha512": "50805dd22099d57448d349a09ee3e043c66ed3792e7208ca88bac1e695c337cdb6b96c18c5e7a0c27e360f716755176d2f82d6b962fb46d956516e5a556b1844",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libbluray/libbluray-1.5.1.tar.bz2/sha512/50805dd22099d57448d349a09ee3e043c66ed3792e7208ca88bac1e695c337cdb6b96c18c5e7a0c27e360f716755176d2f82d6b962fb46d956516e5a556b1844/libbluray-1.5.1.tar.bz2"
-      ]
+      ],
+      "release_check_reason": "The source follows VideoLAN's GitLab host. The forge detector does not recognise code.videolan.org, and the Anitya versions do not include the locked release."
     },
     {
       "name": "libbs2b",
@@ -3469,7 +3525,8 @@
       "sha512": "4cf7f65fb0595158c2719d0b53b6059877f53e701fb708f4e5315f81af0d70a6083799bf1d11f33fede24edbccb78694ea5b598b286dcc60d9fb695261339879",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libell/ell-0.83.tar.xz/sha512/4cf7f65fb0595158c2719d0b53b6059877f53e701fb708f4e5315f81af0d70a6083799bf1d11f33fede24edbccb78694ea5b598b286dcc60d9fb695261339879/ell-0.83.tar.xz"
-      ]
+      ],
+      "release_check_reason": "Kernel.org publishes ELL in its own download directory. No matching ELL project feed was found in the release index. The scanner does not read that directory."
     },
     {
       "name": "libepoxy",
@@ -3613,7 +3670,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://gitlab.freedesktop.org/glvnd/libglvnd.git tag v1.7.0 (commit faa23f21fc677af5792825dc30cb1ccef4bf33a6)",
         "method": "git archive --format=tar --prefix=libglvnd-v1.7.0-faa23f21fc677af5792825dc30cb1ccef4bf33a6/ of the pinned commit, compressed deterministically as libglvnd-1.7.0.tar.gz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/12098"
     },
     {
       "name": "libgphoto2",
@@ -3789,7 +3847,8 @@
       "sha512": "ad602c4f3c635a9d982d3a902027b68a273105123967e5ef483f2fe7fd34966201aa3caf4a73dde4c5192f25af5e475ebbf9f160241d3f1a9dd76bbc3d5802d5",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libisoburn/libisoburn-1.5.8.pl02.tar.gz/sha512/ad602c4f3c635a9d982d3a902027b68a273105123967e5ef483f2fe7fd34966201aa3caf4a73dde4c5192f25af5e475ebbf9f160241d3f1a9dd76bbc3d5802d5/libisoburn-1.5.8.pl02.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The lock uses a .pl02 upstream patch-level archive but the RPM version drops that suffix. The scanner cannot compare the patch levels as shipped."
     },
     {
       "name": "libisofs",
@@ -3799,7 +3858,8 @@
       "sha512": "0b582bc6e6bfe181be5ccbff8c54ec231a2e6ef5fdc654383b55717fa9a19fe7a3151dd40d0c67bc0455b77b9def260887f1ce7bb3035426b5e4d3aafa08265c",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libisofs/libisofs-1.5.8.pl02.tar.gz/sha512/0b582bc6e6bfe181be5ccbff8c54ec231a2e6ef5fdc654383b55717fa9a19fe7a3151dd40d0c67bc0455b77b9def260887f1ce7bb3035426b5e4d3aafa08265c/libisofs-1.5.8.pl02.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The lock uses a .pl02 upstream patch-level archive but the RPM version drops that suffix. The scanner cannot compare the patch levels as shipped."
     },
     {
       "name": "libjwt",
@@ -3889,7 +3949,8 @@
       "version": "0.4.2",
       "url": "https://liblqr.wikidot.com/local--files/en:download-page/liblqr-1-0.4.2.tar.bz2",
       "filename": "liblqr-1-0.4.2.tar.bz2",
-      "sha512": "57d9ed67d5a11c970262263a34b6797576088e14f2ccb01b393eff55bfd22c8bb2b2189e3ed5ff6c187f709c556225fc1fb1038bd0d7e0c03d8839ef0ce998a3"
+      "sha512": "57d9ed67d5a11c970262263a34b6797576088e14f2ccb01b393eff55bfd22c8bb2b2189e3ed5ff6c187f709c556225fc1fb1038bd0d7e0c03d8839ef0ce998a3",
+      "release_check_reason": "The project publishes archives on a Wikidot download page, for which the scanner has no release adapter."
     },
     {
       "name": "libmanette",
@@ -3949,7 +4010,8 @@
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz/sha512/b67458fad556fa0b73edf728efbc30a2304c544d98409b9efbdda5ebfb6668b31c1c96620eac33994ade1255f8170cd4628f0a61b57a9cef255d4980110b362f/libmicrohttpd-1.0.10.tar.gz",
         "https://mirrors.kernel.org/gnu/libmicrohttpd/libmicrohttpd-1.0.10.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/1658"
     },
     {
       "name": "libmodplug",
@@ -3975,7 +4037,8 @@
       "sha512": "40c487e5b4e2f63a6cada26d29db51f605e8c29525a1cb088566d02cf2b1cc9dba263f80e2101d7f8e9d69cf7684a15bcaf791fb4891ad013a56afc7256dfa62",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libmspack/libmspack-0.11alpha.tar.gz/sha512/40c487e5b4e2f63a6cada26d29db51f605e8c29525a1cb088566d02cf2b1cc9dba263f80e2101d7f8e9d69cf7684a15bcaf791fb4891ad013a56afc7256dfa62/libmspack-0.11alpha.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The source is 0.11alpha but the lock records 0.11. The scanner's stable feed excludes the alpha releases this recipe carries."
     },
     {
       "name": "libmtp",
@@ -4385,7 +4448,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://gitlab.freedesktop.org/slirp/libslirp.git tag v4.9.6 (commit 392af90207fc51dd9f9044ee9b1f963f3c851c2c)",
         "method": "git archive --format=tar --prefix=libslirp-4.9.6/ of the pinned commit, compressed deterministically as libslirp-4.9.6.tar.xz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/96796"
     },
     {
       "name": "libsmbios",
@@ -4516,7 +4580,8 @@
       "sha512": "9afb3c20ec1161f38ae8ad507dd1bf5841861f76c567e0cd4a195044eddf72b790301e7f628db40597bae34822eb15ceb57de4eb5bb34758931a4a994991f6ee",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libtraceevent/libtraceevent-1.9.0.tar.gz/sha512/9afb3c20ec1161f38ae8ad507dd1bf5841861f76c567e0cd4a195044eddf72b790301e7f628db40597bae34822eb15ceb57de4eb5bb34758931a4a994991f6ee/libtraceevent-1.9.0.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/288159"
     },
     {
       "name": "libtracefs",
@@ -4526,7 +4591,8 @@
       "sha512": "4b24bf2b0543c16781be798387cfe5227f150c37304971ac5bd11c2715df22ba03e5909b05c97422b69102113279b3b4a606d0babe4b97000120e458755f9b7c",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/libtracefs/libtracefs-1.8.3.tar.gz/sha512/4b24bf2b0543c16781be798387cfe5227f150c37304971ac5bd11c2715df22ba03e5909b05c97422b69102113279b3b4a606d0babe4b97000120e458755f9b7c/libtracefs-1.8.3.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/288157"
     },
     {
       "name": "libtsm",
@@ -4574,7 +4640,8 @@
       "sha512": "fee6098128e009199d591db0d3f766a9ab808abfdd3286d51cb893429be133117f1598692e80ec3e77740dcf59d9b175659bf645bbeee47cc16fa5944e4bc535",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/liburing/liburing-2.15.tar.gz/sha512/fee6098128e009199d591db0d3f766a9ab808abfdd3286d51cb893429be133117f1598692e80ec3e77740dcf59d9b175659bf645bbeee47cc16fa5944e4bc535/liburing-2.15.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/230185"
     },
     {
       "name": "libusbmuxd",
@@ -4600,7 +4667,8 @@
       "version": "1.2.1",
       "url": "https://ftp.altlinux.org/pub/people/ldv/utempter/libutempter-1.2.1.tar.gz",
       "filename": "libutempter-1.2.1.tar.gz",
-      "sha512": "d3a3bab7d2c2a68534c5ad41dd02bde849eb08df5dbb895a79b50b74d269c48c4cfcd12c4654941ccb7cdd43f486cfdc19148fa470870562f5cd324ce9782429"
+      "sha512": "d3a3bab7d2c2a68534c5ad41dd02bde849eb08df5dbb895a79b50b74d269c48c4cfcd12c4654941ccb7cdd43f486cfdc19148fa470870562f5cd324ce9782429",
+      "release_check_reason": "The ALT Linux tarball uses 1.2.1 while its Anitya feed reports ALT packaging tags such as 1.2.3-alt1. The scanner cannot safely compare the packaging suffixes as upstream versions."
     },
     {
       "name": "libva",
@@ -4789,7 +4857,8 @@
       "fallback_urls": [
         "https://developers.yubico.com/yubico-c/Releases/libyubikey-1.13.tar.gz",
         "https://src.fedoraproject.org/repo/pkgs/rpms/libyubikey/libyubikey-1.13.tar.gz/md5/6e84fc1914ab5b609319945c18d45835/libyubikey-1.13.tar.gz"
-      ]
+      ],
+      "feed": "https://github.com/Yubico/yubico-c/archive/"
     },
     {
       "name": "libzen",
@@ -4882,7 +4951,8 @@
       "sha512": "9bce64036f1f1c65f5910f19802aecaf3dc5ffeab0feeca10fa8d2fe1b83e212391cce23056d22fd0eda52df89e12ede68eb5d22ffcf22f935910d2af7399f12",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/lrzsz/lrzsz-0.12.20.tar.gz/md5/b5ce6a74abc9b9eb2af94dffdfd372a4/lrzsz-0.12.20.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The project feed includes .orig source names as version suffixes. The scanner cannot reliably compare them with the lock's plain RPM version."
     },
     {
       "name": "lsb_release",
@@ -4906,7 +4976,8 @@
       "version": "4.99.6",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/lsof/lsof-4.99.6-rh.tar.xz/sha512/27e141c7be5fd6d47bc9759335dff24756025172d9800dcf3fc86bd22c2dfa506b0b029427810872f4db1423be1874e7966d1a88017101f24add5e707afe029a/lsof-4.99.6-rh.tar.xz",
       "filename": "lsof-4.99.6-rh.tar.xz",
-      "sha512": "27e141c7be5fd6d47bc9759335dff24756025172d9800dcf3fc86bd22c2dfa506b0b029427810872f4db1423be1874e7966d1a88017101f24add5e707afe029a"
+      "sha512": "27e141c7be5fd6d47bc9759335dff24756025172d9800dcf3fc86bd22c2dfa506b0b029427810872f4db1423be1874e7966d1a88017101f24add5e707afe029a",
+      "feed": "https://release-monitoring.org/project/1844"
     },
     {
       "name": "lttng-ust",
@@ -4924,7 +4995,8 @@
       "version": "1.18.10",
       "url": "https://lv2plug.in/spec/lv2-1.18.10.tar.xz",
       "filename": "lv2-1.18.10.tar.xz",
-      "sha512": "ab4bcf593f633b1ed16c0eb6aa4525458a00655ef9c87619bf85eaa966f8fd094a8e871b825f679e0d97923f8bbbf11841ff467022390ca2f1a5b5f66ccd5d1b"
+      "sha512": "ab4bcf593f633b1ed16c0eb6aa4525458a00655ef9c87619bf85eaa966f8fd094a8e871b825f679e0d97923f8bbbf11841ff467022390ca2f1a5b5f66ccd5d1b",
+      "feed": "https://release-monitoring.org/project/230934"
     },
     {
       "name": "lzip",
@@ -4939,7 +5011,8 @@
       "version": "1.8.17",
       "url": "https://download-mirror.savannah.gnu.org/releases/m17n/m17n-db-1.8.17.tar.gz",
       "filename": "m17n-db-1.8.17.tar.gz",
-      "sha512": "7083d124121a0e76c57527a07075e7975d97f5431bcc68e9dc93761d641c2e10f1d1c91c6bf49ca00d5bf27259138097173bbce7de662a8d30e05e9e2d196db2"
+      "sha512": "7083d124121a0e76c57527a07075e7975d97f5431bcc68e9dc93761d641c2e10f1d1c91c6bf49ca00d5bf27259138097173bbce7de662a8d30e05e9e2d196db2",
+      "feed": "https://release-monitoring.org/project/1869"
     },
     {
       "name": "m17n-lib",
@@ -4985,7 +5058,8 @@
       "sha512": "bd080e2d4de4e998998f73f2b1b8228baaf808c59431a640e56f721dba2d5d501341b3ed55cc82d3fd88c42e441f88e3afd6597be0de7cbde291dd11d778e993",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/man-pages/man-pages-6.13.tar.xz/sha512/bd080e2d4de4e998998f73f2b1b8228baaf808c59431a640e56f721dba2d5d501341b3ed55cc82d3fd88c42e441f88e3afd6597be0de7cbde291dd11d778e993/man-pages-6.13.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/1883"
     },
     {
       "name": "marisa",
@@ -5078,12 +5152,14 @@
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/mozc/mozc-2.29.5111.102.tar.xz/sha512/6a9c6abdc600e4e1c7fd9432419fb058adcf6bca45c27749f122e62ad520c8c1e2ce83ff55dd6b7975517924fb1c71d3a6e3a96a661703da627df372c2f5f700/mozc-2.29.5111.102.tar.xz",
       "filename": "mozc-2.29.5111.102.tar.xz",
       "sha512": "6a9c6abdc600e4e1c7fd9432419fb058adcf6bca45c27749f122e62ad520c8c1e2ce83ff55dd6b7975517924fb1c71d3a6e3a96a661703da627df372c2f5f700",
-      "stage": 1
+      "stage": 1,
+      "release_check_reason": "The lock uses a Fedora snapshot with a four-component version. The project feed uses upstream release versions with a different component layout."
     },
     {
       "name": "mozilla-filesystem",
       "version": "1.9",
-      "no_upstream_source": true
+      "no_upstream_source": true,
+      "release_check_reason": "This recipe creates directory ownership for Mozilla products without a separately released source."
     },
     {
       "name": "mozjs140",
@@ -5105,7 +5181,8 @@
       "sha512": "e456e5daae7f6f395b34e5833baaeff74f5e00a0e61b780fcd600cdbe6455a9be8e0c9811ba21db167bea135de8e268fe4ede553e0a19630d5b854ec5620726b",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/mpage/mpage-2.5.7.tgz/sha512/e456e5daae7f6f395b34e5833baaeff74f5e00a0e61b780fcd600cdbe6455a9be8e0c9811ba21db167bea135de8e268fe4ede553e0a19630d5b854ec5620726b/mpage-2.5.7.tgz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/386889"
     },
     {
       "name": "mpg123",
@@ -5147,7 +5224,8 @@
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/mtools/mtools-4.0.49.tar.gz/sha512/30e75cd85916b7c5b81e667fec1e47f19c024a988a643e8fa8ddd4a20b96c58d29c528d033548f9a603119835e414ea6fc671b3dafa08f50b9192991276d2447/mtools-4.0.49.tar.gz",
         "https://mirrors.kernel.org/gnu/mtools/mtools-4.0.49.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/2028"
     },
     {
       "name": "mtr",
@@ -5219,7 +5297,8 @@
       "version": "5.9.5.2",
       "url": "https://downloads.sourceforge.net/project/net-snmp/net-snmp/5.9.5.2/net-snmp-5.9.5.2.tar.gz",
       "filename": "net-snmp-5.9.5.2.tar.gz",
-      "sha512": "c320c90e01377651fdff3aa9c373b9013f142fab23810d821174e546716ef2fa6499a805728710c67ca7fe238679111df392754c24ea4e01768faa5535ac7db2"
+      "sha512": "c320c90e01377651fdff3aa9c373b9013f142fab23810d821174e546716ef2fa6499a805728710c67ca7fe238679111df392754c24ea4e01768faa5535ac7db2",
+      "feed": "https://release-monitoring.org/project/2062"
     },
     {
       "name": "nethogs",
@@ -5240,7 +5319,8 @@
       "version": "3.1.1",
       "url": "https://www.kernel.org/pub/linux/utils/nfs-utils/3.1.1/nfs-utils-3.1.1.tar.xz",
       "filename": "nfs-utils-3.1.1.tar.xz",
-      "sha512": "1bcc6b9ccf951c4cdaaebaf349c7c280517a50e2a4e70971cceabadbeeb33ff66f3a0d4cc77b3c2b03d8562b7a19e50d0e8cc50c5c45f392d501adf9623221c7"
+      "sha512": "1bcc6b9ccf951c4cdaaebaf349c7c280517a50e2a4e70971cceabadbeeb33ff66f3a0d4cc77b3c2b03d8562b7a19e50d0e8cc50c5c45f392d501adf9623221c7",
+      "feed": "https://release-monitoring.org/project/2081"
     },
     {
       "name": "nicstat",
@@ -5358,7 +5438,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/linux-credentials/oo7/archive/e91b98a7235a4971c6cbb7f0533034afc8a8f618/oo7-e91b98a.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as oo7-e91b98a7235a4971c6cbb7f0533034afc8a8f618-vendored.tar.xz"
-      }
+      },
+      "feed": "https://github.com/linux-credentials/oo7/archive/"
     },
     {
       "name": "open-vm-tools",
@@ -5376,7 +5457,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://openal-soft.org/openal-releases/openal-soft-1.25.2.tar.bz2 (sha512-pinned)",
         "method": "remove the bundled fmt-*/ tree and utils/*.def datasets (non-free, per make_tarball.sh) from the upstream release and repack deterministically as openal-soft-1.25.2-clean.tar.xz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/8172"
     },
     {
       "name": "openapv",
@@ -5489,7 +5571,8 @@
       "version": "2.7.8",
       "url": "https://build.openvpn.net/downloads/releases/openvpn-2.7.8.tar.gz",
       "filename": "openvpn-2.7.8.tar.gz",
-      "sha512": "1461dbe00e35219c06c0e8f5836877522a8d5db786a6f3a6049aebdbb0b326dd816a6fc3197ebd3a5c1019a54e703d52c28af77c747e266e31438d1a9f64b631"
+      "sha512": "1461dbe00e35219c06c0e8f5836877522a8d5db786a6f3a6049aebdbb0b326dd816a6fc3197ebd3a5c1019a54e703d52c28af77c747e266e31438d1a9f64b631",
+      "feed": "https://release-monitoring.org/project/2567"
     },
     {
       "name": "opus",
@@ -5624,7 +5707,8 @@
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/parallel/parallel-20260922.tar.bz2/sha512/ae7bcead31b3a068900c851fc48c0239cd39d7a8310ac7cbd885ab41bee4ff6e5786bcbfeafb31bb6f445ba4142a151a464f8f9fcfbd889909e503ef18b5ee56/parallel-20260922.tar.bz2",
         "https://mirrors.kernel.org/gnu/parallel/parallel-20260922.tar.bz2"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/5448"
     },
     {
       "name": "parted",
@@ -5656,7 +5740,8 @@
       "sha512": "08a1ee0e7efe0be8af8b253147836c479247a849baf598a1ad573a050ef4b8700fdb725fd887877f82f9207f3654f489f71267cc4051ce8ebf2405125b77b6b9",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/passwdqc/passwdqc-2.0.3.tar.gz/sha512/08a1ee0e7efe0be8af8b253147836c479247a849baf598a1ad573a050ef4b8700fdb725fd887877f82f9207f3654f489f71267cc4051ce8ebf2405125b77b6b9/passwdqc-2.0.3.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/10196"
     },
     {
       "name": "pcaudiolib",
@@ -5681,14 +5766,16 @@
       "version": "2.5.2",
       "url": "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.2.tar.xz",
       "filename": "pcsc-lite-2.5.2.tar.xz",
-      "sha512": "f8b20a7654c3a8607c090827df9242de4518cdd592faa558f0a0ace2ccfc24b00f1316d2566fafe4e4045c61897868213ca3d0e4eea4e472d1841968e65ce85c"
+      "sha512": "f8b20a7654c3a8607c090827df9242de4518cdd592faa558f0a0ace2ccfc24b00f1316d2566fafe4e4045c61897868213ca3d0e4eea4e472d1841968e65ce85c",
+      "feed": "https://release-monitoring.org/project/2611"
     },
     {
       "name": "pcsc-lite-ccid",
       "version": "1.8.4",
       "url": "https://ccid.apdu.fr/files/ccid-1.8.4.tar.xz",
       "filename": "ccid-1.8.4.tar.xz",
-      "sha512": "e4110ebc6a4cbb904ba957a76cb9e9967580882f1803faf3f8cdb16a88aa278617dfd2d40831f9596faebf12c2e9f6d82564766cb5ac8091577ae50176b70e3b"
+      "sha512": "e4110ebc6a4cbb904ba957a76cb9e9967580882f1803faf3f8cdb16a88aa278617dfd2d40831f9596faebf12c2e9f6d82564766cb5ac8091577ae50176b70e3b",
+      "feed": "https://release-monitoring.org/project/2612"
     },
     {
       "name": "pdfio",
@@ -5708,7 +5795,8 @@
       "sha512": "7f624d2e3dd6fd7412b537898100e1cc96ea3c704b2ee6adcbbc5a0a67ac3f36a56cbc262bc79e7792af08c07153d855f651301797f29a85a8bb51a8ba077e0d",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/perl-Unicode-Normalize/Unicode-Normalize-1.26.tar.gz/sha512/7f624d2e3dd6fd7412b537898100e1cc96ea3c704b2ee6adcbbc5a0a67ac3f36a56cbc262bc79e7792af08c07153d855f651301797f29a85a8bb51a8ba077e0d/Unicode-Normalize-1.26.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The recipe version follows Perl's bundled Unicode::Normalize, while the separately published CPAN source in the lock is 1.26. The scanner cannot compare those release streams."
     },
     {
       "name": "phodav",
@@ -5725,7 +5813,8 @@
       "version": "1.3.3",
       "url": "https://gnupg.org/ftp/gcrypt/pinentry/pinentry-1.3.3.tar.bz2",
       "filename": "pinentry-1.3.3.tar.bz2",
-      "sha512": "3562d6a83af01ab9c12fb3e4710e3233078296c1275a69c6ac5ebe7461e95404d6504c4fde82f501f861b3ae960b7d13052bcb359a62dfc078ade29e08b86735"
+      "sha512": "3562d6a83af01ab9c12fb3e4710e3233078296c1275a69c6ac5ebe7461e95404d6504c4fde82f501f861b3ae960b7d13052bcb359a62dfc078ade29e08b86735",
+      "feed": "https://release-monitoring.org/project/3643"
     },
     {
       "name": "pinfo",
@@ -5872,7 +5961,8 @@
         "input": "https://github.com/msekletar/prefixdevname/archive/refs/tags/v0.2.0.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as prefixdevname-0.2.0-vendored.tar.xz"
       },
-      "stage": 0
+      "stage": 0,
+      "feed": "https://release-monitoring.org/project/370746"
     },
     {
       "name": "printer-driver-brlaser",
@@ -5944,7 +6034,8 @@
       "sha512": "d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/pv/pv-1.11.0.tar.gz/sha512/d931ba3115426f962bd7bc74b6cdbd7e798e03cd9fb5994ac73a93cc9f8a2f43e8f28474c2baf1b8132199282a616858edb4ddd2009dadbf86e6e624a7028671/pv-1.11.0.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/3736"
     },
     {
       "name": "pyatspi",
@@ -5958,7 +6049,8 @@
       "version": "0.2.13",
       "url": "https://files.pythonhosted.org/packages/91/a0/f439da954d78a987298cb8d1ca1b141c53b1d1d1c7a50e17198ed061b9ac/PyAudio-0.2.13.tar.gz",
       "filename": "PyAudio-0.2.13.tar.gz",
-      "sha512": "1ae453cae442118ae1b0db44ca8736621a361af3686e47561bffa0d43352039ed5f882412ca22a2a4320b362f966e727b0e38bb9706e99b85d99bc16cc943008"
+      "sha512": "1ae453cae442118ae1b0db44ca8736621a361af3686e47561bffa0d43352039ed5f882412ca22a2a4320b362f966e727b0e38bb9706e99b85d99bc16cc943008",
+      "feed": "https://release-monitoring.org/project/231370"
     },
     {
       "name": "pycairo",
@@ -5999,7 +6091,8 @@
       "version": "4.15.1",
       "url": "https://files.pythonhosted.org/packages/a9/d2/f4d173e22df740bc37b1db102b386ba719b66e95b0f0d751f556b387e6d2/anyio-4.15.1.tar.gz",
       "filename": "anyio-4.15.1.tar.gz",
-      "sha512": "5eff3a04d2d79cf8e5264799565a6c8a3cdab41e3ecebdfaf7c08fa75e41879f4dccaebec0e8676ccbbe834d541740dbbc011f6773bc0e98e6fbecbbd61e7467"
+      "sha512": "5eff3a04d2d79cf8e5264799565a6c8a3cdab41e3ecebdfaf7c08fa75e41879f4dccaebec0e8676ccbbe834d541740dbbc011f6773bc0e98e6fbecbbd61e7467",
+      "feed": "https://release-monitoring.org/project/49275"
     },
     {
       "name": "python-argcomplete",
@@ -6020,7 +6113,8 @@
       "sha512": "66a8e7af6a8807c8be68f4d71db25ca6c26f46ddfa9a7e4792a2f73033df81d8392633ff75e6fa131039d9136030844ed93b11316b9f7e2e6ea77675f2f3e528",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/python-blessings/blessings-1.7.tar.gz/sha512/66a8e7af6a8807c8be68f4d71db25ca6c26f46ddfa9a7e4792a2f73033df81d8392633ff75e6fa131039d9136030844ed93b11316b9f7e2e6ea77675f2f3e528/blessings-1.7.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/3783"
     },
     {
       "name": "python-boto3",
@@ -6034,7 +6128,8 @@
       "version": "1.43.125",
       "url": "https://files.pythonhosted.org/packages/ad/57/6d638614c940c73a750b8a4203989b3edbde5ff7f83cd9031e65cb97d69b/botocore-1.43.125.tar.gz",
       "filename": "botocore-1.43.125.tar.gz",
-      "sha512": "b48c3d3f1ebc87cda61c1b7c87d7144bfd93adaf4dc6a5ed8072c7cf8dd57e9458522fea06d3201fbcf5b1463086eeff376d7221ba49d6c2c35bb37c5df568d8"
+      "sha512": "b48c3d3f1ebc87cda61c1b7c87d7144bfd93adaf4dc6a5ed8072c7cf8dd57e9458522fea06d3201fbcf5b1463086eeff376d7221ba49d6c2c35bb37c5df568d8",
+      "feed": "https://release-monitoring.org/project/29738"
     },
     {
       "name": "python-click",
@@ -6066,7 +6161,8 @@
       "version": "2.9.0.post0",
       "url": "https://files.pythonhosted.org/packages/source/p/python-dateutil/python-dateutil-2.9.0.post0.tar.gz",
       "filename": "python-dateutil-2.9.0.post0.tar.gz",
-      "sha512": "f76522de0ff21547327eaf6966e80a15c57f8f92588d520eabd354a732e5c4b51d9c3ac5effd9eaa6dd451d1bce329a54a3f4c6bf4f1bd08ff06b0305c994e5a"
+      "sha512": "f76522de0ff21547327eaf6966e80a15c57f8f92588d520eabd354a732e5c4b51d9c3ac5effd9eaa6dd451d1bce329a54a3f4c6bf4f1bd08ff06b0305c994e5a",
+      "release_check_reason": "Anitya strips the .post0 suffix from the locked PyPI release; treating 2.9.0 as 2.9.0.post0 would lose the upstream post-release distinction."
     },
     {
       "name": "python-dbus-next",
@@ -6110,7 +6206,8 @@
       "url": "https://files.pythonhosted.org/packages/36/ad/64925c937e41be75c7067c85757b3d45b148e9111187b37693269f583156/pyenchant-3.3.0.tar.gz",
       "filename": "pyenchant-3.3.0.tar.gz",
       "sha512": "b9d70697623415314d1ba145d02e8b6e37da19ad04efca5fd114c814cce9f12d0899751ec620efc6ada347754a28075ad351e81db3cf0165c4f3aad5b5ee5086",
-      "stage": 1
+      "stage": 1,
+      "release_check_reason": "The lock follows PyEnchant 3.3.0 on PyPI. The Enchant entries in Anitya refer to the C library and the PyEnchant GitHub release list does not include 3.3.0."
     },
     {
       "name": "python-evdev",
@@ -6135,14 +6232,16 @@
       "version": "0.16.0",
       "url": "https://files.pythonhosted.org/packages/source/h/h11/h11-0.16.0.tar.gz",
       "filename": "h11-0.16.0.tar.gz",
-      "sha512": "3fac3b788de93e2fed27029c4e21e3ceb016ec0d601e57e22ad7dda465158f83c4e21aee4bceef272576b635ed09df574f92c6df1537ab4f51cdccf65075acce"
+      "sha512": "3fac3b788de93e2fed27029c4e21e3ceb016ec0d601e57e22ad7dda465158f83c4e21aee4bceef272576b635ed09df574f92c6df1537ab4f51cdccf65075acce",
+      "feed": "https://release-monitoring.org/project/17549"
     },
     {
       "name": "python-html2text",
       "version": "2025.4.15",
       "url": "https://files.pythonhosted.org/packages/f8/27/e158d86ba1e82967cc2f790b0cb02030d4a8bef58e0c79a8590e9678107f/html2text-2025.4.15.tar.gz",
       "filename": "html2text-2025.4.15.tar.gz",
-      "sha512": "2f12e293bb8aa87b4d03d3ec4698e8e8bf013acc9f69b25a2c7a1aacca9a8aaf646747c56a47bc15dae0601ecdc119ba4818daca933d4be7fa52f234c672d9f3"
+      "sha512": "2f12e293bb8aa87b4d03d3ec4698e8e8bf013acc9f69b25a2c7a1aacca9a8aaf646747c56a47bc15dae0601ecdc119ba4818daca933d4be7fa52f234c672d9f3",
+      "feed": "https://release-monitoring.org/project/7235"
     },
     {
       "name": "python-httpcore",
@@ -6171,7 +6270,8 @@
       "version": "6.1.0",
       "url": "https://files.pythonhosted.org/packages/source/j/jaraco_context/jaraco_context-6.1.0.tar.gz",
       "filename": "jaraco_context-6.1.0.tar.gz",
-      "sha512": "19f9fe4e00cc94f46177604e2a6e44af3c21be22b2059f8f7d0c586a77007196a163df68e545808b5f73d10c4e429903ff33274f110a15601481f4eff8cf9f8f"
+      "sha512": "19f9fe4e00cc94f46177604e2a6e44af3c21be22b2059f8f7d0c586a77007196a163df68e545808b5f73d10c4e429903ff33274f110a15601481f4eff8cf9f8f",
+      "feed": "https://release-monitoring.org/project/387207"
     },
     {
       "name": "python-jaraco-functools",
@@ -6186,7 +6286,8 @@
       "version": "0.9.0",
       "url": "https://files.pythonhosted.org/packages/7b/6f/357efd7602486741aa73ffc0617fb310a29b588ed0fd69c2399acbb85b0c/jeepney-0.9.0.tar.gz",
       "filename": "jeepney-0.9.0.tar.gz",
-      "sha512": "2d47ba3f8b652abe5b5b5cde5cb66600c2914207a45973e3ca28a0561e61d98827751ff32c6019ef9e2507ee5c2879ef1ef0d732870d208b500f7b52f3c6229c"
+      "sha512": "2d47ba3f8b652abe5b5b5cde5cb66600c2914207a45973e3ca28a0561e61d98827751ff32c6019ef9e2507ee5c2879ef1ef0d732870d208b500f7b52f3c6229c",
+      "feed": "https://release-monitoring.org/project/19564"
     },
     {
       "name": "python-jmespath",
@@ -6200,7 +6301,8 @@
       "version": "25.7.0",
       "url": "https://files.pythonhosted.org/packages/source/k/keyring/keyring-25.7.0.tar.gz",
       "filename": "keyring-25.7.0.tar.gz",
-      "sha512": "24471413c4980c2bde3b4d1e4f8e4e196656f8898882cd5f9f3b3e088561ee4a365a54556c243bc1d0be5e85438113545ff6809791dbe3ed38998984e00227a5"
+      "sha512": "24471413c4980c2bde3b4d1e4f8e4e196656f8898882cd5f9f3b3e088561ee4a365a54556c243bc1d0be5e85438113545ff6809791dbe3ed38998984e00227a5",
+      "feed": "https://release-monitoring.org/project/3901"
     },
     {
       "name": "python-linux-procfs",
@@ -6223,7 +6325,8 @@
       "version": "11.2.1",
       "url": "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz",
       "filename": "more-itertools-11.2.1.tar.gz",
-      "sha512": "765f8efebc11e985d261f55d9ecd45c8b318a2de0e6e584b291d15f36e1e423119d90cde27d45c0c0f0330b3904afc7f2453f66f5c8d605fd44e234406027db3"
+      "sha512": "765f8efebc11e985d261f55d9ecd45c8b318a2de0e6e584b291d15f36e1e423119d90cde27d45c0c0f0330b3904afc7f2453f66f5c8d605fd44e234406027db3",
+      "feed": "https://release-monitoring.org/project/203647"
     },
     {
       "name": "python-msgpack",
@@ -6237,7 +6340,8 @@
       "version": "0.47",
       "url": "https://files.pythonhosted.org/packages/source/o/olefile/olefile-0.47.zip",
       "filename": "olefile-0.47.zip",
-      "sha512": "b797c0e419132fbd469b121b6d6a9f69a83d156b3b14be0ea227776ecbd6a912be5c38e74ec5fbced79eacbb4a19c7c6365b6fde2167e02bd92031c5f8b3f928"
+      "sha512": "b797c0e419132fbd469b121b6d6a9f69a83d156b3b14be0ea227776ecbd6a912be5c38e74ec5fbced79eacbb4a19c7c6365b6fde2167e02bd92031c5f8b3f928",
+      "feed": "https://release-monitoring.org/project/12755"
     },
     {
       "name": "python-pam",
@@ -6285,7 +6389,8 @@
       "version": "0.7.0",
       "url": "https://files.pythonhosted.org/packages/source/p/ptyprocess/ptyprocess-0.7.0.tar.gz",
       "filename": "ptyprocess-0.7.0.tar.gz",
-      "sha512": "791d8f2e79900627215ce80ce67ee9c79173dbc08297c6219d5058f9b80c5e323b93049e6836a70c4073f43548d22e3cf310f2e9948ef12f96bcaa15b0ddb2f3"
+      "sha512": "791d8f2e79900627215ce80ce67ee9c79173dbc08297c6219d5058f9b80c5e323b93049e6836a70c4073f43548d22e3cf310f2e9948ef12f96bcaa15b0ddb2f3",
+      "feed": "https://release-monitoring.org/project/6447"
     },
     {
       "name": "python-pydantic",
@@ -6309,7 +6414,8 @@
         "input": "https://files.pythonhosted.org/packages/source/p/pydantic_core/pydantic_core-2.46.5.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as pydantic_core-2.46.5-vendored.tar.xz"
       },
-      "stage": 0
+      "stage": 0,
+      "feed": "https://release-monitoring.org/project/273695"
     },
     {
       "name": "python-pygit2",
@@ -6326,56 +6432,64 @@
       "sha512": "b52de43293b06b32236e90b7c33fac061f3095cd7d4aecec89a099d56020db1a85440ab9dcc8b521238c001fc49a1f37d1b16d621bc1acab4d7273aebcaadbc5",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/python-pyinotify/pyinotify-0.9.6.tar.gz/sha512/b52de43293b06b32236e90b7c33fac061f3095cd7d4aecec89a099d56020db1a85440ab9dcc8b521238c001fc49a1f37d1b16d621bc1acab4d7273aebcaadbc5/pyinotify-0.9.6.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/6291"
     },
     {
       "name": "python-pysocks",
       "version": "1.7.1",
       "url": "https://files.pythonhosted.org/packages/source/P/PySocks/PySocks-1.7.1.tar.gz",
       "filename": "PySocks-1.7.1.tar.gz",
-      "sha512": "cef4a5ce8c67fb485644696a23bf68a721db47f3211212de2d4431eaf9ebd26077dd5a06f6dfa7fde2dcb9d7c1ed551facd014e999929cb4d7b504972c464016"
+      "sha512": "cef4a5ce8c67fb485644696a23bf68a721db47f3211212de2d4431eaf9ebd26077dd5a06f6dfa7fde2dcb9d7c1ed551facd014e999929cb4d7b504972c464016",
+      "feed": "https://release-monitoring.org/project/10673"
     },
     {
       "name": "python-pyudev",
       "version": "0.24.5",
       "url": "https://pypi.io/packages/source/p/pyudev/pyudev-0.24.5.tar.gz",
       "filename": "pyudev-0.24.5.tar.gz",
-      "sha512": "823314295b95bdd38ba10d4b4e008dcb40c0436da0eda78965bc59140e7d84bd3930707fc713560daa36028ec2805b2f9dad23d772ef17b9f945d837b6f0f66c"
+      "sha512": "823314295b95bdd38ba10d4b4e008dcb40c0436da0eda78965bc59140e7d84bd3930707fc713560daa36028ec2805b2f9dad23d772ef17b9f945d837b6f0f66c",
+      "feed": "https://release-monitoring.org/project/8485"
     },
     {
       "name": "python-rapidfuzz",
       "version": "3.14.6",
       "url": "https://files.pythonhosted.org/packages/18/97/226c43b7b5d957bc3840ed52ea99eed261f99834c4619be7a4742cbaeafa/rapidfuzz-3.14.6.tar.gz",
       "filename": "rapidfuzz-3.14.6.tar.gz",
-      "sha512": "384996da3ae1c30f6c4cc9d6835ae72165fd507bdcb56f1dcc766262bb2ba8de814e0c18f73fd08a57059b7eb16eccd4b84db35a807a0045381aac16f57f4958"
+      "sha512": "384996da3ae1c30f6c4cc9d6835ae72165fd507bdcb56f1dcc766262bb2ba8de814e0c18f73fd08a57059b7eb16eccd4b84db35a807a0045381aac16f57f4958",
+      "feed": "https://release-monitoring.org/project/86678"
     },
     {
       "name": "python-regex",
       "version": "2026.9.10",
       "url": "https://files.pythonhosted.org/packages/source/r/regex/regex-2026.9.10.tar.gz",
       "filename": "regex-2026.9.10.tar.gz",
-      "sha512": "ec7c1b2d6c549941ac6731a5490936e8fd3deffe8c34f12600b23c73dacb3818c02fc27fa88eb34aab6b3279ef6554d269565ffeb5530fd0707caad02b2d3c1d"
+      "sha512": "ec7c1b2d6c549941ac6731a5490936e8fd3deffe8c34f12600b23c73dacb3818c02fc27fa88eb34aab6b3279ef6554d269565ffeb5530fd0707caad02b2d3c1d",
+      "feed": "https://release-monitoring.org/project/5548"
     },
     {
       "name": "python-s3transfer",
       "version": "0.19.3",
       "url": "https://files.pythonhosted.org/packages/49/c5/0a5ce655109cb96b8dfad36908a4e108d15f5dc2eff8fbc3146c4312e704/s3transfer-0.19.3.tar.gz",
       "filename": "s3transfer-0.19.3.tar.gz",
-      "sha512": "07745f7d8956d3e2963bf45ca7ccac876a52f2e1f84ccf18278d1d3229d9e491410e2f069749ab485e12b07cd00558f5b9d902b9ace66710485e4ed02b88fa92"
+      "sha512": "07745f7d8956d3e2963bf45ca7ccac876a52f2e1f84ccf18278d1d3229d9e491410e2f069749ab485e12b07cd00558f5b9d902b9ace66710485e4ed02b88fa92",
+      "feed": "https://release-monitoring.org/project/62534"
     },
     {
       "name": "python-shtab",
       "version": "1.8.0",
       "url": "https://files.pythonhosted.org/packages/b0/7a/7f131b6082d8b592c32e4312d0a6da3d0b28b8f0d305ddd93e49c9d89929/shtab-1.8.0.tar.gz",
       "filename": "shtab-1.8.0.tar.gz",
-      "sha512": "4daf9b3a95ab309400aa466fa599c49cceb1a746d64712c753e05e36bd3e53f69a585e9ef15c57dc031709ff01b545946bf57ee21f8e34c52546850b132f0403"
+      "sha512": "4daf9b3a95ab309400aa466fa599c49cceb1a746d64712c753e05e36bd3e53f69a585e9ef15c57dc031709ff01b545946bf57ee21f8e34c52546850b132f0403",
+      "feed": "https://release-monitoring.org/project/303130"
     },
     {
       "name": "python-six",
       "version": "1.17.0",
       "url": "https://files.pythonhosted.org/packages/source/s/six/six-1.17.0.tar.gz",
       "filename": "six-1.17.0.tar.gz",
-      "sha512": "fcfa58b03877ac3ac00a4f85b5fea4fecb2a010244451aa95013637a0aa21529f3dcfe25c0a07c72da46da1fa12bc0c16b6c641c40c6ab2133e5b5cbb5a71e4b"
+      "sha512": "fcfa58b03877ac3ac00a4f85b5fea4fecb2a010244451aa95013637a0aa21529f3dcfe25c0a07c72da46da1fa12bc0c16b6c641c40c6ab2133e5b5cbb5a71e4b",
+      "feed": "https://release-monitoring.org/project/4027"
     },
     {
       "name": "python-typing-inspection",
@@ -6393,7 +6507,8 @@
       "sha512": "7fcab2e196f7f5872f64482a5de4fecf65b5d8c4b84174cccaac0e951b8eb5f20a4253fa61b89b5d7ea2857205b8a72d925efa92574119741b0f331bf8da8877",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/python-versioneer/versioneer-0.29.tar.gz/sha512/7fcab2e196f7f5872f64482a5de4fecf65b5d8c4b84174cccaac0e951b8eb5f20a4253fa61b89b5d7ea2857205b8a72d925efa92574119741b0f331bf8da8877/versioneer-0.29.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/221177"
     },
     {
       "name": "pyxdg",
@@ -6430,7 +6545,8 @@
       "sha512": "981b3242c213e1b40ac88711912dd8c27ea11f3437d1a04b6b226499a6e991a8f0b3b10f818bcc104812192a1dac4ce05f16ecd847a50cb03d4859b84bad89b8",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qrencode/qrencode-4.1.1.tar.bz2/sha512/981b3242c213e1b40ac88711912dd8c27ea11f3437d1a04b6b226499a6e991a8f0b3b10f818bcc104812192a1dac4ce05f16ecd847a50cb03d4859b84bad89b8/qrencode-4.1.1.tar.bz2"
-      ]
+      ],
+      "feed": "https://github.com/fukuchi/libqrencode/archive/"
     },
     {
       "name": "qt6-qtdeclarative",
@@ -6440,7 +6556,8 @@
       "sha512": "7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtdeclarative/qtdeclarative-everywhere-src-6.12.0.tar.xz/sha512/7de1bc7484e734c34b4f745d9557536b410e56c02fc5e002bc3dd6265b7442f65856f1d47e1cd59ccb240e2190770da9d5fbbdd0df42257629dbd7c5640bd7e1/qtdeclarative-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qtdeclarative/archive/"
     },
     {
       "name": "qt6-qtlanguageserver",
@@ -6450,7 +6567,8 @@
       "sha512": "b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtlanguageserver/qtlanguageserver-everywhere-src-6.12.0.tar.xz/sha512/b6f221246a0db192d5f310bec715cde8c94ccb6d5fc9c7d41cdb7d7b80dc67db02adc0a9d5832b20162740d5069a7ff2227f81545111c90059899c2360a33333/qtlanguageserver-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qtlanguageserver/archive/"
     },
     {
       "name": "qt6-qtshadertools",
@@ -6460,7 +6578,8 @@
       "sha512": "2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtshadertools/qtshadertools-everywhere-src-6.12.0.tar.xz/sha512/2993c6e541ff6bdf370dc22a0873dded988ffc46b0e0c3b5607962d06e667283e8c30b88a1691dfa590971f0ae821e3e47a65f673efccee9286027adc7987856/qtshadertools-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qtshadertools/archive/"
     },
     {
       "name": "qt6-qttools",
@@ -6470,7 +6589,8 @@
       "sha512": "0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttools/qttools-everywhere-src-6.12.0.tar.xz/sha512/0f29196c1fbec2156676df11ea095a295e71de750b4be01897b58d23701df29269e612475dee85a5770590c57cef934e83ded91c0222e6d42c06b702306b5646/qttools-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qttools/archive/"
     },
     {
       "name": "qt6-qttranslations",
@@ -6480,7 +6600,8 @@
       "sha512": "98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qttranslations/qttranslations-everywhere-src-6.12.0.tar.xz/sha512/98bb0d9579b213a777c0ed5d7032305c794e8832c791fe0e726a1f32520ef306636acefbb11107a677ca330c2df2854ba924caacdd62c9cca7addd6835cfe4e9/qttranslations-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qttranslations/archive/"
     },
     {
       "name": "qt6-qtwayland",
@@ -6490,7 +6611,8 @@
       "sha512": "ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/qt6-qtwayland/qtwayland-everywhere-src-6.12.0.tar.xz/sha512/ec0c926e530e4d5015e60f133e4a84d01309eb8071e604480968d4a17ac06dd7dc1e4d35ce685f56beb824d8a804f07e535b0e074ae469570e61b912822e4473/qtwayland-everywhere-src-6.12.0.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/qt/qtwayland/archive/"
     },
     {
       "name": "quota",
@@ -6557,7 +6679,8 @@
       "version": "12.0.2",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/redhat-menus/redhat-menus-12.0.2.tar.gz/md5/494af105a03e3679505ceb44c3cb6a77/redhat-menus-12.0.2.tar.gz",
       "filename": "redhat-menus-12.0.2.tar.gz",
-      "sha512": "836ec920ac9ab118d8b7838e1aa6e145108e26e3a65c9d65df52853e8fa68e0714d389488505e0458e1f192fcacacab2ac86ca4cffa5f8e9c2391c189b5c24b5"
+      "sha512": "836ec920ac9ab118d8b7838e1aa6e145108e26e3a65c9d65df52853e8fa68e0714d389488505e0458e1f192fcacacab2ac86ca4cffa5f8e9c2391c189b5c24b5",
+      "release_check_reason": "This retired Red Hat menu data is carried as a lookaside archive. No independent live release index identifies newer menu data for this package."
     },
     {
       "name": "rest",
@@ -6614,7 +6737,8 @@
       "sha512": "76f3c60eb12bbde9dd0edfb35c2584526298efea8eace446cbfc11791a593e3716daae313ae6ea30598c03f6c30f38492a4248482351b807ba653a23c808a4aa",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/rsync/rsync-3.5.1.tar.gz/sha512/76f3c60eb12bbde9dd0edfb35c2584526298efea8eace446cbfc11791a593e3716daae313ae6ea30598c03f6c30f38492a4248482351b807ba653a23c808a4aa/rsync-3.5.1.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/4217"
     },
     {
       "name": "rtkit",
@@ -6636,7 +6760,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://git.ffmpeg.org/rtmpdump.git tag v2.6 (commit 138fdb258d9fc26f1843fd1b891180416c9dc575)",
         "method": "git archive --format=tar --prefix=rtmpdump-2.6/ of the pinned commit, compressed deterministically as rtmpdump-2.6.tar.gz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/141551"
     },
     {
       "name": "rubberband",
@@ -6666,7 +6791,8 @@
       "version": "0.15.2",
       "url": "https://crates.io/api/v1/crates/gst-plugin-gtk4/0.15.2/download#/gst-plugin-gtk4-0.15.2.crate",
       "filename": "gst-plugin-gtk4-0.15.2.crate",
-      "sha512": "afaee32875a37506cb2478f5a59296e44137e0df944fc1ba088fc9bad76cb853693b54f73feb64be7fca0bce4bc22f59caf73999dac9c4c5e2fd27927ea1cc4f"
+      "sha512": "afaee32875a37506cb2478f5a59296e44137e0df944fc1ba088fc9bad76cb853693b54f73feb64be7fca0bce4bc22f59caf73999dac9c4c5e2fd27927ea1cc4f",
+      "release_check_reason": "The source is the gst-plugin-gtk4 crate. The scanner cannot query crates.io, and the aggregate GStreamer repository tags do not identify crate releases reliably."
     },
     {
       "name": "rust-just",
@@ -6792,7 +6918,8 @@
       "version": "2026.3",
       "url": "https://codeload.github.com/google/shaderc/tar.gz/2c8cae778eec0283b44acbe7ed1a386865d78799",
       "filename": "2c8cae778eec0283b44acbe7ed1a386865d78799.tar.gz",
-      "sha512": "ef112c3338df7cc9acde0526b2ada82fa4139f5df0835e7d8e0d9a54b32f1d57a9001297482b30dc96e2e2f91200c0985b649b4e10edd431ac5e85a4ce8d0adf"
+      "sha512": "ef112c3338df7cc9acde0526b2ada82fa4139f5df0835e7d8e0d9a54b32f1d57a9001297482b30dc96e2e2f91200c0985b649b4e10edd431ac5e85a4ce8d0adf",
+      "feed": "https://release-monitoring.org/project/19047"
     },
     {
       "name": "shared-mime-info",
@@ -6819,7 +6946,8 @@
       "version": "2.3.3",
       "url": "https://www.jedsoft.org/releases/slang/slang-2.3.3.tar.bz2",
       "filename": "slang-2.3.3.tar.bz2",
-      "sha512": "f882f09e3fcd53427de0f233c9fc3ab15497f2323007be9a084696c8cf810ffe2726cd003149e757df26198b390b9f8c1ff411dc6473513457bd0f94722f8490"
+      "sha512": "f882f09e3fcd53427de0f233c9fc3ab15497f2323007be9a084696c8cf810ffe2726cd003149e757df26198b390b9f8c1ff411dc6473513457bd0f94722f8490",
+      "feed": "https://release-monitoring.org/project/4829"
     },
     {
       "name": "slirp4netns",
@@ -6902,7 +7030,8 @@
       "sha512": "8bd199c6363104ba6c9af1abbd3c4da3567ccda5fe3a68298917817fc9312ecb0914609afba1abd864307b0a596becf450bc7073eeec17b1de5a7c5086fbc45e",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/soundtouch/soundtouch-2.4.0.tar.gz/sha512/8bd199c6363104ba6c9af1abbd3c4da3567ccda5fe3a68298917817fc9312ecb0914609afba1abd864307b0a596becf450bc7073eeec17b1de5a7c5086fbc45e/soundtouch-2.4.0.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/115722"
     },
     {
       "name": "soxr",
@@ -6920,7 +7049,8 @@
       "version": "0.0.6",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/spandsp/spandsp-0.0.6-clean.tar.gz/sha512/e7f33c72eee83fb426aac1f23f01e776aca053483005b8783234fb9c53af168837150925e941060c752e6edabbe6705b8ad49fd68e440c9b44b9f4edfb2de2ae/spandsp-0.0.6-clean.tar.gz",
       "filename": "spandsp-0.0.6-clean.tar.gz",
-      "sha512": "e7f33c72eee83fb426aac1f23f01e776aca053483005b8783234fb9c53af168837150925e941060c752e6edabbe6705b8ad49fd68e440c9b44b9f4edfb2de2ae"
+      "sha512": "e7f33c72eee83fb426aac1f23f01e776aca053483005b8783234fb9c53af168837150925e941060c752e6edabbe6705b8ad49fd68e440c9b44b9f4edfb2de2ae",
+      "release_check_reason": "The lock follows a cleaned 0.0.6 archive. The current upstream feed follows the later FreeSWITCH tree; moving to that release series requires a source and compatibility review."
     },
     {
       "name": "speech-dispatcher",
@@ -6983,7 +7113,8 @@
       "version": "1.5.5",
       "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/29981f65241605e08b0ede4cfeb999fe3b723c6a",
       "filename": "spirv-headers-29981f6.tar.gz",
-      "sha512": "3f64c33196ff72c0376311206a38100dbcedd4a414431a1429b5b5b6dcfc9d0e204629444b414b011b426d3f8263cdc2b03ed1d1eed427039b3c57bfd20aa514"
+      "sha512": "3f64c33196ff72c0376311206a38100dbcedd4a414431a1429b5b5b6dcfc9d0e204629444b414b011b426d3f8263cdc2b03ed1d1eed427039b3c57bfd20aa514",
+      "release_check_reason": "The recipe records a SPIR-V specification version but pins a Git commit. Upstream release tags use SDK or calendar versions, which the scanner cannot compare to that spec version."
     },
     {
       "name": "spirv-tools",
@@ -7047,7 +7178,8 @@
       "sha512": "9b4ba83ca4d34364e7c43e29f98493dc3d595d24dc68c2fe3c244600d92a0f8bc0a6a7f8f43d64c0b4d714eb196516f297d904fa66035a76dae89a3726c0f2ff",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/sshpass/sshpass-1.09.tar.gz/sha512/9b4ba83ca4d34364e7c43e29f98493dc3d595d24dc68c2fe3c244600d92a0f8bc0a6a7f8f43d64c0b4d714eb196516f297d904fa66035a76dae89a3726c0f2ff/sshpass-1.09.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/12961"
     },
     {
       "name": "sso-mib",
@@ -7083,7 +7215,8 @@
       "version": "1.0.0.101^git20260625.22ec85e",
       "url": "https://github.com/ValveSoftware/steam-devices//archive/22ec85e5ff5ea2e15c56d71a41bcbef46356cd60/steam-devices-1.0.0.101^git20260625.22ec85e.tar.gz",
       "filename": "steam-devices-1.0.0.101^git20260625.22ec85e.tar.gz",
-      "sha512": "7c9ce6d8fcbac28872ba83b45e672faef77e23328f76f1bf653261bbd1408a2882c9c60bc2a746dd970eca4d38c62cd1bc9125015ab75afe364e1e42878054af"
+      "sha512": "7c9ce6d8fcbac28872ba83b45e672faef77e23328f76f1bf653261bbd1408a2882c9c60bc2a746dd970eca4d38c62cd1bc9125015ab75afe364e1e42878054af",
+      "release_check_reason": "The lock tracks a Git snapshot after a package release. The feed tracks numbered releases and cannot detect newer snapshots under the same release number."
     },
     {
       "name": "stix-fonts",
@@ -7155,7 +7288,8 @@
       "sha512": "4a60440fc10f74256639086b28de52fdda8cad41d0935bd49729b0e4c787b40f6a75dc0fbc8b775c7a860d2929a808b1a165c05aa5b885e3c1eb0f05ab49cc5e",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/symlinks/symlinks-1.7.tar.gz/sha512/4a60440fc10f74256639086b28de52fdda8cad41d0935bd49729b0e4c787b40f6a75dc0fbc8b775c7a860d2929a808b1a165c05aa5b885e3c1eb0f05ab49cc5e/symlinks-1.7.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The ibiblio feed stops at 1.4, before the carried 1.7 release. It does not cover the current maintenance source."
     },
     {
       "name": "syncthing",
@@ -7216,7 +7350,8 @@
       "sha512": "2ab6b7e413e321d387acb3e3380cced6653d0935a557293ca21c975d120fc8de24457450ac761523855bbbbfc37d36eb4bba4cf6d0d85df813d689610fbc2a6b",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/tcpdump/tcpdump-4.99.6.tar.xz/sha512/2ab6b7e413e321d387acb3e3380cced6653d0935a557293ca21c975d120fc8de24457450ac761523855bbbbfc37d36eb4bba4cf6d0d85df813d689610fbc2a6b/tcpdump-4.99.6.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/4947"
     },
     {
       "name": "tealdeer",
@@ -7227,7 +7362,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v1.9.1.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
         "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as tealdeer-1.9.1-vendored.tar.xz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/84521"
     },
     {
       "name": "tecla",
@@ -7260,7 +7396,8 @@
       "fallback_urls": [
         "https://mirrors.mit.edu/CTAN/fonts/tex-gyre.zip",
         "https://ftp.fau.de/ctan/fonts/tex-gyre.zip"
-      ]
+      ],
+      "release_check_reason": "CTAN serves an unversioned TeX Gyre bundle ZIP. The scanner has no CTAN metadata adapter to map it to the font version."
     },
     {
       "name": "thermald",
@@ -7277,7 +7414,8 @@
       "sha512": "5c6dabbbe71e9103a47b892b86bb914c1704122d4fe7dff1e2cbd28503297163118d295077d8e062b035d673a1f91c36f8a45c7383f374fd766942b32bde4406",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/time/time-1.9.tar.gz/sha512/5c6dabbbe71e9103a47b892b86bb914c1704122d4fe7dff1e2cbd28503297163118d295077d8e062b035d673a1f91c36f8a45c7383f374fd766942b32bde4406/time-1.9.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/4971"
     },
     {
       "name": "tinyxml2",
@@ -7449,7 +7587,8 @@
       "version": "18.0.0",
       "url": "https://www.unicode.org/Public/18.0.0/ucd/UCD.zip",
       "filename": "UCD.zip",
-      "sha512": "f1bf22ea9dda762e5b8effdc9d98aaf0b651e6038d0f76d6d37313e7f92092dc06bc36213592ee0ac2f4b06d3550d4918684050a2d8b8480e6964b6cc3f30198"
+      "sha512": "f1bf22ea9dda762e5b8effdc9d98aaf0b651e6038d0f76d6d37313e7f92092dc06bc36213592ee0ac2f4b06d3550d4918684050a2d8b8480e6964b6cc3f30198",
+      "feed": "https://release-monitoring.org/project/5045"
     },
     {
       "name": "upower",
@@ -7490,7 +7629,8 @@
       "sha512": "adaedf89de3c5f9dc55da7bb5bb3fe8165c0424cffacb00f83876094b7abdc386ced9959e5dbdf46ab06aa1d03fbfca13df539421489ef4d2dd0f72742057f3d",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/usb_modeswitch/usb-modeswitch-2.6.2.tar.bz2/sha512/adaedf89de3c5f9dc55da7bb5bb3fe8165c0424cffacb00f83876094b7abdc386ced9959e5dbdf46ab06aa1d03fbfca13df539421489ef4d2dd0f72742057f3d/usb-modeswitch-2.6.2.tar.bz2"
-      ]
+      ],
+      "release_check_reason": "The maintainer publishes program tarballs on a project download page with no matching supported release-index entry."
     },
     {
       "name": "usb_modeswitch-data",
@@ -7500,7 +7640,8 @@
       "sha512": "4b5954ad83f7281e42321c16f5cc5b956923cc0e2db5f238cc64b3ea37a419768f01f2e26310f2b4fe9a9a5b1d901517933effd6e6edd23bc9b8d0c039ed0ba2",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/usb_modeswitch-data/usb-modeswitch-data-20191128.tar.bz2/sha512/4b5954ad83f7281e42321c16f5cc5b956923cc0e2db5f238cc64b3ea37a419768f01f2e26310f2b4fe9a9a5b1d901517933effd6e6edd23bc9b8d0c039ed0ba2/usb-modeswitch-data-20191128.tar.bz2"
-      ]
+      ],
+      "release_check_reason": "The independent data archive uses date versions and is published on the maintainer's web page. Program releases cannot stand in for the data releases."
     },
     {
       "name": "usbmuxd",
@@ -7534,7 +7675,8 @@
       "version": "1.114",
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/usermode/usermode-1.114.tar.xz/sha512/703eb218704c7a11cdce25a71f4fc91bf4f042a8b185f79f3954699081c0db8a6234ad6f11738d8b2fe6a492a03d029cbe01762a47869edc473e4fbaa6e0ee32/usermode-1.114.tar.xz",
       "filename": "usermode-1.114.tar.xz",
-      "sha512": "703eb218704c7a11cdce25a71f4fc91bf4f042a8b185f79f3954699081c0db8a6234ad6f11738d8b2fe6a492a03d029cbe01762a47869edc473e4fbaa6e0ee32"
+      "sha512": "703eb218704c7a11cdce25a71f4fc91bf4f042a8b185f79f3954699081c0db8a6234ad6f11738d8b2fe6a492a03d029cbe01762a47869edc473e4fbaa6e0ee32",
+      "release_check_reason": "The available feed reports Pagure tag names with the usermode- prefix and does not provide versions comparable to the Fedora archive lock."
     },
     {
       "name": "uupd",
@@ -7604,14 +7746,16 @@
       "sha512": "8d10111e38a87504daccf36e9386863aa92308c96be65164412d92c56c12d42f38e6e251fabe7945ce74e1419fc82c0ac3cdbd0f25b19cd72feda2e199307d6f",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/virt-what/virt-what-1.27.tar.gz/sha512/8d10111e38a87504daccf36e9386863aa92308c96be65164412d92c56c12d42f38e6e251fabe7945ce74e1419fc82c0ac3cdbd0f25b19cd72feda2e199307d6f/virt-what-1.27.tar.gz"
-      ]
+      ],
+      "release_check_reason": "The maintainer publishes versioned tarballs on a personal release directory without a matching supported feed for virt-what."
     },
     {
       "name": "virtiofsd",
       "version": "1.14.0",
       "url": "https://crates.io/api/v1/crates/virtiofsd/1.14.0/download#/virtiofsd-1.14.0.crate",
       "filename": "virtiofsd-1.14.0.crate",
-      "sha512": "8961384262144c98993808707cf832937217808a84cc5ac2cba375c2bb0f6fe108738dba4fa3d84d837422e59a27859ba2ea42ce40321eccb6ae9822eb319536"
+      "sha512": "8961384262144c98993808707cf832937217808a84cc5ac2cba375c2bb0f6fe108738dba4fa3d84d837422e59a27859ba2ea42ce40321eccb6ae9822eb319536",
+      "feed": "https://release-monitoring.org/project/347345"
     },
     {
       "name": "vo-amrwbenc",
@@ -7642,7 +7786,8 @@
     {
       "name": "vpnc-script",
       "version": "20250727",
-      "no_upstream_source": true
+      "no_upstream_source": true,
+      "release_check_reason": "The recipe carries a dated script snapshot and declares no independent upstream source archive."
     },
     {
       "name": "vte291",
@@ -7662,7 +7807,8 @@
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/vulkan-headers/Vulkan-Headers-sdk-1.4.350.0.tar.gz/sha512/b7987072292d81bae34d28878b3cc12845db0a51710b4d5c21cf804d7c593b1db9ee736f10b8d7696150a25d9e8e2d3d1e17e670c6cca029858de027d5df08ea/Vulkan-Headers-sdk-1.4.350.0.tar.gz",
       "filename": "Vulkan-Headers-sdk-1.4.350.0.tar.gz",
       "sha512": "b7987072292d81bae34d28878b3cc12845db0a51710b4d5c21cf804d7c593b1db9ee736f10b8d7696150a25d9e8e2d3d1e17e670c6cca029858de027d5df08ea",
-      "stage": 0
+      "stage": 0,
+      "release_check_reason": "The recipe follows Vulkan SDK tags. The available feed mixes the standalone Vulkan specification releases with the SDK numbering."
     },
     {
       "name": "vulkan-loader",
@@ -7670,7 +7816,8 @@
       "url": "https://src.fedoraproject.org/repo/pkgs/rpms/vulkan-loader/Vulkan-Loader-sdk-1.4.350.0.tar.gz/sha512/5d9829bed6e166b598e6769b6263c0d0408ba578c3e99b460e1ca2a5b13bd0ea38f315953f6ad74567fbd7025143050704b87e2ea11e6689c41675220e115ce1/Vulkan-Loader-sdk-1.4.350.0.tar.gz",
       "filename": "Vulkan-Loader-sdk-1.4.350.0.tar.gz",
       "sha512": "5d9829bed6e166b598e6769b6263c0d0408ba578c3e99b460e1ca2a5b13bd0ea38f315953f6ad74567fbd7025143050704b87e2ea11e6689c41675220e115ce1",
-      "stage": 4
+      "stage": 4,
+      "release_check_reason": "The recipe follows Vulkan SDK tags. The available feed reports standalone loader releases, whose numbering is not the SDK version."
     },
     {
       "name": "vvdec",
@@ -7729,7 +7876,8 @@
         "script": "tools/generated_sources.py",
         "input": "https://gitlab.freedesktop.org/mstoeckl/waypipe.git tag v0.11.3 (commit 3ea049b2d33cbf1000714c28b9668f8c244f70bd)",
         "method": "git archive --format=tar --prefix=waypipe-v0.11.3/ of the pinned commit, compressed deterministically as waypipe-v0.11.3.tar.gz"
-      }
+      },
+      "feed": "https://release-monitoring.org/project/137716"
     },
     {
       "name": "webkitgtk",
@@ -7786,7 +7934,8 @@
       "sha512": "4b68f1748f378dfaa966077911fcadfd299d41470f9d785191742e2a77e111bf0151422c732d03ab3bd9a7065e6eb48053ed8ed9dae2affb594c88be3dc5cd78",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/whois/whois_5.6.6.tar.xz/sha512/4b68f1748f378dfaa966077911fcadfd299d41470f9d785191742e2a77e111bf0151422c732d03ab3bd9a7065e6eb48053ed8ed9dae2affb594c88be3dc5cd78/whois_5.6.6.tar.xz"
-      ]
+      ],
+      "feed": "https://github.com/rfc1036/whois/archive/"
     },
     {
       "name": "wildmidi",
@@ -7852,7 +8001,8 @@
       "sha512": "e611c7bfd4a86769e3bc0f83fa4cf0d6ed97e7d7cdc0c6c280b1fd1b3b1ceb410952948d388006686b20329beefc53a3a5436142681c07b0071c05bb8cf72722",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/words/mwords.tar.Z/md5/d867188424b3ae6512a754d5c73f0dfe/mwords.tar.Z"
-      ]
+      ],
+      "release_check_reason": "The lock is an archived Moby word list download. There is no live release feed for the archive."
     },
     {
       "name": "wpa_supplicant",
@@ -7878,7 +8028,8 @@
       "version": "0.165",
       "url": "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
       "filename": "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
-      "sha512": "0d5f02bec8880af0fe2787df82df78a667df1f3a0ff72003ac9999e5438da10262590c43388749db2df419ef768679c3f2400e6eb245664d3b8391d4428aeb54"
+      "sha512": "0d5f02bec8880af0fe2787df82df78a667df1f3a0ff72003ac9999e5438da10262590c43388749db2df419ef768679c3f2400e6eb245664d3b8391d4428aeb54",
+      "release_check_reason": "The lock records x264 API build 165 and pins a source commit. The version feed uses a different revision number and cannot be compared to 0.165."
     },
     {
       "name": "x265",
@@ -8067,7 +8218,8 @@
       "version": "7.2.1",
       "url": "https://cdn.kernel.org/pub/linux/utils/fs/xfs/xfsprogs/xfsprogs-7.2.1.tar.xz",
       "filename": "xfsprogs-7.2.1.tar.xz",
-      "sha512": "c8d0779b50cb06df17ef24be48e878649fd5aa5e789806cc965655e93d695fe5751d0e606f288accea6f7c673bf8647b8e8f8e12f420d50cbdede84de79634fc"
+      "sha512": "c8d0779b50cb06df17ef24be48e878649fd5aa5e789806cc965655e93d695fe5751d0e606f288accea6f7c673bf8647b8e8f8e12f420d50cbdede84de79634fc",
+      "feed": "https://release-monitoring.org/project/5188"
     },
     {
       "name": "xhost",
@@ -8121,7 +8273,8 @@
       "sha512": "3def5f08bcb30ec3e0008f648478ebe1f65127d03e821613de550e95247812751b4ff31383739ad120123b2f69c87d819c18d44d1edee2ca51075a3c031e3a6f",
       "fallback_urls": [
         "https://ftp.netbsd.org/pub/pkgsrc/distfiles/font-util-1.4.2.tar.xz"
-      ]
+      ],
+      "release_check_reason": "The RPM version describes X.Org 7.5 while the lock carries font-util 1.4.2. An upstream font-util release cannot be compared directly to that RPM version."
     },
     {
       "name": "xorg-x11-server-Xwayland",
@@ -8132,7 +8285,8 @@
       "sha512": "384647c4577ac961037c8a450ca1e4fb681b42dfdb4abc26105021fe79c90a62bb0f648faf00d948f884007690a3fc6fbc9f28b58cd25f786c03749f01ccd466",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/xorg-x11-server-Xwayland/xwayland-26.0.99.901.tar.xz/sha512/384647c4577ac961037c8a450ca1e4fb681b42dfdb4abc26105021fe79c90a62bb0f648faf00d948f884007690a3fc6fbc9f28b58cd25f786c03749f01ccd466/xwayland-26.0.99.901.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/180949"
     },
     {
       "name": "xorg-x11-xauth",
@@ -8237,7 +8391,8 @@
       "fallback_urls": [
         "https://developers.yubico.com/yubico-c-client/Releases/ykclient-2.15.tar.gz",
         "https://src.fedoraproject.org/repo/pkgs/rpms/ykclient/ykclient-2.15.tar.gz/md5/d7da4d4acc1461af06346e194aa4960b/ykclient-2.15.tar.gz"
-      ]
+      ],
+      "feed": "https://github.com/Yubico/yubico-c-client/archive/"
     },
     {
       "name": "ykpers",
@@ -8248,7 +8403,8 @@
       "fallback_urls": [
         "https://developers.yubico.com/yubikey-personalization/Releases/ykpers-1.20.0.tar.gz",
         "https://src.fedoraproject.org/repo/pkgs/rpms/ykpers/ykpers-1.20.0.tar.gz/sha512/96edc7225bbd71ca255d3915321d4a613603c321c8502a5b97f23598f1439b231fcfc323f4f3737293da59efae2837370a0b64fdbd9465f0e2c05822d604df9f/ykpers-1.20.0.tar.gz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/385244"
     },
     {
       "name": "yubikey-manager",
@@ -8283,7 +8439,8 @@
       "version": "0.17.0",
       "url": "https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz",
       "filename": "zig-x86_64-linux-0.17.0.tar.xz",
-      "sha512": "152a876860ee15c8d7b77fe7107638e2739732350e4cfe98b6f2748265294994f78dbbe249367316318353b9d401d5184d34833cd221fffd088354f74f4ec499"
+      "sha512": "152a876860ee15c8d7b77fe7107638e2739732350e4cfe98b6f2748265294994f78dbbe249367316318353b9d401d5184d34833cd221fffd088354f74f4ec499",
+      "feed": "https://release-monitoring.org/project/13871"
     },
     {
       "name": "zimg",
@@ -8310,7 +8467,8 @@
       "sha512": "fccb3e3b05c4d28e7fa6ed94537681167e2ee22a23dd4e1b4f3e5474da8dce3fe682cc6ccda219d140b956014c444a6f721d7272f3dba52df3a07e13b594f963",
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/zix/zix-0.8.0.tar.xz/sha512/fccb3e3b05c4d28e7fa6ed94537681167e2ee22a23dd4e1b4f3e5474da8dce3fe682cc6ccda219d140b956014c444a6f721d7272f3dba52df3a07e13b594f963/zix-0.8.0.tar.xz"
-      ]
+      ],
+      "feed": "https://release-monitoring.org/project/370005"
     },
     {
       "name": "zram-generator",

@@ -33,6 +33,10 @@ payload comes from. `tools/bootstrap_upstream_sources.py` proposes candidates
 by resolving `Source0`, and accepts one only when it is an upstream HTTP(S)
 URL whose bytes download directly — never Fedora's lookaside cache.
 
+Give the source lock a release feed recognised by the daily scan, or
+record why the package cannot be checked in `release_check_reason`.
+See [how release feeds are selected](skills/upstream-version-bumps.md#locks-left-without-a-feed).
+
 Some Fedora `Source0` archives exist only in the lookaside because a packager
 repacked them by hand: `gpm` removes `doc/specs` from the upstream release for
 licensing reasons, and only Fedora's lookaside cache holds that hand-made
