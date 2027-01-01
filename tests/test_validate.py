@@ -109,8 +109,12 @@ class ValidateScriptTests(unittest.TestCase):
             json.dumps({"packages": locks})
         )
         if fedora_baseline is not None:
+            lines = [
+                line if "#" in line else f"{line}  # test reason"
+                for line in fedora_baseline
+            ]
             (root / "config" / "fedora-primary-sources.txt").write_text(
-                "# baseline\n" + "".join(f"{name}\n" for name in fedora_baseline)
+                "# baseline\n" + "".join(f"{line}\n" for line in lines)
             )
         if review_only is not None:
             (root / "config" / "bump-review-only.txt").write_text(
@@ -413,6 +417,25 @@ class ValidateScriptTests(unittest.TestCase):
         result = self.check(fedora_baseline=("example",))
         assert result.returncode != 0
         assert "no longer use a Fedora primary URL: example" in result.stderr
+
+    def test_rejects_a_baseline_entry_without_a_written_reason(self) -> None:
+        # Every remaining entry in config/fedora-primary-sources.txt must say
+        # why it stays on Fedora (utah-packages#1749).
+        for line in ("example", "example  #", "example  #   "):
+            with self.subTest(line=line):
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    self.build(
+                        root,
+                        source_urls={"example": LOOKASIDE_URL},
+                        fedora_baseline=("example",),
+                    )
+                    (root / "config" / "fedora-primary-sources.txt").write_text(
+                        f"# baseline\n{line}\n"
+                    )
+                    result = self.run_validate(root)
+                assert result.returncode != 0
+                assert "without a written reason why they stay on Fedora: example" in result.stderr
 
     def test_accepts_an_upstream_url(self) -> None:
         result = self.check(

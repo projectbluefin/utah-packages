@@ -1,32 +1,30 @@
 # Packages whose source lock still takes its payload from Fedora
-# instead of the project's own release (utah-packages#42). tools/validate.py
-# reads this as a ratchet: a package outside this list may not use a Fedora
-# host in `url`, `url_template`, `sha256_url` or `signature_url`, and a
-# package moved to its own release must be deleted from here.
-# The list only shrinks.
-a52dec
-enchant2
-fdk-aac-free
-foo2zjs
-foomatic-db
-kde-filesystem
-kde-settings
-kf5
-libical
-libmpeg2
-libuser
-livesys-scripts
-lsof
-mozc
-noopenh264
-python-typing-inspection
-redhat-menus
-samba
-spandsp
-srt
-usermode
-volume_key
-vulkan-headers
-vulkan-loader
-xevd
-xeve
+# instead of the project's own release (utah-packages#42, #1749).
+# tools/validate.py reads this as a ratchet: a package outside this list may
+# not use a Fedora host in `url`, `url_template`, `sha256_url` or
+# `signature_url`, a package moved to its own release or generator must be
+# deleted from here, and every entry that remains must carry an inline
+# `# <reason>` comment explaining why it stays. The list only shrinks.
+a52dec  # liba52 SourceForge /files/ download returns 404; no reachable upstream tarball matches 0.7.4
+enchant2  # GitHub 2.8.19 asset was re-uploaded after release and differs from lock; stays until next bump (#42)
+fdk-aac-free  # Fedora-maintained patent-free fork published on wtaymans.fedorapeople.org (Fedora infrastructure)
+foo2zjs  # Upstream mirror foo2zjs.zharving.ca no longer resolves; no reachable upstream tarball
+foomatic-db  # openprinting.org snapshot path 404s; OpenPrinting/foomatic-db has no matching 20260511 snapshot
+kde-filesystem  # Fedora-only dist-git file (teamnames), pinned to fixed commit 4f395f60; no external upstream
+kde-settings  # Fedora KDE defaults package; upstream repository is forge.fedoraproject.org (Fedora infrastructure)
+kf5  # Fedora-only dist-git file (macros.kf5), pinned to fixed commit 249e170c; no external upstream
+libical  # Canary set; kept on Fedora lookaside by tests/test_canary.py (#1278, #1263)
+libmpeg2  # libmpeg2 SourceForge /files/ download returns 404; no reachable upstream tarball matches 0.5.1
+libuser  # Codeberg tag archive differs from lock (adds .gitignore and different gzip stream); tracked by Anitya feed until next bump
+livesys-scripts  # Fedora project; pagure.io is a read-only sunset snapshot whose /archive/ URL returns 404
+lsof  # Fedora repack (upstream2downstream.sh strips non-Linux dialects for copyright reasons); stays until next bump (#42)
+mozc  # Fedora git snapshot (2.29.5111.102 has no upstream GitHub tag or release); stays until next bump (#42)
+python-typing-inspection  # Canary perturbation package; kept on Fedora lookaside by tests/test_canary.py (#1278, #1263)
+redhat-menus  # Maintained inside Fedora/Red Hat; Fedora lookaside is the only publisher
+samba  # Fedora .tar.xz recompression of upstream .tar.gz for 4.25.0rc1; stays until next release bump (#42)
+spandsp  # Fedora -clean repack (strips non-free lenna-colour.tif); soft-switch.org returns 403 and GitHub forks carry only v3.x
+srt  # Upstream v1.5.7 GitHub tag archive differs in CMakeLists.txt; stays until next bump (#42)
+usermode  # Fedora/Red Hat project; pagure.io is a read-only sunset snapshot and releases.pagure.org returns 404
+volume_key  # pagure.io is a read-only sunset snapshot and releases.pagure.org returns 404
+vulkan-headers  # Canary set; kept on Fedora lookaside by tests/test_canary.py (#1278)
+vulkan-loader  # Canary set; kept on Fedora lookaside by tests/test_canary.py (#1278)

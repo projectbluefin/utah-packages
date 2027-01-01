@@ -978,3 +978,117 @@ def _fpaste_generate(package_dir: Path, out_dir: Path) -> Path:
     target = out_dir / f"fpaste-{version}.tar.gz"
     target.write_bytes(_fpaste_transform(payload, version))
     return target
+
+
+# --- xevd / xeve ---------------------------------------------------------------
+
+XEVD_UPSTREAM_URL = "https://github.com/mpeg5/xevd/archive/v{version}/xevd-{version}.tar.gz"
+XEVE_UPSTREAM_URL = "https://github.com/mpeg5/xeve/archive/v{version}/xeve-{version}.tar.gz"
+
+XEVD_INPUT_SHA512 = {
+    "0.7.0": "99922905bd114b57e50d960494192e9d56f825b1b91e9dfc36b0772bf2a6eec441fc9b0731e884031f9c2f999b5fbce4096d1b2434a117d930994b9944549fac",
+}
+
+XEVE_INPUT_SHA512 = {
+    "0.7.0": "c6d33afa05b246cba61b013bcc3c2724251e9ed506fe435095d32a80edf5bcac726d8f509c1c55f6e7001ef68bfe5a7d580d9ad4926131586a6e9ccb7977ce2a",
+}
+
+
+def _mpeg5_free_transform(archive: bytes, name: str, version: str) -> bytes:
+    """Repack the upstream MPEG-5 tag archive without top-level `src_main/`.
+
+    Matches packages/{xevd,xeve}/{xevd,xeve}_gen_free_tarball.sh: removes the
+    patent-encumbered Main-profile tree (`{name}-{version}/src_main`) so only
+    the Baseline profile remains, and repacks sorted, ownerless, without pax
+    global headers, through `gzip -n -9`. Fails closed if `src_main` is not
+    found so an upstream layout change cannot silently ship it.
+    """
+    doomed = f"{name}-{version}/src_main"
+    removed = 0
+    tar_buf = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as source:
+        members = sorted(source.getmembers(), key=lambda m: m.name.rstrip("/"))
+        with tarfile.open(fileobj=tar_buf, mode="w", format=tarfile.PAX_FORMAT) as result:
+            for member in members:
+                path = member.name.rstrip("/")
+                if path == doomed or path.startswith(doomed + "/"):
+                    removed += 1
+                    continue
+                data = source.extractfile(member) if member.isreg() else None
+                member.uid = member.gid = 0
+                member.uname = member.gname = ""
+                member.pax_headers = {}
+                result.addfile(member, data)
+    if removed == 0:
+        raise RuntimeError(f"expected {doomed} in {name} {version} archive, found none")
+    proc = subprocess.Popen(["gzip", "-n", "-9"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    out, _ = proc.communicate(tar_buf.getvalue())
+    if proc.returncode != 0:
+        raise RuntimeError("gzip failed")
+    return out
+
+
+def _xevd_transform(archive: bytes, version: str) -> bytes:
+    return _mpeg5_free_transform(archive, "xevd", version)
+
+
+def _xevd_metadata(package_dir: Path) -> dict:
+    version = spec_version(package_dir, "xevd.spec")
+    return {
+        "name": "xevd",
+        "version": version,
+        "filename": f"xevd-free-{version}.tar.gz",
+        "generate": {
+            "script": SCRIPT_PATH,
+            "input": f"{XEVD_UPSTREAM_URL.format(version=version)} (sha512-pinned)",
+            "method": f"remove xevd-{version}/src_main (Main-profile sources, per xevd_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xevd-free-{version}.tar.gz",
+        },
+    }
+
+
+def _xevd_generate(package_dir: Path, out_dir: Path) -> Path:
+    version = spec_version(package_dir, "xevd.spec")
+    pin = XEVD_INPUT_SHA512.get(version)
+    if pin is None:
+        raise RuntimeError(f"no pinned input SHA-512 for xevd {version}")
+    url = XEVD_UPSTREAM_URL.format(version=version)
+    payload = _fetch(url)
+    actual = hashlib.sha512(payload).hexdigest()
+    if actual != pin:
+        raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
+    target = out_dir / f"xevd-free-{version}.tar.gz"
+    target.write_bytes(_xevd_transform(payload, version))
+    return target
+
+
+def _xeve_transform(archive: bytes, version: str) -> bytes:
+    return _mpeg5_free_transform(archive, "xeve", version)
+
+
+def _xeve_metadata(package_dir: Path) -> dict:
+    version = spec_version(package_dir, "xeve.spec")
+    return {
+        "name": "xeve",
+        "version": version,
+        "filename": f"xeve-free-{version}.tar.gz",
+        "generate": {
+            "script": SCRIPT_PATH,
+            "input": f"{XEVE_UPSTREAM_URL.format(version=version)} (sha512-pinned)",
+            "method": f"remove xeve-{version}/src_main (Main-profile sources, per xeve_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xeve-free-{version}.tar.gz",
+        },
+    }
+
+
+def _xeve_generate(package_dir: Path, out_dir: Path) -> Path:
+    version = spec_version(package_dir, "xeve.spec")
+    pin = XEVE_INPUT_SHA512.get(version)
+    if pin is None:
+        raise RuntimeError(f"no pinned input SHA-512 for xeve {version}")
+    url = XEVE_UPSTREAM_URL.format(version=version)
+    payload = _fetch(url)
+    actual = hashlib.sha512(payload).hexdigest()
+    if actual != pin:
+        raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
+    target = out_dir / f"xeve-free-{version}.tar.gz"
+    target.write_bytes(_xeve_transform(payload, version))
+    return target

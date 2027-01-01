@@ -5274,10 +5274,13 @@
     {
       "name": "noopenh264",
       "version": "2.6.0",
-      "url": "https://src.fedoraproject.org/repo/pkgs/rpms/noopenh264/noopenh264-2.6.0.tar.gz/sha512/2945eeeb0da7c1689a068c55a07ab8fce48bf30b65beca8b1dbee101747836e1d7f9f50a69ac5feb44603443a375338e95473efe18e38c10c7c77125283d9090/noopenh264-2.6.0.tar.gz",
       "filename": "noopenh264-2.6.0.tar.gz",
-      "feed": "https://release-monitoring.org/project/386644",
-      "sha512": "2945eeeb0da7c1689a068c55a07ab8fce48bf30b65beca8b1dbee101747836e1d7f9f50a69ac5feb44603443a375338e95473efe18e38c10c7c77125283d9090"
+      "sha512": "17b6fa54bf494abe3402bf5ea01b601d6c13fbdc99c26a970a92f5d7c05bed85c6c9cb7c477bc1ae376d7ffbb982eeda5cb705a5d2b80df88abce967b60bc22f",
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://codeberg.org/distro-openh264/noopenh264.git tag v2.6.0 (commit 039b1c86d47d3eb27706a623f598bde3e5e5b4b6)",
+        "method": "git archive --format=tar --prefix=noopenh264/ of the pinned commit, compressed deterministically as noopenh264-2.6.0.tar.gz"
+      }
     },
     {
       "name": "nss-mdns",
@@ -8051,18 +8054,24 @@
     {
       "name": "xevd",
       "version": "0.7.0",
-      "url": "https://src.fedoraproject.org/repo/pkgs/rpms/xevd/xevd-free-0.7.0.tar.gz/sha512/3ddd2c752dc8743ef0df2ca30fa6f2d01ea8fe58fe3c531a16676eb508e59656e786f8424cc7f91137759ce27091b237af25a434fa0e0380e67cc0f1c0d7620e/xevd-free-0.7.0.tar.gz",
       "filename": "xevd-free-0.7.0.tar.gz",
-      "feed": "https://release-monitoring.org/project/378023",
-      "sha512": "3ddd2c752dc8743ef0df2ca30fa6f2d01ea8fe58fe3c531a16676eb508e59656e786f8424cc7f91137759ce27091b237af25a434fa0e0380e67cc0f1c0d7620e"
+      "sha512": "bd15e5685de6e999d710a8c33c68be8db32063fa85c5d0515b41d44c9ce9b18f7dd046b2eb053d3b11465ddb8ed75b9801fb444838639b687e418283c4d50ae3",
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://github.com/mpeg5/xevd/archive/v0.7.0/xevd-0.7.0.tar.gz (sha512-pinned)",
+        "method": "remove xevd-0.7.0/src_main (Main-profile sources, per xevd_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xevd-free-0.7.0.tar.gz"
+      }
     },
     {
       "name": "xeve",
       "version": "0.7.0",
-      "url": "https://src.fedoraproject.org/repo/pkgs/rpms/xeve/xeve-free-0.7.0.tar.gz/sha512/62c64c0b8e5a1ad830dbec8d974079122734e20e65fd6cba2736639b7bd90f358c992e58d6cfe708e0d5efeaa3f675b2ba44c2dfa31dc762d06c002d59b14e33/xeve-free-0.7.0.tar.gz",
       "filename": "xeve-free-0.7.0.tar.gz",
-      "feed": "https://release-monitoring.org/project/378135",
-      "sha512": "62c64c0b8e5a1ad830dbec8d974079122734e20e65fd6cba2736639b7bd90f358c992e58d6cfe708e0d5efeaa3f675b2ba44c2dfa31dc762d06c002d59b14e33"
+      "sha512": "bbc6e3a65b13c4c6538deeac107b2f643a68f79e8224f915636af280f7042f49938a449468b3ef8462d440c4d1ec03f0b568650225f99f8be6d3639227a651b1",
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://github.com/mpeg5/xeve/archive/v0.7.0/xeve-0.7.0.tar.gz (sha512-pinned)",
+        "method": "remove xeve-0.7.0/src_main (Main-profile sources, per xeve_gen_free_tarball.sh) from the upstream tag archive and repack deterministically as xeve-free-0.7.0.tar.gz"
+      }
     },
     {
       "name": "xfsprogs",

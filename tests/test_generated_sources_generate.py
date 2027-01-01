@@ -38,6 +38,7 @@ from tests.test_generated_sources import (
     build_hplip_archive,
     build_input_archive,
     build_kernel_archive,
+    build_mpeg5_archive,
     build_openal_soft_archive,
     build_sevenzip_archive,
     read_archive,
@@ -343,6 +344,50 @@ class FreerdpGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.Tes
 
     def transform(self, payload: bytes, version: str) -> bytes:
         return generated_sources_archives._freerdp_transform(payload, version)
+
+
+class XevdGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
+    PACKAGE = "xevd"
+    SPEC = "xevd.spec"
+    VERSION = "0.7.0"
+    UNPINNED_MESSAGE = "no pinned input SHA-512 for xevd 99.0.0"
+
+    def build_payload(self) -> bytes:
+        return build_mpeg5_archive("xevd", self.VERSION)
+
+    def url(self) -> str:
+        return f"https://github.com/mpeg5/xevd/archive/v{self.VERSION}/xevd-{self.VERSION}.tar.gz"
+
+    def pins(self) -> dict:
+        return generated_sources_archives.XEVD_INPUT_SHA512
+
+    def target_name(self) -> str:
+        return f"xevd-free-{self.VERSION}.tar.gz"
+
+    def transform(self, payload: bytes, version: str) -> bytes:
+        return generated_sources_archives._xevd_transform(payload, version)
+
+
+class XeveGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
+    PACKAGE = "xeve"
+    SPEC = "xeve.spec"
+    VERSION = "0.7.0"
+    UNPINNED_MESSAGE = "no pinned input SHA-512 for xeve 99.0.0"
+
+    def build_payload(self) -> bytes:
+        return build_mpeg5_archive("xeve", self.VERSION)
+
+    def url(self) -> str:
+        return f"https://github.com/mpeg5/xeve/archive/v{self.VERSION}/xeve-{self.VERSION}.tar.gz"
+
+    def pins(self) -> dict:
+        return generated_sources_archives.XEVE_INPUT_SHA512
+
+    def target_name(self) -> str:
+        return f"xeve-free-{self.VERSION}.tar.gz"
+
+    def transform(self, payload: bytes, version: str) -> bytes:
+        return generated_sources_archives._xeve_transform(payload, version)
 
 
 class JpegxlGenerateTests(PackageDirMixin, unittest.TestCase):
@@ -721,6 +766,10 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         waypipe = generated_sources.metadata_for("waypipe", ROOT / "packages" / "waypipe")
         self.assertEqual(waypipe["filename"], "waypipe-v0.11.3.tar.gz")
         self.assertIn("3ea049b2d33cbf1000714c28b9668f8c244f70bd", waypipe["generate"]["input"])
+        noopenh264 = generated_sources.metadata_for("noopenh264", ROOT / "packages" / "noopenh264")
+        self.assertEqual(noopenh264["filename"], "noopenh264-2.6.0.tar.gz")
+        self.assertIn("039b1c86d47d3eb27706a623f598bde3e5e5b4b6", noopenh264["generate"]["input"])
+        self.assertIn("--prefix=noopenh264/", noopenh264["generate"]["method"])
 
 
 class CrateVendoringTests(unittest.TestCase):
