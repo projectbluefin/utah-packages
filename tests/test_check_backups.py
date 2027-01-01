@@ -122,6 +122,23 @@ class CheckBackupsTests(unittest.TestCase):
             self.assertIn(url, unexpected)
         self.assertNotIn(missing, unexpected)
 
+    def test_html_only_opens_an_issue_until_the_address_is_verified(self) -> None:
+        url = ONE["fallback_urls"][0]
+        self.check([ONE], {url: b"<html>File not found</html>"})
+        action, body = self.report([ONE])
+        self.assertEqual(action, "open")
+        self.assertIn("Dead backup addresses: 0", body)
+        self.assertIn(url, body.partition("## Unexpected responses")[2])
+        self.assertEqual(self.report([ONE], body)[0], "update")
+
+        self.check([ONE], {url: 503})
+        action, after = self.report([ONE], body)
+        self.assertEqual(action, "update")
+        self.assertIn("found by an earlier run", after.partition("## Unexpected responses")[2])
+
+        self.check([ONE], {})
+        self.assertEqual(self.report([ONE], after)[0], "close")
+
     def test_leaves_a_host_alone_after_repeated_outages(self) -> None:
         down = [f"https://down.example/{n}.tar.xz" for n in range(HOST_OUTAGE_LIMIT + 2)]
         locks = [lock(f"p{n}", url) for n, url in enumerate(down)] + [ONE]
