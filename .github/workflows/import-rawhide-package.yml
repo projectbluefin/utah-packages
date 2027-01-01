@@ -42,8 +42,8 @@ jobs:
           # docker run itself only passes -e PACKAGE.
           persist-credentials: false
       - name: Install test dependencies
-        # ubuntu-24.04 does not ship pytest / pyyaml; the gate step below
-        # imports yaml (tests/test_packit_srpm.py) and runs the full unit
+        # ubuntu-26.04 does not preinstall pytest / pyyaml; the verification
+        # gates import yaml (tests/test_packit_srpm.py) and run the full unit
         # suite.
         run: |
           python3 -m pip install --quiet \

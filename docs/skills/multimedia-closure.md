@@ -180,7 +180,9 @@ contract is the measurement that will show it, not the work it measures.
   The file is located through `repomd.xml` and decompressed by extension —
   gzip, zstd or plain. Do not glob for `primary.xml.gz`: that is createrepo_c
   &lt; 1.0's default, the workflow installs `createrepo-c` unpinned via
-  `apt-get`, and createrepo_c ≥ 1.0 writes zstd. `tools/rebuild_matrix.py`
+  `apt-get`, and `ubuntu-26.04` ships `createrepo-c` 1.2.1 (≥ 1.0), which
+  writes zstd by default — making the zstd branch live in CI and requiring
+  `zstandard` in both `prepare` and `publish`. `tools/rebuild_matrix.py`
   reads the published repository the same way.
 - **The publish-time report does not gate the publish, and that is enforced,
   not merely intended.** The step is in `.github/workflows/publish-repository.yml`
