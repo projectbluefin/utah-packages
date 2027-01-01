@@ -63,7 +63,7 @@ concurrency:
 
 jobs:
   start:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       # Trusted code only: this workflow's own ref, which is main's tooling. The
