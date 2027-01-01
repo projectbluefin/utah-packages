@@ -116,8 +116,8 @@
 
 Name:           grpc
 Version:        1.75.1
-# Utah: -b 2 marks the rebuild against Hummingbird's protobuf 37.
-Release:        %autorelease -b 2
+# Utah: rebuild with the reflection test compatibility patch for protobuf 37.
+Release:        %autorelease -b 3
 Summary:        High performance, open source universal RPC framework
 
 %global srcversion %(echo '%{version}' | sed -r 's/~rc/-pre/')
@@ -394,6 +394,12 @@ Patch13:        grpc-1.75.1-missing-includes.patch
 #
 # Tracking issue: https://github.com/grpc/grpc/issues/42020
 Patch14:        0001-Update-OpenSSL-API-usage-for-compatibility.patch
+
+# Protobuf 34 and later use absl::string_view in DescriptorDatabase's virtual
+# methods. Adapt the C++ reflection test/CLI helper to the new signatures while
+# keeping owning strings for its caches. Based on the protobuf 34 path of
+# https://github.com/grpc/grpc/pull/42363 (this recipe requires protobuf >= 37).
+Patch15:        grpc-1.75.1-protobuf-descriptor-database.patch
 
 Requires:       grpc-data = %{version}-%{release}
 
