@@ -6,10 +6,12 @@ upstream archive and there is nothing for the tool to move. Nobody was told when
 such an entry fell behind, and freerdp, 7zip and hplip each missed security
 releases that way. This tool only reports: it applies nothing.
 
-Each entry is compared with the newest stable Fedora update for its package. An
-entry Fedora does not carry is compared with the version Dakota ships, from
-``config/dakota-elements.tsv``, when that file lists one. What neither can
-answer is listed as not covered. It prints what the workflow should do with the
+Each entry is compared with the newest stable Fedora update for its package, or,
+when it has had none, with the version in the Fedora release itself. An entry
+Fedora does not carry is compared with the version Dakota ships, from
+``config/dakota-elements.tsv``, when that file lists one. Dakota is also asked
+when the release version is not newer than ours, since a release is frozen and
+can trail both. What neither can answer is listed as not covered. It prints what the workflow should do with the
 tracking issue:
 
   none     nothing to change
@@ -32,7 +34,9 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xmlrpc.client
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -40,6 +44,9 @@ from tools.package_inventory import load_source_locks
 
 BODHI = "https://bodhi.fedoraproject.org/updates/"
 RELEASE = "F44"
+KOJI = "https://koji.fedoraproject.org/kojihub"
+# Fedora source packages whose name differs from ours.
+FEDORA_NAMES = {"prefixdevname": "rust-prefixdevname"}
 STATE = re.compile(r"<!-- generated-behind: (\{.*?\}) -->")
 NUMERIC = re.compile(r"\d+(?:\.\d+)*")
 
@@ -69,6 +76,7 @@ def fedora_version(name: str, opener=urllib.request.urlopen) -> str | None:
 
     Raises OSError or ValueError when the lookup itself fails.
     """
+    name = FEDORA_NAMES.get(name, name)
     query = urllib.parse.urlencode({
         "packages": name, "releases": RELEASE, "status": "stable", "rows_per_page": 50,
     })
@@ -84,6 +92,30 @@ def fedora_version(name: str, opener=urllib.request.urlopen) -> str | None:
     return max(versions, key=version_key) if versions else None
 
 
+def fedora_release_version(name: str, opener=urllib.request.urlopen) -> str | None:
+    """Version the Fedora release shipped with, or None when it has no such package.
+
+    Bodhi only knows updates, so a package never updated is found only in Koji.
+    Raises OSError or ValueError when the lookup itself fails.
+    """
+    name = FEDORA_NAMES.get(name, name)
+    # listTagged(tag, event, inherit, prefix, latest, package)
+    call = xmlrpc.client.dumps((RELEASE.lower(), None, False, None, True, name),
+                               "listTagged", allow_none=True)
+    request = urllib.request.Request(KOJI, data=call.encode(), headers={"Content-Type": "text/xml"})
+    with opener(request, timeout=30) as response:
+        payload = response.read()
+    try:
+        builds = xmlrpc.client.loads(payload)[0][0]
+    except (xmlrpc.client.Error, ExpatError) as error:
+        raise ValueError(f"Koji: {error}") from error
+    for build in builds:
+        version = nvr_version(build.get("nvr", ""), name)
+        if version and version_key(version):
+            return version
+    return None
+
+
 def dakota_versions(path: Path) -> dict[str, str]:
     """Versions Dakota ships, by name. Hashes and empty cells are dropped."""
     if not path.is_file():
@@ -96,23 +128,28 @@ def dakota_versions(path: Path) -> dict[str, str]:
         }
 
 
-def compare(locks: dict[str, dict], dakota: dict[str, str], lookup=None) -> dict[str, dict]:
+def compare(locks: dict[str, dict], dakota: dict[str, str], lookup=None,
+            release_lookup=None) -> dict[str, dict]:
     """One result per ``generate`` entry: state, shipped, and the newer version."""
     lookup = lookup or fedora_version
+    release_lookup = release_lookup or fedora_release_version
     results = {}
     for name, entry in sorted(locks.items()):
         if "generate" not in entry:
             continue
         shipped = entry.get("version", "")
         result = {"shipped": shipped, "state": "current", "newest": None, "source": None}
+        have = version_key(shipped)
         try:
             newest, source = lookup(name), "Fedora 44"
+            if newest is None:
+                newest = release_lookup(name)
+                if name in dakota and (newest is None or (
+                        have and version_key(newest) <= have < version_key(dakota[name]))):
+                    newest, source = dakota[name], "Dakota"
         except (OSError, ValueError) as error:
             results[name] = {**result, "state": "failed", "error": str(error)[:200]}
             continue
-        if newest is None and name in dakota:
-            newest, source = dakota[name], "Dakota"
-        have = version_key(shipped)
         if newest is None or have is None:
             result["state"] = "uncovered"
         else:
@@ -141,7 +178,7 @@ def decide(behind: list[str], previous: list[str], failed: bool, is_open: bool) 
 def render(results: dict[str, dict], behind: list[str], run_url: str) -> str:
     lines = [
         "These sources are repackaged by hand, so the daily bump does not follow them. "
-        "Each one below is older than the version Fedora (or, where Fedora has no package, Dakota) ships.",
+        "Each one below is older than the version Fedora 44 or Dakota ships; the last column says which.",
         "",
         f"Last run: {run_url}. Nothing here is applied automatically.",
         "",
