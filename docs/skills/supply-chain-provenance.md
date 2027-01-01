@@ -508,6 +508,9 @@ When a primary host dies:
   could not reach `ftp.gnu.org` failed the `bc` build on 2026-12-30 because the
   lock had no backup. A `signature_url` has no backup field, so `gnu-env` still
   needs `ftp.gnu.org` for its signature.
+- A git.kernel.org snapshot URL can answer HTTP 403 to a CI runner for every
+  package on that host at once, so a lock whose primary is such a URL needs a
+  backup on another host.
 - If `all source URLs failed:` lists only the primary or includes a dead
   backup, look for a verified fallback before retrying. In October 2026,
   brief timeouts and 503s caused eight scheduled source-check failures for
@@ -529,6 +532,13 @@ happens on: those bytes are never trusted. It is not fatal for the lock. The
 next configured URL is fetched over verified TLS and still has to match the
 pinned SHA-512, so a lock whose fallback serves those bytes is accepted
 while the primary's certificate is still expired.
+
+Check every backup even when an earlier mirror works. A single 404 makes
+the source check reject the package if all other sites time out. For
+`libSM` 1.2.6 and `libXdamage` 1.1.7, Fedora returned 404 for both archives
+([#1697](https://github.com/projectbluefin/utah-packages/issues/1697)).
+Removing those addresses keeps NetBSD as the backup. Future bumps update
+the NetBSD paths and only probe Fedora when the lock already lists it.
 
 Two things that fix needs:
 
@@ -730,6 +740,14 @@ not `rejected`. The generators' `_fetch` and `_registry_fetch` map it to
 is still hashed, and bytes that do not match the lock are never accepted
 (utah-packages#1360).
 
+A download that never finishes is an outage too. `urlopen(timeout=60)` only
+limits silence, so a server that trickles bytes can hold one package for as long
+as it likes; one package took 50 minutes and the full check was stopped with
+over 100 packages unchecked. `fetch` gives each URL `FETCH_BUDGET_SECONDS` for
+its body, attempts included, does not retry it after that, and moves on to the
+next URL. A healthy source that needs longer from every URL is `unavailable`
+too, and fails a build: add a faster verified mirror to `fallback_urls` (#1704).
+
 In a full-inventory run an unavailable package does not fail the run, so one
 dead host cannot stop the rest of the audit. The run is still incomplete: the
 pipeline writes `unavailable.json` beside the per-package reports (an empty
@@ -776,7 +794,8 @@ with the tag to rule out a changed source, then give the lock a mirror that
 serves the locked bytes. When Fedora's lookaside never had the file, try
 `https://distfiles.gentoo.org/distfiles/<xx>/<file>`, where `<xx>` is the first
 two hex digits of the BLAKE2b-512 of the file name (the daily bump recomputes
-it).
+it). A Fedora lookaside URL built from a lock can be 404 because Fedora never
+uploaded that exact file, so request it before adding it.
 
 When no known mirror has the locked bytes, try to rebuild them from the tag.
 For `waypipe` 0.11.3 (#1646), GitLab's original `.tar.gz` was `git archive
@@ -876,6 +895,15 @@ In a named-package build run, failing to fetch the main source from any address
 into the report directory so the bump gate does not hold the version (#1661);
 failed signatures, upstream checksum manifests, and bundled extra sources stay
 normal failures and do not write that marker.
+
+### Backups are checked every week
+
+A build tries `fallback_urls` only when the main address fails, so a dead backup
+stays hidden until it is needed. `check-backups.yml` downloads every backup once a
+week with `tools/check_backups.py` and lists dead ones in one issue
+(utah-packages#1604). An outage, a 403 or a throttle is "could not be checked",
+never dead, and such a run does not close the issue. To fix an entry, replace the
+address with one that serves the locked bytes; never change the `sha512` for it.
 
 ## The scheduled verification run is never cancelled
 

@@ -1,11 +1,21 @@
-diff -up hplip-3.20.9/configure.in.configure-python hplip-3.20.9/configure.in
---- hplip-3.20.9/configure.in.configure-python	2020-09-23 07:24:27.000000000 +0200
-+++ hplip-3.20.9/configure.in	2020-10-02 07:27:09.082331431 +0200
-@@ -604,17 +604,29 @@ if test "$class_driver" = "no" && test "
+diff -up hplip-3.26.10/configure.in.configure-python hplip-3.26.10/configure.in
+--- hplip-3.26.10/configure.in.configure-python	2026-11-12 10:33:02.000000000 +0100
++++ hplip-3.26.10/configure.in	2026-12-15 16:28:15.891642358 +0100
+@@ -103,7 +103,7 @@ EOF
+ esac
+ AM_CONDITIONAL(DARWIN_BUILD, test x$darwin_build = xyes)
+ AM_CONDITIONAL(GCC_GE_47, test `g++ -dumpversion | gawk '{print $1>=4.7?"1":"0"}'` = 1)
+-
+++
+ AC_MSG_CHECKING([for documentation build])
+ AC_ARG_ENABLE(doc_build,
+   [  --enable-doc-build     enable documentation build (default=yes)],
+@@ -627,18 +627,29 @@ if test "$class_driver" = "no" && test "
     fi
  fi
  
 -SAVE_CPPFLAGS="$CPPFLAGS"
+-save_CFLAGS="$CFLAGS"
 -CFLAGS=`python-config --includes`
 -if [ $? -eq 0 ] 
 -then
@@ -42,7 +52,7 @@ diff -up hplip-3.20.9/configure.in.configure-python hplip-3.20.9/configure.in
  fi
  
  #CFLAGS=`(python-config --includes)`
-@@ -631,7 +643,6 @@ if test "$class_driver" = "no" && test "
+@@ -681,7 +692,6 @@ if test "$class_driver" = "no" && test "
     AS_IF([test "x$FOUND_HEADER" != "xyes"],
            [AC_MSG_ERROR([cannot find python-devel support], 6)])
  fi

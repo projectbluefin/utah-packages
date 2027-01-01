@@ -29,8 +29,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "fastfetch": {
-      "version": "2.73.1",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50596054192"
+      "version": "2.74.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/52925666725"
     },
     "ffmpegthumbnailer": {
       "version": "2.4.3",
@@ -140,10 +140,6 @@
       "version": "1.17.1",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
     },
-    "librist": {
-      "version": "0.2.21",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/48497877881"
-    },
     "libvpl": {
       "version": "2.18.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
@@ -245,8 +241,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/44765133559"
     },
     "tomlplusplus": {
-      "version": "3.5.2",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
+      "version": "3.5.3",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/52704359691"
     },
     "toolbox": {
       "version": "0.4",

@@ -56,6 +56,10 @@ def digest(path: Path, algorithm: str) -> str:
 # An empty body is transient, so it is retried, and if it persists it is
 # reported as what it is rather than as a digest mismatch.
 FETCH_ATTEMPTS = 3
+# urlopen's timeout only limits silence, so a server that keeps sending a few
+# bytes could hold one package for 50 minutes and stop the full check before it
+# reached the rest (#1704). This bounds the whole of one URL, attempts included.
+FETCH_BUDGET_SECONDS = 900
 # A generated source fetches pinned upstream input and then builds an archive
 # (prefixdevname and gst-thumbnailers also vendor crates). The generator bounds its own network
 # calls and reports an unreachable host with EXIT_UPSTREAM_UNREACHABLE; this
@@ -126,18 +130,31 @@ def describe_body(path: Path, content_type: str) -> str:
     return f"Content-Type: {content_type or 'unknown'}, first 16 bytes: {head.hex()}"
 
 
+def copy_within(response, output, url: str, deadline: float) -> None:
+    """Copy a response body, giving up on the URL once ``deadline`` has passed.
+
+    ``read1`` returns what has arrived; ``read`` would wait for a full block,
+    which a slow enough server never fills in time to check the clock.
+    """
+    while block := response.read1(1024 * 1024):
+        output.write(block)
+        if time.monotonic() > deadline:
+            raise UnavailableSource(f"{url} was still downloading after {FETCH_BUDGET_SECONDS} seconds")
+
+
 def fetch(url: str, destination: Path, expected_sha512: str | None = None) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "utah-packages-source-pipeline/1"})
     last: Exception | None = None
+    deadline = time.monotonic() + FETCH_BUDGET_SECONDS
     for attempt in range(1, FETCH_ATTEMPTS + 1):
         try:
             with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
                 headers = getattr(response, "headers", None)
                 content_type = headers.get_content_type() if headers is not None else ""
-                shutil.copyfileobj(response, output)
+                copy_within(response, output, url, deadline)
             if destination.stat().st_size == 0:
                 raise EmptyDownload(f"{url} returned an empty body")
-            # copyfileobj reads in blocks, so a reply cut off before its
+            # The copy stops at the end of the stream, so a reply cut off before its
             # Content-Length does not raise by itself: what arrived would pass
             # the archive-magic check and fail later as a SHA-512 mismatch,
             # which reads like a re-rolled tarball. A compressed body is
