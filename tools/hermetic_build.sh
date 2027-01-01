@@ -34,9 +34,9 @@ if [ "${PACKAGE:-}" != mozjs140 ]; then
 fi
 H=/work/hermetic
 mkdir -p "$H" /work/cache /work/result /work/reports
-# Only two steps in this lane reach the network: mock resolving the root
-# into the lock, and mock-hermetic-repo fetching the 200-300 RPMs the lock
-# names. Both fetch from Hummingbird's repositories and Fedora mirrors (a
+# Tool setup can fetch Fedora metadata before either phase. Mock resolves
+# the root into the lock and mock-hermetic-repo fetches the 200-300 RPMs
+# it names. Both fetch from Hummingbird's repositories and Fedora mirrors (a
 # fetch retry goes through Fedora's redirector), and a single reset or
 # short read there took down mdadm, setxkbmap and dmidecode in one run
 # (#287) with nothing wrong in the package. Retry them; the offline build
@@ -94,7 +94,10 @@ online() {
 }
 
 install_tools() {
-  dnf -y -q install mock createrepo_c rpm-build python3 iproute >/dev/null
+  # The Konflux step image (containers/konflux-tools) ships these already;
+  # skipping dnf there avoids refetching the Fedora metadata on every call.
+  rpm -q mock createrepo_c rpm-build python3 iproute >/dev/null 2>&1 \
+    || online "tool install" true dnf -y -q install mock createrepo_c rpm-build python3 iproute
   # The keys the mock config verifies Fedora and Hummingbird with
   # (tools/mock_config.py KEYS_DIR); mock copies them into its chroots.
   install -D -m 0644 -t /etc/pki/mock /repos/keys/RPM-GPG-KEY-*

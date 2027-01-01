@@ -296,8 +296,13 @@ to an exact package set.
 
 Each has a tracking issue with the current state:
 
-- Full rebuilds take 7–10 hours, so a merge can take most of a day to
-  publish ([#1207](https://github.com/projectbluefin/utah-packages/issues/1207)).
+- A full rebuild can take 7–10 hours. A merge can wait behind it because
+  only one rebuild runs at a time on `main`. For incremental runs that
+  leave core libraries untouched, the target is a median of under three
+  hours from merge to publication. Until package builds move to Konflux,
+  we accept the full rebuild time and keep the current GitHub runners
+  and build cache. Revisit this choice if the move stalls
+  ([decision on #1207](https://github.com/projectbluefin/utah-packages/issues/1207#issuecomment-8284080545)).
 - Hummingbird's package server causes most failed builds in large runs
   ([#1208](https://github.com/projectbluefin/utah-packages/issues/1208)).
 - Factory recipes have drifted from Dakota's versions ([#1051](https://github.com/projectbluefin/utah-packages/issues/1051), [#1136](https://github.com/projectbluefin/utah-packages/issues/1136)).

@@ -48,11 +48,13 @@ BuildRequires: pkgconfig(libsystemd)
 BuildRequires: pkgconfig(libxml-2.0)
 BuildRequires: pkgconfig(libzstd)
 BuildRequires: pkgconfig(pango)
+# Utah: no qt6-linguist. AppStream's Qt bindings need only Qt6Core; nothing
+# in the release calls lrelease or lupdate. Fedora's qt6-linguist requires
+# Fedora's qt6-qttools, whose exact qt6-qtbase pin cannot resolve when
+# Hummingbird's qt6-qtbase is the only provider (utah-packages#1538).
 BuildRequires: pkgconfig(Qt6Core) >= 6.2.4
 BuildRequires: pkgconfig(xmlb) >= 0.3.14
 BuildRequires: pkgconfig(yaml-0.1)
-# lrelease
-BuildRequires: qt6-linguist
 BuildRequires: sed
 BuildRequires: vala
 BuildRequires: xmlto

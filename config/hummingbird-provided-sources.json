@@ -9,6 +9,7 @@
     "libxcrypt",
     "make",
     "openssh",
+    "ostree",
     "rust-bootupd"
   ]
 }

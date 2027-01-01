@@ -1,5 +1,5 @@
 Name:           intel-gmmlib
-Version:        22.10.2
+Version:        22.11.0
 Release:        %autorelease
 Summary:        Intel Graphics Memory Management Library
 
