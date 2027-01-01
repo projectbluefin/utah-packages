@@ -900,10 +900,18 @@ normal failures and do not write that marker.
 
 A build tries `fallback_urls` only when the main address fails, so a dead backup
 stays hidden until it is needed. `check-backups.yml` downloads every backup once a
-week with `tools/check_backups.py` and lists dead ones in one issue
-(utah-packages#1604). An outage, a 403 or a throttle is "could not be checked",
-never dead, and such a run does not close the issue. To fix an entry, replace the
-address with one that serves the locked bytes; never change the `sha512` for it.
+week with `tools/check_backups.py` and tracks dead backups and unexpected
+responses in one issue (utah-packages#1604). An outage, a 403 or a throttle
+leaves the check incomplete and keeps an existing issue open. Replace a dead
+address with one that serves the locked bytes and keep its recorded `sha512`.
+
+The weekly report lists web pages and unexpected archive types by address under
+*Unexpected responses*. A bot check and a missing-file page can both arrive
+with HTTP 200. Either can open the tracking issue on its own. If a later run
+cannot reach the address, it retains the earlier finding. The host outage limit
+excludes unexpected responses, and any earlier dead finding stays on the issue
+when the address returns a web page. A 404, a 410, or an archive with a different
+digest still counts as dead.
 
 ## The scheduled verification run is never cancelled
 
