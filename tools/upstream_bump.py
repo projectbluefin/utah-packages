@@ -121,12 +121,13 @@ from tools.package_inventory import (
     FORGE_ARCHIVE,
     FORGE_RELEASE,
     GITLAB_ARCHIVE,
+    GNOME_SOURCES,
+    forge_feed,
+    gnome_module,
     parse_explicit_feed,
-    parse_feed_url,
+    release_feed,
     source_locks,
 )
-
-GNOME_SOURCES = "https://download.gnome.org/sources/"
 
 # The git forges this factory locks sources on. Both expose an ordered tag
 # list, which is the only feed a bump needs; releases are preferred over tags
@@ -311,27 +312,6 @@ def release_cycle(version: str) -> str:
     return numeric[0]
 
 
-def forge_feed(entry: dict) -> dict | None:
-    """The git-forge release feed a locked entry tracks, if it tracks one.
-
-    Returns a descriptor rather than a tuple because the three shapes differ in
-    what they need: GitHub releases are read from a different endpoint than
-    GitHub tags, and GitLab is a different host entirely.
-
-    The primary URL is read first, then each fallback in order. A lock whose
-    primary moved to the Fedora lookaside for stability (forge archives can
-    be regenerated upstream, silently changing the bytes) still tracks the
-    feed its mirror names, so the daily poll keeps watching it. Whether the
-    resulting proposal may be applied is decided in plan(), not here.
-    """
-    urls = [entry.get("url", ""), *entry.get("fallback_urls", [])]
-    for url in urls:
-        feed = parse_feed_url(url)
-        if feed:
-            return feed
-    return None
-
-
 def primary_tracks_forge(entry: dict) -> bool:
     """Whether the lock's primary URL names a git-forge feed.
 
@@ -461,14 +441,6 @@ def strip_tag_prefix(tag: str) -> str:
     """
     match = re.match(r"^[A-Za-z._-]*?(\d.*)$", tag.strip())
     return match.group(1) if match else ""
-
-
-def gnome_module(entry: dict) -> str | None:
-    """The download.gnome.org module a locked entry tracks, if it tracks one."""
-    url = entry.get("url", "")
-    if not url.startswith(GNOME_SOURCES):
-        return None
-    return url[len(GNOME_SOURCES):].split("/", 1)[0] or None
 
 
 def releases(module: str, opener=urllib.request.urlopen) -> list[str]:
@@ -972,32 +944,15 @@ def candidates(locks: dict[str, dict], only: str | None = None) -> list[tuple[st
     for name, entry in sorted(locks.items()):
         if only and name != only:
             continue
-        module = gnome_module(entry)
-        if module:
-            found.append((name, entry, {"forge": "gnome", "module": module}))
-            continue
-        feed = forge_feed(entry)
+        feed = release_feed(entry)
         if feed:
+            # Manually requested relocks may move an explicit feed to the
+            # primary URL. Generated sources still need their own generator.
+            if (only and not entry.get("generate") and feed["forge"] != "anitya"
+                    and not gnome_module(entry) and not forge_feed(entry)):
+                feed = {**feed, "relock": True}
             found.append((name, entry, feed))
             continue
-        # An explicit `feed` names the project's real release feed when the
-        # lock's own URLs cannot reveal one: a project download such as
-        # archive.mesa3d.org or a SourceForge path, or a lookaside primary
-        # with no forge mirror. A same-major release is applied by swapping
-        # its version into the primary (primary_blocker); a lookaside primary
-        # stays review-only in a full run, because the new bytes are not
-        # where the lock points. A human naming the package with --package
-        # may relock it instead: a GNOME or forge feed names where the new
-        # bytes live. An Anitya feed never does; it lists versions, not
-        # downloads, so a lookaside lock with one stays review-only even then.
-        explicit = entry.get("feed")
-        if explicit:
-            feed = parse_explicit_feed(explicit)
-            if feed:
-                if only and feed["forge"] != "anitya":
-                    feed = {**feed, "relock": True}
-                found.append((name, entry, feed))
-                continue
         if only:
             # A human named this package explicitly: give it one chance to
             # be a GNOME module still locked on the Fedora lookaside, so its
@@ -1113,6 +1068,8 @@ def primary_blocker(name: str, entry: dict, feed: dict, latest: str) -> str | No
     A derived URL the project does not serve is caught when apply() fetches
     it, and main() names that URL when it skips the bump.
     """
+    if entry.get("generate"):
+        return "update the generator inputs and rebuild the source archive"
     url = entry.get("url", "")
     label = forge_label(feed)
     if is_fedora_url(url):
@@ -1236,9 +1193,9 @@ def plan(
             "name": name,
             "kind": "note",
             "current": entry.get("version", "unknown"),
-            "reason": "no supported upstream release feed; not scanned for updates. "
-                      "Configure a feed, or leave it pinned if intentional "
-                      "(docs/skills/upstream-version-bumps.md, 'Locks left without a feed')",
+            "reason": "not scanned for updates: " + entry.get(
+                "release_check_reason", "no supported upstream release feed"
+            ),
         })
 
     for name, entry, feed in tracked:
@@ -1283,8 +1240,12 @@ def plan(
         else:
             kind = "review"
             extra = {
-                "reason": "the release feed is tracked through the lock's explicit "
-                "feed; relock it with --package to move the primary to GNOME"
+                "reason": (
+                    "update the generator inputs and rebuild the source archive"
+                    if entry.get("generate")
+                    else "the release feed is tracked through the lock's explicit "
+                         "feed; relock it with --package to move the primary to GNOME"
+                )
             }
         base = {"name": name, "module": module, "current": entry["version"]}
         across = "stable" if kind == "final" else kind

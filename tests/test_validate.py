@@ -78,6 +78,8 @@ class ValidateScriptTests(unittest.TestCase):
         review_only=None,
         sources_files=None,
         lock_in_order=True,
+        release_reason="Fixture has no published release feed.",
+        release_feed=None,
     ) -> None:
         """Write a factory tree validate.py accepts unless a case breaks one rule."""
         locked = packages if locked is None else locked
@@ -95,6 +97,10 @@ class ValidateScriptTests(unittest.TestCase):
         (root / "config").mkdir()
         locks = [{"name": name} for name in (sorted(locked) if lock_in_order else locked)]
         for entry in locks:
+            if release_reason is not None:
+                entry["release_check_reason"] = release_reason
+            if release_feed is not None:
+                entry["feed"] = release_feed
             if entry["name"] in (source_urls or {}):
                 entry["url"] = source_urls[entry["name"]]
             if entry["name"] in (source_templates or {}):
@@ -141,6 +147,19 @@ class ValidateScriptTests(unittest.TestCase):
             root = Path(directory)
             self.build(root, **kwargs)
             return self.run_validate(root)
+
+    def test_requires_a_release_check_or_written_reason(self) -> None:
+        for reason in (None, "  ", 42):
+            with self.subTest(reason=reason):
+                result = self.check(release_reason=reason)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("release_check_reason: example", result.stderr)
+
+    def test_accepts_a_supported_release_feed_without_a_reason(self) -> None:
+        result = self.check(
+            release_reason=None, release_feed="https://release-monitoring.org/project/42"
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_accepts_a_rawhide_import_that_pins_commit_and_tree(self) -> None:
         result = self.check(provenance=RAWHIDE_PROVENANCE)
