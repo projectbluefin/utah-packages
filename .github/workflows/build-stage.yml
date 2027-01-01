@@ -122,6 +122,8 @@ permissions:
   contents: read
   actions: read
   packages: write
+  # Signs package cache entries (tools/package_cache.sh).
+  id-token: write
 
 jobs:
   # A canary-injected failure must not leave a red check run on the commit.
@@ -358,33 +360,22 @@ jobs:
             --resolved-root work/cache/root \
             --salt "$CACHE_SALT")
           echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Install cosign for the package cache
+        # Without cosign every entry is a miss; the package still builds.
+        continue-on-error: true
+        if: (steps.lane.outputs.backend == 'container' || steps.lane.outputs.backend == 'hermetic') && contains(fromJSON(inputs.cacheable_packages), matrix.package) && !contains(fromJSON(inputs.flaky_check || '[]'), matrix.package)
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o "$RUNNER_TEMP/cosign"
+          echo "8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  $RUNNER_TEMP/cosign" | sha256sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/cosign" /usr/local/bin/cosign
       - name: Restore package RPM cache
         id: package_cache_restore
         if: (steps.lane.outputs.backend == 'container' || steps.lane.outputs.backend == 'hermetic') && contains(fromJSON(inputs.cacheable_packages), matrix.package) && !contains(fromJSON(inputs.flaky_check || '[]'), matrix.package)
         env:
           GITHUB_TOKEN: ${{ github.token }}
           KEY: ${{ steps.package_cache.outputs.key || steps.package_cache_lock.outputs.key }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
-          image="ghcr.io/$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/utah-packages-cache:$KEY"
-          if ! echo "$GITHUB_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
-            echo "::warning title=package cache unavailable::could not authenticate to GHCR"
-            echo "hit=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if podman pull "$image"; then
-            container=$(podman create "$image" /bin/true)
-            mkdir -p work/result
-            podman cp "$container:/rpms/." work/result/
-            podman rm "$container"
-            test -n "$(find work/result -name '*.rpm' -print -quit)"
-            echo "hit=true" >> "$GITHUB_OUTPUT"
-            echo "cache hit: $KEY"
-          else
-            echo "hit=false" >> "$GITHUB_OUTPUT"
-            echo "cache miss: $KEY"
-          fi
+        run: bash tools/package_cache.sh restore "$KEY" >> "$GITHUB_OUTPUT"
       - name: Build the verified source with its RPM recipe
         if: steps.lane.outputs.backend == 'container' && steps.package_cache_restore.outputs.hit != 'true'
         env:
@@ -451,20 +442,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           KEY: ${{ steps.package_cache.outputs.key || steps.package_cache_lock.outputs.key }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          set -euo pipefail
-          test -n "$KEY"
-          test -n "$(find work/result -name '*.rpm' -print -quit)"
-          image="ghcr.io/$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')/utah-packages-cache:$KEY"
-          printf 'FROM scratch\nCOPY work/result /rpms\n' > Containerfile.package-cache
-          if ! echo "$GITHUB_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; then
-            echo "::warning title=package cache unavailable::could not authenticate to GHCR"
-            exit 0
-          fi
-          podman build --tag "$image" --file Containerfile.package-cache . \
-            && podman push "$image" \
-            || echo "::warning title=package cache publish failed::the build artifact remains valid; a later run will rebuild this package"
+        run: bash tools/package_cache.sh publish "$KEY"
       # The mock backend, which is what Packit uses locally
       # (packit build in-mock -> mock --root <cfg> <srpm>). The step above
       # hand-simulates a build root in a plain container; mock gives a real one,

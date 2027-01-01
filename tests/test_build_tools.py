@@ -22,6 +22,9 @@ REFERENCE = re.compile(r"\btools/([\w./-]*\w)")
 # stages. What a build takes from those is in the key as its resolved root.
 STAGE_INPUTS = {"publish_gate.py", "fetch-artifacts", "fetch-artifacts/fetch.mjs"}
 
+# Stores and fetches finished RPMs; it never changes what is in them.
+CACHE_STORAGE = {"package_cache.sh"}
+
 
 def strip_comments(text: str) -> str:
     return "\n".join(
@@ -70,7 +73,7 @@ def tools_a_build_runs() -> set[str]:
         # Input descriptions above `jobs:` name tools without running them.
         text = (ROOT / lane).read_text()
         todo |= text_references(text.split("\njobs:\n", 1)[-1])
-    todo -= STAGE_INPUTS
+    todo -= STAGE_INPUTS | CACHE_STORAGE
     seen: set[str] = set()
     while todo:
         name = todo.pop()

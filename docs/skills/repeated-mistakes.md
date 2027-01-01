@@ -487,6 +487,12 @@ on `main`, any ref of this repository elsewhere) is only a backstop for a
 caller added without it. `tests/test_factory_witness.py` holds the order, the
 identity, every call site, and runs the derivation for each tag shape.
 
+**Again, in the package cache (#1694).** `build-stage.yml` restored cached RPMs
+from GHCR without checking who pushed them. Entries are now signed, and
+restored only after verification (`tools/package_cache.sh`).
+`tests/test_package_cache_trust.py` fails when a workflow step, action or
+`tools/*.sh` script runs `podman cp` or `docker cp` before verifying.
+
 ## 20. Bypassing the source-lock contract with direct JSON parsing
 
 **What happened.** `prepare` originally ran an inline heredoc that parsed
