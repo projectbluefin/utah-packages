@@ -896,6 +896,15 @@ into the report directory so the bump gate does not hold the version (#1661);
 failed signatures, upstream checksum manifests, and bundled extra sources stay
 normal failures and do not write that marker.
 
+### Backups are checked every week
+
+A build tries `fallback_urls` only when the main address fails, so a dead backup
+stays hidden until it is needed. `check-backups.yml` downloads every backup once a
+week with `tools/check_backups.py` and lists dead ones in one issue
+(utah-packages#1604). An outage, a 403 or a throttle is "could not be checked",
+never dead, and such a run does not close the issue. To fix an entry, replace the
+address with one that serves the locked bytes; never change the `sha512` for it.
+
 ## The scheduled verification run is never cancelled
 
 `.github/workflows/source-pipeline.yml` runs every two hours over every lock;
