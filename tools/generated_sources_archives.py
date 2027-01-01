@@ -638,7 +638,7 @@ def _hplip_generate(package_dir: Path, out_dir: Path) -> Path:
 FREERDP_UPSTREAM_URL = "https://github.com/FreeRDP/FreeRDP/archive/{version}/FreeRDP-{version}.tar.gz"
 
 FREERDP_INPUT_SHA512 = {
-    "3.32.2": "2f036908fc96650fcec0810c05cf7fbad08f7c47a27aa7951b25e4bc1f390eb47223eaeaf622715bf2df6bd056e7f245502a3af57e606fd53d214c121a862a7e",
+    "3.34.2": "301b4738551ca2d4cfd04a4d6c4490c7e571550fcce763d1631f25b15a45e830e9b3a48242ffb8f6d12994c2241f20e9b5bb1f6d442b5bd875bda8d6669456fd",
 }
 
 FREERDP_DOOMED = "winpr/libwinpr/crt/unicode_builtin.c"

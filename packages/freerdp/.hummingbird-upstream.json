@@ -2,7 +2,7 @@
   "package": "freerdp",
   "branch": "rawhide",
   "remote": "https://src.fedoraproject.org/rpms/freerdp.git",
-  "commit": "d2e930024f6a05894c541c1c34e663c720b013ca",
-  "tree": "36810eabcc8fdb3a10b2cd3eee93a605299caa4f",
-  "imported_at": "2026-10-20T21:55:56.925433+00:00"
+  "commit": "fa219c82d881e0112f6792a73b64f640f897d9d8",
+  "tree": "52ef372945e65125070d24133b2f227c656beaf3",
+  "imported_at": "2026-12-30T05:28:01.289047+00:00"
 }

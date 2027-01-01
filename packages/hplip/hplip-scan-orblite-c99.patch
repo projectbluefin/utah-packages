@@ -1,16 +1,7 @@
-diff --git a/scan/sane/orblite.c b/scan/sane/orblite.c
-index ba86640..2eb7aba 100644
---- a/scan/sane/orblite.c
-+++ b/scan/sane/orblite.c
-@@ -20,6 +20,7 @@
- #include "orblitei.h"
- #include "orblite.h"//Added New
- #include <math.h>
-+#include <dlfcn.h>
- #include "utils.h"
- #include "io.h"
- 
-@@ -195,7 +196,7 @@ bugout:
+diff -up hplip-3.26.10/scan/sane/orblite.c.orblite-undefs hplip-3.26.10/scan/sane/orblite.c
+--- hplip-3.26.10/scan/sane/orblite.c.orblite-undefs	2026-11-12 10:33:03.000000000 +0100
++++ hplip-3.26.10/scan/sane/orblite.c	2026-12-15 16:32:49.508740952 +0100
+@@ -205,7 +205,7 @@ bugout:
  
  static int bb_unload(SANE_THandle ps)
  {

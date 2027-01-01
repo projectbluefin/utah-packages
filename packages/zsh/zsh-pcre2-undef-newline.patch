@@ -1,0 +1,33 @@
+From 3702a0ff84f6d1abd48180954445a5be3d0082ff Mon Sep 17 00:00:00 2001
+From: Oliver Kiddle <opk@zsh.org>
+Date: Thu, 17 Dec 2026 23:31:18 +0000
+Subject: [PATCH] 55380: workaround for newer PCRE headers which have a name
+ clash with an ncurses macro
+
+PCRE2 10.50 added parameter names to pcre2.h, including `newline` in
+pcre2_get_newline() and pcre2_set_newline(). ncurses <term.h> (included
+earlier via zshterm.h) defines `#define newline CUR Strings[103]`, which
+expands `newline` to an expression referencing `cur_term` and breaks
+compilation of Src/Modules/pcre.c.
+
+(cherry-picked from upstream zsh commit 3702a0ff84f6d1abd48180954445a5be3d0082ff)
+---
+ Src/Modules/pcre.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Src/Modules/pcre.c b/Src/Modules/pcre.c
+index 8eb1c9e..0f84d62 100644
+--- a/Src/Modules/pcre.c
++++ b/Src/Modules/pcre.c
+@@ -35,6 +35,9 @@
+ 
+ /**/
+ #if defined(HAVE_PCRE2_COMPILE_8) && defined(HAVE_PCRE2_H)
++
++#undef newline /* may be defined in term.h, used as parameter in pcre2.h */
++
+ #define PCRE2_CODE_UNIT_WIDTH 8
+ #include <pcre2.h>
+ 
+-- 
+2.55.0

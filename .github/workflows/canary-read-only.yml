@@ -48,7 +48,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -117,7 +117,7 @@ jobs:
 
   verify-hermetic:
     needs: [changes, pass1]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -163,7 +163,7 @@ jobs:
 
   verify-lane:
     needs: [changes, pass6]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Every package in the container lane built
@@ -183,7 +183,7 @@ jobs:
     name: Canary (read-only)
     needs: [changes, pass1, verify-hermetic, pass6, verify-lane]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions: {}
     steps:
       - name: Decide

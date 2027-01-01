@@ -27,6 +27,7 @@ from tools.upstream_bump import (
     release_cycle,
     gnome_module,
     is_gnome_prerelease,
+    is_numbered_prerelease,
     is_prerelease,
     major,
     newest_stable,
@@ -49,6 +50,7 @@ from tools.upstream_bump import (
     check_bumpable,
     held,
     version_bound,
+    swap_mirror_version,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -112,6 +114,14 @@ class VersionSpellingTests(unittest.TestCase):
         # marker. The app scheme never uses a numeric beta.
         for version in ("2.62.0", "2.62.1", "1.90.0", "1.58.2", "4.23.3", "51.0.1", "51.0"):
             self.assertFalse(is_gnome_prerelease(version), version)
+
+    def test_an_opted_in_numbered_prerelease_micro_is_a_prerelease(self) -> None:
+        # Weston 16.0.92 is an rc with no marker; finals sit below the floor.
+        self.assertTrue(is_numbered_prerelease("16.0.92", 90))
+        self.assertTrue(is_numbered_prerelease("16.0.90", 90))
+        self.assertFalse(is_numbered_prerelease("16.0.89", 90))
+        self.assertFalse(is_numbered_prerelease("16.0.2", 90))
+        self.assertTrue(is_numbered_prerelease("16.0.92-rc1", 90))
 
     def test_a_numeric_gnome_prerelease_round_trips_unchanged(self) -> None:
         for version in ("2.61.90", "1.89.90", "1.61.91"):
@@ -357,6 +367,17 @@ class EntryRewriteTests(unittest.TestCase):
         rendered = json.dumps(new)
         self.assertNotIn("51.beta", rendered)
         self.assertNotIn("old" * 42, rendered)
+
+    def test_moves_a_gentoo_mirror_to_the_directory_of_the_new_file_name(self) -> None:
+        base = "https://distfiles.gentoo.org/distfiles"
+        self.assertEqual(
+            swap_mirror_version(f"{base}/aa/libmbim-1.32.0.tar.bz2", "1.32.0", "1.34.0"),
+            f"{base}/b4/libmbim-1.34.0.tar.bz2",
+        )
+        self.assertEqual(
+            swap_mirror_version("https://mirror.example/3e/a-1.0.tar.xz", "1.0", "1.1"),
+            "https://mirror.example/3e/a-1.1.tar.xz",
+        )
 
     def test_drops_the_unverified_lookaside_fallback(self) -> None:
         new = planned_entry(self.entry, "51.0", "f" * 128)
@@ -1228,6 +1249,35 @@ class ApplyTests(unittest.TestCase):
                     self.assertEqual(updated["fallback_urls"], expected)
                     self.assertEqual(json.loads(config.read_text())["packages"][0], updated)
 
+    def test_a_download_shorter_than_its_content_length_changes_nothing(self) -> None:
+        """Read in blocks, a cut-off reply does not raise; its digest was locked."""
+        entry = {
+            "name": "demo",
+            "version": "1.0",
+            "url": "https://github.com/o/demo/releases/download/1.0/demo-1.0.tar.xz",
+            "filename": "demo-1.0.tar.xz",
+            "sha512": "0" * 128,
+        }
+        proposal = {"kind": "update", "name": "demo", "current": "1.0", "latest": "1.1"}
+        payload = b"the whole archive"
+
+        def reply(body: bytes):
+            response = io.BytesIO(body)
+            response.headers = {"Content-Length": str(len(payload))}
+            return response
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            config = root / "config" / "upstream-sources.json"
+            config.write_text(json.dumps({"packages": [entry]}))
+            before = config.read_text()
+            with self.assertRaises(http.client.IncompleteRead):
+                apply(root, proposal, opener=lambda request, timeout=None: reply(payload[:-5]))
+            self.assertEqual(config.read_text(), before)
+            updated = apply(root, proposal, opener=lambda request, timeout=None: reply(payload))
+            self.assertEqual(updated["sha512"], hashlib.sha512(payload).hexdigest())
+
     def test_writes_inventory_spec_and_manifest_from_the_fetched_bytes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -1745,6 +1795,43 @@ class ForgeProposalTests(unittest.TestCase):
         p = self.propose(["v2.3.0-rc1", "v2.2.1"])
         self.assertIsNone(p["latest"])
 
+    def test_a_numbered_prerelease_is_not_proposed_when_the_lock_opts_in(self):
+        # Weston #1503: 16.0.92 is the rc of 16.0, spelled with no marker.
+        # The lock carries "prerelease_micro": 90, so the rc is excluded and
+        # nothing newer than the locked 16.0.2 remains to propose.
+        entry = dict(self.ENTRY, version="16.0.2", prerelease_micro=90)
+        opener = fake_opener(
+            {
+                "https://api.github.com/repos/rockowitz/ddcutil/releases?per_page=100":
+                    json.dumps([{"tag_name": "v16.0.92"}, {"tag_name": "v16.0.2"}]).encode(),
+                "https://api.github.com/repos/rockowitz/ddcutil/tags?per_page=100":
+                    json.dumps([{"name": t} for t in ("v16.0.92", "v16.0.2")]).encode(),
+            }
+        )
+        p = forge_proposal("weston", entry, self.FEED, opener=opener)
+        self.assertIsNone(p["latest"])
+
+    def test_a_final_still_wins_over_a_numbered_prerelease_when_opted_in(self):
+        entry = dict(self.ENTRY, version="16.0.2", prerelease_micro=90)
+        opener = fake_opener(
+            {
+                "https://api.github.com/repos/rockowitz/ddcutil/releases?per_page=100":
+                    json.dumps([{"tag_name": "v16.1.0"}, {"tag_name": "v16.0.92"},
+                                {"tag_name": "v16.0.2"}]).encode(),
+                "https://api.github.com/repos/rockowitz/ddcutil/tags?per_page=100":
+                    json.dumps([{"name": t} for t in ("v16.1.0", "v16.0.92", "v16.0.2")]).encode(),
+            }
+        )
+        p = forge_proposal("weston", entry, self.FEED, opener=opener)
+        self.assertEqual((p["kind"], p["latest"]), ("update", "16.1.0"))
+
+    def test_a_large_micro_stays_proposable_without_the_opt_in(self):
+        # The floor is per-lock on purpose: libdrm 2.4.134 is a stable with a
+        # large micro, and a lock without "prerelease_micro" must not start
+        # treating its stables as release candidates.
+        p = self.propose(["v2.4.134", "v2.2.1"])
+        self.assertEqual((p["kind"], p["latest"]), ("update", "2.4.134"))
+
     def test_nothing_newer_proposes_nothing(self):
         p = self.propose(["v2.2.1", "v2.1.0"])
         self.assertIsNone(p["latest"])
@@ -1850,6 +1937,20 @@ class ForgeEntryRewriteTests(unittest.TestCase):
         }
         with self.assertRaises(ValueError):
             forge_planned_entry(entry, "1.1", "y" * 8)
+
+    def test_a_new_version_with_the_old_digest_refuses_to_relabel(self):
+        # The archive endpoint ignores the file name, so swapping the version
+        # there leaves the pinned commit, and the digest, as they were.
+        commit = "3f371a2fd2e8b7ba3c0793381e1a1df0d561f961"
+        entry = {
+            "name": "antiword",
+            "version": "0.37",
+            "url": f"https://github.com/grobian/antiword/archive/{commit}/antiword-0.37.tar.gz",
+            "filename": "antiword-0.37.tar.gz",
+            "sha512": "A" * 128,
+        }
+        with self.assertRaisesRegex(ValueError, "same bytes"):
+            forge_planned_entry(entry, "0.38.1", "a" * 128)
 
     def test_swap_version_handles_strings_and_lists(self):
         self.assertEqual(swap_version("a-1.0", "1.0", "2.0"), "a-2.0")

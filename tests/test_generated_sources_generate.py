@@ -304,7 +304,7 @@ class HypervGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.Test
 class HplipGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
     PACKAGE = "hplip"
     SPEC = "hplip.spec"
-    VERSION = "3.26.6"
+    VERSION = "3.26.10"
     UNPINNED_MESSAGE = "no pinned input SHA-512 for hplip 99.0.0"
 
     def build_payload(self) -> bytes:
@@ -326,7 +326,7 @@ class HplipGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestC
 class FreerdpGenerateTests(SinglePinGenerateCases, PackageDirMixin, unittest.TestCase):
     PACKAGE = "freerdp"
     SPEC = "freerdp.spec"
-    VERSION = "3.32.2"
+    VERSION = "3.34.2"
     UNPINNED_MESSAGE = "no pinned input SHA-512 for freerdp 99.0.0"
 
     def build_payload(self) -> bytes:
@@ -672,6 +672,39 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         self.assertEqual(first[4:8], b"\0\0\0\0")
         self.assertEqual(gzip.decompress(first), self.expected_tar("rtmpdump"))
 
+    def test_a_custom_prefix_and_gzip_level_name_and_compress_the_archive(self):
+        entry = {"remote": str(self.repo), "tag": "v{version}", "prefix": "waypipe-v{version}",
+                 "compression": "gz", "gzip_level": 6, "commits": {self.VERSION: self.commit}}
+        self.write_spec("waypipe.spec", self.VERSION)
+        with patch.dict(generated_sources.GIT_ARCHIVE_SOURCES, {"waypipe": entry}):
+            target = generated_sources.generate("waypipe", self.package_dir, self.out_dir)
+            metadata = generated_sources.metadata_for("waypipe", self.package_dir)
+        self.assertEqual(target.name, "waypipe-v1.0.tar.gz")
+        self.assertEqual(metadata["filename"], target.name)
+        self.assertIn("--prefix=waypipe-v1.0/", metadata["generate"]["method"])
+        raw = subprocess.check_output(
+            ["git", "-C", str(self.repo), "archive", "--format=tar", "--prefix=waypipe-v1.0/", self.commit]
+        )
+        expected = subprocess.run(["gzip", "-n", "-6"], input=raw, capture_output=True, check=True).stdout
+        self.assertEqual(target.read_bytes(), expected)
+
+    def test_the_commit_in_the_directory_and_a_separate_file_name_are_used(self):
+        entry = {"remote": str(self.repo), "tag": "v{version}", "prefix": "libglvnd-v{version}-{commit}",
+                 "filename": "libglvnd-{version}.tar.gz", "compression": "gz", "gzip_level": 6,
+                 "commits": {self.VERSION: self.commit}}
+        self.write_spec("libglvnd.spec", self.VERSION)
+        with patch.dict(generated_sources.GIT_ARCHIVE_SOURCES, {"libglvnd": entry}):
+            target = generated_sources.generate("libglvnd", self.package_dir, self.out_dir)
+            metadata = generated_sources.metadata_for("libglvnd", self.package_dir)
+        self.assertEqual(target.name, "libglvnd-1.0.tar.gz")
+        self.assertEqual(metadata["filename"], "libglvnd-1.0.tar.gz")
+        directory = f"libglvnd-v1.0-{self.commit}"
+        self.assertIn(f"--prefix={directory}/", metadata["generate"]["method"])
+        raw = subprocess.check_output(
+            ["git", "-C", str(self.repo), "archive", "--format=tar", f"--prefix={directory}/", self.commit]
+        )
+        self.assertEqual(gzip.decompress(target.read_bytes()), raw)
+
     def test_a_moved_tag_fails_closed_and_writes_nothing(self):
         with self.source("libslirp", "xz", commit="f" * 40):
             with self.assertRaisesRegex(RuntimeError, f"tag v{self.VERSION} moved: expected ffff"):
@@ -685,6 +718,9 @@ class GitArchiveGenerateTests(PackageDirMixin, unittest.TestCase):
         rtmp = generated_sources.metadata_for("rtmpdump", ROOT / "packages" / "rtmpdump")
         self.assertEqual(rtmp["filename"], "rtmpdump-2.6.tar.gz")
         self.assertIn("git.ffmpeg.org/rtmpdump.git tag v2.6", rtmp["generate"]["input"])
+        waypipe = generated_sources.metadata_for("waypipe", ROOT / "packages" / "waypipe")
+        self.assertEqual(waypipe["filename"], "waypipe-v0.11.3.tar.gz")
+        self.assertIn("3ea049b2d33cbf1000714c28b9668f8c244f70bd", waypipe["generate"]["input"])
 
 
 class CrateVendoringTests(unittest.TestCase):

@@ -59,6 +59,12 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
     `build/<crate>/<hash>/out/` (oo7's pam tests: "missing PAM modules").
     Fedora's koji builds still use the old layout, so Rawhide passes. Look
     for an upstream fix first and backport it as a patch.
+  - For tealdeer security updates, check the tag's Cargo.lock for
+    `webpki-roots`, `rustls-webpki` and `zip`. The default features bundle
+    certificate roots and the update command extracts a ZIP archive. The
+    generated-source report compares release versions only. Check the
+    license summary for the Linux build because the lock also includes
+    test tools and crates for other targets.
   - A Rust `%check` that never finishes, with idle `cargo build --release
     --bin <name>` children → integration tests that build their own binary
     (escargot or `assert_cmd`'s `cargo_bin`) waiting on the build-directory

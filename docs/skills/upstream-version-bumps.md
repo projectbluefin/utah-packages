@@ -159,6 +159,17 @@ the reference when Fedora has one. Seen so far:
   package that runs as root or handles login belongs on that list before its
   feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
   of such a batch: Anitya lists versions but supplies no tarball to move.
+  `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
+  tracking issue each day (#1716); it applies nothing, so move them by hand:
+  freerdp sat at 3.32.2 through two security releases (#1715), and hplip sat
+  at 3.26.6 through HP's December fixes (#1716). Re-import with
+  `tools/import_rawhide.py
+  <name> --replace`, pin the new input SHA-512 in
+  `tools/generated_sources_archives.py`, and generate twice to confirm the
+  digest equals Fedora's `sources` line.
+  Move the version inside the lock's `generate.input` and `generate.method`
+  too: they record what the source was made from, and no build reads them.
+  `tests/test_generated_sources.py` compares them with the resolver.
   `tests/test_feed_coverage.py` holds the fed set.
 - A suffixed lock is compared by its numeric prefix (`newer()`): a
   prerelease suffix (`rc`, `alpha`, `beta`, `pre`, `dev`) sits below it, any
@@ -167,6 +178,14 @@ the reference when Fedora has one. Seen so far:
   their major, and proposed 2.13 and 1.1.1 as "updates". `2.0b3`-style
   betas with a bare `b` read as post-releases; give such a lock a hold or
   a feed if it ever matters.
+- Some forge projects spell alpha/beta/rc as a large micro with no marker:
+  weston's `16.0.92` is a release candidate, and `is_prerelease()` cannot
+  see it (#1503). Give such a lock an integer `"prerelease_micro": 90` in
+  `config/upstream-sources.json`. `forge_proposal()` then excludes any
+  three-component numeric version whose micro is at or above that floor
+  (`is_numbered_prerelease()`). Do not widen the rule to all forge locks:
+  libdrm 2.4.134 and libfprint 1.94.100 are stables with large micros. A
+  hold blocks only one exact version, so it is not a substitute.
 - A carried patch that stops applying was usually merged upstream. Check
   with `patch -p1 -R --dry-run` against the new tarball: a clean reverse apply
   means drop it, along with anything the spec marks as needed only for it
@@ -199,6 +218,11 @@ the reference when Fedora has one. Seen so far:
   `sources`, and drop `%gpgverify` and its Sources from the spec (fish
   4.9.3, libdisplay-info 0.4.0). `forge_planned_entry()` moves
   `signature_url` with the tarball, so later bumps stay automatic.
+  When upstream rotates its signing key, keep the old key in the same file
+  until the locked version is signed by the new one. Import both keys into a
+  temporary `GNUPGHOME` and export them together; gpg reads only the first
+  block of two armored files joined with `cat`. fish 4.10.0 failed the daily
+  bump this way.
 
 - A new test can need a new build tool too. sso-mib 0.10.2's `client-app`
   test runs a private bus with GTestDBus, which spawns `dbus-daemon`, so
@@ -239,6 +263,14 @@ the reference when Fedora has one. Seen so far:
   bumper downloads the new lookaside candidate and retains it only if its
   SHA-512 matches; otherwise it drops the Fedora fallback. Unchanged pins
   keep their existing fallbacks. Other mirrors have their versions substituted.
+- A URL that pins a commit and names the version only in its file name
+  (`github.com/<o>/<r>/archive/<commit>/<name>-<version>.tar.gz`) does not
+  move when the version is substituted: GitHub serves the commit whatever the
+  file is called. antiword went out as 0.38.1 while it still built the v0.37
+  commit (#1490). The bumper now refuses a new version whose download has the
+  locked SHA-512 and reports the package as skipped. Bump such a package by
+  hand: move the spec's commit macro and the lock URL to the release tag's
+  commit and re-hash.
 
 Verify a fix with `rebuild-rpms.yml` dispatched on the `fix/recipe-<name>`
 ref with `packages=["<name>"]`; a non-main ref publishes only a
@@ -418,8 +450,9 @@ same run.
 
 The daily pull request on `bump/upstream-sources` merges itself
 through `.github/workflows/bump-upstream-gate.yml`, and only when every
-bumped recipe builds. Decisions live in `tools/bump_gate.py` and are covered
-by `tests/test_bump_gate.py`; the workflow only acts on them.
+bumped recipe builds and none of its direct BuildRequires consumers fail.
+Decisions live in `tools/bump_gate.py` and are covered by
+`tests/test_bump_gate.py`; the workflow only acts on them.
 
 Constraints that shaped it, so they are not rediscovered:
 
@@ -449,15 +482,25 @@ Constraints that shaped it, so they are not rediscovered:
   Org secrets `MERGERAPTOR_APP_ID` and `MERGERAPTOR_PRIVATE_KEY` and an App
   installation with the requested permissions are prerequisites.
 - The build is `rebuild-rpms.yml` called as a job (`workflow_call`), not a
-  dispatched run to find and poll: its `build_list` and `failed` outputs
-  are job outputs, and no single job has to outlive a factory run.
-  It runs with `packages` = the bumped recipes, `factory_tag: latest`,
-  `skip_publish: true` and `artifact_prefix: gate-`, so it builds against
-  what main would and publishes no tag at all. Restricting to the bumped set
-  keeps a package already failing on main from blocking an unrelated bump;
-  the cost is that reverse dependencies are first built by the post-merge
-  run on main, where a failure keeps the previous build and opens the usual
-  tracking issue.
+  dispatched run to find and poll: its `build_list`, `failed` and
+  `consumer_providers` outputs are job outputs, and no single job has to
+  outlive a factory run.
+  It runs with `packages` = the bumped recipes,
+  `include_direct_buildrequires_dependents: true`, `factory_tag: latest`,
+  `skip_publish: true` and `artifact_prefix: gate-`. The build matrix adds
+  each bumped recipe's direct consumers from the complete `BuildRequires`
+  graph, so a version-coupled library and its immediate consumers build
+  against the same proposed release before auto-merge. If any recipe is
+  missing from or fails to parse in that graph, the gate stops instead of
+  claiming consumers were checked. The same graph maps a failed direct
+  consumer back to every bumped provider it BuildRequires, so the gate can
+  hold those provider bumps and re-gate the rest. If any failure has no such
+  mapping, the gate holds nothing and leaves the pull request open for a
+  person. It does not compare a consumer against a baseline build on main, so
+  a consumer already failing there may still hold its bumped provider; the
+  other daily bumps can proceed. Packages outside that one-edge set remain
+  out of the gate; the post-merge run still catches downstream runtime
+  breakage and opens the usual tracking issue.
 - Fail closed: no named packages, a build that was skipped or cancelled, a
   missing output, a bumped package that was not selected, or any failure
   blocks the merge. The diff from main may touch only
@@ -486,10 +529,12 @@ Constraints that shaped it, so they are not rediscovered:
   landing. A newer bump's gate cancels an older one through the concurrency
   group; a later branch push cannot reuse a successful build verdict.
 - Partial failure holds instead of blocking — on `bump/upstream-sources`
-  only. When the only problem is that some bumped packages failed (the build
-  reached a verdict, both outputs are present, every bumped package was
-  selected, every failure is a bumped package), `bump_gate.py holdable` names
-  them and the gate's `Hold the failed packages and gate the rest` step runs
+  only. When the only problem is that bumped packages or their direct
+  consumers failed (the build reached a verdict, its outputs are present,
+  every bumped package was selected, each failed consumer maps to at least
+  one bumped provider, and no failure is unrelated), `bump_gate.py holdable`
+  names the failed bumped packages and implicated providers. The gate's
+  `Hold the failed packages and gate the rest` step runs
   `bump_gate.py trim`: their lock entries and `packages/<name>/` go back to
   the merge base exactly, and `config/bump-holds.json` records
   `{"holds": {"<name>": {"version", "run"}}}`. It commits that on top
@@ -515,13 +560,22 @@ Constraints that shaped it, so they are not rediscovered:
   43825333649 held 16 good bumps while the Hummingbird package server was
   down (#1179). When a lane's online step (hermetic `online`, container
   `with_backoff` in `tools/dnf_backoff.sh`) runs out of retries with a
-  download error in its output,
+  download error in its output, or when `tools/source_pipeline.py` cannot
+  fetch a named package's main source from any configured address (including
+  a host outage, challenge page, HTTP/TLS error, or SHA-512 mismatch such as
+  GitLab re-packing `/-/archive/` bytes, #1661),
   it writes `work/reports/infra-failure`; `build-stage.yml` uploads it as
   `infra-s<stage>-<package>`, `publish_gate.py report
   --infra-failed-output` names those packages, and `rebuild-rpms.yml`
   exposes them as `infra_failed`. If that list is non-empty or missing,
-  `holdable` holds nothing and the comment names the outage; the next
-  daily bump retries. The container helper marks only terminal download
+  `holdable` holds nothing and the comment names the affected packages
+  (and warns to compare any `SHA-512 mismatch` against the upstream tag
+  before re-pinning); the next daily bump retries. In `source_pipeline.py`,
+  the build still fails and blocks the merge, while a failed signature, a
+  file absent from the upstream SHA-256 manifest, a failed bundled extra
+  source, a non-outage generator failure, or a full-inventory audit never
+  writes `infra-failure`.
+  The container helper marks only terminal download
   errors. The hermetic helper checks the combined log from every attempt
   in the same step, so it still sees an early outage if the remaining
   attempts fail on a corrupt download. Dependency errors take precedence
@@ -533,6 +587,25 @@ Constraints that shaped it, so they are not rediscovered:
   held version sooner, delete its entry, normally in the pull request that
   fixes the recipe. A hold set by a flaky build waits for the next release
   unless a human deletes it.
+- Unmerged gate holds survive across daily bump runs (#1509). When the gate
+  commits a hold on `bump/upstream-sources` and that pull request does not
+  merge before the next scheduled bump run, `main` does not yet carry the
+  hold. Before `upstream_bump.py` runs, `bump-upstream-sources.yml` checks
+  for the unique open same-repository `bump/upstream-sources` pull request
+  into `main` and runs `bump_gate.py carry-holds` against its merge base with
+  `HEAD`. Holds added or updated on that branch are merged into the working
+  tree's `config/bump-holds.json` without resurrecting holds deleted or
+  updated on `main` and without carrying a hold whose lock on `main` has
+  already moved or been removed. `upstream_bump.py` then skips the held
+  versions and `create-pull-request` keeps them on the branch until a gate
+  run merges them. Relock dispatches (`bump/upstream-sources-relock-<pkg>`)
+  drop carried holds so they do not mix unrelated daily holds into a
+  single-package relock pull request. Drop only entries carried from the daily
+  branch: restoring the whole file from `HEAD` after `--apply` can undo a hold
+  retirement for the relocked package. Restore a carried update to its main
+  value, remove a carried addition, and leave a hold retired by `--apply`
+  absent. `CarryHoldsBehaviorTests` invokes `jq` through its `gh` stub, so the
+  class skips when `jq` is unavailable.
 - Any other failed verdict leaves the pull request open with one comment per
   verdict per commit (marker `<!-- bump-gate: sha=... failed=[...] -->`).
   Other non-merge outcomes leave no comment: a refused diff or a failed or
@@ -832,9 +905,15 @@ copy unnecessary, and the drop condition. When Hummingbird ships that
 version, remove the recipe (see `docs/contributing.md`, "Removing a
 package") instead of letting two builds of the same base package race.
 
-`ostree` is carried this way: 2026.7 contains ostreedev/ostree#3690, without
+`ostree` was carried this way: 2026.7 contains ostreedev/ostree#3690, without
 which `ostree-finalize-staged` fails on Utah once systemd-gpt-auto-generator's
 `/boot` automount has expired, and every staged update is dropped at shutdown
-(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4;
-redhat/hummingbird/rpms!5983 makes it track upstream. Drop the recipe once
-Hummingbird publishes ostree >= 2026.7.
+(projectbluefin/utah#1823, bootc-dev/bootc#2622). Hummingbird shipped 2026.4
+then. The recipe was removed once Hummingbird published 2026.8
+(projectbluefin/utah#1853).
+
+## Tests must not pin versions
+
+The bump tool rewrites the version inside non-Fedora fallback URLs. A test that
+hard-codes a versioned URL (as `tests/test_xorg_source_fallbacks.py` once did)
+fails on the next bump PR. Derive the expected URL from the lock's `filename`.

@@ -2,8 +2,8 @@
 
 Summary: A tool for generating scanners (text pattern recognizers)
 Name: flex
-Version: 2.6.4
-Release: 25%{?dist}
+Version: 2.7.29
+Release: 1%{?dist}
 
 # An SPDX license string check done against flex-2.6.4 using fossology
 # found strings corresponding to the licenses noted below across the flex
@@ -12,8 +12,6 @@ License: BSD-3-Clause-flex AND GPL-3.0-or-later WITH Autoconf-exception-generic-
 
 URL: https://github.com/westes/flex
 Source: https://github.com/westes/flex/releases/download/v%{version}/flex-%{version}.tar.gz
-
-Patch0: flex-rh1389575.patch
 
 Requires: m4
 BuildRequires: gettext gettext-devel bison m4 help2man gcc gcc-c++ automake libtool
@@ -126,6 +124,7 @@ echo ============END TESTING===========
 %files -n libfl-devel
 %{_includedir}/FlexLexer.h
 %{_libdir}/libfl.so
+%{_libdir}/pkgconfig/libfl.pc
 
 %files -n libfl-static
 %dir %{_pkgdocdir}
@@ -133,6 +132,14 @@ echo ============END TESTING===========
 %{_libdir}/*.a
 
 %changelog
+* Fri Jan 01 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.7.29-1
+- Update to 2.7.29
+
+* Tue Dec 29 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.7.27-1
+- Update to 2.7.27
+- Drop flex-rh1389575.patch, which upstream now includes
+- Package libfl.pc
+
 * Wed Jul 15 2026 Fedora Release Engineering <releng@fedoraproject.org> - 2.6.4-25
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 

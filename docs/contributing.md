@@ -194,6 +194,8 @@ source inputs and regenerating their derived inventory, or the next
   no entry is not eligible to build).
 - `packages/<name>/` -- delete the whole directory (recipe, patches, sources).
 - Any generator special-casing in `tools/generated_sources.py`.
+- `config/hummingbird-provided-sources.json` -- when Hummingbird now ships the
+  package, add its source name, so publication prunes the factory's old RPMs.
 
 Then run `just regenerate-inventory` to remove the Packit block from the
 remaining inventory. No test or document pins the recipe count, so nothing
@@ -201,10 +203,10 @@ else needs hand-editing. If the package (or a subpackage its recipe builds) is
 a factory build backlog name, its auditor state changes too; that is computed
 live by `just factory-build-backlog`, not stored.
 
-The image manifest (`config/bluefin-packages.toml`) and
-`config/hummingbird-provided-sources.json` are intentionally left alone: the
-image still wants the package, it just resolves from Hummingbird now. Re-add by
-reversing `Import Rawhide package`.
+The image manifest (`config/bluefin-packages.toml`) is intentionally left
+alone: the image still wants the package, it just resolves from Hummingbird
+now. Re-add by reversing `Import Rawhide package` and removing the name from
+`config/hummingbird-provided-sources.json`.
 
 Publication also prunes binaries from these Hummingbird-owned sources out of
 the previous factory repository before regenerating metadata. Merely stopping

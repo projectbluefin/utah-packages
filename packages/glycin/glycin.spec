@@ -71,6 +71,9 @@ Source1:        glycin-%{gnome_tarball_version}-vendor.tar.xz
 
 # fixup for issue that makes "cargo tree" fail to parse tests/Cargo.toml
 Patch:          0001-fix-invalid-crate-manifest-for-tests-workspace-membe.patch
+# Utah: crates.io has a glycin-image-rs with the same name and version as the
+# loader built here, so cargo needs its path
+Patch:          0005-build-loaders-by-path.patch
 # partial revert of https://gitlab.gnome.org/GNOME/glycin/-/commit/f637a7e
 Patch:          0002-Replace-serde_yaml_ng-with-equivalent-serde_yaml-dep.patch
 Patch:          0003-drop-unused-benchmark-only-criterion-dev-dependency.patch
@@ -169,7 +172,7 @@ This package contains files for developing against libglycin-gtk4.
 %prep
 %if %{with bundled_rust_deps}
 %autosetup -n %{name}-%{gnome_tarball_version} -N -a1
-%autopatch -p1 -M 0
+%autopatch -p1 -M 1
 %cargo_prep -v vendor
 %else
 %autosetup -n %{name}-%{gnome_tarball_version} -N

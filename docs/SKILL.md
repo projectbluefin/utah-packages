@@ -23,10 +23,12 @@ Both are indexed below. A skill that exists but is not listed here fails
 | Query Hummingbird's image catalog, tags, CVEs, or SBOMs | [`.agents/skills/hummingbird/SKILL.md`](../.agents/skills/hummingbird/SKILL.md) |
 | Verify buildroot lock or recipe provenance contracts, pinned package signature keys, or the name order of `config/upstream-sources.json` | [`skills/supply-chain-provenance.md`](skills/supply-chain-provenance.md) |
 | Change unit-test coverage instrumentation or its CI floor | [`skills/test-coverage.md`](skills/test-coverage.md) |
+| Update dependencies for the artifact download helper | [`skills/artifact-dependencies.md`](skills/artifact-dependencies.md) |
 | Finish a task and decide what learning to write back | [`skills/skill-improvement.md`](skills/skill-improvement.md) |
 | Measure CI queue wait, keep armed auto-merge PRs current, or understand runner-saturation policy boundaries (issue #304) | [`skills/queue-observability.md`](skills/queue-observability.md) |
 | Change a stage, a container pin, a bcond, the rebuild workflow, or drop a recipe, without repeating a fix the history already reverted | [`skills/repeated-mistakes.md`](skills/repeated-mistakes.md) |
 | Change package-cache keys, eligibility, restore/publish ordering, or cache storage | [`skills/package-build-cache.md`](skills/package-build-cache.md) |
+| Change the Konflux `.tekton/` Pipelines-as-Code config, dual-run scope, or cohort | [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md) |
 | Add a codec recipe, sync Bluefin's package manifest, or answer whether the factory covers Bluefin's multimedia | [`skills/multimedia-closure.md`](skills/multimedia-closure.md) |
 | Change upstream version bumps, how GNOME locks follow GNOME's newest stable release (gnome-build-meta), their RPM release and rebuild counters, or the gate that merges the daily bump | [`skills/upstream-version-bumps.md`](skills/upstream-version-bumps.md) |
 | Change which Rawhide recipe moves the daily `bump/rawhide-imports` PR takes unattended | [`skills/rawhide-recipe-reimports.md`](skills/rawhide-recipe-reimports.md) |

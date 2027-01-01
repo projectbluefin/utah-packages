@@ -174,6 +174,27 @@ def is_gnome_prerelease(version: str) -> bool:
     )
 
 
+def is_numbered_prerelease(version: str, micro_floor: int) -> bool:
+    """is_prerelease(), plus an opt-in numeric-prerelease micro floor.
+
+    Weston (#1503) spells its alpha, beta and rc releases as a micro of 90
+    or more on the current minor -- 16.0.92 is the rc of 16.0 -- with no
+    marker for is_prerelease() to see, the same shape the GNOME library
+    scheme uses. Unlike is_gnome_prerelease() this rule is not applied to a
+    whole feed: a lock opts in with "prerelease_micro": 90 in
+    config/upstream-sources.json, because forge projects such as libdrm
+    2.4.134 ship stables with large micros (see is_gnome_prerelease()).
+    """
+    if is_prerelease(version):
+        return True
+    parts = tarball_version(version).split(".")
+    return (
+        len(parts) == 3
+        and all(part.isdigit() for part in parts)
+        and int(parts[2]) >= micro_floor
+    )
+
+
 def version_key(version: str) -> tuple[int, ...]:
     """Sort key for a stable GNOME version.
 
@@ -591,12 +612,27 @@ def load_gnome_stable(root: Path, tree: Path | None, scratch: Path,
 
 
 def sha512_of(url: str, opener=urllib.request.urlopen) -> str:
-    """The SHA-512 of the bytes at a URL, streamed rather than buffered."""
+    """The SHA-512 of the bytes at a URL, streamed rather than buffered.
+
+    A reply cut off before its Content-Length does not raise by itself when it
+    is read in blocks, and the digest of half a tarball would be locked. The
+    re-verification of the whole inventory then fails, and no bump opens that
+    day. Raise what an unsized reply raises, so main() skips this package only.
+    """
     request = urllib.request.Request(url, headers={"User-Agent": "utah-packages-bump/1"})
     digest = hashlib.sha512()
+    received = 0
     with opener(request, timeout=300) as response:
         for block in iter(lambda: response.read(1024 * 1024), b""):
             digest.update(block)
+            received += len(block)
+        headers = getattr(response, "headers", None)
+    declared = headers.get("Content-Length") if headers is not None else None
+    # A compressed body's Content-Length is the encoded size.
+    if declared is not None and declared.isdigit() and not headers.get("Content-Encoding"):
+        missing = int(declared) - received
+        if missing > 0:
+            raise http.client.IncompleteRead(b"", missing)
     return digest.hexdigest()
 
 
@@ -654,12 +690,26 @@ def carries_version(url: str, version: str) -> bool:
 CONTENT_HASH_SEGMENT = re.compile(r"/[0-9a-f]{32,}/")
 
 
+# Gentoo files each distfile under the first two hex digits of the BLAKE2b-512
+# of its name, so a new file name also means a new directory.
+GENTOO_DISTFILE = re.compile(r"(https://distfiles\.gentoo\.org/distfiles/)[0-9a-f]{2}/([^/]+)")
+
+
+def swap_mirror_version(url: str, current: str, release: str) -> str:
+    """A mirror URL moved to a new version, with Gentoo's directory recomputed."""
+    swapped = swap_version(url, current, release)
+    if match := GENTOO_DISTFILE.fullmatch(swapped):
+        name = urllib.parse.unquote(match[2])
+        return f"{match[1]}{hashlib.blake2b(name.encode()).hexdigest()[:2]}/{match[2]}"
+    return swapped
+
+
 def _updated_fallbacks(entry: dict, release: str, digest: str) -> list[str]:
     """Keep Fedora URLs only when they still refer to the locked bytes."""
     current = entry["version"]
     unchanged = current == release and entry.get("sha512", "").lower() == digest.lower()
     return [
-        url if is_fedora_url(url) else swap_version(url, current, release)
+        url if is_fedora_url(url) else swap_mirror_version(url, current, release)
         for url in entry["fallback_urls"]
         if not is_fedora_url(url) or unchanged
     ]
@@ -683,12 +733,24 @@ def forge_planned_entry(entry: dict, release: str, digest: str) -> dict:
     The old version must appear in the URL or this raises rather than writing
     a half-substituted entry: a project whose URL does not carry its version
     cannot be bumped by substitution, and guessing would corrupt the lock.
+
+    A new version must also bring new bytes. A URL that pins a commit and
+    names the version only in its download file name
+    (github.com/o/r/archive/<commit>/name-0.37.tar.gz) still serves the
+    pinned commit after the swap, so the bump would relabel the old source
+    as the new release. antiword was published as 0.38.1 that way while it
+    still built 0.37 (#1490); this raises instead, and main() skips it.
     """
     current = entry["version"]
     if not carries_version(entry.get("url", ""), current):
         raise ValueError(
             f"{entry['name']}: version {current} does not appear in its url, "
             "so it cannot be bumped by substitution"
+        )
+    if release != current and entry.get("sha512", "").lower() == digest.lower():
+        raise ValueError(
+            f"{entry['name']}: {release} downloads the same bytes as {current}; "
+            "its url pins a source that substitution does not move"
         )
     updated = dict(entry)
     for field in ("url", "filename", "sha256_url", "signature_url"):
@@ -986,7 +1048,9 @@ def forge_proposal(name: str, entry: dict, feed: dict, opener=urllib.request.url
     Prereleases are never proposed, and a forge whose API cannot be read is
     reported and skipped so one unreachable project does not stop the rest.
     An Anitya feed takes the same rule; only where the versions come from
-    differs.
+    differs. A lock carrying "prerelease_micro" (weston, #1503) also treats
+    a numeric micro at or above that floor as a prerelease, via
+    is_numbered_prerelease(); locks without it keep the marker-only rule.
     """
     label = forge_label(feed)
     fetch = anitya_versions if feed["forge"] == "anitya" else forge_versions
@@ -996,15 +1060,21 @@ def forge_proposal(name: str, entry: dict, feed: dict, opener=urllib.request.url
         return {"name": name, "error": f"{label}: {error}"}
 
     current = entry["version"]
-    newest = newest_stable(available)
+    micro_floor = entry.get("prerelease_micro")
+    if type(micro_floor) is int:
+        def is_excluded(version: str) -> bool:
+            return is_numbered_prerelease(version, micro_floor)
+    else:
+        is_excluded = is_prerelease
+    newest = newest_stable(available, prerelease=is_excluded)
     if newest is None or not newer(newest, current):
         return {"name": name, "module": label, "current": current, "latest": None}
 
     same_major = [
         v for v in available
-        if not is_prerelease(v) and major(v) == major(current)
+        if not is_excluded(v) and major(v) == major(current)
     ]
-    within = newest_stable(same_major)
+    within = newest_stable(same_major, prerelease=is_excluded)
     if within is not None and newer(within, current):
         return {
             "kind": "update",

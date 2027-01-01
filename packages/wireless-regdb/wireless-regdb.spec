@@ -1,7 +1,7 @@
 %global         _firmwarepath    /usr/lib/firmware
 
 Name:           wireless-regdb
-Version:        2026.09.03
+Version:        2026.12.31
 Release:        1%{?dist}
 Summary:        Regulatory database for 802.11 wireless networking
 
@@ -62,6 +62,9 @@ rm -rf %{buildroot}/usr/lib/crda
 
 
 %changelog
+* Fri Jan 01 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2026.12.31-1
+- Update to 2026.12.31
+
 * Thu Sep 03 2026 Gwyn Ciesla <gwync@protonmail.com> - 2026.09.03-1
 - 2026.09.03
 

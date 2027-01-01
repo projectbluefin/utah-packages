@@ -52,6 +52,10 @@ Semantics worth pinning (they are unit-tested in `tests/test_queue_wait.py`):
 - A run that never started a job (cancelled before start, or whose jobs could
   not be read) is a **measurement gap** reported as `wait_seconds: null`, never
   a zero wait. `runs_observed` counts it; `runs_measured` does not.
+- A partial rerun can return jobs from an earlier attempt. Ignore jobs that
+  started before the current attempt when measuring the run; if none remain,
+  the run is a gap. A job whose creation time is later than its start is also
+  a gap, not evidence of a fast queue.
 - Percentiles use linear interpolation (numpy `linear`), so p50/p90 mean the
   same as any dashboard.
 
@@ -155,6 +159,14 @@ and may update a PR. On the next authorized scheduled refresh, inspect the
 exact resulting head's normal PR workflow jobs and required contexts;
 `action_required` with no jobs is not successful acceptance. Current-base
 freshness and Canary's real runtime verdict remain prerequisites for landing.
+
+## Alerts for scheduled runs that fail
+
+`.github/workflows/ci-alert.yml` opens, or reopens and comments on, one issue
+per workflow when a listed scheduled run on `main` fails or times out, and
+closes it on the next success. The list matches each workflow's `name:`, so
+rename both together. Add a new scheduled workflow to the list unless it
+already reports its own failures. `tests/test_ci_alert.py` covers this.
 
 ## Validating a change here
 

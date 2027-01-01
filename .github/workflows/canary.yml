@@ -112,7 +112,7 @@ env:
 
 jobs:
   changes:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Read-only on every event: this is the one job besides the gate that a
     # merge group runs, and it must hold nothing that can publish.
     permissions:
@@ -231,13 +231,13 @@ jobs:
 
   verify-publish:
     needs: [changes, pass1]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install cosign
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
+          curl -fsSL --retry 5 https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
           echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
       # Utah's own reader, fetched from its main branch at run time, so this
@@ -250,7 +250,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$DIGEST"
-          curl -fsSL https://raw.githubusercontent.com/projectbluefin/utah/main/scripts/check-repo-availability.py \
+          curl -fsSL --retry 5 https://raw.githubusercontent.com/projectbluefin/utah/main/scripts/check-repo-availability.py \
             -o check-repo-availability.py
           python3 tools/canary.py verify-image "${IMAGE%:*}@${DIGEST}" \
             --utah-reader check-repo-availability.py --expect "$SET" --expect-state
@@ -342,7 +342,7 @@ jobs:
     needs: [changes, pass1, pass4]
     # pass4 is red by design: one of its packages failed.
     if: ${{ always() && needs.pass1.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: The failed package kept its previous build and was reported
@@ -363,7 +363,7 @@ jobs:
           # Published anyway, and not simply the old image again.
           test -n "$DIGEST"
           test "$DIGEST" != "$PASS1_DIGEST"
-          curl -fsSL https://raw.githubusercontent.com/projectbluefin/utah/main/scripts/check-repo-availability.py \
+          curl -fsSL --retry 5 https://raw.githubusercontent.com/projectbluefin/utah/main/scripts/check-repo-availability.py \
             -o check-repo-availability.py
           # libical's %check failed once on purpose; it must have compiled,
           # been retried, and published.
@@ -394,7 +394,7 @@ jobs:
 
   verify-incremental:
     needs: [changes, pass5]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Only the change and its reverse dependency were built
@@ -418,7 +418,7 @@ jobs:
   # (file:///work/prior) through its lock.
   verify-hermetic:
     needs: [changes, pass1]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -460,7 +460,7 @@ jobs:
 
   verify-lane:
     needs: [changes, pass6]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Every package in the other lane built
@@ -478,7 +478,7 @@ jobs:
 
   verify-cache:
     needs: [changes, pass1, pass2, pass3]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -505,7 +505,7 @@ jobs:
     name: Canary
     needs: [changes, pass1, verify-publish, pass2, pass3, verify-cache, pass4, verify-failure, pass5, verify-incremental, verify-hermetic, pass6, verify-lane]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       actions: read
