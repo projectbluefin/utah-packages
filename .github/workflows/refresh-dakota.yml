@@ -43,7 +43,7 @@ jobs:
     # payload carries no repository object; schedules always run on the
     # default branch, so github.ref covers it.
     if: github.repository_owner == 'projectbluefin' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       actions: read
@@ -136,7 +136,7 @@ jobs:
   open-pr:
     needs: repin
     if: needs.repin.outputs.changed == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:

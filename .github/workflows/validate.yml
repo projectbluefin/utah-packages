@@ -15,34 +15,34 @@ permissions:
 jobs:
   factory-contract:
     name: Factory onboarding contract
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: python3 tools/factory_contract.py
 
   validate:
     name: Package factory configuration
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: python3 tools/validate.py
 
   multimedia-closure:
     name: Bluefin multimedia closure
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: python3 tools/multimedia_closure.py --check
   workflow-quoting:
     name: Workflow build-script quoting
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: python3 tools/check_workflow_quoting.py
 
   runtime-contract:
     name: Runtime contract
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: |
@@ -51,7 +51,7 @@ jobs:
 
   factory-build-backlog:
     name: Factory build backlog
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The catalog must account for every audited name under the pinned
@@ -70,7 +70,7 @@ jobs:
 
   dakota-audit:
     name: Dakota element audit
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: pip install --disable-pip-version-check pyyaml==6.0.3
@@ -92,7 +92,7 @@ jobs:
 
   tests:
     name: Unit tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: pip install --disable-pip-version-check pytest==8.3.5 pyyaml==6.0.3 pytest-cov==7.0.0 coverage==7.16.2
