@@ -905,6 +905,13 @@ week with `tools/check_backups.py` and lists dead ones in one issue
 never dead, and such a run does not close the issue. To fix an entry, replace the
 address with one that serves the locked bytes; never change the `sha512` for it.
 
+The weekly report lists web pages and unexpected archive types by address under
+*Unexpected responses*. A bot check and a missing-file page can both arrive
+with HTTP 200, so investigate addresses that keep appearing there. These
+responses do not count toward the host outage limit or clear earlier dead
+findings. A 404, a 410, or an archive with a different digest still counts as
+dead. This classification applies to the weekly report.
+
 ## The scheduled verification run is never cancelled
 
 `.github/workflows/source-pipeline.yml` runs every two hours over every lock;

@@ -89,7 +89,7 @@ class CheckBackupsTests(unittest.TestCase):
         cases = {
             "good": (GOOD, "accepted"),
             "other-bytes": (GOOD + b"!", "rejected"),
-            "other-type": (b"<html>", "rejected"),
+            "other-type": (b"<html>", "unavailable"),
             "missing": (404, "rejected"),
             "gone": (410, "rejected"),
             "refused": (403, "unavailable"),
@@ -101,6 +101,26 @@ class CheckBackupsTests(unittest.TestCase):
         locks = [lock(name, f"https://{name}.example/a.tar.xz") for name in cases]
         found = self.check(locks, {f"https://{name}.example/a.tar.xz": answer for name, (answer, _) in cases.items()})
         self.assertEqual(found, {f"https://{name}.example/a.tar.xz": result for name, (_, result) in cases.items()})
+
+    def test_pages_are_reported_by_address_without_hiding_a_missing_file(self) -> None:
+        pages = [f"https://a.example/{n}.tar.xz" for n in range(HOST_OUTAGE_LIMIT)]
+        missing = "https://a.example/gone.tar.xz"
+        locks = [lock(f"p{n}", url) for n, url in enumerate([*pages, missing])]
+        answers = dict.fromkeys(pages, b"<html>Are you a robot?</html>")
+        answers[pages[-1]] = b"<html>File not found</html>"
+        answers[missing] = 410
+        found = self.check(locks, answers)
+        self.assertEqual(self.requested, [*pages, missing])
+        self.assertEqual(found[missing], "rejected")
+        self.assertTrue(all(found[url] == "unavailable" for url in pages))
+        action, body = self.report(locks)
+        self.assertEqual(action, "open")
+        self.assertIn("Dead backup addresses: 1", body)
+        _, marker, unexpected = body.partition("## Unexpected responses")
+        self.assertTrue(marker)
+        for url in pages:
+            self.assertIn(url, unexpected)
+        self.assertNotIn(missing, unexpected)
 
     def test_leaves_a_host_alone_after_repeated_outages(self) -> None:
         down = [f"https://down.example/{n}.tar.xz" for n in range(HOST_OUTAGE_LIMIT + 2)]
