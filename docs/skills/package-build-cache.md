@@ -217,6 +217,13 @@ cache (#1213), so the full run reads it instead of compiling again.
 `tests/test_buildroot_schedule.py` holds the ordering. The key already carries
 the new root digest, so this batches work without weakening identity.
 
+When measuring time from merge to publication, check the build plan before
+counting a push as incremental. A build-root refresh selects every package
+even on a push. Exclude these full rebuilds from the three-hour median target
+for incremental changes outside core libraries. A slow full run alone does
+not justify changing cache access or buying larger runners
+([decision on #1207](https://github.com/projectbluefin/utah-packages/issues/1207#issuecomment-8284080545)).
+
 Canary multi-pass cache verification (`canary.py verify-cache`) expects cache
 hits for unchanged packages in pass 2 and pass 3. When upstream Hummingbird RPM
 repositories update while the canary is in flight, resolved buildroot package
