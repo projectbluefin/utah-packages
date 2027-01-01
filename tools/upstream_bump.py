@@ -1113,6 +1113,8 @@ def primary_blocker(name: str, entry: dict, feed: dict, latest: str) -> str | No
     A derived URL the project does not serve is caught when apply() fetches
     it, and main() names that URL when it skips the bump.
     """
+    if entry.get("generate"):
+        return "update the generator inputs and rebuild the source archive"
     url = entry.get("url", "")
     label = forge_label(feed)
     if is_fedora_url(url):

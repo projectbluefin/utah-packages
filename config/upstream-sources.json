@@ -5275,6 +5275,7 @@
       "name": "noopenh264",
       "version": "2.6.0",
       "filename": "noopenh264-2.6.0.tar.gz",
+      "feed": "https://release-monitoring.org/project/386644",
       "sha512": "17b6fa54bf494abe3402bf5ea01b601d6c13fbdc99c26a970a92f5d7c05bed85c6c9cb7c477bc1ae376d7ffbb982eeda5cb705a5d2b80df88abce967b60bc22f",
       "generate": {
         "script": "tools/generated_sources.py",
@@ -8055,6 +8056,7 @@
       "name": "xevd",
       "version": "0.7.0",
       "filename": "xevd-free-0.7.0.tar.gz",
+      "feed": "https://release-monitoring.org/project/378023",
       "sha512": "bd15e5685de6e999d710a8c33c68be8db32063fa85c5d0515b41d44c9ce9b18f7dd046b2eb053d3b11465ddb8ed75b9801fb444838639b687e418283c4d50ae3",
       "generate": {
         "script": "tools/generated_sources.py",
@@ -8066,6 +8068,7 @@
       "name": "xeve",
       "version": "0.7.0",
       "filename": "xeve-free-0.7.0.tar.gz",
+      "feed": "https://release-monitoring.org/project/378135",
       "sha512": "bbc6e3a65b13c4c6538deeac107b2f643a68f79e8224f915636af280f7042f49938a449468b3ef8462d440c4d1ec03f0b568650225f99f8be6d3639227a651b1",
       "generate": {
         "script": "tools/generated_sources.py",

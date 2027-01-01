@@ -1632,7 +1632,7 @@ class ForgeFeedDetectionTests(unittest.TestCase):
         # feeds and only the latter has a cache.json.
         for name, entry, feed in found:
             with self.subTest(package=name):
-                if entry["url"].startswith("https://download.gnome.org/sources/"):
+                if entry.get("url", "").startswith("https://download.gnome.org/sources/"):
                     self.assertEqual(feed["forge"], "gnome")
 
 
@@ -2699,3 +2699,20 @@ class ExplicitFeedMoveTests(unittest.TestCase):
         applied.assert_not_called()
         self.assertIn("needs review  grub2: 2.12 -> 2.16", err.getvalue())
         self.assertIn(REVIEW_ONLY, err.getvalue())
+
+    def test_a_generated_source_with_an_anitya_feed_is_review_only(self) -> None:
+        entry = {
+            "name": "noopenh264",
+            "version": "2.6.0",
+            "filename": "noopenh264-2.6.0.tar.gz",
+            "feed": "https://release-monitoring.org/project/386644",
+            "sha512": "a" * 128,
+            "generate": {"script": "tools/generated_sources.py"},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = explicit_feed_tree(tmp, entry)
+            proposals = plan(root, None, opener=fake_opener(self.anitya(["2.7.0", "2.6.0"], "386644")))
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(proposals[0]["kind"], "review")
+        self.assertEqual(proposals[0]["latest"], "2.7.0")
+        self.assertIn("update the generator inputs", proposals[0]["reason"])

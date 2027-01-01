@@ -809,8 +809,9 @@ Left stuck, with the reason:
     needs a recipe change.
 - **Moved to `tools/generated_sources.py` (#1749):** `noopenh264` (Codeberg
   `git archive` under `noopenh264/`) and `xevd`/`xeve` (upstream GitHub tag
-  archives with `src_main/` stripped, matching `*_gen_free_tarball.sh`). Their
-  versions are tracked against Fedora 44 by `generated-behind.yml`.
+  archives with `src_main/` stripped, matching `*_gen_free_tarball.sh`). They
+  keep their Anitya release feeds (reporting newer upstream releases for
+  review) and are also tracked against Fedora 44 by `generated-behind.yml`.
 - **libao 1.2.2 exists only as a git tag.** The tag archive has no
   `configure`, only `autogen.sh` and `configure.ac`. The recipe edits
   `configure` in `%prep` and runs `%configure` directly, so moving it needs
