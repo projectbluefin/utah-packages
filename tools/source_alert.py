@@ -63,10 +63,10 @@ def findings(reports: dict[str, dict]) -> dict[str, list[str]]:
     }
 
 
-def previous_findings(body: str) -> dict[str, list[str]]:
+def previous_findings(body: str, kinds: tuple[str, ...] = KINDS) -> dict[str, list[str]]:
     match = STATE.search(body)
     state = json.loads(match[1]) if match else {}
-    return {kind: list(state.get(kind, [])) for kind in KINDS}
+    return {kind: list(state.get(kind, [])) for kind in kinds}
 
 
 def carry_over(current: dict, previous: dict, reports: dict[str, dict], locked: set[str]) -> dict[str, list[str]]:
@@ -78,7 +78,7 @@ def carry_over(current: dict, previous: dict, reports: dict[str, dict], locked: 
     checked = {name for name, item in reports.items() if item.get("result") != "unavailable"}
     return {
         kind: sorted(set(current[kind]) | {name for name in previous[kind] if name in locked - checked})
-        for kind in KINDS
+        for kind in current
     }
 
 
@@ -86,7 +86,7 @@ def decide(state: dict, previous: dict, complete: bool, is_open: bool) -> str:
     if not is_open:
         return "open" if any(state.values()) else "none"
     if not complete:
-        return "comment" if any(set(state[kind]) - set(previous[kind]) for kind in KINDS) else "none"
+        return "comment" if any(set(state[kind]) - set(previous[kind]) for kind in state) else "none"
     if not any(state.values()):
         return "close"
     return "update" if state == previous else "comment"

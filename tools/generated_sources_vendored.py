@@ -557,6 +557,7 @@ def _oo7_generate(package_dir: Path, out_dir: Path) -> Path:
 TEALDEER_UPSTREAM_URL = "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v{version}.tar.gz"
 TEALDEER_INPUT_SHA512 = {
     "1.8.1": "3601007703b5f95adcd7b8e7a3467100b15d66d4d8fb6f6e11544f0046b844e4c8eedbd92522f49dbee36be92cccc6534687b51bd9e065dc9e0d731c0db593ec",
+    "1.9.1": "d63f27f21a61fae8ab69ec99445bffda64291b738e246c70299c7b0ad4c735feec903dd6074beb63b8c2992463823440a2ca1479fd95db23197b62615aefa758",
 }
 
 

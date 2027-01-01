@@ -160,6 +160,14 @@ exact resulting head's normal PR workflow jobs and required contexts;
 `action_required` with no jobs is not successful acceptance. Current-base
 freshness and Canary's real runtime verdict remain prerequisites for landing.
 
+## Alerts for scheduled runs that fail
+
+`.github/workflows/ci-alert.yml` opens, or reopens and comments on, one issue
+per workflow when a listed scheduled run on `main` fails or times out, and
+closes it on the next success. The list matches each workflow's `name:`, so
+rename both together. Add a new scheduled workflow to the list unless it
+already reports its own failures. `tests/test_ci_alert.py` covers this.
+
 ## Validating a change here
 
 - `just check` (factory contract + workflow quoting + runtime contract + tests)

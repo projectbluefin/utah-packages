@@ -7220,13 +7220,13 @@
     },
     {
       "name": "tealdeer",
-      "version": "1.8.1",
-      "filename": "tealdeer-1.8.1-vendored.tar.xz",
-      "sha512": "a9e63492207c2541bcef855c603f2925a4bacf35eb8979fe79b48f03e36bfe3269eb2b246328ccc3b4fdbcd0b3d8a5b3571b20b46ffd105dda26272ed7f4e911",
+      "version": "1.9.1",
+      "filename": "tealdeer-1.9.1-vendored.tar.xz",
+      "sha512": "efbc2707cdcbca2415469e5e014585ccd37ca42808c3b807af3f17ce53a33aac97d63c6745aea8e44b753d75aef6a04e6dd41a5ab80ea379605a69ae8e97083a",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v1.8.1.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
-        "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as tealdeer-1.8.1-vendored.tar.xz"
+        "input": "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v1.9.1.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
+        "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as tealdeer-1.9.1-vendored.tar.xz"
       }
     },
     {
@@ -7763,6 +7763,7 @@
       "url": "https://gitlab.freedesktop.org/wayland/weston/-/releases/16.0.2/downloads/weston-16.0.2.tar.xz",
       "filename": "weston-16.0.2.tar.xz",
       "sha512": "a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e",
+      "prerelease_micro": 90,
       "fallback_urls": [
         "https://src.fedoraproject.org/repo/pkgs/rpms/weston/weston-16.0.2.tar.xz/sha512/a82bc452e9eb5d690846668bf5d19b794b6a1e52d9c5cc89b5b7796ec53cdc5b11b88b1b5ed1fc4d38de5ee0884198d0e9e741b4101cedbd83304bf08f4b240e/weston-16.0.2.tar.xz"
       ]

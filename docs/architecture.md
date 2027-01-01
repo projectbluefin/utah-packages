@@ -470,11 +470,26 @@ the choice was made.
 - **What remains is technical, not a waiting period.** The webhook route is
   live, and #1566 merged the `.tekton/` configuration together with the
   pull-request isolation fix (#1565): the first main push created 399 push
-  PipelineRuns. Keyless signing is still open. Public Fulcio does not accept
-  a dex or k3s issuer, so the recommended route is a private Sigstore (Fulcio
-  and Rekor) on the cluster, trusting the Tekton Chains service account.
-  Until signing and the GHCR promotion path exist, GitHub Actions is still
-  the publisher (see [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md)).
+  PipelineRuns. Two technical prerequisites remain open before Konflux
+  publishes:
+  - **Keyless signing:** public Fulcio does not accept a dex or k3s issuer,
+    so the recommended route is a private Sigstore (Fulcio and Rekor) on the
+    cluster, trusting the Tekton Chains service account.
+  - **Trusted-only writes to the build cache
+    ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)):**
+    the in-cluster zot cache currently accepts unauthenticated writes over
+    plain HTTP from any pod in `default-tenant`, and push builds trust cache
+    hits without verifying them before publishing. This is accepted for
+    Phase 1 while output stays internal and pull-request PipelineRuns no
+    longer run on the cluster (#1592), with no cluster change now; before
+    Phase 2 publishing begins, the cluster must enforce that the cache is
+    writable only by trusted push-lane pods (for example, a NetworkPolicy
+    restricting `zot:5000` ingress to push-to-main pods plus zot write
+    authentication scoped to the push task).
+  Until signing, cache write restriction
+  ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)), and
+  the GHCR promotion path exist, GitHub Actions is still the publisher (see
+  [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md)).
 
 ### Evidence
 

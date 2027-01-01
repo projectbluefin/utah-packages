@@ -22,9 +22,18 @@ invariants a change must not break silently.
   publish/cache path to `.tekton/` is the Phase 2 cutover, not a
   drive-by change. The maintainers decided on 2026-12-19 to make Konflux
   the publisher with no dual-run waiting period, so the cutover waits only
-  on its technical prerequisites, chiefly keyless signing. Do not re-add a
-  waiting-period gate, and do not publish unsigned artifacts to GHCR. The
-  decision and its evidence are in
+  on its technical prerequisites — chiefly keyless signing and making the
+  in-cluster zot build cache writable only by trusted push-lane pods
+  ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)).
+  Today zot accepts unauthenticated plain-HTTP writes from any pod in
+  `default-tenant` and push builds trust cache hits before publishing;
+  maintainers accepted that for Phase 1 while output stays internal and
+  pull-request PipelineRuns are absent (#1592), with no cluster change now,
+  and require cluster-side write restriction (e.g., NetworkPolicy plus zot
+  write auth for push-lane pods only) before Konflux publishes. Do not
+  re-add a waiting-period gate, do not publish unsigned artifacts to GHCR,
+  and do not cut over to publishing before #1584 is fixed on the cluster.
+  The decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
 - **A run builds only a package that changed since its published build.**
   `tools/konflux_changed.py` compares the package with the state label on
