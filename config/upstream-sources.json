@@ -1128,10 +1128,10 @@
     },
     {
       "name": "flex",
-      "version": "2.7.29",
-      "url": "https://github.com/westes/flex/releases/download/v2.7.29/flex-2.7.29.tar.gz",
-      "filename": "flex-2.7.29.tar.gz",
-      "sha512": "f3e0f61c5793ae034b764850e0672d1a97c8b0b2e6a3217a8ae91c32d5035f50a3d5c8422281960544780b804b913802aabdfae74099dcc4f44b3d9ccb7e222f",
+      "version": "2.7.31",
+      "url": "https://github.com/westes/flex/releases/download/v2.7.31/flex-2.7.31.tar.gz",
+      "filename": "flex-2.7.31.tar.gz",
+      "sha512": "2410340de2eaa6154696597e8c87fb006f766b937499a9bf280deff40b1dca77d3c46aef98b7eccd1e4468bb2cd2e6217cb30b97d9c265af537da62eea3e30f9",
       "fallback_urls": []
     },
     {
@@ -6807,12 +6807,12 @@
     },
     {
       "name": "simdutf",
-      "version": "9.3.3",
-      "url": "https://github.com/simdutf/simdutf/archive/v9.3.3/simdutf-9.3.3.tar.gz",
-      "filename": "simdutf-9.3.3.tar.gz",
-      "sha512": "3639f51386f14178fa6681d5c305fb21acb57a45c3dc95c78bfc27e796f714ea8f1d1bba84fd1027f7763e4fe53735bdfb68cd04ae8c2e34fa512dd1bc4e7318",
+      "version": "9.7.0",
+      "url": "https://github.com/simdutf/simdutf/archive/v9.7.0/simdutf-9.7.0.tar.gz",
+      "filename": "simdutf-9.7.0.tar.gz",
+      "sha512": "36058097fb6912e08111339d2b0f36d8519989de073f9ef56e31b692e360b333b9d3ae9997bcd42da5e8dbf45ee7e94246ae05c3d0658eb2c175d9998665a17a",
       "fallback_urls": [
-        "https://distfiles.gentoo.org/distfiles/85/simdutf-9.3.3.tar.gz"
+        "https://distfiles.gentoo.org/distfiles/b7/simdutf-9.7.0.tar.gz"
       ]
     },
     {
@@ -7240,10 +7240,10 @@
     },
     {
       "name": "tesseract",
-      "version": "5.5.6",
-      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.6/tesseract-5.5.6.tar.gz",
-      "filename": "tesseract-5.5.6.tar.gz",
-      "sha512": "127762c872744c567654937b6128330ba5615441a46ed538674bb5fa4a2769f2acd3e8f2515b037bbae30a3c9072fa325b948768250e18d631b67bd1b0238d82"
+      "version": "5.5.7",
+      "url": "https://github.com/tesseract-ocr/tesseract/archive/5.5.7/tesseract-5.5.7.tar.gz",
+      "filename": "tesseract-5.5.7.tar.gz",
+      "sha512": "2682fd0b764c0f165ffe363fa1f3a9e9280e08bcdfa4c6add795cd359ebafa576182a5fe6ec3342d3fa291708c7415698b74173dd878b83d23a7340ed2a3969a"
     },
     {
       "name": "tesseract-tessdata",
