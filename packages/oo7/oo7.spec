@@ -1,15 +1,9 @@
-# Utah: Fedora 44 has no crate RPMs for formatx 0.4, gettext-rs 0.8 or
-# zgvariant 1, and Hummingbird ships none, so the Fedora model (system crates)
-# cannot resolve this commit (#1192). Fedora has no vendor tarball for oo7, so
-# tools/generated_sources.py builds Source0 as the commit archive plus a
-# vendor/ tree of every crate its Cargo.lock pins, as for gst-thumbnailers.
+# Utah: Hummingbird ships no crate RPMs. Generate Source0 from the release
+# and vendor the crates pinned by Cargo.lock after applying the recipe patches.
 %bcond bundled_rust_deps 1
 
-%global commit e91b98a7235a4971c6cbb7f0533034afc8a8f618
-%global shortcommit %{sub %{commit} 1 7}
-
 Name:           oo7
-Version:        0.7.0~beta^1.%{shortcommit}
+Version:        0.7.3
 Release:        %autorelease
 Summary:        Secret Service provider
 
@@ -35,11 +29,9 @@ License:        %{shrink:
 }
 # LICENSE.dependencies contains a full license breakdown
 
-%global tag %{gsub %{version} ~ .}
-
 URL:            https://github.com/linux-credentials/oo7
-# Utah: generated from %%{url}/archive/%%{commit}/oo7-%%{shortcommit}.tar.gz
-Source:         oo7-%{commit}-vendored.tar.xz
+# Utah: generated from %%{url}/archive/refs/tags/%%{version}.tar.gz
+Source:         oo7-%{version}-vendored.tar.xz
 
 # fix invalid manifest at cli/Cargo.toml:
 # features cannot depend on features of dev-only dependencies
@@ -55,14 +47,8 @@ Patch:          0003-meson-pass-through-rpm-profile-to-cargo-build.patch
 # this avoids pulling in unused dependencies
 Patch:          0004-drop-yet-unused-Python-bindings-from-cargo-workspace.patch
 
-# Utah: upstream 7850e39, af6ceed and bb53bfd, after this commit. The pam
-# integration tests look for the PAM modules in target/<profile>/deps/, which
-# Rust 1.100 (Hummingbird's) moved to build/<crate>/<hash>/out/, so all three
-# failed. 0007 is bb53bfd's mod.rs part only: its namespace.rs is newer than
-# this commit.
-Patch:          0005-pam-tests-find-libpam_oo7.so-for-Rust-1.100.patch
-Patch:          0006-pam-fix-test-fixture-for-Rust-1.100-artifact-layout.patch
-Patch:          0007-pam-dont-assume-deps-exists-in-test-fixture.patch
+# Utah: update the locked messaging and JSON libraries for #1764.
+Patch:          0005-security-updates.patch
 
 BuildRequires:  cargo-rpm-macros
 BuildRequires:  systemd-rpm-macros

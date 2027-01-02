@@ -362,13 +362,20 @@ def _cargo_vendored_transform(source: bytes, top: str, crates: dict, mtime: int,
 
 
 def _cargo_vendored_generate(
-    name: str, version: str, url: str, pin: str | None, out_dir: Path, top: str | None = None
+    name: str,
+    version: str,
+    url: str,
+    pin: str | None,
+    out_dir: Path,
+    top: str | None = None,
+    patches: list[Path] | None = None,
 ) -> Path:
     """Fetch a pinned release, then every crate its root Cargo.lock pins, and vendor them.
 
     The release is checked against its SHA-512 pin before any crate is
     downloaded, and each crate against its Cargo.lock SHA-256, so nothing
     reaches the output that was not pinned. Nothing is written on a mismatch.
+    Apply any recipe patches to the lock before selecting crates.
     `top` is the archive's top directory, and names the output; it defaults
     to <name>-<version>, and a commit archive passes <name>-<commit>.
     """
@@ -382,12 +389,14 @@ def _cargo_vendored_generate(
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:*") as source:
         lock_member = source.getmember(f"{top}/Cargo.lock")
         lock_text = source.extractfile(lock_member).read().decode()
+    if patches:
+        lock_text = _patched_cargo_lock(lock_text, patches, out_dir)
     crates = {
         (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
         for crate in cargo_lock_packages(lock_text)
     }
     target = out_dir / f"{top}-vendored.tar.xz"
-    target.write_bytes(_cargo_vendored_transform(archive, top, crates, CARGO_VENDORED_MTIME))
+    target.write_bytes(_cargo_vendored_transform(archive, top, crates, CARGO_VENDORED_MTIME, lock_text))
     return target
 
 
@@ -505,48 +514,37 @@ def _gst_thumbnailers_generate(package_dir: Path, out_dir: Path) -> Path:
 
 # --- oo7 -----------------------------------------------------------------------
 
-# Fedora builds oo7 against its crate RPMs. Fedora 44 lacks three that the
-# pinned commit needs (formatx 0.4, gettext-rs 0.8, zgvariant 1), and
-# Hummingbird ships no crate RPMs, so the lock step cannot resolve them (run
-# 44224171778). The commit archive carries a Cargo.lock, so the factory
-# vendors exactly that set beside it, as gst-thumbnailers does. The archive
-# is keyed by the spec's %global commit and pinned here.
-OO7_UPSTREAM_URL = "https://github.com/linux-credentials/oo7/archive/{commit}/oo7-{shortcommit}.tar.gz"
+# The release predates the fixes in the recipe's Cargo.lock patch (#1764).
+OO7_UPSTREAM_URL = "https://github.com/linux-credentials/oo7/archive/refs/tags/{version}.tar.gz"
 OO7_INPUT_SHA512 = {
-    "e91b98a7235a4971c6cbb7f0533034afc8a8f618": "4ebce6b36406ad1d53421269a8788226a047a4475b2e69a6d84388c6d0569fddd91357c5c38d1b1a906dc3fb51d50068930ed6ce1ad9ace51025350b6c9dbc79",
+    "0.7.3": "b8b89531bd4f530f658379167e1de7e1ac25933603e9eddd3b80b1dc785abd2179acb5c5749cadb67e4491a0042900c55684e8709c96e5ce00a7f856721d66d8",
 }
 
 
-def _oo7_commit_version(package_dir: Path) -> tuple[str, str]:
-    macros = recipe_macros((package_dir / "oo7.spec").read_text())
-    commit = macros.get("commit", "")
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise ValueError("oo7.spec must pin %global commit to a full SHA-1")
-    return commit, macros["version"].replace("%{shortcommit}", commit[:7])
-
-
-def _oo7_url(commit: str) -> str:
-    return OO7_UPSTREAM_URL.format(commit=commit, shortcommit=commit[:7])
-
-
 def _oo7_metadata(package_dir: Path) -> dict:
-    commit, version = _oo7_commit_version(package_dir)
+    version = spec_version(package_dir, "oo7.spec")
+    filename = f"oo7-{version}-vendored.tar.xz"
     return {
         "name": "oo7",
         "version": version,
-        "filename": f"oo7-{commit}-vendored.tar.xz",
+        "filename": filename,
         "generate": {
             "script": SCRIPT_PATH,
-            "input": f"{_oo7_url(commit)} (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
-            "method": f"add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as oo7-{commit}-vendored.tar.xz",
+            "input": f"{OO7_UPSTREAM_URL.format(version=version)} (sha512-pinned) and every crates.io crate pinned by the patched Cargo.lock (sha256-pinned)",
+            "method": f"add vendor/<crate>-<version> for each patched Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as {filename}",
         },
     }
 
 
 def _oo7_generate(package_dir: Path, out_dir: Path) -> Path:
-    commit, version = _oo7_commit_version(package_dir)
+    version = spec_version(package_dir, "oo7.spec")
     return _cargo_vendored_generate(
-        "oo7", commit, _oo7_url(commit), OO7_INPUT_SHA512.get(commit), out_dir, top=f"oo7-{commit}"
+        "oo7",
+        version,
+        OO7_UPSTREAM_URL.format(version=version),
+        OO7_INPUT_SHA512.get(version),
+        out_dir,
+        patches=recipe_patches(package_dir, "oo7.spec"),
     )
 
 
