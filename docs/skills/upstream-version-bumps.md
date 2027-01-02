@@ -160,7 +160,10 @@ the reference when Fedora has one. Seen so far:
   feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
   of such a batch: Anitya lists versions but supplies no tarball to move.
   `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
-  tracking issue each day (#1716); it applies nothing, so move them by hand:
+  tracking issue each day (#1716). Bodhi lists only updates, so a package never
+  updated is read from Koji's `f44` tag (#1746); one Fedora builds under another
+  source name needs a `FEDORA_NAMES` entry in `tools/generated_behind.py`. The
+  report applies nothing, so move them by hand:
   freerdp sat at 3.32.2 through two security releases (#1715), and hplip sat
   at 3.26.6 through HP's December fixes (#1716). Re-import with
   `tools/import_rawhide.py
@@ -178,6 +181,14 @@ the reference when Fedora has one. Seen so far:
   their major, and proposed 2.13 and 1.1.1 as "updates". `2.0b3`-style
   betas with a bare `b` read as post-releases; give such a lock a hold or
   a feed if it ever matters.
+- Some forge projects spell alpha/beta/rc as a large micro with no marker:
+  weston's `16.0.92` is a release candidate, and `is_prerelease()` cannot
+  see it (#1503). Give such a lock an integer `"prerelease_micro": 90` in
+  `config/upstream-sources.json`. `forge_proposal()` then excludes any
+  three-component numeric version whose micro is at or above that floor
+  (`is_numbered_prerelease()`). Do not widen the rule to all forge locks:
+  libdrm 2.4.134 and libfprint 1.94.100 are stables with large micros. A
+  hold blocks only one exact version, so it is not a substitute.
 - A carried patch that stops applying was usually merged upstream. Check
   with `patch -p1 -R --dry-run` against the new tarball: a clean reverse apply
   means drop it, along with anything the spec marks as needed only for it
