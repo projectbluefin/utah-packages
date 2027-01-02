@@ -685,7 +685,11 @@ checks the manifest and each layer blob against their digests, and copies the
 member out of the topmost layer that carries it, byte for byte. Do not pin a
 tag (`latest` moves weekly) and do not repack the member. To move it, read the
 new per-arch digest from Dakota's element, add it to
-`BREW_TARBALL_MANIFESTS` under the new Homebrew version, and relock.
+`BREW_TARBALL_MANIFESTS` under the new Homebrew version, and relock. The
+archive carries its own portable Ruby, which no lockfile scan sees: read
+`Library/Homebrew/vendor/portable-ruby-version` in it, and when that Ruby has a
+published vulnerability take the newest image's linux/amd64 manifest without
+waiting for Dakota's pin.
 
 ## A hand-repacked zstd source: generate xz, rename the Source
 

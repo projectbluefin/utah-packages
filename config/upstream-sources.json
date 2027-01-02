@@ -511,13 +511,13 @@
     },
     {
       "name": "brew-tarball",
-      "version": "7.0.11",
-      "filename": "homebrew-7.0.11.tar.zst",
-      "sha512": "35134f49b92cdad90ac1a4938995206f935ee6b12066306c0c569ab2847444ff425633802510f8e8085ee710cf07eb153b451c906a6d9686fd242125474f8489",
+      "version": "7.0.22",
+      "filename": "homebrew-7.0.22.tar.zst",
+      "sha512": "85717ccedf1a91671258e6b35ea2251edc12ccd0b096af943e9ea6eb4a98e08fe0856d97ef0d37b3f44d26ce23fa89d3de10baaba4f9b7f74f3adc0ed61f1592",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "ghcr.io/ublue-os/brew@sha256:130848582eed433e85af6fa8c829ddec12ddaa6b18bc037a610b4b8da3c97458 (linux/amd64 image manifest; manifest and layers digest-pinned)",
-        "method": "copy /system_files/usr/share/homebrew.tar.zst unchanged out of the topmost image layer that carries it, as homebrew-7.0.11.tar.zst"
+        "input": "ghcr.io/ublue-os/brew@sha256:f5b0c3d5be70de99294f41517ab95d1d63724ef46e04da8f904272985bffbe0d (linux/amd64 image manifest; manifest and layers digest-pinned)",
+        "method": "copy /system_files/usr/share/homebrew.tar.zst unchanged out of the topmost image layer that carries it, as homebrew-7.0.22.tar.zst"
       }
     },
     {
