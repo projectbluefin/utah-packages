@@ -653,6 +653,11 @@ prunes the lock offline. To move the version, add the new release's SHA-512
 to the recipe's `*_INPUT_SHA512` table, bump the spec, regenerate, and pin the
 new digest in both `sources` and the lock.
 
+For oo7, pass `recipe_patches` to `_cargo_vendored_generate` so both crate
+downloads and repacking use the patched lock. The archive keeps the release
+lock for RPM preparation. Apply the spec patches in order before querying
+OSV for the registry entries, or the scan will report the release versions.
+
 When the recipe's own patches move crate versions, the released lock is the
 wrong crate set. gstreamer-plugins-rs (#1040) carries freedesktop-sdk's patch
 that moves gtk-rs from git branches to crates.io, so its generator applies

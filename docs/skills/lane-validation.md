@@ -48,11 +48,9 @@ gh workflow run canary.yml -R projectbluefin/utah-packages --ref <branch> \
     recipe, not package crates: `%bcond bundled_rust_deps 1` with Fedora's
     lookaside vendor tarball, or, when Fedora has none, a `vendor/` tree that
     `tools/generated_sources.py` adds from the release's own Cargo.lock
-    (prefixdevname, gst-thumbnailers). Never a retry. A recipe pinned to a
-    commit rather than a release (oo7) vendors the commit archive: key the
-    input SHA-512 by the spec's `%global commit` and pass the archive's
-    `<name>-<commit>` top directory to `_cargo_vendored_generate`. A recipe
-    that resolves *most* crates from Fedora 44 still needs the whole lock
+    (prefixdevname, gst-thumbnailers). For oo7, the release lock needs
+    security updates, so vendor the lock after applying the spec patches.
+    A recipe that resolves *most* crates from Fedora 44 still needs the whole lock
     vendored: `%cargo_prep -v vendor` points cargo at that one directory.
   - Rust tests that look for a cdylib or example in `target/<profile>/deps/`
     fail with Hummingbird's Rust 1.100, which puts them under

@@ -5352,13 +5352,13 @@
     },
     {
       "name": "oo7",
-      "version": "0.7.0~beta^1.e91b98a",
-      "filename": "oo7-e91b98a7235a4971c6cbb7f0533034afc8a8f618-vendored.tar.xz",
-      "sha512": "bf0f04bfc4cd36f592978bf3d9b2344ba38bdc695298573326260edf53dd9982e0b6c7dc1f9909d07a559edb0207b6307611a59c65f9d45e0b3dad5926f18d5a",
+      "version": "0.7.3",
+      "filename": "oo7-0.7.3-vendored.tar.xz",
+      "sha512": "c6f094f2aff0581c487dbcfb38e6724b3cc92298b2f472cbcea9976543c9e9fabd37f9bdfabfcb6d3273e4f9dfd8af733e25430107f2b97aa7990aea7bdb0d0b",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/linux-credentials/oo7/archive/e91b98a7235a4971c6cbb7f0533034afc8a8f618/oo7-e91b98a.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
-        "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as oo7-e91b98a7235a4971c6cbb7f0533034afc8a8f618-vendored.tar.xz"
+        "input": "https://github.com/linux-credentials/oo7/archive/refs/tags/0.7.3.tar.gz (sha512-pinned) and every crates.io crate pinned by the patched Cargo.lock (sha256-pinned)",
+        "method": "add vendor/<crate>-<version> for each patched Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as oo7-0.7.3-vendored.tar.xz"
       }
     },
     {

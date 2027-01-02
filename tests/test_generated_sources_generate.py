@@ -1228,55 +1228,51 @@ class TealdeerGenerateTests(PackageDirMixin, unittest.TestCase):
 
 
 class Oo7GenerateTests(PackageDirMixin, unittest.TestCase):
-    """oo7 at a pinned commit, vendored from its GitHub commit archive (#1192)."""
+    TOP = "oo7-0.7.3"
+    ARCHIVE_URL = "https://github.com/linux-credentials/oo7/archive/refs/tags/0.7.3.tar.gz"
 
-    COMMIT = "e91b98a7235a4971c6cbb7f0533034afc8a8f618"
-    TOP = f"oo7-{COMMIT}"
-    ARCHIVE_URL = f"https://github.com/linux-credentials/oo7/archive/{COMMIT}/oo7-e91b98a.tar.gz"
-
-    def write_oo7_spec(self, commit: str) -> None:
+    def write_oo7_spec(self, version: str) -> None:
         (self.package_dir / "oo7.spec").write_text(
-            f"%global commit {commit}\nName: oo7\nVersion:        0.7.0~beta^1.%{{shortcommit}}\nRelease: 1\n"
+            f"Name: oo7\nVersion: {version}\nRelease: 1\nPatch: lock.patch\n"
         )
 
     def setUp(self):
         super().setUp()
-        self.write_oo7_spec(self.COMMIT)
-        self.crate = targz({"tinycrate-1.0.0/src/lib.rs": b"//"})
-        lock = (
-            '[[package]]\nname = "oo7"\nversion = "0.7.0-alpha"\n\n'
-            f'[[package]]\nname = "tinycrate"\nversion = "1.0.0"\nsource = "{CRATES_IO}"\n'
-            f'checksum = "{hashlib.sha256(self.crate).hexdigest()}"\n'
+        self.write_oo7_spec("0.7.3")
+        self.crate = targz({"tinycrate-1.0.1/src/lib.rs": b"//"})
+        self.released_lock = (
+            '[[package]]\nname = "tinycrate"\nversion = "1.0.0"\n'
+            f'source = "{CRATES_IO}"\nchecksum = "{"0" * 64}"\n'
         )
-        self.archive = targz({f"{self.TOP}/Cargo.lock": lock.encode(), f"{self.TOP}/Cargo.toml": b"[x]"})
-        self.crate_url = "https://static.crates.io/crates/tinycrate/tinycrate-1.0.0.crate"
+        patched_lock = self.released_lock.replace("1.0.0", "1.0.1").replace(
+            "0" * 64, hashlib.sha256(self.crate).hexdigest()
+        )
+        (self.package_dir / "lock.patch").write_text(unified_diff("Cargo.lock", self.released_lock, patched_lock))
+        self.archive = targz({f"{self.TOP}/Cargo.lock": self.released_lock.encode()})
+        self.crate_url = "https://static.crates.io/crates/tinycrate/tinycrate-1.0.1.crate"
 
-    def test_metadata_expands_the_commit_into_version_and_filename(self):
+    def test_metadata_uses_the_release_version(self):
         entry = generated_sources.metadata_for("oo7", self.package_dir)
-        self.assertEqual(entry["version"], "0.7.0~beta^1.e91b98a")
+        self.assertEqual(entry["version"], "0.7.3")
         self.assertEqual(entry["filename"], f"{self.TOP}-vendored.tar.xz")
         self.assertIn(self.ARCHIVE_URL, entry["generate"]["input"])
 
-    def test_an_unpinned_commit_fails_before_any_download(self):
-        self.write_oo7_spec("0" * 40)
+    def test_an_unpinned_release_fails_before_any_download(self):
+        self.write_oo7_spec("0.7.4")
         with patch.object(generated_sources_vendored, "_fetch") as fetch:
             with self.assertRaisesRegex(RuntimeError, "no pinned input SHA-512 for oo7"):
                 generated_sources.generate("oo7", self.package_dir, self.out_dir)
         fetch.assert_not_called()
 
-    def test_a_short_commit_is_refused(self):
-        self.write_oo7_spec("e91b98a")
-        with self.assertRaisesRegex(ValueError, "full SHA-1"):
-            generated_sources.metadata_for("oo7", self.package_dir)
-
-    def test_the_pinned_archive_and_its_locked_crates_are_vendored(self):
+    def test_the_patched_lock_selects_crates_for_the_unmodified_release(self):
         fetch = UrlopenRecorder({self.ARCHIVE_URL: self.archive, self.crate_url: self.crate})
         with patch.object(urllib.request, "urlopen", fetch), \
-                patch.dict(generated_sources.OO7_INPUT_SHA512, {self.COMMIT: sha512(self.archive)}):
+                patch.dict(generated_sources_vendored.OO7_INPUT_SHA512, {"0.7.3": sha512(self.archive)}):
             target = generated_sources.generate("oo7", self.package_dir, self.out_dir)
         self.assertEqual(target.name, f"{self.TOP}-vendored.tar.xz")
-        with tarfile.open(fileobj=io.BytesIO(lzma.decompress(target.read_bytes()))) as archive:
-            self.assertIn(f"{self.TOP}/vendor/tinycrate-1.0.0/src/lib.rs", archive.getnames())
+        with tarfile.open(target) as archive:
+            self.assertEqual(archive.extractfile(f"{self.TOP}/Cargo.lock").read(), self.released_lock.encode())
+            self.assertIn(f"{self.TOP}/vendor/tinycrate-1.0.1/src/lib.rs", archive.getnames())
 
 
 class CliTests(unittest.TestCase):

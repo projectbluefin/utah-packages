@@ -67,9 +67,8 @@ that no upstream publishes verbatim:
   lookaside copy is a hand-cut snapshot of the same paths
 - tealdeer: the upstream GitHub tag archive (SHA-512-pinned) with the same
   `vendor/` tree added, for Dakota's tldr client (#1034)
-- oo7: the upstream GitHub commit archive (SHA-512-pinned, keyed by the
-  spec's commit) with the same `vendor/` tree added. Fedora 44 lacks crate
-  RPMs the commit needs, and Hummingbird ships none (#1192)
+- oo7: the upstream GitHub tag archive (SHA-512-pinned) with crates from
+  the patched Cargo.lock vendored for offline builds (#1192, #1764)
 - bluefin-cli: the upstream GitHub tag archive with the `vendor/` tree of
   the release's own bluefin-cli-<version>-vendor.tar.gz unpacked into it,
   both SHA-512-pinned. Fedora has no recipe, and the vendor archive is a
@@ -234,10 +233,8 @@ from tools.generated_sources_vendored import (
     _kanata_generate,
     _kanata_metadata,
     _normalized,
-    _oo7_commit_version,
     _oo7_generate,
     _oo7_metadata,
-    _oo7_url,
     _patched_cargo_lock,
     _prefixdevname_generate,
     _prefixdevname_metadata,

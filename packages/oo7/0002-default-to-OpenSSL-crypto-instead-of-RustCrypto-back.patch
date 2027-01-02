@@ -71,7 +71,7 @@ index 9306d54..1363ea5 100644
 @@ -12,7 +12,7 @@ rust-version.workspace = true
  [dependencies]
  clap.workspace = true
- kwallet-parser = { version = "0.7.0-alpha", path = "../parser" }
+ kwallet-parser = { version = "0.7.3", path = "../parser" }
 -oo7 = { workspace = true, features = ["tokio", "native_crypto"] }
 +oo7 = { workspace = true, features = ["tokio", "openssl_crypto"] }
  rpassword.workspace = true
