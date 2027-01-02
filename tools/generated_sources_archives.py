@@ -888,7 +888,7 @@ def _pydantic_core_metadata(package_dir: Path) -> dict:
     }
 
 
-def _pydantic_core_generate(package_dir: Path, out_dir: Path) -> Path:
+def _pydantic_core_read_input(package_dir: Path) -> tuple[bytes, str]:
     version = spec_version(package_dir, "python-pydantic-core.spec")
     pin = PYDANTIC_CORE_INPUT_SHA512.get(version)
     if pin is None:
@@ -900,6 +900,17 @@ def _pydantic_core_generate(package_dir: Path, out_dir: Path) -> Path:
         raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
     with tarfile.open(fileobj=io.BytesIO(sdist), mode="r:gz") as source:
         lock_text = source.extractfile(f"pydantic_core-{version}/Cargo.lock").read().decode()
+    return sdist, lock_text
+
+
+def _pydantic_core_cargo_lock(package_dir: Path) -> str:
+    _, lock_text = _pydantic_core_read_input(package_dir)
+    return lock_text
+
+
+def _pydantic_core_generate(package_dir: Path, out_dir: Path) -> Path:
+    version = spec_version(package_dir, "python-pydantic-core.spec")
+    sdist, lock_text = _pydantic_core_read_input(package_dir)
     crates = {
         (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
         for crate in cargo_lock_packages(lock_text)

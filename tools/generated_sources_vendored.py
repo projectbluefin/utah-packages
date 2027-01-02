@@ -283,7 +283,7 @@ def _brew_tarball_metadata(package_dir: Path) -> dict:
     }
 
 
-def _brew_tarball_generate(package_dir: Path, out_dir: Path) -> Path:
+def _brew_tarball_fetch(package_dir: Path) -> bytes:
     version = spec_version(package_dir, "brew-tarball.spec")
     digest = BREW_TARBALL_MANIFESTS.get(version)
     if digest is None:
@@ -294,10 +294,15 @@ def _brew_tarball_generate(package_dir: Path, out_dir: Path) -> Path:
     manifest = _verified_digest(
         _registry_fetch(f"{base}/manifests/{digest}", token, _OCI_MANIFEST_TYPES), digest, "image manifest"
     )
-    payload = _brew_tarball_extract(
+    return _brew_tarball_extract(
         manifest,
         lambda layer: _verified_digest(_registry_fetch(f"{base}/blobs/{layer}", token), layer, f"layer {layer}"),
     )
+
+
+def _brew_tarball_generate(package_dir: Path, out_dir: Path) -> Path:
+    version = spec_version(package_dir, "brew-tarball.spec")
+    payload = _brew_tarball_fetch(package_dir)
     target = out_dir / f"homebrew-{version}.tar.zst"
     target.write_bytes(payload)
     return target
@@ -361,6 +366,23 @@ def _cargo_vendored_transform(source: bytes, top: str, crates: dict, mtime: int,
     return out.getvalue()
 
 
+def _cargo_vendored_read_input(
+    name: str, version: str, url: str, pin: str | None, top: str | None = None
+) -> tuple[bytes, str, str]:
+    """Fetch a pinned release archive, verify its SHA-512, and read its root Cargo.lock."""
+    if pin is None:
+        raise RuntimeError(f"no pinned input SHA-512 for {name} {version}")
+    archive = _fetch(url)
+    actual = hashlib.sha512(archive).hexdigest()
+    if actual != pin:
+        raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
+    top = top or f"{name}-{version}"
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:*") as source:
+        lock_member = source.getmember(f"{top}/Cargo.lock")
+        lock_text = source.extractfile(lock_member).read().decode()
+    return archive, top, lock_text
+
+
 def _cargo_vendored_generate(
     name: str, version: str, url: str, pin: str | None, out_dir: Path, top: str | None = None
 ) -> Path:
@@ -372,16 +394,7 @@ def _cargo_vendored_generate(
     `top` is the archive's top directory, and names the output; it defaults
     to <name>-<version>, and a commit archive passes <name>-<commit>.
     """
-    if pin is None:
-        raise RuntimeError(f"no pinned input SHA-512 for {name} {version}")
-    archive = _fetch(url)
-    actual = hashlib.sha512(archive).hexdigest()
-    if actual != pin:
-        raise RuntimeError(f"input archive mismatch for {url}: expected {pin}, got {actual}")
-    top = top or f"{name}-{version}"
-    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:*") as source:
-        lock_member = source.getmember(f"{top}/Cargo.lock")
-        lock_text = source.extractfile(lock_member).read().decode()
+    archive, top, lock_text = _cargo_vendored_read_input(name, version, url, pin, top=top)
     crates = {
         (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
         for crate in cargo_lock_packages(lock_text)
@@ -407,6 +420,17 @@ def _prefixdevname_metadata(package_dir: Path) -> dict:
             "method": f"add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as prefixdevname-{version}-vendored.tar.xz",
         },
     }
+
+
+def _prefixdevname_cargo_lock(package_dir: Path) -> str:
+    version = spec_version(package_dir, "prefixdevname.spec")
+    _, _, lock_text = _cargo_vendored_read_input(
+        "prefixdevname",
+        version,
+        PREFIXDEVNAME_UPSTREAM_URL.format(version=version),
+        PREFIXDEVNAME_INPUT_SHA512.get(version),
+    )
+    return lock_text
 
 
 def _prefixdevname_generate(package_dir: Path, out_dir: Path) -> Path:
@@ -445,6 +469,17 @@ def _kanata_metadata(package_dir: Path) -> dict:
             "method": f"add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as kanata-{version}-vendored.tar.xz",
         },
     }
+
+
+def _kanata_cargo_lock(package_dir: Path) -> str:
+    version = spec_version(package_dir, "kanata.spec")
+    _, _, lock_text = _cargo_vendored_read_input(
+        "kanata",
+        version,
+        KANATA_UPSTREAM_URL.format(version=version),
+        KANATA_INPUT_SHA512.get(version),
+    )
+    return lock_text
 
 
 def _kanata_generate(package_dir: Path, out_dir: Path) -> Path:
@@ -490,6 +525,17 @@ def _gst_thumbnailers_metadata(package_dir: Path) -> dict:
             "method": f"add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as gst-thumbnailers-{version}-vendored.tar.xz",
         },
     }
+
+
+def _gst_thumbnailers_cargo_lock(package_dir: Path) -> str:
+    version = spec_version(package_dir, "gst-thumbnailers.spec")
+    _, _, lock_text = _cargo_vendored_read_input(
+        "gst-thumbnailers",
+        version,
+        _gst_thumbnailers_url(version),
+        GST_THUMBNAILERS_INPUT_SHA512.get(version),
+    )
+    return lock_text
 
 
 def _gst_thumbnailers_generate(package_dir: Path, out_dir: Path) -> Path:
@@ -543,6 +589,14 @@ def _oo7_metadata(package_dir: Path) -> dict:
     }
 
 
+def _oo7_cargo_lock(package_dir: Path) -> str:
+    commit, _ = _oo7_commit_version(package_dir)
+    _, _, lock_text = _cargo_vendored_read_input(
+        "oo7", commit, _oo7_url(commit), OO7_INPUT_SHA512.get(commit), top=f"oo7-{commit}"
+    )
+    return lock_text
+
+
 def _oo7_generate(package_dir: Path, out_dir: Path) -> Path:
     commit, version = _oo7_commit_version(package_dir)
     return _cargo_vendored_generate(
@@ -574,6 +628,17 @@ def _tealdeer_metadata(package_dir: Path) -> dict:
             "method": f"add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as tealdeer-{version}-vendored.tar.xz",
         },
     }
+
+
+def _tealdeer_cargo_lock(package_dir: Path) -> str:
+    version = spec_version(package_dir, "tealdeer.spec")
+    _, _, lock_text = _cargo_vendored_read_input(
+        "tealdeer",
+        version,
+        TEALDEER_UPSTREAM_URL.format(version=version),
+        TEALDEER_INPUT_SHA512.get(version),
+    )
+    return lock_text
 
 
 def _tealdeer_generate(package_dir: Path, out_dir: Path) -> Path:
@@ -921,17 +986,28 @@ def _gstreamer_plugins_rs_metadata(package_dir: Path) -> dict:
     }
 
 
-def _gstreamer_plugins_rs_generate(package_dir: Path, out_dir: Path) -> Path:
+def _gstreamer_plugins_rs_read_input(package_dir: Path, scratch: Path) -> tuple[bytes, str, str]:
     version = spec_version(package_dir, "gstreamer-plugins-rs.spec")
     commit = GSTREAMER_PLUGINS_RS_COMMITS.get(version)
     if commit is None:
         raise RuntimeError(f"no pinned commit for gstreamer-plugins-rs {version}")
     patches = recipe_patches(package_dir, "gstreamer-plugins-rs.spec")
     top = f"gst-plugins-rs-{version}"
-    archive = _git_tag_tar("gstreamer-plugins-rs", GSTREAMER_PLUGINS_RS_REMOTE, version, commit, top, out_dir)
+    archive = _git_tag_tar("gstreamer-plugins-rs", GSTREAMER_PLUGINS_RS_REMOTE, version, commit, top, scratch)
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:") as source:
         released = source.extractfile(source.getmember(f"{top}/Cargo.lock")).read().decode()
-    lock_text = _patched_cargo_lock(released, patches, out_dir)
+    lock_text = _patched_cargo_lock(released, patches, scratch)
+    return archive, top, lock_text
+
+
+def _gstreamer_plugins_rs_cargo_lock(package_dir: Path) -> str:
+    with tempfile.TemporaryDirectory(prefix="gst-plugins-rs-lock-") as scratch:
+        _, _, lock_text = _gstreamer_plugins_rs_read_input(package_dir, Path(scratch))
+        return lock_text
+
+
+def _gstreamer_plugins_rs_generate(package_dir: Path, out_dir: Path) -> Path:
+    archive, top, lock_text = _gstreamer_plugins_rs_read_input(package_dir, out_dir)
     crates = {
         (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
         for crate in cargo_lock_packages(lock_text)

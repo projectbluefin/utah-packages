@@ -170,6 +170,20 @@ the reference when Fedora has one. Seen so far:
   <name> --replace`, pin the new input SHA-512 in
   `tools/generated_sources_archives.py`, and generate twice to confirm the
   digest equals Fedora's `sources` line.
+  `generated-vulns.yml` (`tools/generated_vulns.py`) runs on the same daily
+  schedule to check libraries bundled inside generated sources against OSV
+  (#1765): every `Cargo.lock`-vendored source via `CARGO_LOCK_READERS` in
+  `tools/generated_sources.py` (using the same pinned-digest fetch and patch
+  code, queried in the `crates.io` ecosystem) and `brew-tarball`'s
+  `portable-ruby-version` (queried as `ruby` in the `Bitnami` ecosystem). OSV's
+  `/v1/querybatch` returns only advisory IDs and timestamps, so the script
+  fetches `/v1/vulns/<id>` to drop `informational: unmaintained` notices
+  (stored under `affected[].database_specific.informational`) and collect fixed
+  versions. Any fetch or OSV error records the package as `Not checked` and
+  never closes the tracking issue. When adding a new `Cargo.lock`-vendored
+  generator, register its lock reader in `CARGO_LOCK_READERS`
+  (`tests/test_generated_vulns.py` checks coverage against
+  `config/upstream-sources.json`).
   Move the version inside the lock's `generate.input` and `generate.method`
   too: they record what the source was made from, and no build reads them.
   `tests/test_generated_sources.py` compares them with the resolver.
