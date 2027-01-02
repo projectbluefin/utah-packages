@@ -832,7 +832,8 @@ class PlanTests(unittest.TestCase):
     def test_coverage_notes_do_not_include_tracked_or_unselected_locks(self) -> None:
         entries = [
             dict(LOOKASIDE_NAUTILUS),
-            {"name": "generated", "generate": {"kind": "test"}},
+            {"name": "generated", "generate": {"kind": "test"},
+             "release_check_reason": "The input is a snapshot without releases."},
             {"name": "gnome-shell", "version": "51.0",
              "url": "https://download.gnome.org/sources/gnome-shell/51/gnome-shell-51.0.tar.xz"},
         ]
@@ -850,6 +851,7 @@ class PlanTests(unittest.TestCase):
             self.assertEqual([p["name"] for p in proposals], ["generated", "nautilus"])
             self.assertTrue(all(p["kind"] == "note" for p in proposals))
             self.assertEqual(proposals[0]["current"], "unknown")
+            self.assertIn("The input is a snapshot without releases.", proposals[0]["reason"])
             self.assertEqual(plan(root, "gnome-shell", opener=opener), [])
 
     def test_full_runs_report_untracked_locks_but_package_runs_probe_them(self) -> None:
@@ -1115,6 +1117,15 @@ class RelockTests(unittest.TestCase):
             singled, [("nautilus", self.locks()["nautilus"], {"forge": "gnome", "module": "nautilus", "relock": True})]
         )
         self.assertEqual(candidates(self.locks(), None), [])
+
+    def test_generated_sources_poll_without_offering_a_relock(self) -> None:
+        entry = {
+            "generate": {"script": "tools/generated_sources.py"},
+            "feed": "https://download.gnome.org/sources/nautilus/",
+        }
+        expected = [("nautilus", entry, {"forge": "gnome", "module": "nautilus"})]
+        self.assertEqual(candidates({"nautilus": entry}), expected)
+        self.assertEqual(candidates({"nautilus": entry}, only="nautilus"), expected)
 
     def test_proposes_a_relock_when_gnome_is_newer(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1632,7 +1643,7 @@ class ForgeFeedDetectionTests(unittest.TestCase):
         # feeds and only the latter has a cache.json.
         for name, entry, feed in found:
             with self.subTest(package=name):
-                if entry["url"].startswith("https://download.gnome.org/sources/"):
+                if entry.get("url", "").startswith("https://download.gnome.org/sources/"):
                     self.assertEqual(feed["forge"], "gnome")
 
 

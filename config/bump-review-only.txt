@@ -71,3 +71,30 @@ switcheroo-control
 tpm2-tools
 usbmuxd
 zram-generator
+
+# New release feeds for privileged software, filesystem and kernel tooling,
+# synchronized Qt and KDE modules, and packages with special source layouts.
+autofs
+ethtool
+f2fs-tools
+gnu-env
+kf6-karchive
+kf6-kimageformats
+libtraceevent
+libtracefs
+nfs-utils
+openvpn
+PackageKit
+passwdqc
+pcsc-lite
+pcsc-lite-ccid
+qt6-qtdeclarative
+qt6-qtlanguageserver
+qt6-qtshadertools
+qt6-qttools
+qt6-qttranslations
+qt6-qtwayland
+tcpdump
+virtiofsd
+xfsprogs
+xorg-x11-server-Xwayland

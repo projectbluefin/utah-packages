@@ -59,6 +59,7 @@ GITLAB_ARCHIVE = re.compile(
 # a directory listing (x.org, freedesktop.org, kernel.org, SourceForge). The
 # Anitya project is the one Fedora's own package mapping names, so it is the
 # same release feed Fedora's update tracking already trusts.
+GNOME_SOURCES = "https://download.gnome.org/sources/"
 GNOME_FEED = re.compile(r"^https://download\.gnome\.org/sources/(?P<module>[^/]+)/")
 ANITYA_FEED = re.compile(r"^https://release-monitoring\.org/project/(?P<id>\d+)/?$")
 
@@ -94,6 +95,43 @@ def parse_feed_url(url: str) -> dict | None:
     if match:
         return {"forge": "gitlab", "endpoint": "tags", **match.groupdict()}
     return None
+
+
+def gnome_module(entry: dict) -> str | None:
+    """The download.gnome.org module a locked entry tracks, if it tracks one."""
+    url = entry.get("url", "")
+    if not url.startswith(GNOME_SOURCES):
+        return None
+    return url[len(GNOME_SOURCES):].split("/", 1)[0] or None
+
+
+def forge_feed(entry: dict) -> dict | None:
+    """The git-forge release feed a locked entry tracks, if it tracks one.
+
+    Returns a descriptor rather than a tuple because the three shapes differ in
+    what they need: GitHub releases are read from a different endpoint than
+    GitHub tags, and GitLab is a different host entirely.
+
+    The primary URL is read first, then each fallback in order. A lock whose
+    primary moved to the Fedora lookaside for stability (forge archives can
+    be regenerated upstream, silently changing the bytes) still tracks the
+    feed its mirror names, so the daily poll keeps watching it. Whether the
+    resulting proposal may be applied is decided in plan(), not here.
+    """
+    urls = [entry.get("url", ""), *entry.get("fallback_urls", [])]
+    for url in urls:
+        feed = parse_feed_url(url)
+        if feed:
+            return feed
+    return None
+
+
+def release_feed(entry: dict) -> dict | None:
+    """The feed polled by a full scheduled release scan."""
+    module = gnome_module(entry)
+    if module:
+        return {"forge": "gnome", "module": module}
+    return forge_feed(entry) or parse_explicit_feed(entry.get("feed") or "")
 
 
 @dataclass(frozen=True)

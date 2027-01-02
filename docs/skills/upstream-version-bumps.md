@@ -157,8 +157,11 @@ the reference when Fedora has one. Seen so far:
   an upstream primary that carries its version a same-major release is derived
   and applied unattended, so check `config/bump-review-only.txt` first. A
   package that runs as root or handles login belongs on that list before its
-  feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
-  of such a batch: Anitya lists versions but supplies no tarball to move.
+  feed lands (#1189). When converting a forge download to a generated
+  archive, retain the forge URL as an explicit `feed` so coverage survives
+  removal of the primary URL. The daily scan reports updates to generated
+  sources for review because a maintainer must update the generator's pinned
+  inputs along with the archive.
   `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
   tracking issue each day (#1716). Bodhi lists only updates, so a package never
   updated is read from Koji's `f44` tag (#1746); one Fedora builds under another
@@ -864,31 +867,26 @@ only after downloading it and checking that it serves the locked SHA-512.
 
 ### Locks left without a feed
 
-A successful daily run is not proof that every carried package was checked.
-`plan()` reports each lock without a supported feed as a `note` saying
-`not scanned for updates`; it does not guess a GNOME module during full scans.
-These notes are not update proposals and never change a source lock. Review
-notes, feed errors, review-only proposals and holds before claiming the set is
-current. The final `no automatic update proposed` message describes only the
-automatic proposals, not upstream freshness. To investigate an omitted lock,
-follow the explicit-feed procedure above; an intentional compat or generated
-pin should stay pinned rather than receive a guessed feed.
+Every source lock needs a feed selected by the scheduled scan or a
+nonblank `release_check_reason` that identifies the upstream-specific
+obstacle. The validator and scan share feed selection through
+`release_feed()`. Search for the project by upstream name and check the
+project identity and version history before adding a feed. When adding a
+feed, remove any old reason from that lock. Record limits such as an
+unsupported release index, incompatible version numbers, or the absence
+of independent releases in the lock itself.
 
-Left without a feed on purpose (2026-10-03): git snapshots (aribb24),
-sources with no upstream release (color-filesystem, kde-filesystem,
-kde-settings, kf5), generated sources whose `generate.input` the tool does
-not read (gpm, intel-media-driver-free, python-pydantic-core), a compat pin (protobuf3), a prerelease lock that the
-feed spells differently (ibus 1.5.35~beta2, Xwayland 26.0.99.901), and
-versions that cannot be compared with the lock's (enca's revival fork,
-libappindicator's Ubuntu snapshot, libisoburn and libisofs `.pl02`, mozc,
-spandsp date snapshots, fxload `2008_10_13`, and Vulkan headers/loader, whose
-tags mix spec `v1.4.365` with SDK `vulkan-sdk-1.4.350.0`).
-- xorg-x11-font-utils' lock names the x11-utils release (7.5) while its
-  payload is the bundled font-util tarball, so the two versions cannot be
-  compared and the tool leaves it alone. Moving the bundled source is a hand
-  move: `%global font_util` and the `Release:` counter change, the RPM
-  `Version:` does not, and the lock's URL, file name and digest move with the
-  tarball (font-util 1.4.1 -> 1.4.2 in 7.5-65).
+`plan()` displays each reason as a note and continues scanning the other
+packages. A successful run can still contain feed errors and review
+items. Review those along with the notes and holds before claiming the
+package set is current.
+
+Generated sources can have a feed when the project's releases use
+comparable versions. The scan reports a newer release for review so a
+maintainer can update the pinned inputs and regenerate the archive. Keep
+newly tracked privileged packages and packages that need coordinated
+updates in `config/bump-review-only.txt` where appropriate.
+
 - A `--package` dispatch that proposes a relock — a move that also shifts the
   primary URL — writes to `bump/upstream-sources-relock-<pkg>` instead of
   the daily branch and stays human-merged. Writing it to the daily branch
