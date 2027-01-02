@@ -35,6 +35,19 @@ repos:
         entry: 'uses:(?!.*projectbluefin/).*@(main|master|latest|v[0-9])'
         types: [yaml]
         files: '\.github/workflows/'
+      - id: no-single-try-curl
+        name: Require a positive curl retry count on the command line
+        language: pygrep
+        files: '^(\.github|tools)/'
+        # Match shell commands, including conditionals and substitutions.
+        # Keep the retry count on the invocation line, before a comment or pipe.
+        entry: |-
+          (?x)
+          ^(?!\s*\#)
+          (?:[^\#]|(?<!\s)\#)*?
+          (?<![\w-])curl
+          (?=\s+(?:[-"'$\\]|https?:))
+          (?![^;&|\#]*\s--retry(?:\s+|=)0*[1-9]\d*(?=\s|$|[;&|)"]))
       - id: factory-contract
         name: Validate the factory onboarding contract
         language: system

@@ -10,6 +10,15 @@ A Canary run without package selection builds only the default canary set
 your recipes proves nothing about them — this mistake has been made and
 merged on, so treat every unattributed green with suspicion.
 
+## Downloads in checks
+
+Put a positive retry count on the same line as each curl command in
+`.github/` and `tools/`. The line-based pre-commit hook and unit tests
+check that line even when the URL continues below it. A failed download
+can leave the publish check without the files it needs to verify the
+candidate. For Utah's manifests, retry transport failures but let a 404
+select the older file name immediately.
+
 ## Dispatching a lane
 
 ```bash

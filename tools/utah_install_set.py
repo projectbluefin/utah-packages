@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import sys as _sys
 _sys.dont_write_bytecode = True
+import http.client
 import importlib.util
 import json
 import os
@@ -40,9 +41,15 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+if __package__:
+    from .generated_sources_common import is_transport_failure
+else:
+    from generated_sources_common import is_transport_failure
 
 UTAH = "https://raw.githubusercontent.com/projectbluefin/utah/{ref}/{path}"
 FILES = {
@@ -75,8 +82,17 @@ SUMMARY = re.compile(r"(?m)^Transaction Summary:?\s*$|^Nothing to do\.?\s*$")
 
 
 def download(ref: str, path: str) -> bytes:
-    with urllib.request.urlopen(UTAH.format(ref=ref, path=path), timeout=60) as response:
-        return response.read()
+    url = UTAH.format(ref=ref, path=path)
+    for attempt in range(1, 4):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except (OSError, http.client.IncompleteRead) as error:
+            # A 404 must reach fetch immediately so it can try the old manifest name.
+            if attempt == 3 or not is_transport_failure(error):
+                raise
+            time.sleep(attempt)
+    raise AssertionError("unreachable")
 
 
 def fetch(ref: str, directory: Path) -> dict[str, Path]:
