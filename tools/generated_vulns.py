@@ -272,6 +272,61 @@ def fixed_versions(advisory: dict, package_name: str, ecosystem: str) -> list[st
     return seen
 
 
+def _merge_aliased_findings(findings: list[dict]) -> list[dict]:
+    """Merge findings for the same library and version that share an ID or alias."""
+    by_dep: dict[tuple[str, str, str], list[dict]] = {}
+    for finding in findings:
+        key = (finding["ecosystem"], finding["library"], finding["version"])
+        by_dep.setdefault(key, []).append(finding)
+
+    merged: list[dict] = []
+    for group in by_dep.values():
+        clusters: list[tuple[set[str], list[dict]]] = []
+        for finding in group:
+            ids = {finding["id"], *finding.get("aliases", ())}
+            matching = [idx for idx, (c_ids, _) in enumerate(clusters) if c_ids & ids]
+            if not matching:
+                clusters.append((set(ids), [finding]))
+            else:
+                first = matching[0]
+                c_ids, c_items = clusters[first]
+                c_ids.update(ids)
+                c_items.append(finding)
+                for idx in reversed(matching[1:]):
+                    other_ids, other_items = clusters.pop(idx)
+                    c_ids.update(other_ids)
+                    c_items.extend(other_items)
+
+        for _, items in clusters:
+            items.sort(key=lambda item: (item["id"].startswith("GHSA-"), item["id"]))
+            primary = items[0]
+            vid = primary["id"]
+            all_aliases = sorted(
+                {
+                    alias
+                    for item in items
+                    for alias in (item["id"], *item.get("aliases", ()))
+                    if alias != vid
+                }
+            )
+            fixed: list[str] = []
+            for item in items:
+                for ver in item.get("fixed") or ():
+                    if ver not in fixed:
+                        fixed.append(ver)
+            summary = next((item["summary"] for item in items if item.get("summary")), "")
+            merged.append({
+                "library": primary["library"],
+                "version": primary["version"],
+                "ecosystem": primary["ecosystem"],
+                "id": vid,
+                "aliases": all_aliases,
+                "fixed": fixed,
+                "summary": summary,
+            })
+    return sorted(merged, key=lambda item: (item["library"], item["version"], item["id"]))
+
+
 def query_osv(
     dependencies: list[dict[str, str]],
     opener=urllib.request.urlopen,
@@ -302,7 +357,7 @@ def query_osv(
                 "fixed": fixed_versions(advisory, dep["name"], dep["ecosystem"]),
                 "summary": advisory.get("summary") or "",
             })
-    return sorted(findings, key=lambda item: (item["library"], item["version"], item["id"]))
+    return _merge_aliased_findings(findings)
 
 
 def covered_packages(locks: dict[str, dict], selected: list[str] | None = None) -> list[str]:
@@ -375,9 +430,19 @@ def merged_affected(
     affected: dict[str, list[str]] = {}
     for name, item in sorted(results.items()):
         if item["state"] == "vulnerable":
-            ids = sorted({finding["id"] for finding in item["findings"]})
+            prior = set(previous.get(name, ()))
+            current_ids = {finding["id"] for finding in item["findings"]}
+            unclaimed_prior = prior - current_ids
+            ids: set[str] = set()
+            for finding in item["findings"]:
+                vid = finding["id"]
+                if vid in prior:
+                    ids.add(vid)
+                else:
+                    matched_prior = unclaimed_prior & set(finding.get("aliases") or ())
+                    ids.add(min(matched_prior) if matched_prior else vid)
             if ids:
-                affected[name] = ids
+                affected[name] = sorted(ids)
         elif item["state"] == "not_checked" and name in previous:
             affected[name] = list(previous[name])
     return affected

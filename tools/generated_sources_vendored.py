@@ -367,9 +367,18 @@ def _cargo_vendored_transform(source: bytes, top: str, crates: dict, mtime: int,
 
 
 def _cargo_vendored_read_input(
-    name: str, version: str, url: str, pin: str | None, top: str | None = None
+    name: str,
+    version: str,
+    url: str,
+    pin: str | None,
+    top: str | None = None,
+    patches: list[Path] | None = None,
+    scratch: Path | None = None,
 ) -> tuple[bytes, str, str]:
-    """Fetch a pinned release archive, verify its SHA-512, and read its root Cargo.lock."""
+    """Fetch a pinned release archive, verify its SHA-512, and read its root Cargo.lock.
+
+    Apply any recipe patches to the lock before returning it.
+    """
     if pin is None:
         raise RuntimeError(f"no pinned input SHA-512 for {name} {version}")
     archive = _fetch(url)
@@ -380,28 +389,47 @@ def _cargo_vendored_read_input(
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:*") as source:
         lock_member = source.getmember(f"{top}/Cargo.lock")
         lock_text = source.extractfile(lock_member).read().decode()
+    if patches:
+        if scratch is not None:
+            lock_text = _patched_cargo_lock(lock_text, patches, scratch)
+        else:
+            with tempfile.TemporaryDirectory(prefix=f"{name}-lock-") as tmp:
+                lock_text = _patched_cargo_lock(lock_text, patches, Path(tmp))
     return archive, top, lock_text
 
 
+def _cargo_vendored_pack(archive: bytes, top: str, lock_text: str, out_dir: Path) -> Path:
+    crates = {
+        (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
+        for crate in cargo_lock_packages(lock_text)
+    }
+    target = out_dir / f"{top}-vendored.tar.xz"
+    target.write_bytes(_cargo_vendored_transform(archive, top, crates, CARGO_VENDORED_MTIME, lock_text))
+    return target
+
+
 def _cargo_vendored_generate(
-    name: str, version: str, url: str, pin: str | None, out_dir: Path, top: str | None = None
+    name: str,
+    version: str,
+    url: str,
+    pin: str | None,
+    out_dir: Path,
+    top: str | None = None,
+    patches: list[Path] | None = None,
 ) -> Path:
     """Fetch a pinned release, then every crate its root Cargo.lock pins, and vendor them.
 
     The release is checked against its SHA-512 pin before any crate is
     downloaded, and each crate against its Cargo.lock SHA-256, so nothing
     reaches the output that was not pinned. Nothing is written on a mismatch.
+    Apply any recipe patches to the lock before selecting crates.
     `top` is the archive's top directory, and names the output; it defaults
     to <name>-<version>, and a commit archive passes <name>-<commit>.
     """
-    archive, top, lock_text = _cargo_vendored_read_input(name, version, url, pin, top=top)
-    crates = {
-        (crate["name"], crate["version"]): _fetch(CRATE_URL.format(**crate))
-        for crate in cargo_lock_packages(lock_text)
-    }
-    target = out_dir / f"{top}-vendored.tar.xz"
-    target.write_bytes(_cargo_vendored_transform(archive, top, crates, CARGO_VENDORED_MTIME))
-    return target
+    archive, top, lock_text = _cargo_vendored_read_input(
+        name, version, url, pin, top=top, patches=patches, scratch=out_dir
+    )
+    return _cargo_vendored_pack(archive, top, lock_text, out_dir)
 
 
 def _prefixdevname_transform(source: bytes, version: str, crates: dict) -> bytes:
@@ -589,19 +617,27 @@ def _oo7_metadata(package_dir: Path) -> dict:
     }
 
 
-def _oo7_cargo_lock(package_dir: Path) -> str:
+def _oo7_read_input(package_dir: Path, scratch: Path | None = None) -> tuple[bytes, str, str]:
     commit, _ = _oo7_commit_version(package_dir)
-    _, _, lock_text = _cargo_vendored_read_input(
-        "oo7", commit, _oo7_url(commit), OO7_INPUT_SHA512.get(commit), top=f"oo7-{commit}"
+    return _cargo_vendored_read_input(
+        "oo7",
+        commit,
+        _oo7_url(commit),
+        OO7_INPUT_SHA512.get(commit),
+        top=f"oo7-{commit}",
+        patches=recipe_patches(package_dir, "oo7.spec"),
+        scratch=scratch,
     )
+
+
+def _oo7_cargo_lock(package_dir: Path) -> str:
+    _, _, lock_text = _oo7_read_input(package_dir)
     return lock_text
 
 
 def _oo7_generate(package_dir: Path, out_dir: Path) -> Path:
-    commit, version = _oo7_commit_version(package_dir)
-    return _cargo_vendored_generate(
-        "oo7", commit, _oo7_url(commit), OO7_INPUT_SHA512.get(commit), out_dir, top=f"oo7-{commit}"
-    )
+    archive, top, lock_text = _oo7_read_input(package_dir, scratch=out_dir)
+    return _cargo_vendored_pack(archive, top, lock_text, out_dir)
 
 
 # --- tealdeer ------------------------------------------------------------------
