@@ -22,19 +22,55 @@ invariants a change must not break silently.
   publish/cache path to `.tekton/` is the Phase 2 cutover, not a
   drive-by change. The maintainers decided on 2026-12-19 to make Konflux
   the publisher with no dual-run waiting period, so the cutover waits only
-  on its technical prerequisites — chiefly keyless signing and making the
-  in-cluster zot build cache writable only by trusted push-lane pods
-  ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)).
-  Today zot accepts unauthenticated plain-HTTP writes from any pod in
-  `default-tenant` and push builds trust cache hits before publishing;
-  maintainers accepted that for Phase 1 while output stays internal and
-  pull-request PipelineRuns are absent (#1592), with no cluster change now,
-  and require cluster-side write restriction (e.g., NetworkPolicy plus zot
-  write auth for push-lane pods only) before Konflux publishes. Do not
-  re-add a waiting-period gate, do not publish unsigned artifacts to GHCR,
-  and do not cut over to publishing before #1584 is fixed on the cluster.
-  The decision and its evidence are in
+  on its technical prerequisites — do not re-add a waiting-period gate, do
+  not publish unsigned artifacts to GHCR, and do not cut over to publishing
+  before [#1584](https://github.com/projectbluefin/utah-packages/issues/1584)
+  is fixed on the cluster. The decision and its evidence are in
   [`architecture.md`](../architecture.md#konflux-trial-and-decision-2026-12).
+  All technical cutover prerequisites before Konflux publishes:
+  - **Keyless signing and GHCR promotion** (private Sigstore on karnataka
+    trusting Tekton Chains, plus the promotion path to GHCR).
+  - **Trusted-only writes to the in-cluster zot build cache
+    ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)).**
+    Today zot accepts unauthenticated plain-HTTP writes from any pod in
+    `default-tenant` and push builds trust cache hits before publishing;
+    maintainers accepted that for Phase 1 while output stays internal and
+    pull-request PipelineRuns are absent (#1592), with no cluster change now,
+    and require cluster-side write restriction (e.g., NetworkPolicy plus zot
+    write auth for push-lane pods only) before Konflux publishes.
+  - **Stage-ordered build waves and `work/prior` handoff.** Konflux currently
+    shards `config/konflux-cohort.txt` by file size and starts every
+    PipelineRun independently with an empty `work/prior`. Before publishing,
+    Konflux must build in BuildRequires dependency order and feed earlier-wave
+    RPMs into later waves so a push updating a library and its consumer does
+    not build against the old library or fail to resolve a new `BuildRequires`.
+    (Wave-ordering design is deferred to a follow-up.)
+  - **Direct-dependent rebuilds and emptying `SLOW_PACKAGES`** when a library a
+    package links moves.
+  - **Automated refresh of the verified `factory/` repository input
+    (`FACTORY_REPO`).** In-repo extraction and fail-closed verification are
+    handled by `tools/konflux_factory_repo.py` and
+    `.tekton/tasks/sync-factory-repo.yaml`; cluster automation must keep
+    `factory/` refreshed after each publish and rebuild selection must stay
+    consistent with it.
+- **`FACTORY_REPO` is extracted in-repo by digest with cosign verification,
+  and `build-rpm-package` fails closed when it is absent.**
+  `tools/konflux_factory_repo.py` (wrapped by
+  `.tekton/tasks/sync-factory-repo.yaml`) accepts a digest-pinned image
+  (`--image repo@sha256:...`) or resolves a tag to a digest first
+  (`--resolve-tag`), verifies that exact digest with checksum-pinned `cosign`
+  v2.4.1 against GitHub Actions OIDC and `(rebuild-rpms|publish-repository).yml@refs/heads/main`
+  (matching `.github/actions/load-factory-repo`), checks manifest and layer
+  SHA-256 digests, extracts `/repository` into `factory-releases/<sha256>` on
+  the cache PVC, and atomically flips the `factory` symlink (keeping the
+  previous digest so concurrent builds finish cleanly). Because Tekton
+  defaults a `TaskRun` timeout to 60 minutes unless the run or cluster sets
+  another value—which can be shorter than `blob_fetch_timeout()` and its
+  retries on a multi-GB layer—set an explicit `timeout` on the `TaskRun` (or
+  `PipelineRun`) invoking `sync-factory-repo` when running over a slower link.
+  `.tekton/tasks/build-rpm-package.yaml` resolves `readlink -f` once per build
+  so a refresh mid-build cannot change `FACTORY_REPO` between `lock` and
+  `build`, and exits non-zero if `factory/repodata/repomd.xml` is missing.
 - **A run builds only a package that changed since its published build.**
   `tools/konflux_changed.py` compares the package with the state label on
   `ghcr.io/projectbluefin/utah-packages:latest`, the record GitHub CI selects
@@ -107,7 +143,10 @@ invariants a change must not break silently.
   decision, not a config tweak.
 - **Step tools are baked into the Konflux step image, not dnf-installed
   per run.** `containers/konflux-tools/Containerfile` is the build root plus
-  git, mock, createrepo_c, rpm-build, python3, iproute and oras;
+  git, mock, createrepo_c, rpm-build, python3, iproute, oras and
+  checksum-pinned `cosign` v2.4.1 (matching `load-factory-repo`; until the
+  step image is rebuilt, `tools/konflux_factory_repo.py` falls back to
+  downloading the same checksum-pinned binary);
   `refresh-buildroot.yml` builds it on the root it mirrors, pushes
   `ghcr.io/projectbluefin/utah-konflux-tools:<buildroot tag>` and pins it in
   `config/konflux-tools-image` in the same pull request. Each runtime

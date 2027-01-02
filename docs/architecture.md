@@ -464,14 +464,15 @@ the choice was made.
 - **What remains is technical, not a waiting period.** The webhook route is
   live, and #1566 merged the `.tekton/` configuration together with the
   pull-request isolation fix (#1565): the first main push created 399 push
-  PipelineRuns. Two technical prerequisites remain open before Konflux
-  publishes:
-  - **Keyless signing:** public Fulcio does not accept a dex or k3s issuer,
-    so the recommended route is a private Sigstore (Fulcio and Rekor) on the
-    cluster, trusting the Tekton Chains service account.
+  PipelineRuns. Until all cutover prerequisites below are met, GitHub Actions
+  remains the publisher (see [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md)):
+  - **Keyless signing and GHCR promotion.** Public Fulcio does not accept a
+    dex or k3s issuer, so the recommended route is a private Sigstore (Fulcio
+    and Rekor) on the cluster, trusting the Tekton Chains service account,
+    paired with the GHCR promotion path.
   - **Trusted-only writes to the build cache
-    ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)):**
-    the in-cluster zot cache currently accepts unauthenticated writes over
+    ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)).**
+    The in-cluster zot cache currently accepts unauthenticated writes over
     plain HTTP from any pod in `default-tenant`, and push builds trust cache
     hits without verifying them before publishing. This is accepted for
     Phase 1 while output stays internal and pull-request PipelineRuns no
@@ -480,10 +481,25 @@ the choice was made.
     writable only by trusted push-lane pods (for example, a NetworkPolicy
     restricting `zot:5000` ingress to push-to-main pods plus zot write
     authentication scoped to the push task).
-  Until signing, cache write restriction
-  ([#1584](https://github.com/projectbluefin/utah-packages/issues/1584)), and
-  the GHCR promotion path exist, GitHub Actions is still the publisher (see
-  [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md)).
+  - **Stage-ordered build waves and `work/prior` handoff.** GitHub Actions
+    solves the BuildRequires graph into waves and passes strictly earlier
+    waves' RPMs in `work/prior`. Konflux currently shards
+    `config/konflux-cohort.txt` by file size and starts every PipelineRun
+    independently with an empty `work/prior`, and does not yet rebuild direct
+    dependents when a linked library moves (nor include `SLOW_PACKAGES` on
+    shared-file changes). Without wave ordering, a push that updates a library
+    and its consumer can build the consumer against the old library or fail to
+    resolve a new in-push `BuildRequires`. The wave-ordering design is deferred
+    to a follow-up.
+  - **Automated refresh of the verified factory repository (`FACTORY_REPO`).**
+    `tools/konflux_factory_repo.py` and `.tekton/tasks/sync-factory-repo.yaml`
+    pull the published factory image by digest, verify its keyless cosign
+    signature with the same policy `build-stage.yml` uses, and atomically write
+    `factory/` on the shared cache workspace; `.tekton/tasks/build-rpm-package.yaml`
+    fails closed if `factory/` is missing. Before cutover, cluster automation
+    must keep `factory/` refreshed after each publish (and rebuild selection
+    must stay consistent with it) so builds do not read a stale tree and a
+    rebuilt cluster can recreate it from this repository alone.
 
 ### Evidence
 

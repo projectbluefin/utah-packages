@@ -1,0 +1,79 @@
+# Konflux factory-repository prep task (#1672): pull the published factory
+# image by digest, verify its keyless cosign signature with the same policy
+# .github/actions/load-factory-repo enforces for build-stage.yml, and
+# atomically write factory/ on the shared cache PVC.
+#
+# Runs unprivileged: tools/konflux_factory_repo.py fetches the verified
+# manifest and layers with oras + Python tarfile (no docker/podman daemon).
+# tools/gen_tekton.py keeps the image: line pinned to config/konflux-tools-image.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: sync-factory-repo
+spec:
+  description: >-
+    Verify a digest-pinned published factory image with cosign and atomically
+    extract /repository into factory/ on the shared Konflux cache workspace.
+  params:
+    - name: FACTORY_IMAGE
+      description: >-
+        Digest-pinned factory image (ghcr.io/projectbluefin/utah-packages@sha256:...).
+        When empty, FACTORY_TAG is resolved to its digest first; verification
+        and extraction still operate strictly on the resolved digest.
+      default: ""
+    - name: FACTORY_TAG
+      description: Tag to resolve when FACTORY_IMAGE is empty.
+      default: ghcr.io/projectbluefin/utah-packages:latest
+    - name: REPOSITORY
+      description: GitHub repository expected in the cosign certificate identity.
+      default: projectbluefin/utah-packages
+    - name: SIGNER_REF
+      description: Git ref expected in the cosign certificate identity.
+      default: refs/heads/main
+    - name: KEEP_RELEASES
+      description: >-
+        Number of extracted digest trees to keep under factory-releases/ so
+        concurrent builds pinned to the previous digest finish cleanly.
+      default: "2"
+  workspaces:
+    - name: source
+      description: Checkout of utah-packages containing tools/konflux_factory_repo.py
+    - name: cache
+      description: Shared build cache PVC (konflux-build-cache-scratch)
+  results:
+    - name: FACTORY_IMAGE
+      description: Verified repo@sha256:... reference now linked at factory/
+  steps:
+    - name: sync-factory
+      computeResources:
+        requests: {cpu: "1", memory: 1Gi, ephemeral-storage: 4Gi}
+        limits: {cpu: "2", memory: 4Gi, ephemeral-storage: 10Gi}
+      image: ghcr.io/projectbluefin/utah-konflux-tools:44-20261226-90e2fa9815ff@sha256:d1ad16d799b3d2d9480cf6bd0478776e016fa86ad0cb8dd9455c05af5656f038
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: FACTORY_IMAGE
+          value: $(params.FACTORY_IMAGE)
+        - name: FACTORY_TAG
+          value: $(params.FACTORY_TAG)
+        - name: REPOSITORY
+          value: $(params.REPOSITORY)
+        - name: SIGNER_REF
+          value: $(params.SIGNER_REF)
+        - name: KEEP_RELEASES
+          value: $(params.KEEP_RELEASES)
+      script: |
+        #!/bin/bash
+        set -euo pipefail
+        args=(
+          --output "$(workspaces.cache.path)/factory"
+          --repository "$REPOSITORY"
+          --signer-ref "$SIGNER_REF"
+          --keep "$KEEP_RELEASES"
+          --digest-file "$(results.FACTORY_IMAGE.path)"
+        )
+        if [ -n "$FACTORY_IMAGE" ]; then
+          args+=(--image "$FACTORY_IMAGE")
+        else
+          args+=(--resolve-tag "$FACTORY_TAG")
+        fi
+        python3 tools/konflux_factory_repo.py "${args[@]}"

@@ -136,10 +136,11 @@ spec:
         #!/bin/bash
         set -euo pipefail
         # Same env/mount contract as build-stage.yml's hermetic lane.
-        # FACTORY_REPO: factory tree extracted once by prep job into
-        # cache workspace subPath factory/ (digest-pinned, read-only
-        # use); mount via symlink so hermetic_build.sh sees
-        # file:///work/factory exactly like GitHub CI.
+        # FACTORY_REPO: verified factory tree extracted into the cache
+        # workspace factory/ by tools/konflux_factory_repo.py
+        # (.tekton/tasks/sync-factory-repo.yaml). Resolve the symlink once so
+        # this build stays on one digest across lock and build even if a
+        # refresh swaps factory/ concurrently; fail closed when missing.
         DIST_BUMP="$(python3 tools/dist_bump.py "$PACKAGE")"
         BOOTSTRAP_IMAGE="$(tr -d '[:space:]' < config/buildroot-image)"
         BUILDROOT_ICU77="$(python3 -c 'import json,sys;name=sys.argv[1];pkgs=json.loads(open("config/upstream-sources.json").read()).get("packages",[]);entry=next((p for p in pkgs if p.get("name")==name),{});print("true" if entry.get("buildroot_icu77",False) else "false")' "$PACKAGE")"
@@ -155,7 +156,15 @@ spec:
         # and disttag carries the per-package DIST_BUMP -- sharing it
         # across concurrent builds races. rm first: ln -sfn into an
         # existing directory nests the link instead of replacing it.
-        if [ -f "$(workspaces.cache.path)/factory/repodata/repomd.xml" ]; then rm -rf work/factory; ln -sfn "$(workspaces.cache.path)/factory" work/factory; export FACTORY_REPO="file:///work/factory"; echo "FACTORY_REPO=$FACTORY_REPO ($(find work/factory -name '*.rpm' | wc -l) rpms)"; else echo "WARNING: no factory tree in cache workspace; in-set BuildRequires will fail lock" >&2; fi
+        if [ "$(workspaces.cache.bound)" != "true" ] || [ ! -f "$(workspaces.cache.path)/factory/repodata/repomd.xml" ]; then
+          echo "ERROR: missing verified factory repository at $(workspaces.cache.path)/factory/repodata/repomd.xml; run sync-factory-repo first" >&2
+          exit 1
+        fi
+        FACTORY_DIR="$(readlink -f "$(workspaces.cache.path)/factory")"
+        rm -rf work/factory
+        ln -sfn "$FACTORY_DIR" work/factory
+        export FACTORY_REPO="file:///work/factory"
+        echo "FACTORY_REPO=$FACTORY_REPO ($(find "$FACTORY_DIR" -name '*.rpm' | wc -l) rpms, source=$FACTORY_DIR)"
         if [ -d "$(workspaces.cache.path)" ]; then mkdir -p "$(workspaces.cache.path)/containers" "$(workspaces.cache.path)/pkg-cache/$PACKAGE"; rm -rf work/containers work/cache; ln -sfn "$(workspaces.cache.path)/containers" work/containers; ln -sfn "$(workspaces.cache.path)/pkg-cache/$PACKAGE" work/cache; fi
         # The baked tools image ships both paths as directories, and ln -sfn
         # into a directory nests the link instead of replacing it. The
