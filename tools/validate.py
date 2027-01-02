@@ -170,6 +170,19 @@ def read_fedora_primary_baseline(path: Path) -> list[str]:
     return sorted(names)
 
 
+def fedora_primary_missing_reasons(path: Path) -> list[str]:
+    """Baseline entries that do not carry an inline `# <reason>` comment."""
+    if not path.is_file():
+        return []
+    missing = []
+    for line in path.read_text().splitlines():
+        name, sep, reason = line.partition("#")
+        name = name.strip()
+        if name and (not sep or not reason.strip()):
+            missing.append(name)
+    return sorted(missing)
+
+
 def _fedora_ratchet_fix(name: str, fields: list[str]) -> str:
     """Remediation for one ratchet offender, matching the field that triggered it."""
     actions = []
@@ -191,11 +204,12 @@ def check_fedora_primary_sources(root: Path) -> None:
     """A ratchet: the Fedora-primary set may shrink, never grow.
 
     Re-pointing every entry at its upstream release is a long bulk edit
-    (utah-packages#42); until it finishes, the gap has to stop widening, so the
-    packages still on a Fedora primary URL are listed in the baseline and
-    anything outside it fails. The baseline is also checked for staleness --
-    a package re-pinned upstream but left in the file would hold a slot open
-    for the gap to reopen under the same name.
+    (utah-packages#42, #1749); until it finishes, the gap has to stop widening,
+    so the packages still on a Fedora primary URL are listed in the baseline
+    with an inline `# <reason>` explaining why each stays, and anything outside
+    it fails. The baseline is also checked for staleness -- a package re-pinned
+    upstream but left in the file would hold a slot open for the gap to reopen
+    under the same name.
     """
     offenders = fedora_primary_sources(root / "config" / "upstream-sources.json")
     baseline_path = root / "config" / "fedora-primary-sources.txt"
@@ -228,6 +242,13 @@ def check_fedora_primary_sources(root: Path) -> None:
             f"primary URL: {', '.join(removed)}\n"
             "Delete those lines. The list only shrinks; a stale entry holds the "
             "slot open for the same package to regress unnoticed."
+        )
+    missing_reasons = fedora_primary_missing_reasons(baseline_path)
+    if missing_reasons:
+        raise SystemExit(
+            f"{baseline_path.name} lists packages without a written reason why "
+            f"they stay on Fedora: {', '.join(missing_reasons)}\n"
+            "Add an inline `# <reason>` comment on each remaining line."
         )
 
 

@@ -387,42 +387,63 @@ rebuild.
 
 ### Where the remaining lookaside locks come from
 
+Every entry still listed in
+[`config/fedora-primary-sources.txt`](../../config/fedora-primary-sources.txt)
+must carry an inline `# <reason>` comment explaining why it stays on Fedora,
+enforced by `tools/validate.py` (`fedora_primary_missing_reasons`).
+
 `words` was re-pointed off the ratchet to
 `https://web.archive.org/web/20060527013227/http://www.dcs.shef.ac.uk/research/ilash/Moby/mwords.tar.Z`
 — the recipe's own `Source0`, the only surviving copy of the Moby dictionary
 after the Sheffield host was retired — whose bytes hash exactly to the locked
 SHA-512, so the digest is unchanged and the Fedora lookaside now lives in
-`fallback_urls`. Several others were checked against the locked SHA-512
-(2026-11) but stayed on the ratchet:
+`fallback_urls`. `xevd`, `xeve` and `noopenh264` moved off the ratchet to
+deterministic first-party generators in `tools/generated_sources.py` (#1749):
+`xevd` and `xeve` strip top-level `src_main/` from the SHA-512-pinned
+`github.com/mpeg5/{xevd,xeve}` tag archives, and `noopenh264` uses
+`GIT_ARCHIVE_SOURCES` on Codeberg tag `v2.6.0` under `noopenh264/`; each
+generated archive unpacks to a tree byte-identical to Fedora's lookaside copy.
 
-- A release asset can be re-uploaded after the release. enchant 2.8.19's
+The remaining 23 entries stay on the ratchet (re-verified 2027-01):
+
+- A release asset can be re-uploaded after the release. `enchant2` 2.8.19's
   GitHub asset was replaced six days after publication and no longer matches
-  the bytes Fedora fetched, so a recipe's `Source0` is not proof.
+  the bytes Fedora fetched, so a recipe's `Source0` is not proof. Per #42,
+  `enchant2`, `lsof`, `mozc`, `samba` and `srt` leave the ratchet only through
+  a normal version bump, never by re-pinning the same version to different
+  bytes.
 - A release with no asset can still have a matching tag archive:
   printer-driver-ptouch 1.7.1 has no asset, but `archive/v1.7.1` matches.
   The reverse also happens: protobuf's `protobuf-all-3.19.6.tar.gz` asset
   differs, while the tag archive Fedora names matches.
-- Codeberg/Forgejo tag archives (`noopenh264`, `libuser`) and some old GitHub
-  ones (`srt`, `lsof`) do not reproduce Fedora's bytes. srt's existing GitHub
-  fallback therefore fails the lock and is not a usable fallback.
-- `libmpeg2.sourceforge.io/files/` and `liba52.sourceforge.io/files/` return
-  404, even from the project's own download page, and `pagure.io` itself is
-  gone like `releases.pagure.org` (usermode, volume_key, livesys-scripts).
+- `libuser` — Codeberg's `libuser-0.64` tag archive differs from Fedora's
+  lookaside (different gzip stream and includes `.gitignore`); it stays on the
+  lookaside while tracked by its Anitya feed (`tests/test_feed_coverage.py`)
+  until the next release bump.
+- `srt` — GitHub's `v1.5.7` tag archive differs in `CMakeLists.txt` from the
+  locked copy (and its existing GitHub fallback fails the lock); stays until
+  the next version bump (#42).
+- `lsof` — the locked `lsof-4.99.6-rh.tar.xz` is built by Fedora's
+  `upstream2downstream.sh`, which strips non-Linux dialects for copyright
+  reasons; stays until the next version bump (#42).
+- `a52dec` and `libmpeg2` — `liba52.sourceforge.io/files/` and
+  `libmpeg2.sourceforge.io/files/` (and SourceForge's `/projects/.../files/`
+  and `downloads.sourceforge.net` paths) return 404, so no reachable upstream
+  tarball matches the locked 0.7.4 / 0.5.1 bytes.
+- `usermode`, `volume_key` and `livesys-scripts` — `pagure.io` is a read-only
+  sunset snapshot whose `/archive/` URLs and `releases.pagure.org` return 404.
 - `kde-settings` matches on `forge.fedoraproject.org`, and `fdk-aac-free`
   matches on `wtaymans.fedorapeople.org`. Both are Fedora infrastructure, so
   they stay on the ratchet until an owner decides otherwise.
 - `foo2zjs` — its `foo2zjs.zharving.ca` mirror no longer resolves, so the
   archive is unreachable.
 - `foomatic-db` — the `openprinting.org/download/foomatic/` snapshot path 404s
-  and the freedesktop mirror carries no matching snapshot.
-- `mozc` — the locked `2.29.5111.102` is not a GitHub tag (only newer 2.29.x
-  exist), and the release list is empty.
-- `spandsp` — the locked `0.0.6-clean.tar.gz` is not published by
-  `jart/spandsp` or `freeswitch/spandsp`, both of which only carry v3.x.
-- `xevd` and `xeve` — the locked `-free` tarballs are generated from
-  `github.com/mpeg5/{xevd,xeve}` archives (the recipe's gen script strips
-  `src_main` and repacks), so no single download serves the locked bytes; they
-  need a generator, not a URL re-point.
+  and `OpenPrinting/foomatic-db` carries no matching `20260511` snapshot.
+- `mozc` — the locked `2.29.5111.102` is a Fedora git snapshot with no GitHub
+  tag or release; stays until the next version bump (#42).
+- `spandsp` — the locked `0.0.6-clean.tar.gz` is Fedora's cleaned repack
+  (removing non-free `lenna-colour.tif`); `soft-switch.org` returns 403 and
+  the `jart/spandsp` and `freeswitch/spandsp` forks carry only v3.x.
 - `kde-filesystem` and `kf5` lock single files (`teamnames`, `macros.kf5`)
   that exist only in Fedora dist-git, with no upstream release. Both are
   already pinned to a fixed dist-git commit (`raw/<commit>/f/...`), not
@@ -434,21 +455,21 @@ SHA-512, so the digest is unchanged and the Fedora lookaside now lives in
   `samba-4.25.0rc1.tar.gz` (plus a `.tar.asc` signature over the
   uncompressed tar); the locked `.tar.xz` is Fedora's recompression, so
   re-pointing changes `filename` and digest and is a version bump, not a
-  transport-only move. samba.org has also served a GitHub runner bytes that
-  did not match the lock (see `canary.yml`).
+  transport-only move (#42). samba.org has also served a GitHub runner bytes
+  that did not match the lock (see `canary.yml`).
 - `vulkan-headers` and `vulkan-loader` match Khronos's generated
   `archive/vulkan-sdk-<version>` tag archives (verified 2026-11), but they
   are Canary members, which `tests/test_canary.py` keeps on the lookaside, and
   a generated tag archive can change bytes, so it is not a safe Canary
-  primary; they stay.
+  primary; they stay (#1278).
 - `libical` (the third Canary member) and `python-typing-inspection` (the
   recipe Canary's pass3 perturbs, `tools/canary.py` `PERTURBED`) are pinned
   to the lookaside by the same test. Their upstream copies do match the
   locked SHA-512 (2026-11): libical's GitHub release asset
   `releases/download/v3.0.20/libical-3.0.20.tar.gz` and the PyPI sdist
-  `typing_inspection-0.4.4.tar.gz`. They stay until an owner moves the
-  Canary off the lookaside; until then the Canary set is the floor of the
-  ratchet, not unfinished migration work.
+  `typing_inspection-0.4.4.tar.gz`. They stay on the lookaside per #1278 and
+  #1263; the Canary set is the floor of the ratchet, not unfinished migration
+  work.
 
 ### Fork Canary approval is not a source-integrity failure
 

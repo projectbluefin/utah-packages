@@ -49,6 +49,13 @@ that no upstream publishes verbatim:
   reproduces byte for byte (GIT_ARCHIVE_SOURCES)
 - waypipe: the same, because GitLab renamed the top-level directory of the
   tag archive it makes on request; this rebuilds the locked bytes (#1646)
+- noopenh264: the same, from Codeberg tag `v<version>` under `noopenh264/`;
+  Codeberg's on-the-fly tag archive uses a different gzip stream than Fedora's
+  lookaside copy, while the tree is byte-identical (#1749)
+- xevd, xeve: the upstream GitHub tag archives without top-level `src_main/`
+  (Main-profile sources stripped by `xevd_gen_free_tarball.sh` and
+  `xeve_gen_free_tarball.sh`), repacked deterministically as
+  `{xevd,xeve}-free-<version>.tar.gz` (#1749)
 - prefixdevname: the upstream GitHub tag archive (SHA-512-pinned) with a
   `vendor/` tree of every crates.io crate its Cargo.lock pins, laid out as
   `cargo vendor --versioned-dirs` does. Upstream publishes no release asset,
@@ -139,6 +146,10 @@ from tools.generated_sources_archives import (
     JPEGXL_INPUTS,
     JPEGXL_UPSTREAM_URL,
     SEVENZIP_UPSTREAM_URL,
+    XEVD_INPUT_SHA512,
+    XEVD_UPSTREAM_URL,
+    XEVE_INPUT_SHA512,
+    XEVE_UPSTREAM_URL,
     _fpaste_generate,
     _fpaste_metadata,
     _fpaste_transform,
@@ -166,6 +177,7 @@ from tools.generated_sources_archives import (
     _jpegxl_generate,
     _jpegxl_metadata,
     _jpegxl_transform,
+    _mpeg5_free_transform,
     _openal_soft_dropped,
     _openal_soft_generate,
     _openal_soft_metadata,
@@ -178,6 +190,12 @@ from tools.generated_sources_archives import (
     _sevenzip_metadata,
     _sevenzip_transform,
     _vendored_crate_members,
+    _xevd_generate,
+    _xevd_metadata,
+    _xevd_transform,
+    _xeve_generate,
+    _xeve_metadata,
+    _xeve_transform,
     _xz_compress_stream,
     cargo_lock_packages,
 )
@@ -272,6 +290,8 @@ METADATA = {
     "tealdeer": _tealdeer_metadata,
     "oo7": _oo7_metadata,
     "bluefin-cli": _bluefin_cli_metadata,
+    "xevd": _xevd_metadata,
+    "xeve": _xeve_metadata,
 }
 
 GENERATORS = {
@@ -296,6 +316,8 @@ GENERATORS = {
     "tealdeer": _tealdeer_generate,
     "oo7": _oo7_generate,
     "bluefin-cli": _bluefin_cli_generate,
+    "xevd": _xevd_generate,
+    "xeve": _xeve_generate,
 }
 
 

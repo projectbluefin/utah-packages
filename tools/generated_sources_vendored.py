@@ -775,6 +775,19 @@ GIT_ARCHIVE_SOURCES = {
         "compression": "bz2",
         "commits": {"1.3.0": "ca50e008863837e094747a69974dde3ae148aeaa"},
     },
+    # utah-packages#1749: Codeberg regenerates tag archives with a different
+    # gzip stream than Fedora's lookaside copy, though the 30-file tree is
+    # identical. `git archive` of tag v2.6.0 at the pinned commit under
+    # `noopenh264/` (what %autosetup -n %{name} expects) reproduces the exact
+    # tree deterministically.
+    "noopenh264": {
+        "remote": "https://codeberg.org/distro-openh264/noopenh264.git",
+        "tag": "v{version}",
+        "prefix": "noopenh264",
+        "filename": "noopenh264-{version}.tar.gz",
+        "compression": "gz",
+        "commits": {"2.6.0": "039b1c86d47d3eb27706a623f598bde3e5e5b4b6"},
+    },
 }
 
 

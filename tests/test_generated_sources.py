@@ -939,5 +939,101 @@ class PrefixdevnameVendorTests(unittest.TestCase):
                     f"{self.TOP}/vendor/tinycrate-1.0.0/src/lib.rs").read(), b"//")
 
 
+def build_mpeg5_archive(name: str, version: str, include_main: bool = True) -> bytes:
+    """A synthetic upstream mpeg5/{xevd,xeve} GitHub tag archive."""
+    top = f"{name}-{version}"
+    members = {
+        f"{top}/CMakeLists.txt": b"kept",
+        f"{top}/src_base/{name}.c": b"kept baseline",
+        f"{top}/src_mainx/other.c": b"kept sibling prefix",
+        f"{top}/doc/src_main/note.txt": b"kept nested src_main",
+    }
+    directories = {top, f"{top}/src_base", f"{top}/src_mainx", f"{top}/doc", f"{top}/doc/src_main"}
+    if include_main:
+        members[f"{top}/src_main/{name}m.c"] = b"encumbered main profile"
+        directories.add(f"{top}/src_main")
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, mtime=0) as gz:
+        with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT,
+                          pax_headers={"comment": "synthetic github commit"}) as tar:
+            for d in sorted(directories, reverse=True):
+                info = tarfile.TarInfo(d)
+                info.type = tarfile.DIRTYPE
+                info.mode, info.mtime, info.uid, info.gid = 0o755, 1740000000, 1000, 1000
+                info.uname, info.gname = "mpeg5", "mpeg5"
+                tar.addfile(info)
+            for path in sorted(members, reverse=True):
+                info = tarfile.TarInfo(path)
+                info.size = len(members[path])
+                info.mode, info.mtime, info.uid, info.gid = 0o644, 1740000000, 1000, 1000
+                info.uname, info.gname = "mpeg5", "mpeg5"
+                tar.addfile(info, io.BytesIO(members[path]))
+    return buffer.getvalue()
+
+
+class Mpeg5FreeTransformTests(unittest.TestCase):
+    VERSION = "0.7.0"
+
+    def members(self, payload: bytes) -> list[tarfile.TarInfo]:
+        with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as tar:
+            return tar.getmembers()
+
+    def test_xevd_and_xeve_remove_only_top_level_src_main(self):
+        for name, transform in (
+            ("xevd", generated_sources._xevd_transform),
+            ("xeve", generated_sources._xeve_transform),
+        ):
+            with self.subTest(package=name):
+                top = f"{name}-{self.VERSION}"
+                result = transform(build_mpeg5_archive(name, self.VERSION), self.VERSION)
+                names = {member.name for member in self.members(result)}
+                self.assertNotIn(f"{top}/src_main", names)
+                self.assertNotIn(f"{top}/src_main/{name}m.c", names)
+                self.assertIn(f"{top}/src_base/{name}.c", names)
+                self.assertIn(f"{top}/src_mainx/other.c", names)
+                self.assertIn(f"{top}/doc/src_main/note.txt", names)
+
+    def test_transform_is_byte_reproducible_sorted_ownerless_and_commentless(self):
+        for name, transform in (
+            ("xevd", generated_sources._xevd_transform),
+            ("xeve", generated_sources._xeve_transform),
+        ):
+            with self.subTest(package=name):
+                archive = build_mpeg5_archive(name, self.VERSION)
+                first = transform(archive, self.VERSION)
+                self.assertEqual(first, transform(archive, self.VERSION))
+                self.assertEqual(first[4:8], b"\0\0\0\0")
+                with tarfile.open(fileobj=io.BytesIO(first), mode="r:gz") as tar:
+                    members = tar.getmembers()
+                    self.assertEqual(tar.pax_headers, {})
+                self.assertEqual([m.name for m in members], sorted(m.name for m in members))
+                for member in members:
+                    self.assertEqual((member.uid, member.gid, member.uname, member.gname), (0, 0, "", ""))
+                    self.assertEqual(member.mtime, 1740000000)
+                    self.assertNotIn("comment", member.pax_headers)
+
+    def test_missing_src_main_fails_closed(self):
+        for name, transform in (
+            ("xevd", generated_sources._xevd_transform),
+            ("xeve", generated_sources._xeve_transform),
+        ):
+            with self.subTest(package=name):
+                archive = build_mpeg5_archive(name, self.VERSION, include_main=False)
+                with self.assertRaisesRegex(RuntimeError, f"expected {name}-{self.VERSION}/src_main"):
+                    transform(archive, self.VERSION)
+
+    def test_metadata_names_the_recipe_source_and_pinned_input(self):
+        for name, pins in (
+            ("xevd", generated_sources.XEVD_INPUT_SHA512),
+            ("xeve", generated_sources.XEVE_INPUT_SHA512),
+        ):
+            with self.subTest(package=name):
+                metadata = generated_sources.metadata_for(name, ROOT / "packages" / name)
+                self.assertEqual(metadata["filename"], f"{name}-free-0.7.0.tar.gz")
+                self.assertIn(f"github.com/mpeg5/{name}/archive/v0.7.0/{name}-0.7.0.tar.gz",
+                              metadata["generate"]["input"])
+                self.assertIn("0.7.0", pins)
+
+
 if __name__ == "__main__":
     unittest.main()

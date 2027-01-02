@@ -803,14 +803,15 @@ Left stuck, with the reason:
 - **The upstream bytes differ.**
   - enchant2: the GitHub release asset's regenerated autotools files differ
     from Fedora's copy.
-  - noopenh264: Codeberg's regenerated archive has the same contents but a
-    different gzip stream.
   - samba: Fedora recompresses upstream's `.tar.gz` as `.tar.xz`
     (`#/samba-....tar.xz` in `Source0`). The tar inside is identical.
-  - Each needs a decision to re-lock new bytes, and samba also needs a
-    recipe change.
-- **No upstream equivalent:** xevd and xeve lock Fedora-generated `-free`
-  tarballs (`*_gen_free_tarball.sh`).
+  - Both stay on the lookaside until a normal version bump (#42); samba also
+    needs a recipe change.
+- **Moved to `tools/generated_sources.py` (#1749):** `noopenh264` (Codeberg
+  `git archive` under `noopenh264/`) and `xevd`/`xeve` (upstream GitHub tag
+  archives with `src_main/` stripped, matching `*_gen_free_tarball.sh`). They
+  keep their Anitya release feeds (reporting newer upstream releases for
+  review) and are also tracked against Fedora 44 by `generated-behind.yml`.
 - **libao 1.2.2 exists only as a git tag.** The tag archive has no
   `configure`, only `autogen.sh` and `configure.ac`. The recipe edits
   `configure` in `%prep` and runs `%configure` directly, so moving it needs
