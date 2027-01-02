@@ -704,7 +704,19 @@ def _bluefin_cli_generate(package_dir: Path, out_dir: Path) -> Path:
 # gzip level (default 9; GitLab uses 6). `prefix` may use `{commit}` for the
 # pinned commit, and `filename` names the file when it differs from the
 # directory (libglvnd: `libglvnd-{version}.tar.gz` holds `libglvnd-v...-<commit>/`).
+# Both recipes unpack the same release, including its pipewire-<version>/ root.
+PIPEWIRE_ARCHIVE = {
+    "remote": "https://gitlab.freedesktop.org/pipewire/pipewire.git",
+    "tag": "{version}",
+    "prefix": "pipewire-{version}",
+    "compression": "gz",
+    "gzip_level": 6,
+    "commits": {"1.6.12": "d3069f761fe7d6e54980d55d59de22ce8cdf6bb4"},
+}
+
 GIT_ARCHIVE_SOURCES = {
+    "pipewire": PIPEWIRE_ARCHIVE,
+    "pipewire-libs-extra": PIPEWIRE_ARCHIVE,
     "distribution-gpg-keys": {
         "remote": "https://github.com/rpm-software-management/distribution-gpg-keys.git",
         "tag": "distribution-gpg-keys-{version}-1",

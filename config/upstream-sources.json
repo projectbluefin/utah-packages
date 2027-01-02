@@ -5738,24 +5738,25 @@
       "name": "pipewire",
       "stage": 6,
       "version": "1.6.12",
-      "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
       "filename": "pipewire-1.6.12.tar.gz",
-      "feed": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.9/pipewire-1.6.9.tar.gz",
       "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/pipewire/pipewire-1.6.12.tar.gz/sha512/4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533/pipewire-1.6.12.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/pipewire/pipewire.git tag 1.6.12 (commit d3069f761fe7d6e54980d55d59de22ce8cdf6bb4)",
+        "method": "git archive --format=tar --prefix=pipewire-1.6.12/ of the pinned commit, compressed deterministically as pipewire-1.6.12.tar.gz"
+      }
     },
     {
       "name": "pipewire-libs-extra",
       "version": "1.6.12",
-      "url": "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
       "filename": "pipewire-1.6.12.tar.gz",
       "sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
       "stage": 6,
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/pipewire/pipewire-1.6.12.tar.gz/sha512/4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533/pipewire-1.6.12.tar.gz"
-      ]
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/pipewire/pipewire.git tag 1.6.12 (commit d3069f761fe7d6e54980d55d59de22ce8cdf6bb4)",
+        "method": "git archive --format=tar --prefix=pipewire-1.6.12/ of the pinned commit, compressed deterministically as pipewire-1.6.12.tar.gz"
+      }
     },
     {
       "name": "pixman",

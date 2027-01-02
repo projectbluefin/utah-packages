@@ -830,6 +830,14 @@ For `pipewire-libs-extra` (#1610), the `pipewire` lock already pointed to a
 Fedora lookaside copy. Download and hash that copy before reusing its URL in
 the second lock.
 
+For PipeWire 1.6.12 (#1760), both downloads matched the lock by the time
+we checked. Archiving the tag with `pipewire-1.6.12-<commit>/` reproduced
+the reported SHA-512 (`a22c7416…`). Using `pipewire-1.6.12/` reproduced
+the locked SHA-512 (`4dc757e8…`). The trees matched below those directories.
+Both recipes expect the shorter directory, so they share one pinned archive
+definition. On a version bump, update both specs and locks together and
+verify the generated archive against both `sources` files.
+
 Do not wait for each lock to fail in turn. When one host re-packs its archives,
 list every `/-/archive/` lock on that host without `fallback_urls`, and add a
 verified backup while the primary still serves the locked bytes. `bolt` 0.9.11
