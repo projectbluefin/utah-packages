@@ -1,0 +1,95 @@
+--- a/test/cpp/util/proto_reflection_descriptor_database.h
++++ b/test/cpp/util/proto_reflection_descriptor_database.h
+@@ -22,10 +22,12 @@
+ #include <grpcpp/impl/codegen/config_protobuf.h>
+
+ #include <mutex>
++#include <string>
+ #include <unordered_map>
+ #include <unordered_set>
+ #include <vector>
+
++#include "absl/strings/string_view.h"
+ #include "src/proto/grpc/reflection/v1alpha/reflection.grpc.pb.h"
+
+ namespace grpc {
+@@ -47,13 +49,13 @@
+   //
+   // Find a file by file name.  Fills in *output and returns true if found.
+   // Otherwise, returns false, leaving the contents of *output undefined.
+-  bool FindFileByName(const string& filename,
+-                      protobuf::FileDescriptorProto* output) override;
++  bool FindFileByName(absl::string_view filename,
++                    protobuf::FileDescriptorProto* output) override;
+
+   // Find the file that declares the given fully-qualified symbol name.
+   // If found, fills in *output and returns true, otherwise returns false
+   // and leaves *output undefined.
+-  bool FindFileContainingSymbol(const string& symbol_name,
++  bool FindFileContainingSymbol(absl::string_view symbol_name,
+                                 protobuf::FileDescriptorProto* output) override;
+
+   // Find the file which defines an extension extending the given message type
+@@ -61,7 +63,7 @@
+   // otherwise returns false and leaves *output undefined.  containing_type
+   // must be a fully-qualified type name.
+   bool FindFileContainingExtension(
+-      const string& containing_type, int field_number,
++      absl::string_view containing_type, int field_number,
+       protobuf::FileDescriptorProto* output) override;
+
+   // Finds the tag numbers used by all known extensions of
+@@ -71,7 +73,7 @@
+   // FindFileContainingExtension will return true on all of the found
+   // numbers. Returns true if the search was successful, otherwise
+   // returns false and leaves output unchanged.
+-  bool FindAllExtensionNumbers(const string& extendee_type,
++  bool FindAllExtensionNumbers(absl::string_view extendee_type,
+                                std::vector<int>* output) override;
+
+   // Provide a list of full names of registered services
+--- a/test/cpp/util/proto_reflection_descriptor_database.cc
++++ b/test/cpp/util/proto_reflection_descriptor_database.cc
+@@ -61,7 +61,9 @@
+ }
+
+ bool ProtoReflectionDescriptorDatabase::FindFileByName(
+-    const string& filename, protobuf::FileDescriptorProto* output) {
++    absl::string_view filename_view,
++    protobuf::FileDescriptorProto* output) {
++  const std::string filename(filename_view);
+   if (cached_db_.FindFileByName(filename, output)) {
+     return true;
+   }
+@@ -104,7 +106,9 @@
+ }
+
+ bool ProtoReflectionDescriptorDatabase::FindFileContainingSymbol(
+-    const string& symbol_name, protobuf::FileDescriptorProto* output) {
++    absl::string_view symbol_name_view,
++    protobuf::FileDescriptorProto* output) {
++  const std::string symbol_name(symbol_name_view);
+   if (cached_db_.FindFileContainingSymbol(symbol_name, output)) {
+     return true;
+   }
+@@ -147,8 +151,9 @@
+ }
+
+ bool ProtoReflectionDescriptorDatabase::FindFileContainingExtension(
+-    const string& containing_type, int field_number,
++    absl::string_view containing_type_view, int field_number,
+     protobuf::FileDescriptorProto* output) {
++  const std::string containing_type(containing_type_view);
+   if (cached_db_.FindFileContainingExtension(containing_type, field_number,
+                                              output)) {
+     return true;
+@@ -205,7 +210,8 @@
+ }
+
+ bool ProtoReflectionDescriptorDatabase::FindAllExtensionNumbers(
+-    const string& extendee_type, std::vector<int>* output) {
++    absl::string_view extendee_type_view, std::vector<int>* output) {
++  const std::string extendee_type(extendee_type_view);
+   if (cached_extension_numbers_.find(extendee_type) !=
+       cached_extension_numbers_.end()) {
+     *output = cached_extension_numbers_[extendee_type];

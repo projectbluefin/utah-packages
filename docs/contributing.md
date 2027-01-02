@@ -197,6 +197,19 @@ source inputs and regenerating their derived inventory, or the next
 - `config/hummingbird-provided-sources.json` -- when Hummingbird now ships the
   package, add its source name, so publication prunes the factory's old RPMs.
 
+- `config/konflux-cohort.txt` -- delete the name and run
+  `python3 tools/gen_tekton.py`.
+
+If the package is a library whose soname changes with the move, edit every
+consumer in the same pull request. Removing a recipe selects none of them for a
+rebuild, and the published factory repository (priority 5) outranks Hummingbird
+(priority 10) and still carries the old library until this change's own
+publication prunes it. So a consumer rebuilt without a version floor links the
+library that is about to disappear. Give each consumer a floor only
+Hummingbird's build meets (`BuildRequires: protobuf-devel >= 6.37`, #1136) and
+bump its `Release:`. Find the consumers with the check in
+[`skills/repo-inspection.md`](skills/repo-inspection.md).
+
 Then run `just regenerate-inventory` to remove the Packit block from the
 remaining inventory. No test or document pins the recipe count, so nothing
 else needs hand-editing. If the package (or a subpackage its recipe builds) is

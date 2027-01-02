@@ -514,6 +514,19 @@ class HummingbirdOwnershipTests(unittest.TestCase):
         }
         self.assertEqual(prunable_sources(published, set(owned)), ["ostree"])
 
+    def test_the_retired_factory_protobuf_is_pruned_but_not_protobuf3(self) -> None:
+        # protobuf 33.6 outranks Hummingbird's build until it is pruned (#1136);
+        # protobuf3 is the compatibility source mozc and criu still use.
+        root = Path(__file__).resolve().parent.parent
+        owned = json.loads(
+            (root / "config" / "hummingbird-provided-sources.json").read_text()
+        )["sources"]
+        published = {
+            "protobuf": ("33.6", "1.hum1.bfin"),
+            "protobuf3": ("3.19.6", "50.hum1.bfin"),
+        }
+        self.assertEqual(prunable_sources(published, set(owned)), ["protobuf"])
+
 
 def icu_primary() -> bytes:
     """Hummingbird as it really is: libicu 77.1 beside 78.3, one package name."""

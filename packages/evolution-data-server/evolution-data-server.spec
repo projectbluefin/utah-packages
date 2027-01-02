@@ -54,7 +54,8 @@
 
 Name: evolution-data-server
 Version: 3.62.2
-Release: %autorelease
+# Utah: -b 2 marks the rebuild against Hummingbird's protobuf 37.
+Release: %autorelease -b 2
 Summary: Backend data server for Evolution
 License: LGPL-2.0-or-later
 URL: https://gitlab.gnome.org/GNOME/evolution/-/wikis/home
@@ -134,8 +135,9 @@ BuildRequires: libphonenumber-devel
 # Utah: protobuf3 (3.19.6) also provides protobuf-devel. When a full
 # rebuild puts both protobuf builds in the earlier-stage repository, dnf
 # picked protobuf3's and the libphonenumber check in cmake failed (run
-# 44224171778). Ask for the current protobuf by version.
-BuildRequires: protobuf-devel >= 4
+# 44224171778). Ask for the same protobuf libphonenumber is built with, by
+# version: its headers refuse any other (utah-packages#1136).
+BuildRequires: protobuf-devel >= 6.37
 BuildRequires: boost-devel
 BuildRequires: abseil-cpp-devel
 %endif

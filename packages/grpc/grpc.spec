@@ -116,7 +116,8 @@
 
 Name:           grpc
 Version:        1.75.1
-Release:        %autorelease
+# Utah: rebuild with the shared libprotoc link fix for protobuf 37.
+Release:        %autorelease -b 4
 Summary:        High performance, open source universal RPC framework
 
 %global srcversion %(echo '%{version}' | sed -r 's/~rc/-pre/')
@@ -132,6 +133,7 @@ Summary:        High performance, open source universal RPC framework
 # The entire source is Apache-2.0 except the following:
 #
 # BSD-3-Clause:
+#   - third_party/upb/ (Utah: bundled, see Patch6)
 #   - third_party/address_sorting/
 #     * Potentially linked into any compiled subpackage (but not pure-Python
 #       subpackages, etc.)
@@ -189,9 +191,13 @@ BuildRequires:  chrpath
 %endif
 
 BuildRequires:  pkgconfig(zlib)
-BuildRequires:  pkgconfig(protobuf)
-BuildRequires:  protobuf-compiler
-BuildRequires:  pkgconfig(protobuf-lite)
+# Utah: ask for Hummingbird's protobuf by version. The published factory
+# repository outranks Hummingbird and carries protobuf 33.6 until the
+# publication that prunes it, and protobuf3 (3.19.6) provides the same names
+# (utah-packages#1136).
+BuildRequires:  pkgconfig(protobuf) >= 37
+BuildRequires:  protobuf-compiler >= 37
+BuildRequires:  pkgconfig(protobuf-lite) >= 37
 BuildRequires:  cmake(utf8_range)
 BuildRequires:  pkgconfig(re2)
 BuildRequires:  pkgconfig(openssl)
@@ -336,8 +342,12 @@ Patch4:         grpc-1.60.0-Skip-hanging-DynamicStubTest.patch
 # Use system gtest
 Patch5:         grpc-1.75.1-system-gtest.patch
 
-# Use system upb
-Patch6:         grpc-1.75.1-use-system-upb.patch
+# Utah: grpc's checked-in upb code only compiles against the upb it was
+# generated for, which is the copy in third_party/upb. protobuf 37 changed
+# struct upb_MiniTable and dropped upb/reflection/def.hpp, so Fedora's
+# use-system-upb patch no longer builds (utah-packages#1136). Only its setup.py
+# part is kept, because the xxhash patch below applies on top of it.
+Patch6:         grpc-1.75.1-python-system-upb.patch
 
 # Use shared xxhash
 Patch7:         grpc-1.74.1-use-shared-xxhash.patch
@@ -385,7 +395,21 @@ Patch13:        grpc-1.75.1-missing-includes.patch
 # Tracking issue: https://github.com/grpc/grpc/issues/42020
 Patch14:        0001-Update-OpenSSL-API-usage-for-compatibility.patch
 
+# Protobuf 34 and later use absl::string_view in DescriptorDatabase's virtual
+# methods. Adapt the C++ reflection test/CLI helper to the new signatures while
+# keeping owning strings for its caches. Based on the protobuf 34 path of
+# https://github.com/grpc/grpc/pull/42363 (this recipe requires protobuf >= 37).
+Patch15:        grpc-1.75.1-protobuf-descriptor-database.patch
+
+# Utah: shared libprotoc exports protobuf's static upb as a CMake dependency.
+# Do not link that archive alongside gRPC's bundled upb (utah-packages#1707).
+Patch16:        grpc-1.75.1-shared-protoc-upb.patch
+
 Requires:       grpc-data = %{version}-%{release}
+
+# Utah: see Patch6. Neither has releases of its own; both live in protobuf.
+Provides:       bundled(upb)
+Provides:       bundled(utf8_range)
 
 # Regarding third_party/address_sorting: this looks a bit like a bundled
 # library, but it is not. From a source file comment:
@@ -709,8 +733,9 @@ echo '===== Removing selected unused sources =====' 2>&1
 # package License field for more details.
 rm -rfv \
     src/boringssl/boringssl_prefix_symbols.h \
-    third_party/cares/ares_build.h \
-    third_party/upb third_party/utf8_range
+    third_party/cares/ares_build.h
+# Utah: the bundled utf8_range (MIT) is linked into the build; see Patch6.
+cp -p third_party/utf8_range/LICENSE LICENSE.utf8_range
 # Since we are replacing roots.pem with a symlink to the shared system
 # certificates, we do not include its license (MPLv2.0) in any License field.
 # We remove its contents so that, if we make a packaging mistake, we will have
@@ -903,8 +928,8 @@ export GRPC_PYTHON_BUILD_SYSTEM_ZLIB='True'
 export GRPC_PYTHON_BUILD_SYSTEM_CARES='True'
 export GRPC_PYTHON_BUILD_SYSTEM_RE2='True'
 export GRPC_PYTHON_BUILD_SYSTEM_ABSL='True'
-export GRPC_PYTHON_BUILD_SYSTEM_UPB='True'
-export GRPC_PYTHON_BUILD_SYSTEM_UTF8_RANGE='True'
+export GRPC_PYTHON_BUILD_SYSTEM_UPB='False'
+export GRPC_PYTHON_BUILD_SYSTEM_UTF8_RANGE='False'
 export GRPC_PYTHON_BUILD_SYSTEM_XXHASH='True'
 export GRPC_PYTHON_DISABLE_LIBC_COMPATIBILITY='True'
 export GRPC_PYTHON_ENABLE_DOCUMENTATION_BUILD='False'
@@ -1335,6 +1360,10 @@ fi
 %{_libdir}/libgpr.so.%{c_so_version}{,.*}
 %{_libdir}/libgrpc.so.%{c_so_version}{,.*}
 %{_libdir}/libgrpc_unsecure.so.%{c_so_version}{,.*}
+# Utah: grpc's own upb, see Patch6.
+%license LICENSE.utf8_range
+%{_libdir}/libupb_*_lib.so.%{c_so_version}{,.*}
+%{_libdir}/libutf8_range_lib.so.%{c_so_version}{,.*}
 
 
 %files data
@@ -1392,6 +1421,8 @@ fi
 %{_libdir}/libgrpc.so
 %{_libdir}/libgrpc_authorization_provider.so
 %{_libdir}/libgrpc_unsecure.so
+%{_libdir}/libupb_*_lib.so
+%{_libdir}/libutf8_range_lib.so
 
 %{_includedir}/grpc/
 %{_libdir}/pkgconfig/gpr.pc

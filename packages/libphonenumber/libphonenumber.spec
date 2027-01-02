@@ -1,6 +1,7 @@
 Name: libphonenumber
 Version: 8.13.55
-Release: %autorelease
+# Utah: -b 2 marks the rebuild against Hummingbird's protobuf 37.
+Release: %autorelease -b 2
 Summary: Library to handle international phone numbers
 # The project itself is ASL 2.0 but contains files from Chromium which are BSD and MIT.
 # Automatically converted from old format: ASL 2.0 and BSD and MIT - review is highly recommended.
@@ -26,10 +27,12 @@ BuildRequires: libicu-devel
 # Utah: protobuf3 (3.19.6) also provides protobuf-devel and
 # protobuf-compiler. When a full rebuild puts both protobuf builds in the
 # earlier-stage repository, dnf picked protobuf3's (run 44224171778), and
-# evolution-data-server then failed against it. Ask for the current
-# protobuf by version.
-BuildRequires: protobuf-compiler >= 4
-BuildRequires: protobuf-devel >= 4
+# evolution-data-server then failed against it. Ask for Hummingbird's
+# protobuf by version: the published factory repository outranks Hummingbird
+# and carries protobuf 33.6 until the publication that prunes it
+# (utah-packages#1136). The C++ packages are versioned 6.<protoc version>.
+BuildRequires: protobuf-compiler >= 37
+BuildRequires: protobuf-devel >= 6.37
 BuildRequires: re2-devel
 
 %description

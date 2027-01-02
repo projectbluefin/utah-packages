@@ -1,0 +1,19 @@
+--- a/cmake/protobuf.cmake
++++ b/cmake/protobuf.cmake
+@@ -65,6 +65,16 @@
+     endif()
+     if(TARGET protobuf::libprotoc)
+       set(_gRPC_PROTOBUF_PROTOC_LIBRARIES protobuf::libprotoc)
++      # Shared libprotoc already links its own upb. Keep its static upb
++      # archive off gRPC's link lines, which use gRPC's bundled upb.
++      get_target_property(_gRPC_PROTOC_TYPE protobuf::libprotoc TYPE)
++      if(_gRPC_PROTOC_TYPE STREQUAL "SHARED_LIBRARY")
++        get_target_property(_gRPC_PROTOC_LINKS protobuf::libprotoc INTERFACE_LINK_LIBRARIES)
++        if(_gRPC_PROTOC_LINKS)
++          list(REMOVE_ITEM _gRPC_PROTOC_LINKS protobuf::libupb)
++          set_property(TARGET protobuf::libprotoc PROPERTY INTERFACE_LINK_LIBRARIES "${_gRPC_PROTOC_LINKS}")
++        endif()
++      endif()
+     else()
+       set(_gRPC_PROTOBUF_PROTOC_LIBRARIES ${PROTOBUF_PROTOC_LIBRARIES})
+     endif()

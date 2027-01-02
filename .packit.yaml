@@ -3730,12 +3730,6 @@ packages:
     downstream_package_name: printer-driver-brlaser
     paths:
       - packages/printer-driver-brlaser
-  protobuf:
-    specfile_path: protobuf.spec
-    upstream_package_name: protobuf
-    downstream_package_name: protobuf
-    paths:
-      - packages/protobuf
   protobuf3:
     specfile_path: protobuf3.spec
     upstream_package_name: protobuf3
