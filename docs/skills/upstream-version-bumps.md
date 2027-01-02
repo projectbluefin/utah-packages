@@ -157,8 +157,11 @@ the reference when Fedora has one. Seen so far:
   an upstream primary that carries its version a same-major release is derived
   and applied unattended, so check `config/bump-review-only.txt` first. A
   package that runs as root or handles login belongs on that list before its
-  feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
-  of such a batch: Anitya lists versions but supplies no tarball to move.
+  feed lands (#1189). When converting a forge download to a generated
+  archive, retain the forge URL as an explicit `feed` so coverage survives
+  removal of the primary URL. The daily scan reports updates to generated
+  sources for review because a maintainer must update the generator's pinned
+  inputs along with the archive.
   `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
   tracking issue each day (#1716). Bodhi lists only updates, so a package never
   updated is read from Koji's `f44` tag (#1746); one Fedora builds under another
