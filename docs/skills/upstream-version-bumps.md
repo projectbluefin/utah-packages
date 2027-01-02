@@ -160,7 +160,10 @@ the reference when Fedora has one. Seen so far:
   feed lands (#1189). Locks with no primary URL (`generate` entries) stay out
   of such a batch: Anitya lists versions but supplies no tarball to move.
   `generated-behind.yml` reports the ones behind Fedora (or Dakota) in one
-  tracking issue each day (#1716); it applies nothing, so move them by hand:
+  tracking issue each day (#1716). Bodhi lists only updates, so a package never
+  updated is read from Koji's `f44` tag (#1746); one Fedora builds under another
+  source name needs a `FEDORA_NAMES` entry in `tools/generated_behind.py`. The
+  report applies nothing, so move them by hand:
   freerdp sat at 3.32.2 through two security releases (#1715), and hplip sat
   at 3.26.6 through HP's December fixes (#1716). Re-import with
   `tools/import_rawhide.py

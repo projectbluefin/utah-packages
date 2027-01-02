@@ -37,16 +37,12 @@ and [`skills/konflux-dual-run.md`](skills/konflux-dual-run.md).
 
 ## Tooling
 
-The target runner is GitHub-hosted `ubuntu-26.04`. The x64 and arm images
+The build runner is GitHub-hosted `ubuntu-26.04`. The x64 and arm images
 entered public preview on 2026-06-11
 ([announcement](https://github.blog/changelog/2026-06-11-new-runner-images-in-public-preview/)
 and [runner image issue](https://github.com/actions/runner-images/issues/14226)).
 For a public repository, the standard x64 runner provides 4 vCPUs, 16 GB of
 RAM, 14 GB of SSD, and a six-hour job limit.
-
-The current workflows still pin `ubuntu-24.04`. The migration to
-`ubuntu-26.04` is outstanding; this document does not claim that it has
-happened.
 
 Package builds, generated-source reproduction, reproducibility probes, and
 environment-sensitive validation run in GitHub Actions, in a container the
@@ -142,10 +138,8 @@ edit them, and concurrent imports would conflict on them.
 
 ## Current binary pipeline
 
-`.github/workflows/rebuild-rpms.yml` is the current binary lane. Its
-`prepare`, `preflight`, `precedence` and `publish` jobs, and the
-`build-stage.yml` it calls, all run on `ubuntu-24.04`; the migration to
-`ubuntu-26.04` remains open.
+`.github/workflows/rebuild-rpms.yml` and the reusable workflows it calls
+(`build-stage.yml` and `publish-repository.yml`) all run on `ubuntu-26.04`.
 
 | job | verified behavior |
 | --- | --- |

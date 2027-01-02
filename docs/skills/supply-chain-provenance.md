@@ -685,7 +685,11 @@ checks the manifest and each layer blob against their digests, and copies the
 member out of the topmost layer that carries it, byte for byte. Do not pin a
 tag (`latest` moves weekly) and do not repack the member. To move it, read the
 new per-arch digest from Dakota's element, add it to
-`BREW_TARBALL_MANIFESTS` under the new Homebrew version, and relock.
+`BREW_TARBALL_MANIFESTS` under the new Homebrew version, and relock. The
+archive carries its own portable Ruby, which no lockfile scan sees: read
+`Library/Homebrew/vendor/portable-ruby-version` in it, and when that Ruby has a
+published vulnerability take the newest image's linux/amd64 manifest without
+waiting for Dakota's pin.
 
 ## A hand-repacked zstd source: generate xz, rename the Source
 
@@ -818,6 +822,13 @@ SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
 takes `{commit}` in `prefix` and a separate `filename` for this case; the file
 is still `libglvnd-1.7.0.tar.gz`.
 
+The same repair works for bzip2. For virglrenderer 1.3.0 (#1743), GitLab
+served `virglrenderer-virglrenderer-1.3.0/` while the locked archive used
+`virglrenderer-1.3.0/`. Both archives matched the tag's files, modes and
+link targets after removing that directory. Compressing `git archive` with
+the locked prefix at bzip2 level 9 reproduced the original SHA-512. Use the
+pinned tag generator so builds keep the archive layout the recipe expects.
+
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
 every lock that used it without a backup (#1650). A 403 is not an outage, so
@@ -877,6 +888,16 @@ the evidence in the pull request body and leave the merge to a human
 (AGENTS.md, Escalate). When the tarball does *not*
 match the current tag, or the diff carries unrelated changes, stop and
 escalate — that is a substituted source, not a re-cut.
+
+For libfprint v1.94.100 (#1729), GitLab had already returned to the locked
+bytes by the time we checked. At commit `80a4b5ec612892c5c056c48dddaa561452cf37ec`,
+`git archive` with `libfprint-<commit>-<commit>/` and `gzip -n -6` reproduced
+the reported `e6d1306b…` digest. With `libfprint-v1.94.100/` it reproduced
+the locked `c7a167b8…` digest. All 424 entries matched the Fedora backup
+after stripping the first path component, including modes and link targets.
+The generator uses the directory required by `%autosetup`. For the next
+release, pin the new tag's commit in `GIT_ARCHIVE_SOURCES` and regenerate
+the lock and recipe checksum by hand.
 
 ### A mismatch uses a backup and raises an issue
 
