@@ -11,9 +11,10 @@ An address is one of:
 
   accepted     it served the locked bytes
   rejected     it answered, but not with the locked bytes: a build cannot use it
-  unavailable  nobody saw what it serves: an outage, a throttle or a refusal
+  unavailable  nobody saw what it serves: an outage, a throttle, a refusal or an unexpected response
 
-Only ``rejected`` addresses are reported as dead. Nothing here changes a lock.
+Rejected addresses are reported as dead. Unexpected responses are tracked
+separately in the same issue. Nothing here changes a lock.
 """
 
 from __future__ import annotations
@@ -31,8 +32,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tools.package_inventory import load_source_locks
-from tools.source_alert import MAX_BODY, carry_over, code, decide, findings, previous_findings
-from tools.source_pipeline import UnavailableSource, digest, fetch
+from tools.source_alert import KINDS, MAX_BODY, carry_over, code, decide, findings, previous_findings
+from tools.source_pipeline import ChallengePage, UnavailableSource, digest, fetch
 
 # After this many outages in a row, leave a host alone for the rest of the run.
 # Most backups share one host: with it down, retrying each address would take
@@ -59,6 +60,8 @@ def check_address(url: str, expected: str) -> dict[str, str]:
         target = Path(directory) / "backup"
         try:
             fetch(url, target, expected_sha512=expected)
+        except ChallengePage as error:
+            return {"result": "unavailable", "reason": "unexpected-response", "error": str(error)}
         except UnavailableSource as error:
             return {"result": "unavailable", "error": str(error)}
         except RuntimeError as error:
@@ -88,7 +91,8 @@ def check(addresses: dict[str, dict], output: Path) -> None:
                       "error": f"skipped: {host} failed {HOST_OUTAGE_LIMIT} times in a row"}
         else:
             result = check_address(address["url"], address["sha512"])
-            outages[host] = outages.get(host, 0) + 1 if result["result"] == "unavailable" else 0
+            outage = result["result"] == "unavailable" and result.get("reason") != "unexpected-response"
+            outages[host] = outages.get(host, 0) + 1 if outage else 0
         results[key] = result
         partial.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
         partial.replace(output)
@@ -107,8 +111,12 @@ def render(locks: dict[str, dict], addresses: dict[str, dict], results: dict[str
     never_had = sorted(name for name, lock in locks.items()
                        if ("url" in lock or "url_template" in lock) and name not in by_package)
     unreachable: dict[str, int] = {}
+    unexpected = state["unexpected"]
+    unexpected_count = 0
     for key, result in results.items():
-        if result["result"] == "unavailable":
+        if result.get("reason") == "unexpected-response":
+            unexpected_count += 1
+        elif result["result"] == "unavailable":
             host = urllib.parse.urlsplit(addresses[key]["url"]).netloc
             unreachable[host] = unreachable.get(host, 0) + 1
 
@@ -116,7 +124,7 @@ def render(locks: dict[str, dict], addresses: dict[str, dict], results: dict[str
         "The scheduled backup check downloads every backup address in `config/upstream-sources.json` "
         "and compares the file with the recorded SHA-512.",
         "",
-        f"Last run: {run_url} ({len(results) - sum(unreachable.values())} of {len(addresses)} addresses checked"
+        f"Last run: {run_url} ({len(results) - sum(unreachable.values()) - unexpected_count} of {len(addresses)} addresses checked"
         + (")." if len(results) == len(addresses) else "; the run was stopped early, so this list may be incomplete)."),
         "",
         f"- Dead backup addresses: {len(dead)}",
@@ -149,6 +157,21 @@ def render(locks: dict[str, dict], addresses: dict[str, dict], results: dict[str
             "These hosts were down, or refused or throttled the check. That does not mean that a file is gone.", "",
             *(f"- {code(host)}: {count} addresses" for host, count in sorted(unreachable.items())), "",
         ])
+    if unexpected:
+        lines.extend([
+            "## Unexpected responses", "",
+            f"{len(unexpected)} addresses returned a web page or an unexpected file type in this or an earlier run. "
+            "These may be bot checks or missing-file pages. Review the addresses if this keeps happening.", "",
+        ])
+        for key in unexpected:
+            address = addresses[key]
+            if details:
+                observed = results.get(key, {}).get("reason") == "unexpected-response"
+                suffix = "" if observed else " (found by an earlier run; this one could not check it)"
+                lines.append(f"- **{address['package']}**: {code(address['url'])}{suffix}")
+        if not details:
+            lines.append("See the run's check-backups-report artifact for the addresses and response details.")
+        lines.append("")
     if never_had:
         lines.extend([
             f"<details><summary>{len(never_had)} packages never had a backup</summary>", "",
@@ -156,7 +179,7 @@ def render(locks: dict[str, dict], addresses: dict[str, dict], results: dict[str
         ])
     lines.extend([
         "See `docs/skills/supply-chain-provenance.md`. This issue closes itself after a run that checks "
-        "every address and finds no dead one. Packages that never had a backup do not keep it open.",
+        "every address and finds no dead backups or unexpected responses.",
         "",
         f"<!-- source-alert: {json.dumps(state, sort_keys=True)} -->",
         "",
@@ -171,8 +194,11 @@ def report(locks: dict[str, dict], results: dict[str, dict], previous_body: str 
     """What to do with the tracking issue, and its new body."""
     addresses = backups(locks)
     results = {key: result for key, result in results.items() if key in addresses}
-    previous = previous_findings(previous_body or "")
-    state = carry_over(findings(results), previous, results, set(addresses))
+    previous = previous_findings(previous_body or "", (*KINDS, "unexpected"))
+    current = findings(results)
+    current["unexpected"] = [key for key, result in results.items()
+                             if result.get("reason") == "unexpected-response"]
+    state = carry_over(current, previous, results, set(addresses))
     action = decide(state, previous, len(results) == len(addresses), previous_body is not None)
     if action == "close" and any(result["result"] == "unavailable" for result in results.values()):
         action = "update" if state == previous else "comment"

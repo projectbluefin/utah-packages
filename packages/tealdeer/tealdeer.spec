@@ -1,15 +1,12 @@
 # tealdeer, the tldr-pages client, as Project Bluefin Dakota ships it.
 #
-# Dakota's bluefin/tealdeer.bst (projectbluefin/dakota bf271777) installs the
-# v1.8.1 musl release binary as /usr/bin/tldr and the release's bash, zsh and
-# fish completions. Those completion assets are byte-identical to completion/
-# in the v1.8.1 tag, so this recipe builds the same tag from source instead,
-# offline from the crates its Cargo.lock pins (vendored by
-# tools/generated_sources.py; Hummingbird ships no Rust crate RPMs), and
-# installs the same four files at the element's paths. Default features match
-# the release build: rustls with both webpki and native roots.
+# Dakota's bluefin/tealdeer.bst installs the musl release binary and shell
+# completions. Build the same tag offline from its locked crates instead.
+# Keep both default rustls root sources enabled. The bundled webpki-roots
+# and rustls-webpki versions in Cargo.lock determine which certificates
+# tldr trusts on update, independently of the system trust store.
 Name:           tealdeer
-Version:        1.8.1
+Version:        1.9.1
 Release:        1%{?dist}
 Summary:        Fast tldr-pages client
 
@@ -77,5 +74,8 @@ install -Dpm 0644 completion/fish_tealdeer %{buildroot}%{fish_completions_dir}/t
 %{fish_completions_dir}/tldr.fish
 
 %changelog
+* Thu Dec 31 2026 Utah Packages <packages@projectbluefin.io> - 1.9.1-1
+- Update bundled certificate verification (CVE-2026-111943) and ZIP extraction
+
 * Mon Nov 16 2026 Utah Packages <packages@projectbluefin.io> - 1.8.1-1
 - Initial recipe: Dakota's tldr client (bluefin/tealdeer.bst), built from source
