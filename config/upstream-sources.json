@@ -3526,12 +3526,13 @@
     {
       "name": "libfprint",
       "version": "1.94.100",
-      "url": "https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v1.94.100/libfprint-v1.94.100.tar.gz",
       "filename": "libfprint-v1.94.100.tar.gz",
+      "generate": {
+        "script": "tools/generated_sources.py",
+        "input": "https://gitlab.freedesktop.org/libfprint/libfprint.git tag v1.94.100 (commit 80a4b5ec612892c5c056c48dddaa561452cf37ec)",
+        "method": "git archive --format=tar --prefix=libfprint-v1.94.100/ of the pinned commit, compressed deterministically as libfprint-v1.94.100.tar.gz"
+      },
       "sha512": "c7a167b849fd3cd0ccc861d4c021568209eedab038bbbff160825af41efaf5db55d1c38da98419fa034333820b90152dc94a975825d5d646f3f1ef7f8d04e299",
-      "fallback_urls": [
-        "https://src.fedoraproject.org/repo/pkgs/rpms/libfprint/libfprint-v1.94.100.tar.gz/sha512/c7a167b849fd3cd0ccc861d4c021568209eedab038bbbff160825af41efaf5db55d1c38da98419fa034333820b90152dc94a975825d5d646f3f1ef7f8d04e299/libfprint-v1.94.100.tar.gz"
-      ],
       "stage": 1
     },
     {
