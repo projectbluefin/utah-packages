@@ -14,11 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 class DistributionGpgKeysMetadataTests(unittest.TestCase):
     def test_distribution_gpg_keys_metadata_pins_its_tag_commit(self):
         package_dir = ROOT / "packages" / "distribution-gpg-keys"
+        version = generated_sources.spec_version(package_dir, "distribution-gpg-keys.spec")
+        commit = generated_sources.GIT_ARCHIVE_SOURCES["distribution-gpg-keys"]["commits"][version]
         metadata = generated_sources.metadata_for("distribution-gpg-keys", package_dir)
-        self.assertEqual(metadata["filename"], "distribution-gpg-keys-1.123.tar.gz")
+        self.assertEqual(metadata["filename"], f"distribution-gpg-keys-{version}.tar.gz")
         self.assertIn(
-            "tag distribution-gpg-keys-1.123-1 "
-            "(commit 6f5f4883ceabd6c3d389ecd913b60675b61563da)",
+            f"tag distribution-gpg-keys-{version}-1 (commit {commit})",
             metadata["generate"]["input"],
         )
         lock = json.loads((ROOT / "config" / "upstream-sources.json").read_text())

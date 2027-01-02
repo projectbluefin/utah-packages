@@ -3,13 +3,13 @@
   "packages": [
     {
       "name": "7zip",
-      "version": "26.05",
-      "filename": "7zip-26.05.tar.xz",
-      "sha512": "57008f90e542d1a41ce9d89a43331938b5edaf8173883dfb0d12d5055417e56d3635bafc9cff6904d74343ba0754b036514a13b52cdcbfe7d89d0c4c425beb33",
+      "version": "26.07",
+      "filename": "7zip-26.07.tar.xz",
+      "sha512": "bf0ec778ec9afbb988e3a7dba478f6c8a439a905003eba94cbabcab2786d8cb13351d41066ae8cced3e8c35c454561d370cdebc2014c2a00b2ee267d1e3ac84e",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/ip7z/7zip/archive/26.05/7zip-26.05.tar.gz (sha512-pinned)",
-        "method": "remove the RAR handler, codecs, crypto and unRarLicense.txt (unRAR license restriction, per strip-rar-support.sh) from the upstream release and repack deterministically as 7zip-26.05.tar.xz"
+        "input": "https://github.com/ip7z/7zip/archive/26.07/7zip-26.07.tar.gz (sha512-pinned)",
+        "method": "remove the RAR handler, codecs, crypto and unRarLicense.txt (unRAR license restriction, per strip-rar-support.sh) from the upstream release and repack deterministically as 7zip-26.07.tar.xz"
       }
     },
     {
@@ -825,13 +825,13 @@
     },
     {
       "name": "distribution-gpg-keys",
-      "version": "1.123",
-      "filename": "distribution-gpg-keys-1.123.tar.gz",
-      "sha512": "42abe73d8acaeb403207327047889b3ebc7481358b248f26b5bcba0e71d0839d4a9c368a03103bc6d5eca0aa02f1f43937560daf7c503b3e4a6cd98dcf1191d7",
+      "version": "1.125",
+      "filename": "distribution-gpg-keys-1.125.tar.gz",
+      "sha512": "ccff500601e9b01e0c170b805a73e965639dc2ad53b43fba2be133fecd84cc195c52707a9212a8ba526d4f7d620958c76f94a592c6c169b45e233e95002029c1",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/rpm-software-management/distribution-gpg-keys.git tag distribution-gpg-keys-1.123-1 (commit 6f5f4883ceabd6c3d389ecd913b60675b61563da)",
-        "method": "git archive --format=tar --prefix=distribution-gpg-keys-1.123/ of the pinned commit, compressed deterministically as distribution-gpg-keys-1.123.tar.gz"
+        "input": "https://github.com/rpm-software-management/distribution-gpg-keys.git tag distribution-gpg-keys-1.125-1 (commit 3508596106f4cab6b00c9183eb1772fd50329604)",
+        "method": "git archive --format=tar --prefix=distribution-gpg-keys-1.125/ of the pinned commit, compressed deterministically as distribution-gpg-keys-1.125.tar.gz"
       }
     },
     {
@@ -2373,13 +2373,13 @@
     },
     {
       "name": "hyperv-daemons",
-      "version": "7.3.1",
-      "filename": "tools-hv-7.3.1.tar.xz",
-      "sha512": "b630c405903b71cd297dc7101aa8a29fc34a55a45b056dca72132e90ed17627ead374e159ec085488a8a926316af9adb4b1b12fd8ce840f467ce532d0d647f27",
+      "version": "7.3.11",
+      "filename": "tools-hv-7.3.11.tar.xz",
+      "sha512": "83d2b37ab36ec6fba99f8c99b3dfe243efb5efd5a8aa174cf82bfe2fe719d4d76873ac5170689110ec061c8c21ba3f3bb7d5031a7eccf39a3b486b961fa8177d",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.1.tar.xz (sha512-pinned)",
-        "method": "cut tools/hv and the tools/build and tools/scripts makefiles it includes from the stable kernel release and repack deterministically as tools-hv-7.3.1.tar.xz"
+        "input": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.11.tar.xz (sha512-pinned)",
+        "method": "cut tools/hv and the tools/build and tools/scripts makefiles it includes from the stable kernel release and repack deterministically as tools-hv-7.3.11.tar.xz"
       }
     },
     {
@@ -2737,13 +2737,13 @@
     },
     {
       "name": "kanata",
-      "version": "1.12.0",
-      "filename": "kanata-1.12.0-vendored.tar.xz",
-      "sha512": "04cfa10f75ae1bb93bac8a6ea237d0be0c5cd71db79a55c3d9d9f560385878ccd01397d01ae30ce88afb093ce05c9eccd356a578eb409834078a4e00c335bfa6",
+      "version": "1.13.0",
+      "filename": "kanata-1.13.0-vendored.tar.xz",
+      "sha512": "2074fdff2ea024cca0691fb3d8f957906afb32c96a95b15a5cbe6a1f7b91a60075260b7b023fe137ce1a66ef8504d77cd4b4806927b2d7b0e5dbc45ff73980ca",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://github.com/jtroo/kanata/archive/refs/tags/v1.12.0.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
-        "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as kanata-1.12.0-vendored.tar.xz"
+        "input": "https://github.com/jtroo/kanata/archive/refs/tags/v1.13.0.tar.gz (sha512-pinned) and every crates.io crate its Cargo.lock pins (sha256-pinned by Cargo.lock)",
+        "method": "add vendor/<crate>-<version> for each Cargo.lock crate with .cargo-checksum.json, as cargo vendor --versioned-dirs lays it out, and repack deterministically as kanata-1.13.0-vendored.tar.xz"
       }
     },
     {
@@ -4379,13 +4379,13 @@
     },
     {
       "name": "libslirp",
-      "version": "4.9.6",
-      "filename": "libslirp-4.9.6.tar.xz",
-      "sha512": "66cf1461af281d6616fa75a338bc0fa439cbfdc38ffe4694cad93bd58b5affd36db52325535c200d01248c4e3f3a6d2e520baf35f1be97c2069ff10f2c00be49",
+      "version": "4.9.7",
+      "filename": "libslirp-4.9.7.tar.xz",
+      "sha512": "2442b456d34026de7110fae35f7d70cc4c988d61ef3ddfde9e1d3739b0907b62917dc88ca626265881f538beb84aa6fa2a3f1362c86f611096c08e7657b7e20d",
       "generate": {
         "script": "tools/generated_sources.py",
-        "input": "https://gitlab.freedesktop.org/slirp/libslirp.git tag v4.9.6 (commit 392af90207fc51dd9f9044ee9b1f963f3c851c2c)",
-        "method": "git archive --format=tar --prefix=libslirp-4.9.6/ of the pinned commit, compressed deterministically as libslirp-4.9.6.tar.xz"
+        "input": "https://gitlab.freedesktop.org/slirp/libslirp.git tag v4.9.7 (commit ce12dcddf710a71dc0de6450ec95edbadf8e9f66)",
+        "method": "git archive --format=tar --prefix=libslirp-4.9.7/ of the pinned commit, compressed deterministically as libslirp-4.9.7.tar.xz"
       }
     },
     {

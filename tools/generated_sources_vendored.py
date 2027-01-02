@@ -430,6 +430,7 @@ def _prefixdevname_generate(package_dir: Path, out_dir: Path) -> Path:
 KANATA_UPSTREAM_URL = "https://github.com/jtroo/kanata/archive/refs/tags/v{version}.tar.gz"
 KANATA_INPUT_SHA512 = {
     "1.12.0": "c7473224d0077d1558da062b8787db650937f4125e19b4e4bd66e75a80db5f38ab8ccf0fcd93c20625035b93f309d92b7a182d214478c37e615805baaec6396d",
+    "1.13.0": "c4bc11f6f922463a1fa32c47d9db061aa845dd4465b3c4bd3d654523be35714dbbcace5af1ffc2cd4df883e747488d1eeb82105bfbc18e48f0d57a8638cd04df",
 }
 
 
@@ -710,13 +711,13 @@ GIT_ARCHIVE_SOURCES = {
         "remote": "https://github.com/rpm-software-management/distribution-gpg-keys.git",
         "tag": "distribution-gpg-keys-{version}-1",
         "compression": "gz",
-        "commits": {"1.123": "6f5f4883ceabd6c3d389ecd913b60675b61563da"},
+        "commits": {"1.123": "6f5f4883ceabd6c3d389ecd913b60675b61563da", "1.125": "3508596106f4cab6b00c9183eb1772fd50329604"},
     },
     "libslirp": {
         "remote": "https://gitlab.freedesktop.org/slirp/libslirp.git",
         "tag": "v{version}",
         "compression": "xz",
-        "commits": {"4.9.6": "392af90207fc51dd9f9044ee9b1f963f3c851c2c"},
+        "commits": {"4.9.6": "392af90207fc51dd9f9044ee9b1f963f3c851c2c", "4.9.7": "ce12dcddf710a71dc0de6450ec95edbadf8e9f66"},
     },
     # utah-packages#875: git.ffmpeg.org drops or stalls connections, which
     # aborted the daily source check. The locked input was reproduced from this

@@ -470,6 +470,7 @@ HYPERV_KERNEL_URL = "https://cdn.kernel.org/pub/linux/kernel/v{major}.x/linux-{v
 # listed there for each release was checked against these bytes.
 HYPERV_KERNEL_INPUT_SHA512 = {
     "7.3.1": "eac8912be329999150a71257adc513e6a52891d122641943c3a440f775267705eff0b275b4d90d5298518ca638ab48fc2b7c3ee109d82f0bb34a1ac081e9c3a2",
+    "7.3.11": "81399888aa696b1010dbd496b0cf661354e56a70798529b4c7e83da28970c4f01703880fef7ae3d41d14154c2a9aded5bb2efaa6be0064b7a330a90ddcd6efd4",
 }
 
 # The paths of Fedora's tools-hv snapshot: tools/hv builds through the

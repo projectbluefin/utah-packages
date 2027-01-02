@@ -6,7 +6,7 @@
 %global udev_prefix 70
 
 Name:     hyperv-daemons
-Version:  7.3.1
+Version:  7.3.11
 Release:  %autorelease
 Summary:  Hyper-V daemons suite
 
@@ -15,7 +15,7 @@ URL:      http://www.kernel.org
 
 # Utah: tools/hv (plus the tools/build and tools/scripts makefiles it
 # includes) of the stable kernel release Dakota builds the daemons from
-# (bluefin/hyperv-daemons.bst, v7.3.1), cut by tools/generated_sources.py from
+# (bluefin/hyperv-daemons.bst), cut by tools/generated_sources.py from
 # https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-%{version}.tar.xz.
 # Fedora's Source0 is a hand-cut snapshot of 6.10-rc4 (6ba59ff42279).
 Source0:  tools-hv-%{version}.tar.xz
