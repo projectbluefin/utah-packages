@@ -296,14 +296,18 @@ def unreached_workflow(path: str, reached: frozenset[str] | None) -> bool:
     return not any(item.endswith("/") and path.startswith(item) for item in reached)
 
 
-def range_relevant(base: str, head: str, canary_set: Sequence[str], git=_git) -> bool:
-    """Judge pipeline drift, excluding workflows and actions outside both Canary chains."""
-    reached = reached_between(base, head, git)
-    files = [
-        entry for entry in range_files(base, head, git)
-        if not all(unreached_workflow(path, reached)
-                   for path in {entry.get("filename"), entry.get("previous_filename")} - {None, ""})
-    ]
+def range_relevant(
+    base: str, head: str, canary_set: Sequence[str], git=_git, *, all_workflows: bool = False,
+) -> bool:
+    """Judge changes between commits, including all workflows for fork PRs."""
+    files = range_files(base, head, git)
+    if not all_workflows:
+        reached = reached_between(base, head, git)
+        files = [
+            entry for entry in files
+            if not all(unreached_workflow(path, reached)
+                       for path in {entry.get("filename"), entry.get("previous_filename")} - {None, ""})
+        ]
     for entry in files:
         if entry["filename"] in DATA_FILES and entry["filename"] != SOURCES_LOCK:
             entry["patch"] = git(["diff", "--text", "--no-color", base, head, "--", entry["filename"]])
@@ -832,6 +836,10 @@ def main(argv: list[str] | None = None) -> int:
     relevant.add_argument("--repository", required=True)
     relevant.add_argument("--pr", required=True, type=int)
     relevant.add_argument("--set", required=True, help="JSON array of canary package names")
+    pr_range = commands.add_parser("pr-range-relevant")
+    pr_range.add_argument("--base", required=True)
+    pr_range.add_argument("--head", required=True)
+    pr_range.add_argument("--set", required=True, help="JSON array of canary package names")
     group = commands.add_parser("merge-group")
     group.add_argument("--repository", required=True)
     group.add_argument("--head-ref", required=True, help="github.event.merge_group.head_ref")
@@ -883,6 +891,9 @@ def main(argv: list[str] | None = None) -> int:
         # 10, not 1: an uncaught error also exits 1, and a rate-limited files
         # API once made Canary skip every pass and report success (#1218).
         return 0 if pr_relevant(args.repository, args.pr, json.loads(args.set)) else NOT_RELEVANT
+    if args.command == "pr-range-relevant":
+        return 0 if range_relevant(args.base, args.head, json.loads(args.set),
+                                   all_workflows=True) else NOT_RELEVANT
     if args.command == "merge-group":
         proven, reason = merge_group_proof(args.repository, args.head_ref, args.head_sha,
                                            json.loads(args.set))
