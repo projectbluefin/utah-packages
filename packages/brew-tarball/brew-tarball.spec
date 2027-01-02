@@ -6,7 +6,8 @@
 # /usr/share/homebrew.tar.zst, where brew-setup.service (from brew) unpacks it
 # into /home/linuxbrew on first boot. Universal Blue publishes the archive only
 # inside that image, so tools/generated_sources.py copies it out unchanged from
-# the same digest (sha256:130848582eed, the element's x86_64 ref). Version is
+# the x86_64 manifest sha256:f5b0c3d5be70, which carries portable Ruby 4.0.10
+# (4.0.9 and older are affected by CVE-2026-132825). Version is
 # the Homebrew release the archive carries (`git describe` of its Homebrew
 # checkout); BREW_TARBALL_MANIFESTS maps it to the manifest digest.
 #
@@ -16,7 +17,7 @@
 %global __strip /bin/true
 
 Name:           brew-tarball
-Version:        7.0.11
+Version:        7.0.22
 Release:        1%{?dist}
 Summary:        Prebuilt Homebrew prefix that brew-setup unpacks on first boot
 
@@ -63,5 +64,8 @@ tar --zstd -tf %{buildroot}%{_datadir}/homebrew.tar.zst \
 %{_datadir}/homebrew.tar.zst
 
 %changelog
+* Sat Jan 02 2027 Utah Packages <packages@projectbluefin.io> - 7.0.22-1
+- Update to Homebrew 7.0.22 with portable Ruby 4.0.10 (CVE-2026-132825)
+
 * Mon Nov 16 2026 Utah Packages <packages@projectbluefin.io> - 7.0.11-1
 - Initial recipe: Dakota's Homebrew prefix archive (bluefin/brew-tarball.bst)

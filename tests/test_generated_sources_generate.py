@@ -539,7 +539,7 @@ class OpenALSoftGenerateTests(PackageDirMixin, unittest.TestCase):
 class BrewTarballGenerateTests(PackageDirMixin, unittest.TestCase):
     """The Homebrew archive is copied out of a digest-pinned image (#1039)."""
 
-    VERSION = "7.0.11"
+    VERSION = "7.0.22"
     REGISTRY = "https://ghcr.io"
     TOKEN_URL = f"{REGISTRY}/token?scope=repository:ublue-os/brew:pull"
     MEMBER = "system_files/usr/share/homebrew.tar.zst"

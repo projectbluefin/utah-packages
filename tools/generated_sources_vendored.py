@@ -221,7 +221,7 @@ BREW_TARBALL_REGISTRY = "https://ghcr.io"
 BREW_TARBALL_REPOSITORY = "ublue-os/brew"
 BREW_TARBALL_MEMBER = "system_files/usr/share/homebrew.tar.zst"
 BREW_TARBALL_MANIFESTS = {
-    "7.0.11": "sha256:130848582eed433e85af6fa8c829ddec12ddaa6b18bc037a610b4b8da3c97458",
+    "7.0.22": "sha256:f5b0c3d5be70de99294f41517ab95d1d63724ef46e04da8f904272985bffbe0d",
 }
 _OCI_MANIFEST_TYPES = (
     "application/vnd.oci.image.manifest.v1+json,"
