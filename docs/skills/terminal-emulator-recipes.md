@@ -45,7 +45,7 @@ repository that is empty both print nothing.
 ## Verify the complete terminal closure
 
 Ptyxis requires the GTK4 VTE library, which BuildRequires
-`pkgconfig(simdutf) >= 9.3.3`. VTE removes its bundled subprojects before
+`pkgconfig(simdutf) >= 9.6.0`. VTE removes its bundled subprojects before
 building, so an import of only Ptyxis and VTE omits a required provider.
 Carry simdutf as a third recipe unless the enabled repositories demonstrably
 provide a sufficient version.
@@ -57,6 +57,12 @@ rebuild it; the resulting `vte291-gtk4` package links the published `.so.37`.
 The runtime contract must name `ptyxis`, not simdutf: Utah installs Ptyxis, and
 that consumer name makes the transaction follow its generated Requires through
 `vte291-gtk4` and catch a future provider/consumer mismatch.
+
+simdutf 9.6.0 moved it again, to `.so.40`; vte291's floor moved to 9.6.0 in
+the same pull request. When rebasing a simdutf bump, check each fallback
+against the new archive’s SHA-512. Gentoo uses the first two hex digits of
+the filename’s BLAKE2b-512 digest as the mirror directory. For 9.6.0, use
+`21` for `simdutf-9.6.0.tar.gz`.
 
 The factory solves build waves from actual BuildRequires. Prove the chain
 `simdutf -> vte291 -> ptyxis` in the pinned Packit runner, then verify the
