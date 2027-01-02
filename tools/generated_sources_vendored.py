@@ -7,6 +7,7 @@ here.
 
 from __future__ import annotations
 
+import bz2
 import hashlib
 import http.client
 import io
@@ -756,6 +757,14 @@ GIT_ARCHIVE_SOURCES = {
         "gzip_level": 6,
         "commits": {"1.7.0": "faa23f21fc677af5792825dc30cb1ccef4bf33a6"},
     },
+    # GitLab changed the archive directory to virglrenderer-virglrenderer-1.3.0
+    # (#1743). The default prefix reproduces the byte-for-byte locked archive.
+    "virglrenderer": {
+        "remote": "https://gitlab.freedesktop.org/virgl/virglrenderer.git",
+        "tag": "{version}",
+        "compression": "bz2",
+        "commits": {"1.3.0": "ca50e008863837e094747a69974dde3ae148aeaa"},
+    },
 }
 
 
@@ -774,6 +783,8 @@ def _git_archive_filename(name: str, version: str) -> str:
 
 
 def _git_archive_compress(raw: bytes, compression: str, gzip_level: int = 9) -> bytes:
+    if compression == "bz2":
+        return bz2.compress(raw, compresslevel=9)
     if compression == "xz":
         return lzma.compress(raw, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=6)
     if compression == "gz":
