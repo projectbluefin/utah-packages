@@ -238,6 +238,7 @@ jobs:
             fs.mkdirSync('work/prior', {recursive: true})
             await fetchArtifacts({names, path: `${process.env.GITHUB_WORKSPACE}/work/prior`, core})
       - name: Fetch and verify direct upstream source
+        id: fetch_source
         env:
           PACKAGE: ${{ matrix.package }}
         run: |
@@ -602,11 +603,22 @@ jobs:
           path: work/reports/check/**
           if-no-files-found: ignore
           retention-days: 7
+      # A named package's main source could not be downloaded from any
+      # address: the build never ran, and this fault belongs to one package
+      # rather than the shared package server (#1663).
+      - name: Record a failed source download
+        if: failure() && steps.fetch_source.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.artifact_prefix }}source-s${{ inputs.stage }}-${{ matrix.package }}
+          path: work/reports/infra-failure
+          if-no-files-found: ignore
+          retention-days: 7
       # The lane's online step ran out of retries on a download: the build
       # never ran. publish_gate.py report reads this name to keep a
       # package-server outage from being held as a broken version (#1179).
       - name: Record a failure on the network
-        if: failure()
+        if: failure() && steps.fetch_source.outcome != 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact_prefix }}infra-s${{ inputs.stage }}-${{ matrix.package }}

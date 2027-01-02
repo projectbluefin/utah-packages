@@ -563,26 +563,48 @@ Constraints that shaped it, so they are not rediscovered:
   43825333649 held 16 good bumps while the Hummingbird package server was
   down (#1179). When a lane's online step (hermetic `online`, container
   `with_backoff` in `tools/dnf_backoff.sh`) runs out of retries with a
-  download error in its output, or when `tools/source_pipeline.py` cannot
-  fetch a named package's main source from any configured address (including
-  a host outage, challenge page, HTTP/TLS error, or SHA-512 mismatch such as
-  GitLab re-packing `/-/archive/` bytes, #1661),
-  it writes `work/reports/infra-failure`; `build-stage.yml` uploads it as
-  `infra-s<stage>-<package>`, `publish_gate.py report
+  download error in its output, it writes `work/reports/infra-failure`;
+  `build-stage.yml` uploads it as `infra-s<stage>-<package>` (only when
+  `steps.fetch_source.outcome != 'failure'`), `publish_gate.py report
   --infra-failed-output` names those packages, and `rebuild-rpms.yml`
   exposes them as `infra_failed`. If that list is non-empty or missing,
-  `holdable` holds nothing and the comment names the affected packages
-  (and warns to compare any `SHA-512 mismatch` against the upstream tag
-  before re-pinning); the next daily bump retries. In `source_pipeline.py`,
-  the build still fails and blocks the merge, while a failed signature, a
-  file absent from the upstream SHA-256 manifest, a failed bundled extra
-  source, a non-outage generator failure, or a full-inventory audit never
-  writes `infra-failure`.
-  The container helper marks only terminal download
-  errors. The hermetic helper checks the combined log from every attempt
-  in the same step, so it still sees an early outage if the remaining
-  attempts fail on a corrupt download. Dependency errors take precedence
-  over transfer warnings, so a recovered download does not prevent a hold.
+  `trimmable` / `holdable` holds and drops nothing and the comment names the
+  outage; the next daily bump retries. The container helper marks only
+  terminal download errors. The hermetic helper checks the combined log from
+  every attempt in the same step, so it still sees an early outage if the
+  remaining attempts fail on a corrupt download. Dependency errors take
+  precedence over transfer warnings, so a recovered download does not
+  prevent a hold.
+- Per-package source download failures are dropped without holding, rather
+  than stopping the gate for the whole night (#1663). When the
+  `fetch_source` step (`tools/source_pipeline.py`) cannot fetch a named
+  package's main source from any configured address (including a host
+  outage, challenge page, HTTP/TLS error, or SHA-512 mismatch such as GitLab
+  re-packing `/-/archive/` bytes, #1661), it fails and leaves
+  `work/reports/infra-failure` (while a failed signature, a file absent from
+  the upstream SHA-256 manifest, a failed bundled extra source, a non-outage
+  generator failure, or a full-inventory audit never writes
+  `infra-failure`). `build-stage.yml` uploads that marker as
+  `source-s<stage>-<package>` instead of `infra-s<stage>-<package>`,
+  `publish_gate.py report --source-failed-output` names those packages, and
+  `rebuild-rpms.yml` exposes them as `source_failed`. Because a primary
+  source fetch failure belongs to that package rather than the shared
+  package server, `bump_gate.py trimmable` puts `source_failed` packages in
+  `drop` and keeps genuine build failures (`failed - source_failed`) in
+  `hold`. `bump_gate.py trim --hold ... --drop ...` reverts both to the
+  merge base, writes only `hold` to `config/bump-holds.json`, and gates the
+  rest again so good updates still merge and broken recipes are still held
+  while the dropped packages retry on the next daily bump (and the comment
+  warns to compare any `SHA-512 mismatch` against the upstream tag before
+  re-pinning). If every bumped package failed its source download with
+  nothing held, nothing is left to merge, so `trimmable` returns empty
+  lists and leaves the pull request open. If `infra_failed` is also
+  non-empty, the shared package-server outage veto still wins and trims
+  nothing.
+  A direct consumer can land in `source_failed` too. It never built, so it
+  is no evidence against its bumped providers: they are dropped, not held,
+  and retried the next day. A provider that itself failed to build, or that
+  another consumer's build failure implicates, is still held.
 - `upstream_bump.py` skips a proposal whose exact version is held and
   logs `held <name>`. A newer upstream release is proposed as usual, and
   applying it deletes the hold, which is why `bump-upstream-sources.yml`
