@@ -38,6 +38,11 @@ are ephemeral on hosted runners, so pools — not runners — are the unit. The
 step summary (rendered by `tools/queue_wait.py --render-summary`) prints the
 per-job percentiles and names the pool with the longest single wait.
 
+When updating the runner version in [the architecture guide](../architecture.md),
+check each job's `runs-on` in `rebuild-rpms.yml` and follow its `uses` calls
+to `build-stage.yml` and `publish-repository.yml`. The called workflows
+select the runners for the build waves and publication jobs.
+
 **Coverage boundary:** the daily job measures `rebuild-rpms.yml` runs that were
 triggered directly (schedule, dispatch, push). Canary calls `rebuild-rpms.yml`
 via `workflow_call`, and the Actions API attributes those runs to `canary.yml`,
