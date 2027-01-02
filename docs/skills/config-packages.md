@@ -186,6 +186,7 @@ issues are projectbluefin/utah.
 | `bluefin/oo7-passwd-pam` | oo7 instead of gnome-keyring (utah#1227); `/etc/pam.d/passwd` is owned by `shadow-utils` |
 | `bluefin/fprintd-system-auth`, `bluefin/fprintd-fingerprint-auth` | Written for freedesktop-sdk's authselect-free PAM stack; `authselect-libs` owns both paths and Utah selects `with-fingerprint` |
 | `bluefin/password-auth` | Written for freedesktop-sdk's authselect-free PAM stack (replaces `nullok_secure` with `nullresetok` on `/etc/pam.d/password-auth`); `authselect-libs` owns `/etc/pam.d/password-auth` |
+| `bluefin/migrate-nsswitch-mdns` | One-shot boot-time migration for Dakota's systemd factory `/etc/nsswitch.conf` template (`projectbluefin/dakota#2292`); Utah manages `/etc/nsswitch.conf` via `authselect` (`with-mdns4`) and `nss-mdns` |
 | `bluefin/just-overrides` | Dakota's ujust recipe set (utah#1231) |
 | `bluefin/qemu-guest-agent`, `bluefin/hyperv-daemons`/`open-vm-tools` presets, gbm `core-deps/libvirt` preset | Virtualization and guest agents (utah#1232); Fedora packages carry their own units |
 | `bluefin/sysstat`, `bluefin/lm-sensors`, `bluefin/nfs-utils` presets; gbm `gnomeos-deps/disable-iscsi` | Each contradicts `85-utah-desktop.preset` or Hummingbird's `90-default.preset` and would win by sort order (utah#1233) |

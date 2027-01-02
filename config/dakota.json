@@ -312,6 +312,10 @@
       "issue": "#1225",
       "reason": "kernel lockdown kargs that go with the signed boot chain"
     },
+    "bluefin/migrate-nsswitch-mdns.bst": {
+      "disposition": "not-applicable",
+      "reason": "boot-time migration for Dakota's systemd factory /etc/nsswitch.conf template; Utah manages /etc/nsswitch.conf via authselect (with-mdns4) and nss-mdns"
+    },
     "bluefin/migrate-var-home-passwd.bst": {
       "disposition": "structural",
       "issue": "#1234",
@@ -1105,12 +1109,11 @@
       "evidence": "rawhide source; dist-git rpms/marisa exists"
     },
     "bluefin/migrate-nsswitch-mdns.bst": {
-      "disposition": "dakota-config",
-      "rpm": "dakota-config",
+      "disposition": "not-applicable",
+      "rpm": null,
       "fedora": null,
       "hummingbird": false,
-      "evidence": null,
-      "subpackage": "dakota-config-migrate-nsswitch-mdns"
+      "evidence": null
     },
     "bluefin/migrate-var-home-passwd.bst": {
       "disposition": "structural",
