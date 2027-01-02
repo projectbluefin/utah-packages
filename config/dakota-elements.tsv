@@ -23,6 +23,7 @@ bluefin/firstboot-date.bst	firstboot-date	yes	local			0	6	0	4	2
 bluefin/firstboot-services.bst	firstboot-services	yes	local			0	3	0	1	0
 bluefin/fprintd-fingerprint-auth.bst	fprintd-fingerprint-auth	yes				0	1	0	0	0
 bluefin/fprintd-system-auth.bst	fprintd-system-auth	yes				0	1	0	0	0
+bluefin/fstrim.bst	fstrim	yes	local			0	2	0	2	0
 bluefin/ghostty.bst	ghostty	yes	local+patch+remote+tar	1.4.0	https://release.files.ghostty.org/1.4.0/ghostty-1.4.0.tar.gz	1	894	1	0	1
 bluefin/glog.bst	glog	yes	git_repo	0.7.1	https://github.com/google/glog.git	0	6	0	0	0
 bluefin/gnome-epub-thumbnailer.bst	gnome-epub-thumbnailer	yes	git_repo	1.8	https://gitlab.gnome.org/GNOME/gnome-epub-thumbnailer.git	0	4	0	0	2

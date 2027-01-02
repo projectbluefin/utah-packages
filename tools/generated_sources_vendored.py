@@ -7,6 +7,7 @@ here.
 
 from __future__ import annotations
 
+import bz2
 import hashlib
 import http.client
 import io
@@ -557,6 +558,7 @@ def _oo7_generate(package_dir: Path, out_dir: Path) -> Path:
 TEALDEER_UPSTREAM_URL = "https://github.com/tealdeer-rs/tealdeer/archive/refs/tags/v{version}.tar.gz"
 TEALDEER_INPUT_SHA512 = {
     "1.8.1": "3601007703b5f95adcd7b8e7a3467100b15d66d4d8fb6f6e11544f0046b844e4c8eedbd92522f49dbee36be92cccc6534687b51bd9e065dc9e0d731c0db593ec",
+    "1.9.1": "d63f27f21a61fae8ab69ec99445bffda64291b738e246c70299c7b0ad4c735feec903dd6074beb63b8c2992463823440a2ca1479fd95db23197b62615aefa758",
 }
 
 
@@ -765,6 +767,14 @@ GIT_ARCHIVE_SOURCES = {
         "gzip_level": 6,
         "commits": {"1.7.0": "faa23f21fc677af5792825dc30cb1ccef4bf33a6"},
     },
+    # GitLab changed the archive directory to virglrenderer-virglrenderer-1.3.0
+    # (#1743). The default prefix reproduces the byte-for-byte locked archive.
+    "virglrenderer": {
+        "remote": "https://gitlab.freedesktop.org/virgl/virglrenderer.git",
+        "tag": "{version}",
+        "compression": "bz2",
+        "commits": {"1.3.0": "ca50e008863837e094747a69974dde3ae148aeaa"},
+    },
 }
 
 
@@ -783,6 +793,8 @@ def _git_archive_filename(name: str, version: str) -> str:
 
 
 def _git_archive_compress(raw: bytes, compression: str, gzip_level: int = 9) -> bytes:
+    if compression == "bz2":
+        return bz2.compress(raw, compresslevel=9)
     if compression == "xz":
         return lzma.compress(raw, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=6)
     if compression == "gz":

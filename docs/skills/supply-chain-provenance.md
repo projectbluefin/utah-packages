@@ -818,6 +818,13 @@ SHA-512, so #1710 moved `libglvnd` to a `generate` block. `GIT_ARCHIVE_SOURCES`
 takes `{commit}` in `prefix` and a separate `filename` for this case; the file
 is still `libglvnd-1.7.0.tar.gz`.
 
+The same repair works for bzip2. For virglrenderer 1.3.0 (#1743), GitLab
+served `virglrenderer-virglrenderer-1.3.0/` while the locked archive used
+`virglrenderer-1.3.0/`. Both archives matched the tag's files, modes and
+link targets after removing that directory. Compressing `git archive` with
+the locked prefix at bzip2 level 9 reproduced the original SHA-512. Use the
+pinned tag generator so builds keep the archive layout the recipe expects.
+
 `git.kernel.org` can answer `403 Forbidden` for `/snapshot/` files on a CI
 runner while it serves the locked bytes elsewhere. On 2026-12-25 that rejected
 every lock that used it without a backup (#1650). A 403 is not an outage, so
@@ -905,6 +912,23 @@ In a named-package build run, failing to fetch the main source from any address
 into the report directory so the bump gate does not hold the version (#1661);
 failed signatures, upstream checksum manifests, and bundled extra sources stay
 normal failures and do not write that marker.
+
+### Backups are checked every week
+
+A build tries `fallback_urls` only when the main address fails, so a dead backup
+stays hidden until it is needed. `check-backups.yml` downloads every backup once a
+week with `tools/check_backups.py` and tracks dead backups and unexpected
+responses in one issue (utah-packages#1604). An outage, a 403 or a throttle
+leaves the check incomplete and keeps an existing issue open. Replace a dead
+address with one that serves the locked bytes and keep its recorded `sha512`.
+
+The weekly report lists web pages and unexpected archive types by address under
+*Unexpected responses*. A bot check and a missing-file page can both arrive
+with HTTP 200. Either can open the tracking issue on its own. If a later run
+cannot reach the address, it retains the earlier finding. The host outage limit
+excludes unexpected responses, and any earlier dead finding stays on the issue
+when the address returns a web page. A 404, a 410, or an archive with a different
+digest still counts as dead.
 
 ## The scheduled verification run is never cancelled
 

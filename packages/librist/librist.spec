@@ -4,22 +4,15 @@
 %bcond_with tests
 
 Name:           librist
-Version:        0.2.11
-Release:        2%{?dist}
+Version:        0.2.22
+Release:        1%{?dist}
 Summary:        Library for Reliable Internet Stream Transport (RIST) protocol
 
-# Everything used is BSD-2-Clause except getopt-shim, which is ISC as well
-License:        BSD-2-Clause and ISC
+# Everything used is BSD-2-Clause except getopt-shim, which is ISC as well,
+# and the bundled cJSON, which is MIT
+License:        BSD-2-Clause AND ISC AND MIT
 URL:            https://code.videolan.org/rist/librist
 Source0:        %{url}/-/archive/v%{version}/librist-v%{version}.tar.gz
-
-# upstream: https://code.videolan.org/rist/librist/-/merge_requests/287
-Patch0:         gcc16-fix-const-correctness.patch
-# Factory patch: Hummingbird ships nettle 4.0, which removed struct aes_ctx
-# and the length argument of sha256_digest, so %%build failed on
-#   src/crypto/psk.h:41:24: error: field nettle_ctx has incomplete type
-# Backport of upstream eccf426a86d9 (librist 0.2.19) to 0.2.11.
-Patch1:         librist-nettle4.patch
 
 BuildRequires:  gcc
 BuildRequires:  meson
@@ -27,7 +20,11 @@ BuildRequires:  ninja-build
 BuildRequires:  libcmocka-devel
 BuildRequires:  gnutls-devel
 BuildRequires:  nettle-devel
-BuildRequires:  pkgconfig(libcjson)
+# Without it, meson falls back to a bundled lz4
+BuildRequires:  pkgconfig(liblz4)
+
+# Upstream always builds its own trimmed copy since 0.2.22
+Provides:       bundled(cjson) = 1.7.19
 
 %description
 A library that can be used to speak the RIST protocol (as defined by Video
@@ -99,6 +96,7 @@ cp -av docs/* %{buildroot}%{_docdir}/%{name}
 %license COPYING
 # Co-own with librist package
 %dir %{_docdir}/%{name}
+%doc %{_docdir}/%{name}/PROGRAM_SELECTION.md
 %doc %{_docdir}/%{name}/VSF_TR-06-1.pdf
 %doc %{_docdir}/%{name}/VSF_TR-06-2.pdf
 %doc %{_docdir}/%{name}/librist_logo.png
@@ -106,9 +104,16 @@ cp -av docs/* %{buildroot}%{_docdir}/%{name}
 
 %files -n rist-tools
 %{_bindir}/rist*
+%{_bindir}/udp2udp
 
 
 %changelog
+* Thu Dec 31 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 0.2.22-1
+- Update to 0.2.22
+- Drop both patches, which upstream now includes
+- Build with the system lz4 and record the bundled cJSON
+- Package udp2udp and PROGRAM_SELECTION.md
+
 * Thu Jul 16 2026 Fedora Release Engineering <releng@fedoraproject.org> - 0.2.11-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_45_Mass_Rebuild
 
