@@ -116,8 +116,8 @@
 
 Name:           grpc
 Version:        1.75.1
-# Utah: rebuild with the reflection test compatibility patch for protobuf 37.
-Release:        %autorelease -b 3
+# Utah: rebuild with the shared libprotoc link fix for protobuf 37.
+Release:        %autorelease -b 4
 Summary:        High performance, open source universal RPC framework
 
 %global srcversion %(echo '%{version}' | sed -r 's/~rc/-pre/')
@@ -400,6 +400,10 @@ Patch14:        0001-Update-OpenSSL-API-usage-for-compatibility.patch
 # keeping owning strings for its caches. Based on the protobuf 34 path of
 # https://github.com/grpc/grpc/pull/42363 (this recipe requires protobuf >= 37).
 Patch15:        grpc-1.75.1-protobuf-descriptor-database.patch
+
+# Utah: shared libprotoc exports protobuf's static upb as a CMake dependency.
+# Do not link that archive alongside gRPC's bundled upb (utah-packages#1707).
+Patch16:        grpc-1.75.1-shared-protoc-upb.patch
 
 Requires:       grpc-data = %{version}-%{release}
 

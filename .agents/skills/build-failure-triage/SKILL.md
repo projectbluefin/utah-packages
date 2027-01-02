@@ -66,6 +66,14 @@ BuildRequires" (it was a single missing package we build ourselves), and
 "libratbag has no Fedora fix" (its actual failure had moved to a missing
 D-Bus session). Both reversed once the full log was read.
 
+Hermetic build progress only samples the last few lines of Mock's output.
+When Ninja fails near the end of a parallel build, those samples can show
+other link commands and omit the first `FAILED:` line entirely. Read
+`build.log` from the failed package's check artifact and inspect the failing
+target's full link line. In gRPC's fork Canary (run 53229316218), that line
+showed system `libupb.a` together with gRPC's bundled upb libraries.
+The archive came from shared libprotoc's exported CMake link interface.
+
 ### The job name in the run list is the chunk, not the package
 
 A stage is split into chunks, so the Actions UI renders a failure as
