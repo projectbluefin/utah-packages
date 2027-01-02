@@ -297,8 +297,8 @@ jobs:
       - name: Install cosign
         run: |
           set -euo pipefail
-          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
-          echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
+          curl -fsSL https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 -o cosign
+          echo '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
       # The multimedia closure report below reads this repository's
       # primary.xml, whose compression is createrepo_c's choice. Today
@@ -631,10 +631,10 @@ jobs:
           find repository -name 'libicu-*.bfin.*.rpm' -o -name 'icu-*.bfin.*.rpm' \
             | tee /dev/stderr | xargs -r rm -f
           createrepo_c --update repository
-          curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o cosign
-          echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
+          curl -fsSL https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 -o cosign
+          echo '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
-          bash tools/cosign_backoff.sh cosign sign-blob --yes --bundle repository/repodata/repomd.xml.bundle repository/repodata/repomd.xml
+          bash tools/cosign_backoff.sh cosign sign-blob --yes --new-bundle-format=false --use-signing-config=false --bundle repository/repodata/repomd.xml.bundle repository/repodata/repomd.xml
       # Which factory source, and which published NEVRA, answers each Bluefin
       # multimedia requirement (utah-packages#24). The committed report carries
       # the mapping; only a real repository can carry the NEVRAs, so it is
@@ -916,7 +916,7 @@ jobs:
         run: |
           set -euo pipefail
           owner=$(printf '%s' "$REPOSITORY_OWNER" | tr "[:upper:]" "[:lower:]")
-          bash tools/cosign_backoff.sh cosign sign "ghcr.io/${owner}/utah-packages@${DIGEST}"
+          bash tools/cosign_backoff.sh cosign sign --new-bundle-format=false --use-signing-config=false "ghcr.io/${owner}/utah-packages@${DIGEST}"
       # A signature says this image came from here. Provenance says what built
       # it -- workflow, commit, runner -- which is the question asked after a
       # bad package ships, and the one a signature alone cannot answer.

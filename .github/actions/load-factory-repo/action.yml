@@ -89,8 +89,8 @@ runs:
           *) echo "::error::factory image must be pinned by digest, got $IMAGE"; exit 1 ;;
         esac
         cosign="$RUNNER_TEMP/load-factory-repo-cosign"
-        curl -fsSL https://github.com/sigstore/cosign/releases/download/v2.4.1/cosign-linux-amd64 -o "$cosign"
-        echo "8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  $cosign" | sha256sum -c - >/dev/null
+        curl -fsSL https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64 -o "$cosign"
+        echo "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe  $cosign" | sha256sum -c - >/dev/null
         chmod 0755 "$cosign"
         escaped_repository=$(printf '%s' "$REPOSITORY" | sed 's/[.]/[.]/g')
         # On main the only image prepare ever resolves is latest, and the
@@ -109,7 +109,7 @@ runs:
           ref_pattern='refs/[^@]+'
         fi
         echo "factory image signer ref: ${SIGNER_REF:-<any ref of this repository>}"
-        "$cosign" verify "$IMAGE" \
+        "$cosign" verify --new-bundle-format=false "$IMAGE" \
           --certificate-oidc-issuer https://token.actions.githubusercontent.com \
           --certificate-identity-regexp "^https://github[.]com/${escaped_repository}/[.]github/workflows/(rebuild-rpms|publish-repository)[.]yml@${ref_pattern}\$" \
           > /dev/null

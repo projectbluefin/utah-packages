@@ -14,7 +14,7 @@ identity_regexp=${3:?missing signer identity regexp}
 verify_log=$(mktemp)
 trap 'rm -f "$verify_log"' EXIT
 
-if cosign verify "$image_ref" \
+if cosign verify --new-bundle-format=false "$image_ref" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp "$identity_regexp" >"$verify_log" 2>&1; then
   cat "$verify_log"
