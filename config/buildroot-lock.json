@@ -2,7 +2,7 @@
   "schema": 1,
   "buildroots": {
     "fedora-44": {
-      "image": "ghcr.io/projectbluefin/utah-buildroot:44-20261226-90e2fa9815ff@sha256:2a1c72c0f1dbedfe6f62526d74dac54ccd9109672f5b78e0647031b590a4f539",
+      "image": "ghcr.io/projectbluefin/utah-buildroot:44-20270102-66cf78ac89ce@sha256:fac483fae97f2f50dcddaa076f945347e5f32908f2bdbdba193ed376e6f3ce74",
       "packages": []
     }
   }
