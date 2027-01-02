@@ -2,7 +2,7 @@
 
 Summary: A tool for generating scanners (text pattern recognizers)
 Name: flex
-Version: 2.7.31
+Version: 2.7.29
 Release: 1%{?dist}
 
 # An SPDX license string check done against flex-2.6.4 using fossology
@@ -132,9 +132,6 @@ echo ============END TESTING===========
 %{_libdir}/*.a
 
 %changelog
-* Sat Jan 02 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.7.31-1
-- Update to 2.7.31
-
 * Fri Jan 01 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 2.7.29-1
 - Update to 2.7.29
 
