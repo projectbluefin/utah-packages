@@ -7,7 +7,7 @@
 %endif
 
 Name:          tesseract
-Version:       5.5.6
+Version:       5.5.7
 Release:       1%{?dist}
 Summary:       Raw OCR Engine
 
@@ -275,6 +275,9 @@ cp -a doc/*.5 %{buildroot}%{_mandir}/man5/
 
 
 %changelog
+* Sat Jan 02 2027 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 5.5.7-1
+- Update to 5.5.7
+
 * Sun Dec 20 2026 github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com> - 5.5.6-1
 - Update to 5.5.6
 

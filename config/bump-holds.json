@@ -40,6 +40,10 @@
       "version": "4.10.0",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/51915800262"
     },
+    "flex": {
+      "version": "2.7.31",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/53300330819"
+    },
     "fribidi": {
       "version": "1.0.18",
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/43358822069"
@@ -213,8 +217,8 @@
       "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50596054192"
     },
     "simdutf": {
-      "version": "9.6.0",
-      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/50596054192"
+      "version": "9.7.0",
+      "run": "https://github.com/projectbluefin/utah-packages/actions/runs/53267549903"
     },
     "snowball": {
       "version": "3.2.1",
