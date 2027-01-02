@@ -7,6 +7,7 @@ here.
 
 from __future__ import annotations
 
+import bz2
 import hashlib
 import http.client
 import io
@@ -742,6 +743,16 @@ GIT_ARCHIVE_SOURCES = {
         "gzip_level": 6,
         "commits": {"0.11.3": "3ea049b2d33cbf1000714c28b9668f8c244f70bd"},
     },
+    # utah-packages#1729: GitLab intermittently uses libfprint-<commit>-<commit>/.
+    # The spec expects libfprint-v<version>/, which reproduces the locked bytes.
+    "libfprint": {
+        "remote": "https://gitlab.freedesktop.org/libfprint/libfprint.git",
+        "tag": "v{version}",
+        "prefix": "libfprint-v{version}",
+        "compression": "gz",
+        "gzip_level": 6,
+        "commits": {"1.94.100": "80a4b5ec612892c5c056c48dddaa561452cf37ec"},
+    },
     # utah-packages#1710: GitLab now serves v1.7.0's archive under
     # `libglvnd-v1.7.0/`, but the locked bytes (and Fedora's) hold
     # `libglvnd-v1.7.0-<commit>/`. `git archive` of the tag with that directory,
@@ -755,6 +766,14 @@ GIT_ARCHIVE_SOURCES = {
         "compression": "gz",
         "gzip_level": 6,
         "commits": {"1.7.0": "faa23f21fc677af5792825dc30cb1ccef4bf33a6"},
+    },
+    # GitLab changed the archive directory to virglrenderer-virglrenderer-1.3.0
+    # (#1743). The default prefix reproduces the byte-for-byte locked archive.
+    "virglrenderer": {
+        "remote": "https://gitlab.freedesktop.org/virgl/virglrenderer.git",
+        "tag": "{version}",
+        "compression": "bz2",
+        "commits": {"1.3.0": "ca50e008863837e094747a69974dde3ae148aeaa"},
     },
 }
 
@@ -774,6 +793,8 @@ def _git_archive_filename(name: str, version: str) -> str:
 
 
 def _git_archive_compress(raw: bytes, compression: str, gzip_level: int = 9) -> bytes:
+    if compression == "bz2":
+        return bz2.compress(raw, compresslevel=9)
     if compression == "xz":
         return lzma.compress(raw, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=6)
     if compression == "gz":
