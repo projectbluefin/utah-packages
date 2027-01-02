@@ -122,5 +122,5 @@ class CanaryFlakyCheckTests(unittest.TestCase):
     def test_a_flaky_package_never_restores_from_the_cache(self) -> None:
         text = BUILD_STAGE.read_text()
         self.assertEqual(
-            text.count("!contains(fromJSON(inputs.flaky_check || '[]'), matrix.package)"), 3
+            text.count("!contains(fromJSON(inputs.flaky_check || '[]'), matrix.package)"), 4
         )

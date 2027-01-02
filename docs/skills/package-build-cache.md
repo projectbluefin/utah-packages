@@ -38,9 +38,12 @@ For each selected, cache-eligible package, `build-stage.yml`:
    factory witness, and RPMs from earlier stages.
 2. Records the resolved RPM NEVRAs and derives the Hummingbird disttag.
 3. Computes the key with `tools/package_cache_key.py`.
-4. Pulls `utah-packages-cache:<key>`.
+4. Pulls `utah-packages-cache:<key>` and verifies it (`tools/package_cache.sh`):
+   `build-stage.yml` must have signed that digest on this run's own ref, or for
+   `main` also on a bump branch, and its label must name this key. Anything
+   else is a miss.
 5. On a hit, copies `/rpms` into `work/result` and skips compilation.
-6. On a miss, builds normally and immediately pushes `/rpms` under that key.
+6. On a miss, builds normally and immediately pushes and signs `/rpms` under that key.
 7. Uploads `work/result` as the normal stage artifact in either case.
 
 Publishing a miss happens per package, immediately after a successful build.
@@ -49,7 +52,9 @@ It does not wait for the stage or factory run to finish. If stage 4 fails after
 
 Cache authentication, pull and push failures are availability failures. They
 warn and fall back to compilation; they never invalidate a valid RPM build.
-An entry that pulls but contains no RPM is not a hit and must fail loudly.
+A missing or wrong signature, or a `cosign` that could not be installed or
+could not sign, is handled the same way: the package is built.
+A verified entry that contains no RPM is not a hit and must fail loudly.
 
 ## Key and invalidation
 
@@ -127,6 +132,7 @@ dependency actually changed.
 - Never share the consumer image's tag namespace with cache entries.
 - Never seed the final repository directly from the package cache.
 - Never let cache presence decide the rebuild plan.
+- Never restore an entry before verifying who signed it and for which key.
 - Never treat a package as changed only by the build root unless its current
   recipe and inventory entry reproduce its published input digest under a
   recorded shared digest for a different build-root pin. Without that proof,

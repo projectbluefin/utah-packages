@@ -68,6 +68,8 @@ BUILD_PATH = (
     "tools/source_pipeline.py",
     "tools/dist_bump.py",
     "tools/package_cache_key.py",
+    "tools/package_cache.sh",
+    "tools/cosign_backoff.sh",
     "tools/dnf_backoff.sh",
     "tools/build_container.sh",
     "tools/check_rpm_source.sh",
