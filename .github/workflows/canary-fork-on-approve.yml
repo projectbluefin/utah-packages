@@ -20,17 +20,25 @@
 #   - an Approve also covers a later head that adds nothing but clean merges of
 #     main to the commit that was the head when the maintainer approved
 #     (tools/fork_canary.py merge_only_problem, the check a carried Canary proof
-#     already uses). Without it, every pipeline change on main meant a new
-#     Approve on every fork pull request before Canary could run again. A merge
-#     that resolved a conflict, any other commit, or a rewritten branch still
-#     needs a new Approve;
+#     already uses), or a rewrite of the branch (a squash, a rebase) whose own
+#     diff is byte for byte the approved one, lands in the same place and
+#     touches no .github/ path (approval_carry_problem; the Canary proof itself
+#     never carries a rewrite).
+#     Without it, every pipeline change on main meant a new Approve on every
+#     fork pull request before Canary could run again. A merge that resolved a
+#     conflict, any other commit, or a rewrite that changes the diff still needs
+#     a new Approve;
 #   - a standing "changes requested" from any maintainer stops it;
 #   - draft pull requests and the labels hold, sentinel-alert and do-not-merge
 #     stop it;
-#   - reviews by bots and by the author never count.
+#   - reviews by bots and by the author never count;
+#   - a pull request that changes .github/ is never started by an Approve; a
+#     maintainer who reviewed the current head presses the button;
+#   - a pull request that changes canary-read-only.yml, whose runs date each
+#     push, is never started by an Approve; a maintainer presses the button.
 # canary-fork-pr.yml then runs its own checks unchanged: head not moved, open
-# against main, under 3000 files, and no .github/ change (those still need a
-# maintainer's push).
+# against main, under 3000 files, and a .github/ change only on a maintainer's
+# manual start.
 #
 # When a maintainer-run Canary has passed on a head but the pull request's own
 # pull_request Canary run failed before it, that failed run is re-run once
@@ -167,6 +175,19 @@ jobs:
               --jq .total_count)
             if [ "$proven" -gt 0 ]; then
               echo "#$pr: a maintainer-run Canary already exists for $head"; continue
+            fi
+            # The button refuses these, and a refused dispatch would use up
+            # this head's one start, so they are skipped here instead.
+            gh api --paginate "repos/$REPOSITORY/pulls/$pr/files" \
+              --jq '.[] | .filename, (.previous_filename // empty)' > pr-files.txt
+            # canary-read-only.yml dates the pushes the Approve is checked
+            # against, and the pull request controls it for its own runs.
+            if grep -qx '\.github/workflows/canary-read-only\.yml' pr-files.txt; then
+              echo "#$pr: changes canary-read-only.yml, which dates its pushes; a maintainer runs Canary for a fork pull request by hand"; continue
+            fi
+            # Fork-authored workflow changes need a deliberate maintainer start.
+            if grep -q '^\.github/' pr-files.txt; then
+              echo "#$pr: changes .github/; a maintainer who reviewed this head must run Canary by hand"; continue
             fi
             echo "::notice title=fork canary::#$pr approved by $approved_by at $head; starting Canary for a fork pull request"
             gh workflow run canary-fork-pr.yml -R "$REPOSITORY" --ref main \

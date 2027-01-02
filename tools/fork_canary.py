@@ -29,10 +29,18 @@ from tools import canary  # noqa: E402
 
 BRANCH_PREFIX = "canary/pr-"
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
-# What a push with GITHUB_TOKEN cannot carry, and what must never come from a
-# fork through this path: the workflows themselves. canary.yml and the workflows
-# it calls run with packages: write, so they stay the maintainer's own.
+# What a push with GITHUB_TOKEN cannot carry: the workflows themselves.
+# canary.yml and the workflows it calls run with packages: write, so a fork's
+# change to them is copied only after a maintainer manually starts this workflow
+# with the exact reviewed commit. An Approve never starts a fork workflow copy;
+# manual copies use a token that may write workflow files (canary-fork-pr.yml).
 PROTECTED_PREFIX = ".github/"
+# canary-read-only.yml's pull_request runs date each push of a fork branch
+# (canary-fork-on-approve.yml), and a pull request controls that file for its own
+# runs. One that changes it is started only by a maintainer pressing the button.
+PUSH_CLOCK_WORKFLOW = ".github/workflows/canary-read-only.yml"
+# GET compare lists at most this many files.
+COMPARE_FILES_LIMIT = 300
 # The pulls/N/files API lists at most this many files, so a larger pull request
 # could hide a .github/ change from the check below.
 FILES_API_LIMIT = 3000
@@ -80,8 +88,19 @@ def refused_workflow(stderr: str) -> str | None:
     return None
 
 
-def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> str:
-    """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise."""
+def workflow_changes(files: Collection[str]) -> list[str]:
+    """The pull request's own paths under .github/ (renames list both names)."""
+    return sorted({name for name in files if name.startswith(PROTECTED_PREFIX)})
+
+
+def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str,
+           approved_head: str = "") -> str:
+    """Return ``copy`` or ``skip``; raise ``Refused`` with the reason otherwise.
+
+    ``approved_head`` is set when canary-fork-on-approve.yml started the run;
+    it is empty when a maintainer pressed the button with ``reviewed_sha``.
+    Fork changes under .github/ require that manual start.
+    """
     if not FULL_SHA.fullmatch(reviewed_sha):
         raise Refused(
             "head_sha must be the full 40-character commit you reviewed, "
@@ -110,14 +129,59 @@ def decide(pr: dict, files: list[str], repository: str, reviewed_sha: str) -> st
             f"{FILES_API_LIMIT}, so its .github/ changes cannot all be "
             "checked. A maintainer must review it and push the branch by hand"
         )
-    protected = sorted({name for name in files if name.startswith(PROTECTED_PREFIX)})
-    if protected:
+    protected = workflow_changes(files)
+    if protected and approved_head:
         raise Refused(
-            f"the pull request changes {', '.join(protected)}. Workflow changes "
-            "never run with this repository's credentials from a fork; a "
-            "maintainer must review them and push the branch by hand"
+            f"the pull request changes {', '.join(protected)}; an Approve cannot "
+            "start a fork workflow change with this repository's credentials. A "
+            "maintainer who reviewed the current head must run this workflow with it"
+        )
+    if approved_head and PUSH_CLOCK_WORKFLOW in files:
+        raise Refused(
+            f"the pull request changes {PUSH_CLOCK_WORKFLOW}, whose runs are how "
+            "an Approve is dated against the head's push, so an Approve cannot "
+            "start it. A maintainer who reviewed the head runs this workflow with it"
         )
     return "copy"
+
+
+def stale_workflows(compare: dict) -> list[str]:
+    """What ``main`` changed under .github/ since the pull request's merge base.
+
+    ``compare`` is ``GET repos/{repo}/compare/{head}...{main}``: the files main
+    changed after the point the branch last took from it. A copy pushed with a
+    token that may write workflow files gets no "older workflow" refusal from
+    GitHub (refused_workflow), and the Canary would run the branch's copy of a
+    file main has changed since, including one the pull request also edits
+    (the reviewer saw only the pull request's own hunk, not main's change being
+    undone). So any such path refuses the copy. GitHub lists at most
+    COMPARE_FILES_LIMIT files; at that size the answer cannot be trusted and the
+    copy is refused too.
+    """
+    files = compare.get("files") or []
+    if len(files) >= COMPARE_FILES_LIMIT:
+        return [f"{PROTECTED_PREFIX} (main changed {len(files)} or more files; not all can be checked)"]
+    names = set()
+    for entry in files:
+        for name in (entry.get("filename"), entry.get("previous_filename")):
+            if name and name.startswith(PROTECTED_PREFIX):
+                names.add(name)
+    return sorted(names)
+
+
+def copy_plan(compare: dict, workflows: bool) -> tuple[str, str]:
+    """Choose the copy token and the stale workflow path, if any.
+
+    Only a pull request that changes .github/ uses the workflow-file token, and
+    it is refused when main changed anything under .github/ since the branch last
+    took from it (``stale_workflows``). Every other pull request uses
+    GITHUB_TOKEN. GitHub may refuse that push when the branch carries an older
+    workflow file (#1309); the author must merge main before the copy can proceed.
+    """
+    stale = stale_workflows(compare)
+    if workflows:
+        return "workflow", stale[0] if stale else ""
+    return "github", ""
 
 
 # Who may start a fork Canary by approving: the people who may press the button,
@@ -200,9 +264,10 @@ def approval(
     has to merge it and run Canary again, and asking each maintainer to approve
     again after every merge of main (seen three times on 2026-11-20 for #972 and
     #1230) is what kept the start manual. So an Approve also covers a later head
-    when ``merged_only(approved, head)`` (``merge_only_problem``) finds nothing in
-    the head but clean merges of main into the commit that was the head when the
-    maintainer approved, read from ``pushes`` (``head_at``), never from the
+    when ``merged_only(approved, head)`` (``approval_carry_problem``) finds nothing
+    in the head but clean merges of main into the commit that was the head when the
+    maintainer approved, or a rewrite of the branch with the very same diff, read
+    from ``pushes`` (``head_at``), never from the
     review's ``commit_id``. The review's ``commit_id`` must still be that commit,
     or a commit GitHub moved it onto: the current head, or one of the merges of
     main between the two (``merge_path``). On #972 (2026-11-20) GitHub moved an
@@ -381,6 +446,62 @@ def merge_only_problem(earlier: str, head: str, base: str = BASE_GIT_REF, git: G
     return None
 
 
+def replayed_tree(earlier: str, head: str, base: str = BASE_GIT_REF, git: Git = _git) -> str | None:
+    """The tree git makes by replaying ``earlier``'s change onto the base ``head`` is built on.
+
+    None when that replay conflicts. ``git merge-tree`` takes its merge base from
+    the history, so the new base's tree is first committed as a child of the old
+    base; that commit is on no branch.
+    """
+    old_base = git(["merge-base", base, earlier]).strip()
+    new_base = git(["merge-base", base, head]).strip()
+    onto = git(["-c", "user.name=fork-canary", "-c", "user.email=fork-canary@invalid", "commit-tree",
+                f"{new_base}^{{tree}}", "-p", old_base, "-m", "replay"]).strip()
+    try:
+        return git(["merge-tree", "--write-tree", "--no-messages", onto, earlier]).split("\n")[0]
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+        return None
+
+
+def approval_carry_problem(earlier: str, head: str, base: str = BASE_GIT_REF, git: Git = _git) -> str | None:
+    """Why an Approve of ``earlier`` does not cover ``head``; None when it does.
+
+    For an Approve only, never for a Canary proof (``carry_problem``). It covers
+    what ``merge_only_problem`` covers, and also a rewritten branch, such as a
+    squash or a rebase onto newer main, whose own diff is byte for byte the diff
+    that was approved (``pr_patch``: every hunk, context lines included), whose
+    tree is the approved change replayed onto its new base (``replayed_tree``),
+    and which touches no ``.github/`` path. A maintainer approves the change, not the
+    commit graph: on #1450 (2026-12-10) the author's agent squash-rebased five
+    minutes after the Approve, with identical lines, and a person had to approve
+    again before Canary could start.
+    """
+    if not git(["rev-list", "--max-count=1", earlier, f"^{head}"]).strip():
+        return merge_only_problem(earlier, head, base, git)
+    patch = pr_patch(head, base, git)
+    if "\nGIT binary patch\n" in f"\n{patch}\n":
+        # A binary delta applies to a preimage named only on the index line,
+        # which pr_patch drops; on a rewrite nothing else anchors it (a merge
+        # would have conflicted). So a binary change needs a new review.
+        return (f"the branch was rewritten after {earlier[:12]} and the pull request changes a binary "
+                "file, which a rewrite never carries over; that needs a new review")
+    if patch != pr_patch(earlier, base, git):
+        return (f"the branch was rewritten after {earlier[:12]} and the pull request's own diff "
+                f"at {head[:12]} differs from the approved one; that needs a new review")
+    # pr_patch drops hunk positions, so the same hunk moved to a look-alike
+    # block compares equal; only the tree shows where it landed.
+    if replayed_tree(earlier, head, base, git) != git(["rev-parse", f"{head}^{{tree}}"]).strip():
+        return (f"the branch was rewritten after {earlier[:12]} and {head[:12]} is not the approved change "
+                "replayed onto its new base; that needs a new review")
+    names = git(["diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"]).split("\0")
+    protected = sorted(name for name in names if name.startswith(PROTECTED_PREFIX))
+    if protected:
+        return f"it changes {', '.join(protected)}, which never carries over; a maintainer approves the new head"
+    return None
+
+
 def merged_commits(earlier: str, head: str, base: str = BASE_GIT_REF, git: Git = _git) -> set[str]:
     """The commits ``head`` adds after ``earlier`` that are not on ``base``.
 
@@ -461,6 +582,40 @@ def proof_main(argv: list[str], git: Git = _git) -> int:
     return 1
 
 
+def approval_checks(git: Git = _git) -> tuple[Callable[[str, str], str | None], Callable[[str, str], set[str]]]:
+    """The ``merged_only`` and ``merge_path`` checks ``approval`` takes, read from this checkout."""
+
+    def merged_only(approved: str, head: str) -> str | None:
+        try:
+            # A rewrite leaves the approved commit off the pull request's ref;
+            # GitHub still serves it from the repository network by its sha
+            # (head_at took it from a GitHub-recorded run, never from the fork).
+            try:
+                git(["cat-file", "-e", f"{approved}^{{commit}}"])
+            except subprocess.CalledProcessError:
+                git(["fetch", "--no-tags", "--quiet", "--filter=blob:none", "origin", approved])
+            return approval_carry_problem(approved, head, BASE_GIT_REF, git)
+        except (subprocess.CalledProcessError, OSError) as error:
+            return f"git could not compare the two commits ({error})"
+
+    def merge_path(approved: str, head: str) -> set[str]:
+        # The merges of main GitHub may have moved the review onto. Only when
+        # ``head`` descends from ``approved``: on a rewritten branch every commit
+        # would count, so a review of any commit the author re-pushed into the
+        # new branch would pass for the approved one. There the review must
+        # name the approved commit or the head itself.
+        try:
+            git(["merge-base", "--is-ancestor", approved, head])
+        except (subprocess.CalledProcessError, OSError):
+            return set()
+        try:
+            return merged_commits(approved, head, BASE_GIT_REF, git)
+        except (subprocess.CalledProcessError, OSError):
+            return set()
+
+    return merged_only, merge_path
+
+
 def approved_main(argv: list[str], git: Git = _git) -> int:
     parser = argparse.ArgumentParser(prog="fork_canary.py approved")
     parser.add_argument("--pr-json", required=True, type=Path)
@@ -478,18 +633,7 @@ def approved_main(argv: list[str], git: Git = _git) -> int:
     args = parser.parse_args(argv)
     pr = json.loads(args.pr_json.read_text())
     pushes = json.loads(args.pushes_json.read_text()) if args.pushes_json else []
-
-    def merged_only(approved: str, head: str) -> str | None:
-        try:
-            return merge_only_problem(approved, head, BASE_GIT_REF, git)
-        except (subprocess.CalledProcessError, OSError) as error:
-            return f"git could not compare the two commits ({error})"
-
-    def merge_path(approved: str, head: str) -> set[str]:
-        try:
-            return merged_commits(approved, head, BASE_GIT_REF, git)
-        except (subprocess.CalledProcessError, OSError):
-            return set()
+    merged_only, merge_path = approval_checks(git)
 
     try:
         login, approved = approval(pr, json.loads(args.reviews_json.read_text()),
@@ -554,17 +698,23 @@ def main(argv: list[str] | None = None) -> int:
         return approved_main(argv[1:])
     if argv and argv[0] == "refresh":
         return refresh_main(argv[1:])
+    if argv and argv[0] == "stale-workflows":
+        return stale_workflows_main(argv[1:])
+    if argv and argv[0] == "copy-plan":
+        return copy_plan_main(argv[1:])
     parser = argparse.ArgumentParser()
     parser.add_argument("--pr-json", required=True, type=Path)
     parser.add_argument("--files", required=True, type=Path)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--head-sha", required=True)
+    parser.add_argument("--approved-head", default="",
+                        help="the commit the Approve that started this run covered; empty for a maintainer's press")
     args = parser.parse_args(argv)
 
     pr = json.loads(args.pr_json.read_text())
     files = [line for line in args.files.read_text().splitlines() if line]
     try:
-        action = decide(pr, files, args.repository, args.head_sha)
+        action = decide(pr, files, args.repository, args.head_sha, args.approved_head)
     except Refused as refusal:
         print(f"::error title=fork canary::{refusal}")
         return 1
@@ -573,7 +723,46 @@ def main(argv: list[str] | None = None) -> int:
             "::notice title=fork canary::this pull request is from this "
             "repository, so Canary already runs on it; nothing to copy"
         )
+    workflows = action == "copy" and bool(workflow_changes(files))
+    if workflows:
+        print(
+            "::notice title=fork canary::this pull request changes .github/ and "
+            "this exact commit was reviewed; the copy is pushed with a token that "
+            "may write workflow files"
+        )
     print(f"action={action}")
+    print(f"workflows={'true' if workflows else 'false'}")
+    return 0
+
+
+def stale_workflows_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="fork_canary.py stale-workflows")
+    parser.add_argument("--compare-json", required=True, type=Path,
+                        help="GET repos/{repo}/compare/{head}...{main}")
+    args = parser.parse_args(argv)
+    compare = json.loads(args.compare_json.read_text())
+    if not isinstance(compare, dict) or not isinstance(compare.get("files", []), list):
+        print("::error title=fork canary::the compare answer has no file list")
+        return 2
+    for name in stale_workflows(compare):
+        print(name)
+    return 0
+
+
+def copy_plan_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="fork_canary.py copy-plan")
+    parser.add_argument("--compare-json", required=True, type=Path,
+                        help="GET repos/{repo}/compare/{head}...{main}")
+    parser.add_argument("--workflows", required=True, choices=("true", "false"))
+    args = parser.parse_args(argv)
+    compare = json.loads(args.compare_json.read_text())
+    if not isinstance(compare, dict) or not isinstance(compare.get("files", []), list):
+        print("::error title=fork canary::the compare answer has no file list")
+        return 2
+    workflows = args.workflows == "true"
+    token, stale = copy_plan(compare, workflows)
+    print(f"token={token}")
+    print(f"stale={stale}")
     return 0
 
 
