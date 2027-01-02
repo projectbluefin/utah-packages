@@ -71,9 +71,10 @@ jobs:
           # A build that produced no SRPM must fail here, matching the same
           # empty-artifact failure mode rebuild-rpms.yml already guards
           # against: an upload with no matching file cannot be trusted to
-          # fail the job on its own. The ubuntu-24.04 runner has no rpm
-          # command, so the rpm -qp check above runs inside the container;
-          # this is just the file-presence guard for the upload step below.
+          # fail the job on its own. The rpm -qp check above runs inside the
+          # pinned Packit container (which owns the RPM toolchain rather than
+          # relying on the ubuntu-26.04 runner's host rpm); this is just the
+          # file-presence guard for the upload step below.
           test -s "work/srpm/$PACKAGE.src.rpm"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

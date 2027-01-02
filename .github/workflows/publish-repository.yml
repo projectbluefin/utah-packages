@@ -301,14 +301,12 @@ jobs:
           echo '8b24b946dd5809c6bd93de08033bcf6bc0ed7d336b7785787c080f574b89249b  cosign' | sha256sum -c -
           sudo install -m 0755 cosign /usr/local/bin/cosign
       # The multimedia closure report below reads this repository's
-      # primary.xml, whose compression is createrepo_c's choice. Today
-      # ubuntu-24.04 ships createrepo_c 0.17.3 and writes gzip, so the zstd
-      # branch of primary_xml() is dormant -- but createrepo_c >= 1.0 defaults
-      # to zstd, and `createrepo-c` is installed unpinned from apt below, so a
-      # runner-image bump reaches it. Without this the report would then die
-      # on ModuleNotFoundError under `continue-on-error: true`, i.e. silently,
-      # which is the one thing the report must not do. `prepare` installs the
-      # same pin for the same reason.
+      # primary.xml, whose compression is createrepo_c's choice. ubuntu-26.04
+      # ships createrepo-c 1.2.1 (>= 1.0), which defaults to zstd, so the zstd
+      # branch of primary_xml() is live here. Without zstandard installed,
+      # the report would fail under `continue-on-error: true`, silently
+      # dropping it, which is the one thing the report must not do. `prepare`
+      # installs the same pin for the same reason.
       - name: Install zstandard
         run: pip install --disable-pip-version-check --quiet 'zstandard==0.25.0'
       - name: Verify and seed repository from the prepare-time factory image
